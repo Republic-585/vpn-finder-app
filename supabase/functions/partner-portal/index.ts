@@ -94,7 +94,7 @@ Deno.serve(async(req:Request)=>{
    const c=credentials();if(!c)throw new Error("Storage credentials unavailable");
    const path="pending/"+u.id+"/"+crypto.randomUUID()+"."+ext;
    const uploaded=await fetch(SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/vpn-service-logos/"+path,{
-    method:"POST",headers:{apikey:c.key,Authorization:"Bearer "+c.key,"Content-Type":file.type,"Cache-Control":"31536000","x-upsert":"false"},body:bytes
+    method:"POST",headers:{apikey:c.key,...(c.auth?{Authorization:c.auth}:{}),"Content-Type":file.type,"Cache-Control":"31536000","x-upsert":"false"},body:bytes
    });
    if(!uploaded.ok){console.error("partner logo upload failed",uploaded.status);return out({ok:false,error:"Не удалось загрузить логотип. Попробуйте ещё раз."},502);}
    const logoUrl=SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/public/vpn-service-logos/"+path;

@@ -3246,3 +3246,20 @@ html.profile-screen-active .bottom-nav-dock{
 #screen-notifications .notification-setting-row{border-bottom:0}
 #screen-notifications .notification-setting-row:not(:last-child)::after{left:15px;right:57px}
 #screen-profile .notifications-tile{background:#D66B5D!important}
+
+
+/* Keep the empty composer placeholder fully visible after sending on iOS WebKit. */
+html.contact-screen-active #screen-contact .support-chat-compose textarea,
+html.support-inbox-chat-mode #screen-support-inbox .support-chat-compose textarea{
+  min-height:48px!important;
+  height:var(--composer-input-height,48px)!important;
+  padding:12px 0!important;
+  line-height:24px!important;
+  box-sizing:border-box!important;
+  vertical-align:middle!important;
+}
+html.contact-screen-active #screen-contact .support-chat-compose.is-collapsed textarea,
+html.support-inbox-chat-mode #screen-support-inbox .support-chat-compose.is-collapsed textarea{
+  align-self:center!important;
+  overflow:hidden!important;
+}

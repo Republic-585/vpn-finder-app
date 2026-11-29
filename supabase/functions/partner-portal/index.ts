@@ -129,7 +129,19 @@ Deno.serve(async(req:Request)=>{
    if(!Array.isArray(linked)||!linked.length)return out({ok:false,error:"Сервис не найден."},404);
    const latest=await db("partner_service_versions?select=version_number&service_id=eq."+encodeURIComponent(sid)+"&order=version_number.desc&limit=1");
    const ver=(Array.isArray(latest)&&latest[0]?Number(latest[0].version_number):0)+1,p=b.payload&&typeof b.payload==="object"&&!Array.isArray(b.payload)?b.payload:{};
-   const row=await db("partner_service_versions",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({partner_id:pid,service_id:sid,submitted_by_telegram_id:uid,version_number:ver,payload:p,status:"pending"})});
+   const number=(v,min,max)=>{if(v===""||v===null||v===undefined)return null;const n=Number(v);return Number.isFinite(n)&&n>=min&&n<=max?n:NaN;};
+   const price=number(p.min_price,0,100000000),devices=number(p.devices_limit,1,1000),countries=number(p.countries_count,1,250),trial=number(p.trial_days,0,365);
+   if([price,devices,countries,trial].some(Number.isNaN))return out({ok:false,error:"Проверьте числовые характеристики и цены."},400);
+   const payload={
+    name:clean(p.name,120),website_url:url(p.website_url,false),description:clean(p.description,1500),logo_url:url(p.logo_url,false),
+    min_price:price,price_currency:/^[A-Z]{3}$/.test(clean(p.price_currency,3))?p.price_currency:"RUB",
+    devices_limit:devices,countries_count:countries,trial_days:trial,traffic_limit:clean(p.traffic_limit,120),
+    platforms:Array.isArray(p.platforms)?p.platforms.filter((x:unknown)=>typeof x==="string").map((x:string)=>clean(x,40)).filter(Boolean).slice(0,12):[],
+    plans:Array.isArray(p.plans)?p.plans.slice(0,12):[],
+    features:Array.isArray(p.features)?p.features.filter((x:unknown)=>typeof x==="string").map((x:string)=>clean(x,100)).filter(Boolean).slice(0,24):[],
+    whitelist_support:p.whitelist_support===true,refund_policy:clean(p.refund_policy,500)
+   };
+   const row=await db("partner_service_versions",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({partner_id:pid,service_id:sid,submitted_by_telegram_id:uid,version_number:ver,payload,status:"pending"})});
    return out({ok:true,version:Array.isArray(row)?row[0]:null});
   }
   if(!admin(uid))return out({ok:false,error:"Forbidden"},403);
@@ -162,13 +174,22 @@ Deno.serve(async(req:Request)=>{
    return out({ok:true,partner_id:partner.id,service_id:sid,publication:"pending"});
   }
   if(a==="admin_publish"){
-   const id=clean(b.application_id,64),rows=await db("partner_applications?select=id,partner_id,service_id,status&id=eq."+encodeURIComponent(id)+"&limit=1");
-   const app=Array.isArray(rows)?rows[0]:null;if(!app||app.status!=="approved"||!app.partner_id||!app.service_id)return out({ok:false,error:"Заявка не готова к публикации."},409);
-   const pr=await db("affiliate_programs?select=referral_url&partner_id=eq."+app.partner_id+"&service_id=eq."+encodeURIComponent(app.service_id)+"&limit=1"),program=Array.isArray(pr)?pr[0]:null;
-   if(!program)return out({ok:false,error:"Партнёрская программа не найдена."},409);
-   await db("vpn_services?id=eq."+encodeURIComponent(app.service_id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"active",referral_url:program.referral_url,updated_at:new Date().toISOString()})});
+   const id=clean(b.application_id,64),rows=await db("partner_applications?select=id,partner_id,service_id,status,payload&id=eq."+encodeURIComponent(id)+"&limit=1");
+   const app=Array.isArray(rows)?rows[0]:null;
+   if(!app||app.status!=="approved"||!app.partner_id||!app.service_id)return out({ok:false,error:"Заявка не готова к публикации."},409);
+   const ref=url(b.referral_url);
+   if(!ref)return out({ok:false,error:"Укажите действующую HTTPS-партнёрскую ссылку."},400);
+   const p=app.payload||{};
+   await db("affiliate_programs?on_conflict=partner_id,service_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({
+    partner_id:app.partner_id,service_id:app.service_id,referral_url:ref,
+    commission_model:["cpa","revshare","hybrid","manual"].includes(p.commission_model)?p.commission_model:"manual",
+    commission_value:p.commission_value!==null&&p.commission_value!==undefined&&Number.isFinite(Number(p.commission_value))?Number(p.commission_value):null,
+    commission_currency:/^[A-Z]{3}$/.test(clean(p.commission_currency,3))?p.commission_currency:"RUB",
+    confirmation_method:["manual","api","webhook","import"].includes(p.confirmation_method)?p.confirmation_method:"manual",status:"active"
+   })});
+   await db("vpn_services?id=eq."+encodeURIComponent(app.service_id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"active",referral_url:ref,updated_at:new Date().toISOString()})});
    await db("partner_services?partner_id=eq."+app.partner_id+"&service_id=eq."+encodeURIComponent(app.service_id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"active"})});
-   await db("affiliate_programs?partner_id=eq."+app.partner_id+"&service_id=eq."+encodeURIComponent(app.service_id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"active",updated_at:new Date().toISOString()})});
+   await db("partners?id=eq."+app.partner_id,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"active",updated_at:new Date().toISOString()})});
    await db("partner_applications?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"published",published_at:new Date().toISOString(),updated_at:new Date().toISOString()})});
    return out({ok:true});
   }
@@ -180,9 +201,13 @@ Deno.serve(async(req:Request)=>{
     const p=ver.payload||{},patch:any={updated_at:new Date().toISOString()};
     if(typeof p.name==="string")patch.name=clean(p.name,120);
     if(typeof p.description==="string")patch.description=clean(p.description,1500);
+    if(typeof p.website_url==="string")patch.website_url=url(p.website_url,false)||null;
     if(typeof p.logo_url==="string")patch.logo_url=url(p.logo_url,false)||null;
-    if(typeof p.referral_url==="string"){const ref=url(p.referral_url);if(ref)patch.referral_url=ref;}
-    if(Array.isArray(p.platforms))patch.platforms=p.platforms.filter((x:unknown)=>typeof x==="string").slice(0,12);
+    if(p.devices_limit!==undefined)patch.devices_limit=p.devices_limit===null?null:Number(p.devices_limit);
+    if(typeof p.traffic_limit==="string")patch.traffic_limit=clean(p.traffic_limit,120)||null;
+    if(typeof p.whitelist_support==="boolean")patch.whitelist_support=p.whitelist_support;
+    if(Array.isArray(p.features))patch.features=p.features.filter((x:unknown)=>typeof x==="string").map((x:string)=>clean(x,100)).filter(Boolean).slice(0,24);
+    if(Array.isArray(p.platforms))patch.platforms=p.platforms.filter((x:unknown)=>typeof x==="string").map((x:string)=>clean(x,40)).filter(Boolean).slice(0,12);
     if(Array.isArray(p.plans))patch.plans=p.plans.slice(0,12);
     if(p.min_price!==undefined){patch.min_price=p.min_price===null?null:Number(p.min_price);patch.min_price_rub=p.price_currency==="RUB"&&p.min_price!==null?Math.round(Number(p.min_price)):null;}
     if(typeof p.price_currency==="string"&&/^[A-Z]{3}$/.test(p.price_currency))patch.price_currency=p.price_currency;
@@ -190,7 +215,6 @@ Deno.serve(async(req:Request)=>{
     if(p.countries_count!==undefined)patch.countries_count=p.countries_count===null?null:Number(p.countries_count);
     if(typeof p.refund_policy==="string")patch.refund_policy=clean(p.refund_policy,500)||null;
     await db("vpn_services?id=eq."+encodeURIComponent(ver.service_id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(patch)});
-    if(typeof p.referral_url==="string"){const ref=url(p.referral_url);if(ref)await db("affiliate_programs?partner_id=eq."+ver.partner_id+"&service_id=eq."+encodeURIComponent(ver.service_id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({referral_url:ref,updated_at:new Date().toISOString()})});}
    }
    await db("partner_service_versions?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:decision,moderator_note:note,reviewed_by_telegram_id:uid,reviewed_at:new Date().toISOString()})});
    return out({ok:true});

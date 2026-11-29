@@ -37,7 +37,7 @@ async function dashboard(uid:number){
   const ps=await db("partners?select=id,name,status,created_at&id=eq."+m.partner_id+"&limit=1"),p=Array.isArray(ps)?ps[0]:null;if(!p)continue;
   const links=await db("partner_services?select=service_id,status,created_at&partner_id=eq."+p.id+"&order=created_at.desc");
   const ids=Array.isArray(links)?links.map((x:any)=>x.service_id):[];
-  const services=ids.length?await db("vpn_services?select=id,name,slug,logo_url,description,min_price,min_price_rub,price_currency,platforms,plans,trial_days,countries_count,refund_policy,status,updated_at&id=in.("+ids.map(encodeURIComponent).join(",")+")"):[];
+  const services=ids.length?await db("vpn_services?select=id,name,slug,logo_url,website_url,description,min_price,min_price_rub,price_currency,devices_limit,countries_count,trial_days,traffic_limit,platforms,plans,features,whitelist_support,refund_policy,status,updated_at&id=in.("+ids.map(encodeURIComponent).join(",")+")"):[];
   const programs=ids.length?await db("affiliate_programs?select=service_id,referral_url,commission_model,commission_value,commission_currency,confirmation_method,status&partner_id=eq."+p.id):[];
   const versions=ids.length?await db("partner_service_versions?select=id,service_id,version_number,status,moderator_note,created_at,reviewed_at&partner_id=eq."+p.id+"&order=created_at.desc&limit=30"):[];
   const integrations=ids.length?await db("partner_integrations?select=service_id,integration_type,status&partner_id=eq."+p.id):[];
@@ -46,30 +46,32 @@ async function dashboard(uid:number){
  return {memberships:result,applications:Array.isArray(apps)?apps:[]};
 }
 async function makeService(app:any,pid:string){
- const p=app.payload||{},sid=app.service_id||"partner-"+app.id,ref=url(p.referral_url);
+ const p=app.payload||{},sid=app.service_id||"partner-"+app.id;
  if(!app.service_id){
-  if(!ref)throw new Error("Partner URL is missing");
   const price=p.min_price===""||p.min_price===null?null:Number(p.min_price);
+  const devices=p.devices_limit===""||p.devices_limit===null?null:Number(p.devices_limit);
+  const countries=p.countries_count===""||p.countries_count===null?null:Number(p.countries_count);
+  const trial=p.trial_days===""||p.trial_days===null?null:Number(p.trial_days);
   await db("vpn_services?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({
    id:sid,slug:slug(app.service_name)+"-"+String(app.id).slice(0,6),name:app.service_name,
-   bot_url:url(p.telegram_url)||null,referral_url:ref,logo_url:url(p.logo_url,false)||null,
+   bot_url:url(p.telegram_url)||null,referral_url:null,website_url:url(p.website_url,false)||null,logo_url:url(p.logo_url,false)||null,
    description:clean(p.description,1500)||null,min_price:price!==null&&Number.isFinite(price)?Math.max(0,price):null,
    min_price_rub:p.price_currency==="RUB"&&price!==null&&Number.isFinite(price)?Math.round(Math.max(0,price)):null,
    price_currency:/^[A-Z]{3}$/.test(clean(p.price_currency,3))?p.price_currency:"RUB",
-   platforms:Array.isArray(p.platforms)?p.platforms.filter((x:unknown)=>typeof x==="string").slice(0,12):[],
-   plans:Array.isArray(p.plans)?p.plans.slice(0,12):[],trial_days:p.trial_days===""||p.trial_days===null?null:Math.max(0,Math.min(365,Number(p.trial_days))),countries_count:p.countries_count===""||p.countries_count===null?null:Math.max(0,Math.min(250,Number(p.countries_count))),refund_policy:clean(p.refund_policy,500)||null,features:[],whitelist_support:false,status:"draft",sort_order:0,
+   devices_limit:devices!==null&&Number.isFinite(devices)?Math.max(1,Math.min(1000,Math.round(devices))):null,
+   countries_count:countries!==null&&Number.isFinite(countries)?Math.max(1,Math.min(250,Math.round(countries))):null,
+   trial_days:trial!==null&&Number.isFinite(trial)?Math.max(0,Math.min(365,Math.round(trial))):null,
+   traffic_limit:clean(p.traffic_limit,120)||null,
+   platforms:Array.isArray(p.platforms)?p.platforms.filter((x:unknown)=>typeof x==="string").map((x:string)=>clean(x,40)).filter(Boolean).slice(0,12):[],
+   plans:Array.isArray(p.plans)?p.plans.slice(0,12):[],
+   features:Array.isArray(p.features)?p.features.filter((x:unknown)=>typeof x==="string").map((x:string)=>clean(x,100)).filter(Boolean).slice(0,24):[],
+   whitelist_support:p.whitelist_support===true,
+   refund_policy:clean(p.refund_policy,500)||null,status:"draft",sort_order:0,
    source_urls:[url(p.website_url,false),url(p.telegram_url)].filter(Boolean),data_checked_at:null
   })});
   await db("partner_applications?id=eq."+encodeURIComponent(app.id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({partner_id:pid,service_id:sid,updated_at:new Date().toISOString()})});
  }
  await db("partner_services?on_conflict=partner_id,service_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({partner_id:pid,service_id:sid,status:"pending"})});
- if(ref)await db("affiliate_programs?on_conflict=partner_id,service_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({
-  partner_id:pid,service_id:sid,referral_url:ref,
-  commission_model:["cpa","revshare","hybrid","manual"].includes(p.commission_model)?p.commission_model:"manual",
-  commission_value:p.commission_value!==""&&Number.isFinite(Number(p.commission_value))?Number(p.commission_value):null,
-  commission_currency:/^[A-Z]{3}$/.test(clean(p.commission_currency,3))?p.commission_currency:"RUB",
-  confirmation_method:["manual","api","webhook","import"].includes(p.confirmation_method)?p.confirmation_method:"manual",status:"paused"
- })});
  return sid;
 }
 Deno.serve(async(req:Request)=>{
@@ -83,17 +85,19 @@ Deno.serve(async(req:Request)=>{
 
   if(a==="submit_application"){
    const name=clean(b.service_name,120),p=b.payload&&typeof b.payload==="object"&&!Array.isArray(b.payload)?b.payload:{};
-   const website=url(p.website_url,false),ref=url(p.referral_url),contact=clean(p.contact_telegram,80);
-   if(name.length<2||!website||!ref||!contact)return out({ok:false,error:"Заполните название, сайт, партнёрскую ссылку и контакт."},400);
-   const applicationId=clean(b.application_id,64);
-   const ms=await memberships(uid),payload={
+   const website=url(p.website_url,false),contact=clean(p.contact_telegram,80);
+   if(name.length<2||!website||!contact)return out({ok:false,error:"Заполните название, официальный сайт и контакт."},400);
+   const number=(v,min,max)=>{if(v===""||v===null||v===undefined)return null;const n=Number(v);return Number.isFinite(n)&&n>=min&&n<=max?n:NaN;};
+   const minPrice=number(p.min_price,0,100000000),devices=number(p.devices_limit,1,1000),countries=number(p.countries_count,1,250),trial=number(p.trial_days,0,365),commission=number(p.commission_value,0,100000000);
+   if([minPrice,devices,countries,trial,commission].some(Number.isNaN))return out({ok:false,error:"Проверьте числовые характеристики и цены."},400);
+   const applicationId=clean(b.application_id,64),ms=await memberships(uid),payload={
     website_url:website,telegram_url:url(p.telegram_url),description:clean(p.description,1500),logo_url:url(p.logo_url,false),
-    contact_telegram:contact,platforms:Array.isArray(p.platforms)?p.platforms.filter((x:unknown)=>typeof x==="string").slice(0,12):[],plans:Array.isArray(p.plans)?p.plans.slice(0,12):[],countries_count:p.countries_count===""?null:Number(p.countries_count),
-    min_price:p.min_price===""?null:Number(p.min_price),price_currency:/^[A-Z]{3}$/.test(clean(p.price_currency,3))?p.price_currency:"RUB",
-    trial_days:p.trial_days===""?null:Math.max(0,Math.min(365,Number(p.trial_days))),refund_policy:clean(p.refund_policy,500),
-    referral_url:ref,commission_model:["cpa","revshare","hybrid","manual"].includes(p.commission_model)?p.commission_model:"manual",
-    commission_value:p.commission_value===""?null:Number(p.commission_value),
-    commission_currency:/^[A-Z]{3}$/.test(clean(p.commission_currency,3))?p.commission_currency:"RUB",
+    contact_telegram:contact,platforms:Array.isArray(p.platforms)?p.platforms.filter((x:unknown)=>typeof x==="string").map((x:string)=>clean(x,40)).filter(Boolean).slice(0,12):[],
+    devices_limit:devices,countries_count:countries,trial_days:trial,traffic_limit:clean(p.traffic_limit,120),
+    plans:Array.isArray(p.plans)?p.plans.slice(0,12):[],features:Array.isArray(p.features)?p.features.filter((x:unknown)=>typeof x==="string").map((x:string)=>clean(x,100)).filter(Boolean).slice(0,24):[],
+    whitelist_support:p.whitelist_support===true,min_price:minPrice,price_currency:/^[A-Z]{3}$/.test(clean(p.price_currency,3))?p.price_currency:"RUB",
+    refund_policy:clean(p.refund_policy,500),commission_model:["cpa","revshare","hybrid","manual"].includes(p.commission_model)?p.commission_model:"manual",
+    commission_value:commission,commission_currency:/^[A-Z]{3}$/.test(clean(p.commission_currency,3))?p.commission_currency:"RUB",
     confirmation_method:["manual","api","webhook","import"].includes(p.confirmation_method)?p.confirmation_method:"manual"
    };
    if(applicationId){

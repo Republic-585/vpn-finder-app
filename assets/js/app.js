@@ -3025,6 +3025,22 @@ window.visualViewport?.addEventListener("scroll", () => syncContactKeyboardViewp
 window.addEventListener("resize", () => syncContactKeyboardViewport());
 tg?.onEvent?.("viewportChanged", () => syncContactKeyboardViewport(true));
 
+// This control is deliberately not an anchor: avoid Telegram's automatic link-tap feedback.
+byId("contact-bot-link")?.addEventListener("click", event => {
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  try {
+    if (typeof tg?.openTelegramLink === "function") {
+      tg.openTelegramLink("https://t.me/vpn_view_bot");
+    } else {
+      window.location.assign("https://t.me/vpn_view_bot");
+    }
+  } catch (_) {
+    window.location.assign("https://t.me/vpn_view_bot");
+  }
+});
+
 async function loadContactConversation(notifyNewMessages = false) {
   const root = byId("contact-messages");
   if (!root || !tg?.initData) return;

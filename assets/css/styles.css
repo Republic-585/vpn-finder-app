@@ -3545,3 +3545,7 @@ html.profile-screen-active .bottom-nav-dock{
 #screen-profile .profile-management-title{
   color:var(--muted)!important;
 }
+
+
+/* Catalog stays visually stationary when returning from another navigation tab. */
+#screen-catalog.active{animation:none!important;will-change:auto!important}

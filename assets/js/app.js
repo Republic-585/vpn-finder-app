@@ -697,17 +697,21 @@ function renderNotificationSettings() {
   }
 }
 async function loadNotificationSettings() {
+  notificationSettingsBusy = true;
   renderNotificationSettings();
+  const status = byId("notification-settings-status");
+  if (status) status.hidden = true;
   try {
     const result = await supportRequest("notification_settings_get");
     notificationPreferences = { ...DEFAULT_NOTIFICATION_PREFERENCES, ...(result.preferences || {}) };
-    renderNotificationSettings();
   } catch (_) {
-    const status = byId("notification-settings-status");
     if (status) {
       status.textContent = t("Не удалось загрузить настройки.");
       status.hidden = false;
     }
+  } finally {
+    notificationSettingsBusy = false;
+    renderNotificationSettings();
   }
 }
 async function changeNotificationPreference(key) {

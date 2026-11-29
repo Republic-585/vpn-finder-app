@@ -3270,38 +3270,60 @@ html.support-inbox-chat-mode #screen-support-inbox .support-chat-compose.is-coll
 }
 
 
-/* Profile identity: theme-aware glass panel below the avatar. */
-#screen-profile .profile-identity-glass{
-  width:fit-content;
-  min-width:min(180px,100%);
-  max-width:min(100%,360px);
-  margin-top:12px;
-  padding:12px 24px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:3px;
-  border:0;
-  border-radius:28px;
-  background:rgba(255,255,255,.075);
-  -webkit-backdrop-filter:blur(20px) saturate(145%);
-  backdrop-filter:blur(20px) saturate(145%);
-  text-align:center;
+
+
+
+/* Shared glass identity panels for both support chat headers. */
+#screen-contact .contact-identity-glass,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-identity-glass{
+  width:fit-content!important;
+  min-width:min(190px,100%)!important;
+  max-width:min(100%,360px)!important;
+  min-height:0!important;
+  margin:0 auto!important;
+  padding:10px 26px 11px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  border:0!important;
+  border-radius:30px!important;
+  background:rgba(255,255,255,.085)!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:blur(20px) saturate(150%)!important;
+  backdrop-filter:blur(20px) saturate(150%)!important;
+  text-align:center!important;
 }
-#screen-profile .profile-identity-glass .profile-name{
-  max-width:100%;
-  margin:0;
-  overflow-wrap:anywhere;
+#screen-contact .contact-intro#contact-intro{
+  width:100%!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  padding-left:12px!important;
+  padding-right:12px!important;
 }
-#screen-profile .profile-identity-glass .profile-username{
-  max-width:100%;
-  margin:0;
-  overflow-wrap:anywhere;
+#screen-contact .contact-identity-glass .contact-support-avatar,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-identity-glass .support-thread-header-avatar{
+  order:0!important;
 }
-:root[data-theme="light"] #screen-profile .profile-identity-glass{
-  background:rgba(255,255,255,.68);
-  -webkit-backdrop-filter:blur(20px) saturate(150%);
-  backdrop-filter:blur(20px) saturate(150%);
-  box-shadow:0 8px 24px rgba(28,39,54,.055);
+#screen-contact .contact-identity-glass .contact-intro-copy,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-identity-glass .support-thread-header-copy{
+  order:1!important;
+}
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-identity-glass{
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+}
+#screen-contact .contact-identity-glass .contact-intro-copy,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-identity-glass .support-thread-header-copy{
+  max-width:100%!important;
+}
+#screen-contact .contact-identity-glass .contact-intro-copy h2,
+#screen-contact .contact-identity-glass .contact-intro-username,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-identity-glass .support-thread-header-name,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-identity-glass .support-thread-header-username{
+  max-width:100%!important;
+  overflow-wrap:anywhere!important;
+  white-space:normal!important;
 }

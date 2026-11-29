@@ -3386,3 +3386,65 @@ html.support-inbox-chat-mode #screen-support-inbox .support-chat-messages{
   padding-top:calc(196px + env(safe-area-inset-top))!important;
   scroll-padding-top:calc(196px + env(safe-area-inset-top))!important;
 }
+
+
+/* Split support header: centered name capsule plus avatar panel attached below Telegram's right capsule. */
+#screen-contact .contact-intro#contact-intro,
+html.support-inbox-chat-mode #screen-support-inbox #support-thread-title{
+  position:absolute!important;top:0!important;left:0!important;right:0!important;
+  width:100%!important;height:calc(196px + env(safe-area-inset-top))!important;
+  min-height:calc(196px + env(safe-area-inset-top))!important;
+  max-height:calc(196px + env(safe-area-inset-top))!important;
+  margin:0!important;padding:0!important;display:block!important;
+}
+#screen-contact .contact-name-glass,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-name-glass{
+  position:absolute!important;top:env(safe-area-inset-top)!important;left:50%!important;
+  transform:translateX(-50%)!important;width:max-content!important;
+  max-width:calc(100% - 224px)!important;min-width:112px!important;
+  margin:0!important;padding:8px 15px 9px!important;box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  border:0!important;border-radius:24px!important;background:rgba(255,255,255,.085)!important;
+  box-shadow:none!important;-webkit-backdrop-filter:blur(20px) saturate(150%)!important;
+  backdrop-filter:blur(20px) saturate(150%)!important;text-align:center!important;
+}
+#screen-contact .contact-avatar-glass,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
+  position:absolute!important;top:calc(env(safe-area-inset-top) + 40px)!important;right:8px!important;
+  width:112px!important;min-height:112px!important;padding:8px!important;box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  border:0!important;border-radius:0 0 30px 30px!important;background:rgba(255,255,255,.085)!important;
+  box-shadow:none!important;-webkit-backdrop-filter:blur(20px) saturate(150%)!important;
+  backdrop-filter:blur(20px) saturate(150%)!important;
+}
+#screen-contact .contact-support-avatar,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar{
+  width:96px!important;height:96px!important;flex:0 0 96px!important;
+  margin:0!important;border-radius:50%!important;overflow:hidden!important;
+}
+#screen-contact .contact-support-avatar svg,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar img{
+  width:100%!important;height:100%!important;display:block!important;object-fit:cover!important;
+}
+#screen-contact .contact-intro-copy,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-copy{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:2px!important;max-width:100%!important;
+}
+#screen-contact .contact-intro-copy h2,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-name{
+  margin:0!important;font-size:17px!important;line-height:1.25!important;
+  font-weight:600!important;letter-spacing:-.025em!important;max-width:100%!important;
+  overflow-wrap:anywhere!important;white-space:normal!important;
+}
+#screen-contact .contact-intro-username,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-username{
+  margin:0!important;font-size:var(--type-control)!important;line-height:1.35!important;
+  font-weight:var(--weight-medium)!important;max-width:100%!important;
+  overflow-wrap:anywhere!important;white-space:normal!important;
+}
+html.contact-screen-active #screen-contact .support-chat-messages,
+html.support-inbox-chat-mode #screen-support-inbox .support-chat-messages{
+  padding-top:calc(208px + env(safe-area-inset-top))!important;
+  scroll-padding-top:calc(208px + env(safe-area-inset-top))!important;
+}

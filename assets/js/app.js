@@ -1529,8 +1529,17 @@ function renderTelegramProfile(profile) {
   const telegramUsername = String(profile.username || "").replace(/^@/, "");
   if (username) {
     username.textContent = telegramUsername ? "@" + telegramUsername : "";
-    const telegramUserId = Number(tg?.initDataUnsafe?.user?.id || 0);
-    username.href = telegramUserId ? "tg://user?id=" + telegramUserId : "#";
+    const telegramProfileUrl = telegramUsername ? "https://t.me/" + encodeURIComponent(telegramUsername) : "#";
+    username.href = telegramProfileUrl;
+    username.target = "_blank";
+    username.rel = "noopener noreferrer";
+    username.onclick = event => {
+      if (!telegramUsername) return;
+      if (typeof tg?.openTelegramLink === "function") {
+        event.preventDefault();
+        tg.openTelegramLink(telegramProfileUrl);
+      }
+    };
     username.hidden = !telegramUsername;
   }
   const initial = (profile.first_name || "V").slice(0, 1).toLocaleUpperCase("ru-RU");

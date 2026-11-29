@@ -3214,3 +3214,6 @@ html.profile-screen-active .bottom-nav-dock{
 
 /* Catalog stays visually stationary when returning from another navigation tab. */
 #screen-catalog.active{animation:none!important;will-change:auto!important}
+
+/* Service logos share one centered, non-cropped frame. */
+.service-avatar .avatar-image{object-fit:contain;padding:5px}

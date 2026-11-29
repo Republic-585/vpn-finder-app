@@ -121,7 +121,7 @@
           const stat=serviceStats(group.stats,service.id);
           const program=(group.programs||[]).find(x=>x.service_id===service.id)||{};
           const link=(group.links||[]).find(x=>x.service_id===service.id)||{};
-          const details=[service.min_price!==null&&service.min_price!==undefined?String(service.min_price)+" "+(service.price_currency||"RUB"):"",service.trial_days? "Пробный период "+service.trial_days+" дн.":"",service.countries_count?service.countries_count+" стран":"",(service.platforms||[]).join(", ")].filter(Boolean).join(" · ");
+          const details=[service.min_price!==null&&service.min_price!==undefined?String(service.min_price)+" "+(service.price_currency||"RUB"):"",service.devices_limit?service.devices_limit+" устройств":"",service.countries_count?service.countries_count+" стран":"",service.trial_days!==null&&service.trial_days!==undefined?(Number(service.trial_days)>0?"Пробный период "+service.trial_days+" дн.":"Без теста"):"",service.traffic_limit||"",(service.platforms||[]).join(", "),service.whitelist_support?"Обход белых списков":"Без обхода белых списков"].filter(Boolean).join(" · ");
           const plans=(service.plans||[]).map(p=>typeof p==="string"?p:[p.name,p.price_rub!==undefined?String(p.price_rub)+" ₽":p.price!==undefined?String(p.price)+" "+(p.currency||service.price_currency||""):"",p.duration_days?(p.duration_days+" дн."):p.duration_months?(p.duration_months+" мес."):p.period??""].filter(x=>x!==null&&x!==undefined&&x!=="").join(" · ")).filter(Boolean).join(" / ");
           const commissionText=program.commission_model==="revshare"?(program.commission_value!==null&&program.commission_value!==undefined?String(program.commission_value)+"%":"RevShare"):program.commission_model==="cpa"?(program.commission_value!==null&&program.commission_value!==undefined?String(program.commission_value)+" "+(program.commission_currency||"RUB"):"CPA"):program.commission_model==="hybrid"?"Hybrid · условия согласуются":"По договорённости";
           return '<div class="partner-service-row"><div class="partner-service-head"><strong>'+esc(service.name)+'</strong><span class="partner-status '+statusClass(link.status)+'">'+esc(statusText(link.status))+'</span></div>'+
@@ -145,11 +145,26 @@
   }
   function renderApplication(app) {
     const p=app.payload||{};
+    const facts=[
+      p.min_price!==null&&p.min_price!==undefined&&p.min_price!=="" ? "от "+p.min_price+" "+(p.price_currency||"RUB") : "",
+      p.devices_limit ? p.devices_limit+" устройств" : "",
+      p.countries_count ? p.countries_count+" стран" : "",
+      p.trial_days!==null&&p.trial_days!==undefined&&p.trial_days!=="" ? (Number(p.trial_days)>0 ? "Тест "+p.trial_days+" дн." : "Без теста") : "",
+      p.traffic_limit||"",
+      Array.isArray(p.platforms)?p.platforms.join(", "):"",
+      p.whitelist_support===true?"Обход белых списков":p.whitelist_support===false?"Без обхода белых списков":""
+    ].filter(Boolean);
+    const plans=(p.plans||[]).map(x=>typeof x==="string"?x:[x.name,x.price_rub!==undefined?x.price_rub+" ₽":x.price!==undefined?x.price+" "+(x.currency||p.price_currency||""):"",x.duration_days?x.duration_days+" дн.":x.duration_months?x.duration_months+" мес.":x.period||""].filter(Boolean).join(" · ")).filter(Boolean).join(" / ");
+    const features=Array.isArray(p.features)?p.features.join(" · "):"";
     return '<div class="partner-admin-row"><div class="partner-admin-head"><strong>'+esc(app.service_name)+'</strong><span class="partner-status '+statusClass(app.status)+'">'+esc(statusText(app.status))+'</span></div>'+
       '<div class="partner-admin-meta">Заявка '+esc(app.id)+' · Telegram ID '+esc(app.applicant_telegram_id)+'</div>'+
-      '<div class="partner-admin-meta">'+esc(p.website_url||"")+' · '+esc(p.contact_telegram||"")+'</div>'+
+      '<div class="partner-admin-meta">Сайт: '+esc(p.website_url||"не указан")+' · Telegram: '+esc(p.telegram_url||"не указан")+'</div>'+
+      '<div class="partner-admin-meta">Контакт: '+esc(p.contact_telegram||"не указан")+'</div>'+
       '<div class="partner-admin-meta">'+esc(p.description||"Описание не указано")+'</div>'+
-      '<div class="partner-admin-meta">Комиссия: '+esc(p.commission_model||"manual")+' · Подтверждение: '+esc(p.confirmation_method||"manual")+'</div>'+
+      (facts.length?'<div class="partner-admin-meta">'+esc(facts.join(" · "))+'</div>':"")+
+      (plans?'<div class="partner-admin-meta">Тарифы: '+esc(plans)+'</div>':"")+
+      (features?'<div class="partner-admin-meta">Возможности: '+esc(features)+'</div>':"")+
+      '<div class="partner-admin-meta">Партнёрство: '+esc(p.commission_model||"manual")+' · Подтверждение: '+esc(p.confirmation_method||"manual")+'</div>'+
       (app.admin_note?'<div class="partner-admin-meta">Комментарий: '+esc(app.admin_note)+'</div>':"")+
       '<textarea class="partner-admin-note" data-note-id="'+esc(app.id)+'" rows="2" maxlength="1000" placeholder="Комментарий владельцу"></textarea>'+
       '<div class="partner-action-row">'+
@@ -157,7 +172,9 @@
         '<button class="is-primary" type="button" data-action="partner-admin-review" data-id="'+esc(app.id)+'" data-decision="approved">Одобрить</button>'+
         '<button type="button" data-action="partner-admin-review" data-id="'+esc(app.id)+'" data-decision="changes_requested">Запросить изменения</button>'+
         '<button type="button" data-action="partner-admin-review" data-id="'+esc(app.id)+'" data-decision="rejected">Отклонить</button>':"")+
-      (app.status==="approved"?'<button class="is-primary" type="button" data-action="partner-admin-publish" data-id="'+esc(app.id)+'">Опубликовать</button>':"")+
+      (app.status==="approved"?
+        '<label class="partner-publish-link">Партнёрская ссылка для каталога<input type="url" maxlength="2048" required data-affiliate-url="'+esc(app.id)+'" placeholder="https://..."></label>'+
+        '<button class="is-primary" type="button" data-action="partner-admin-publish" data-id="'+esc(app.id)+'">Опубликовать</button>':"")+
       '</div></div>';
   }
   async function loadAdmin() {
@@ -223,9 +240,12 @@
     return {
       website_url:get("website_url"),telegram_url:get("telegram_url"),description:get("description"),logo_url:get("logo_url"),
       contact_telegram:get("contact_telegram"),platforms:get("platforms").split(",").map(x=>x.trim()).filter(Boolean),
-      min_price:get("min_price"),price_currency:get("price_currency")||"RUB",trial_days:get("trial_days"),countries_count:get("countries_count"),
-      plans:parsePlans(get("plans"),get("price_currency")||"RUB"),refund_policy:get("refund_policy"),
-      referral_url:get("referral_url"),commission_model:get("commission_model")||"manual",commission_value:get("commission_value"),
+      min_price:get("min_price"),price_currency:get("price_currency")||"RUB",devices_limit:get("devices_limit"),
+      countries_count:get("countries_count"),trial_days:get("trial_days"),traffic_limit:get("traffic_limit"),
+      plans:parsePlans(get("plans"),get("price_currency")||"RUB"),
+      features:get("features").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),
+      whitelist_support:get("whitelist_support")==="true",refund_policy:get("refund_policy"),
+      commission_model:get("commission_model")||"manual",commission_value:get("commission_value"),
       commission_currency:get("commission_currency")||"RUB",confirmation_method:get("confirmation_method")||"manual"
     };
   }

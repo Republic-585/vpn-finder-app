@@ -258,9 +258,26 @@
     if(String(url).startsWith("blob:"))logoPreviewObjectUrl=url;
     img.src=url;name.textContent=label;wrap.hidden=false;
   }
+  async function normalizeLogo(file) {
+    let bitmap;
+    try{bitmap=await createImageBitmap(file);}catch(_){throw new Error("Не удалось открыть изображение. Выберите PNG, JPG или WebP.");}
+    try{
+      if(bitmap.width<1||bitmap.height<1||bitmap.width*bitmap.height>50000000)throw new Error("Размер изображения слишком большой.");
+      const canvas=document.createElement("canvas");canvas.width=512;canvas.height=512;
+      const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Не удалось обработать изображение.");
+      const scale=Math.min(448/bitmap.width,448/bitmap.height),width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale));
+      ctx.clearRect(0,0,512,512);ctx.drawImage(bitmap,Math.round((512-width)/2),Math.round((512-height)/2),width,height);
+      let blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.92));
+      if(!blob||blob.type!=="image/webp")blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+      if(!blob||blob.size>2*1024*1024)throw new Error("Не удалось подготовить логотип в допустимом размере.");
+      const ext=blob.type==="image/webp"?"webp":"png";
+      return new File([blob],"vpn-logo."+ext,{type:blob.type});
+    }finally{bitmap.close?.();}
+  }
   async function uploadLogo(file) {
+    const normalized=await normalizeLogo(file);
     await ensureProfile();
-    const body=new FormData();body.append("initData",tg.initData);body.append("file",file,file.name||"logo");
+    const body=new FormData();body.append("initData",tg.initData);body.append("file",normalized,normalized.name);
     const response=await fetch(endpoint,{method:"POST",body});
     const result=await response.json().catch(()=>null);
     if(!response.ok||!result?.ok)throw new Error(result?.error||"Не удалось загрузить логотип.");

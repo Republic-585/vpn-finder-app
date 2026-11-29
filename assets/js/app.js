@@ -664,20 +664,25 @@ function playChatSendSound() {
   if (!context) return;
   const play = () => {
     if (!supportSoundsEnabled || context.state !== "running") return;
-    const startAt = context.currentTime + 0.008;
-    [[1046.5, 0], [783.99, 0.035]].forEach(([frequency, offset]) => {
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(frequency, startAt + offset);
-      gain.gain.setValueAtTime(0.0001, startAt + offset);
-      gain.gain.exponentialRampToValueAtTime(0.035, startAt + offset + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + offset + 0.105);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start(startAt + offset);
-      oscillator.stop(startAt + offset + 0.11);
-    });
+    const startAt = context.currentTime + 0.006;
+    // A compact, soft descending "swoosh/click" inspired by native mobile send feedback.
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    const filter = context.createBiquadFilter();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(1480, startAt);
+    oscillator.frequency.exponentialRampToValueAtTime(720, startAt + 0.075);
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(2600, startAt);
+    filter.frequency.exponentialRampToValueAtTime(1250, startAt + 0.075);
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.exponentialRampToValueAtTime(0.045, startAt + 0.009);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.095);
+    oscillator.connect(filter);
+    filter.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(startAt);
+    oscillator.stop(startAt + 0.1);
   };
   if (context.state === "running") play();
   else context.resume().then(play).catch(() => {});
@@ -3063,8 +3068,8 @@ byId("contact-form")?.addEventListener("submit", async event => {
   button.disabled = true;
   try {
     playChatSendSound();
-    await supportRequest("send", { message });
     messageSentHaptic();
+    await supportRequest("send", { message });
     // Clear explicitly instead of relying on form.reset(): iOS Safari can
     // leave a stale, clipped textarea rendering after a height transition.
     clearSupportChatField(field);
@@ -3248,8 +3253,8 @@ byId("support-reply-form")?.addEventListener("submit", async event => {
   try {
     const threadId = activeSupportThreadId;
     playChatSendSound();
-    await supportRequest("reply", { thread_id: threadId, message });
     messageSentHaptic();
+    await supportRequest("reply", { thread_id: threadId, message });
     // Clear explicitly instead of relying on form.reset(): iOS Safari can
     // leave a stale, clipped textarea rendering after a height transition.
     clearSupportChatField(field);

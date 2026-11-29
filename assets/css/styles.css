@@ -2242,12 +2242,17 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-userna
   font-size:10px!important;letter-spacing:0!important
 }
 #screen-contact .contact-intro-username{
-  display:inline-block;max-width:100%;color:var(--secondary);font-size:12px;
-  line-height:1.2;font-weight:400;text-decoration:none;cursor:pointer;
-  -webkit-tap-highlight-color:transparent
+  display:inline;max-width:100%;padding:0;margin:0;border:0;border-radius:0;
+  background:transparent;box-shadow:none;color:var(--secondary);font:inherit;
+  font-size:12px;line-height:1.2;font-weight:400;text-decoration:none;
+  cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;
+  -webkit-appearance:none;appearance:none
 }
-#screen-contact .contact-intro-username:focus-visible{
-  outline:2px solid var(--bright);outline-offset:3px;border-radius:3px
+#screen-contact .contact-intro-username:focus,
+#screen-contact .contact-intro-username:focus-visible,
+#screen-contact .contact-intro-username:active{
+  outline:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+  text-decoration:none
 }
 
 /* Telegram Stars: compact the form and keep the amount field clear of the panel edge. */

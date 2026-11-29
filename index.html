@@ -10,7 +10,7 @@
 <script>
 (()=>{try{const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";document.documentElement.dataset.theme=s==="light"?"light":"dark";document.documentElement.style.colorScheme=document.documentElement.dataset.theme;}catch(_){document.documentElement.dataset.theme="dark";}})();
 </script>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261129-support-link-clean">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261129-profile-glass-v1">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261128-independent-panel-spring-v15">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261127-monitoring-owner-minimal-v1">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261128-theme-sun-icon-v1">
@@ -74,8 +74,10 @@
         <img class="profile-photo" id="profile-photo" alt="" hidden referrerpolicy="no-referrer">
         <div class="profile-avatar-fallback" id="profile-avatar-fallback">V</div>
       </div>
-      <h1 class="profile-name" id="profile-name">Загрузка профиля…</h1>
-      <a class="profile-username" id="profile-username" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+      <div class="profile-identity-glass">
+        <h1 class="profile-name" id="profile-name">Загрузка профиля…</h1>
+        <a class="profile-username" id="profile-username" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+      </div>
       <section class="home-screen-prompt" id="home-screen-prompt" aria-label="Добавление Finder VPN на экран Домой" hidden>
         <div class="home-screen-copy">
           <h2>Открывайте <strong>Finder</strong> в одно касание.</h2>

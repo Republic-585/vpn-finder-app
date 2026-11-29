@@ -10,13 +10,13 @@
 <script>
 (()=>{try{const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";document.documentElement.dataset.theme=s==="light"?"light":"dark";document.documentElement.style.colorScheme=document.documentElement.dataset.theme;}catch(_){document.documentElement.dataset.theme="dark";}})();
 </script>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261129-profile-link-v1">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261129-notifications-v1">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261128-independent-panel-spring-v15">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261127-monitoring-owner-minimal-v1">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261128-theme-sun-icon-v1">
 <link rel="stylesheet" href="./assets/css/partners.css?v=20261129-logo-upload-v1">
 <script src="./assets/avatars/manifest.js?v=20261123-avatar-local-v2"></script>
-<script defer src="./assets/js/app.js?v=20261129-profile-link-v1"></script>
+<script defer src="./assets/js/app.js?v=20261129-notifications-v1"></script>
 <script defer src="./assets/js/partners.js?v=20261129-unified-service-form-v1"></script>
 </head>
 <body>
@@ -96,9 +96,9 @@
           <span class="profile-menu-leading"><span class="profile-icon-tile theme-tile"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.55 1.55m11.1 11.1 1.55 1.55M2.5 12h2.2m14.6 0h2.2M4.9 19.1l1.55-1.55m11.1-11.1L19.1 4.9"></path></svg></span><span>Тема</span></span>
           <span class="profile-menu-trailing"><span class="profile-theme-value" id="profile-theme-value">Тёмная</span><span class="profile-menu-chevron" aria-hidden="true">›</span></span>
         </button>
-        <button class="profile-menu-row profile-sounds-row" id="profile-sounds-toggle" type="button" aria-pressed="true">
-          <span class="profile-menu-leading"><span class="profile-icon-tile sounds-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3V7l-4 3H4Z"></path><path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a7.5 7.5 0 0 1 0 11"></path></svg></span><span>Звуки</span></span>
-          <span class="profile-menu-trailing"><span class="profile-sounds-switch" aria-hidden="true"><i></i></span></span>
+        <button class="profile-menu-row" type="button" data-go="notifications">
+          <span class="profile-menu-leading"><span class="profile-icon-tile notifications-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-2.5 7.5-2.5 9h17C20.5 16.5 18 16 18 9Z"></path><path d="M10 21h4"></path></svg></span><span>Уведомления и звуки</span></span>
+          <span class="profile-menu-chevron" aria-hidden="true">›</span>
         </button>
         </nav>
       </section>
@@ -142,6 +142,37 @@
         <button class="contact-send-button" type="submit" aria-label="Отправить сообщение" title="Отправить"><svg class="contact-send-plane" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="paper-plane-body" d="M19.55 3.15c.83-.31 1.58.44 1.27 1.27l-6.5 15.13c-.32.75-1.35.79-1.73.07l-3.62-6.55-5.05-2.12c-.72-.38-.68-1.41.07-1.73l15.56-6.07Z"/></svg></button>
       </form>
     </div>
+  </section>
+
+  <section class="screen" id="screen-notifications" data-screen="notifications">
+    <div class="page-heading"><h1>Уведомления и звуки</h1></div>
+    <section class="notification-settings-section" aria-labelledby="notification-sounds-title">
+      <h2 id="notification-sounds-title">Звуки</h2>
+      <nav class="profile-menu" aria-label="Звуки">
+        <button class="profile-menu-row notification-setting-row" id="notification-sound-toggle" type="button" aria-pressed="true">
+          <span class="profile-menu-leading"><span>Звуки приложения</span></span>
+          <span class="notification-setting-switch" aria-hidden="true"><i></i></span>
+        </button>
+      </nav>
+    </section>
+    <section class="notification-settings-section" aria-labelledby="notification-alerts-title">
+      <h2 id="notification-alerts-title">Уведомления</h2>
+      <nav class="profile-menu" aria-label="Уведомления">
+        <button class="profile-menu-row notification-setting-row" type="button" data-notification-setting="support_replies_enabled" aria-pressed="true">
+          <span class="profile-menu-leading"><span>Ответы поддержки</span></span>
+          <span class="notification-setting-switch" aria-hidden="true"><i></i></span>
+        </button>
+        <button class="profile-menu-row notification-setting-row" type="button" data-notification-setting="news_enabled" aria-pressed="false">
+          <span class="profile-menu-leading"><span>Новости VPN Finder</span></span>
+          <span class="notification-setting-switch" aria-hidden="true"><i></i></span>
+        </button>
+        <button class="profile-menu-row notification-setting-row" type="button" data-notification-setting="important_enabled" aria-pressed="true">
+          <span class="profile-menu-leading"><span>Важные сообщения</span></span>
+          <span class="notification-setting-switch" aria-hidden="true"><i></i></span>
+        </button>
+      </nav>
+    </section>
+    <p class="notification-settings-status" id="notification-settings-status" role="status" hidden></p>
   </section>
 
   <section class="screen" id="screen-news" data-screen="news">

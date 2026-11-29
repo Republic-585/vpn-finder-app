@@ -1117,7 +1117,14 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   else setNativeButton("hidden");
   if (name === "owners") {
     const currentScreen = document.querySelector(".screen.active")?.dataset.screen;
-    ownersBackScreen = backScreen || (currentScreen && currentScreen !== "owners" ? currentScreen : ownersBackScreen) || "catalog";
+    const isPartnerFlowScreen = ["partner-apply", "partner-dashboard", "partner-admin"].includes(currentScreen);
+    // Preserve the original entry point when returning from a partner sub-screen.
+    // Otherwise Back can toggle endlessly between the application and Owners.
+    if (backScreen) ownersBackScreen = backScreen;
+    else if (currentScreen && currentScreen !== "owners" && !isPartnerFlowScreen) {
+      ownersBackScreen = currentScreen;
+    }
+    ownersBackScreen = ownersBackScreen || "catalog";
   }
   const promoScreen = byId("catalog-promo-screen");
   if (promoScreen && !promoScreen.hidden) {

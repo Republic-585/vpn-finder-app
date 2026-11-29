@@ -2023,35 +2023,40 @@ function serviceCardModel(service) {
   const countries = Number(service.countries_count) || 0;
   const trialDays = service.trial_days == null ? null : Number(service.trial_days);
   const traffic = cleanCardText(service.traffic_limit || "");
+  const description = cleanCardText(service.description || "");
   const platforms = Array.isArray(service.platforms) ? service.platforms.map(cleanCardText).filter(Boolean) : [];
   const allFeatures = Array.isArray(service.features) ? service.features : [];
   const paymentPattern = /сбп|оплат|карт|visa|mastercard|мир|юmoney|юмани|крипт|usdt|ton|telegram stars|звезд|apple pay|google pay|paypal|перевод/i;
   const payments = allFeatures.filter(item => paymentPattern.test(String(item))).map(cleanCardText).filter(Boolean);
   const features = allFeatures.filter(item => !paymentPattern.test(String(item))).map(cleanCardText).filter(Boolean);
+  const whitelistSupport = typeof service.whitelist_support === "boolean" ? service.whitelist_support : null;
+  const compactFacts = [
+    price == null ? t("Тарифы в боте") : t("от ") + price,
+    ...(devices ? [devices + t(" устр.")] : []),
+    ...(countries ? [countries + t(" стран")] : [])
+  ];
   return {
     id: String(service.id),
     name: displayServiceName(service),
+    description,
     price,
     priceLabel: price == null ? t("Тарифы в боте") : t("от ") + price,
     devices,
     countries,
     trialDays,
     traffic,
+    whitelistSupport,
     platforms,
     payments,
     features,
-    compactFacts: [
-      price == null ? t("Цена -") : t("от ") + price,
-      devices ? devices + t(" устр.") : t("Устр. -"),
-      traffic || t("Трафик -"),
-      trialDays == null ? t("Тест -") : trialDays > 0 ? t("Тест ") + trialDays + t(" дн.") : t("Без теста")
-    ],
+    compactFacts,
     detailFacts: [
       ...(price ? [[t("Стоимость"), "от " + price]] : []),
       ...(devices ? [[t("Устройства"), devices]] : []),
       ...(countries ? [[t("Страны"), countries + "+"]] : []),
-      ...(trialDays ? [[t("Пробный период"), trialDays + " дн."]] : []),
-      ...(traffic ? [[t("Трафик"), traffic]] : [])
+      ...(trialDays !== null ? [[t("Пробный период"), trialDays > 0 ? trialDays + " дн." : t("Нет")]] : []),
+      ...(traffic ? [[t("Трафик"), traffic]] : []),
+      ...(whitelistSupport !== null ? [[t("Обход белых списков"), whitelistSupport ? t("Поддерживается") : t("Не поддерживается")]] : [])
     ]
   };
 }
@@ -2060,7 +2065,8 @@ function serviceDetails(service, hideFavoriteAction = false) {
   const favorite = state.favorites.has(model.id);
   return `<div class="service-detail-panel">
     ${hideFavoriteAction ? "" : `<div class="service-detail-actions"><button class="service-detail-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-detail" data-id="${esc(model.id)}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg></button></div>`}
-    ${model.detailFacts.length ? `<div class="service-detail-facts">${model.detailFacts.map(([label,value]) => `<div class="service-detail-fact"><span>${esc(cleanCardText(label))}</span><strong>${esc(cleanCardText(value))}</strong></div>`).join("")}</div>` : ""}
+    ${model.description ? `<div class="service-detail-group"><p>${esc(model.description)}</p></div>` : ""}
+     ${model.detailFacts.length ? `<div class="service-detail-facts">${model.detailFacts.map(([label,value]) => `<div class="service-detail-fact"><span>${esc(cleanCardText(label))}</span><strong>${esc(cleanCardText(value))}</strong></div>`).join("")}</div>` : ""}
     ${model.platforms.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Платформы")}</span><div class="service-detail-chips">${model.platforms.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
     ${model.payments.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Оплата")}</span><div class="service-detail-chips">${model.payments.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
     ${model.features.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Возможности")}</span><div class="service-detail-chips">${model.features.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
@@ -2191,7 +2197,7 @@ function serviceMiniCard(service, index = 0) {
 function serviceFeaturedItem(service) {
   const model = serviceCardModel(service);
   return `<div class="popular-service" data-featured-service="${esc(model.id)}">
-    <div class="popular-service-open">${serviceAvatarWithRating(service, 0, false)}<span>${esc(model.name)}</span></div>
+    <div class="popular-service-open">${serviceAvatar(service, "service-avatar", true)}<span>${esc(model.name)}</span></div>
   </div>`;
 }
 function serviceCard(service, context = "catalog") {
@@ -2200,15 +2206,11 @@ function serviceCard(service, context = "catalog") {
   const favorite = state.favorites.has(model.id);
   const compared = state.compare.has(model.id);
   const price = model.priceLabel;
-  const details = [
-    ...(model.devices ? [model.devices + t(" устр.")] : []),
-    ...(model.countries ? [model.countries + t(" стран")] : []),
-    ...(model.trialDays ? [t("Тест ") + model.trialDays + t(" дн.")] : [])
-  ];
+  const details = model.compactFacts;
   const expanded = context === "favorites" && state.expandedServiceId === model.id;
   return `<article class="vpn-card ${expanded ? "expanded" : ""}" data-service="${id}" ${context === "favorites" ? `data-action="toggle-favorite-details" data-id="${id}"` : ""}>
     <div class="vpn-card-top">
-      <span class="service-avatar-rating">${serviceAvatar(service, "service-avatar", true)}${ratingMarkup(service.id)}</span>
+      <span class="service-avatar-rating">${serviceAvatar(service, "service-avatar", true)}${expanded ? ratingMarkup(service.id) : ""}</span>
       <div class="service-title"><h3>${esc(model.name)}</h3><div class="service-price">${price}</div></div>
       ${context === "catalog" ? `<div class="card-tools">
         <button class="round-action ${favorite ? "selected" : ""}" type="button" data-action="favorite" data-id="${id}" aria-label="${t("Избранное")}" aria-pressed="${favorite}">

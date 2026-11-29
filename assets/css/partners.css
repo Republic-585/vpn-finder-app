@@ -64,3 +64,7 @@
 .partner-admin-note{width:100%;min-height:58px;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:var(--raised);color:var(--text);font:inherit;font-size:var(--type-secondary);line-height:1.4;resize:vertical}
 .partner-admin-note::placeholder{color:var(--muted)}
 .partner-admin-note:focus{outline:none;border-color:var(--bright)}
+
+.partner-publish-link{display:grid;flex:1 0 100%;gap:7px;color:var(--secondary);font-size:var(--type-caption);font-weight:var(--weight-medium)}
+.partner-publish-link input{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--raised);color:var(--text);font:inherit;font-size:16px;line-height:1.4}
+.partner-publish-link input:focus{outline:none;border-color:var(--bright)}

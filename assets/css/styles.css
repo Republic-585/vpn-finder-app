@@ -3565,26 +3565,26 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar
 }
 
 
-/* Reduce support avatar glass block and avatar together. */
+/* Further compact support avatar glass block and avatar together. */
 #screen-contact .contact-avatar-glass,
 html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
-  width:88px!important;
-  height:88px!important;
-  min-height:88px!important;
-  flex:0 0 88px!important;
+  width:76px!important;
+  height:76px!important;
+  min-height:76px!important;
+  flex:0 0 76px!important;
   padding:8px!important;
 }
 #screen-contact .contact-support-avatar,
 html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar{
-  width:72px!important;
-  height:72px!important;
-  min-width:72px!important;
-  min-height:72px!important;
-  flex:0 0 72px!important;
+  width:60px!important;
+  height:60px!important;
+  min-width:60px!important;
+  min-height:60px!important;
+  flex:0 0 60px!important;
 }
 #screen-contact .contact-support-avatar svg,
 html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar img,
 html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar>span{
-  width:72px!important;
-  height:72px!important;
+  width:60px!important;
+  height:60px!important;
 }

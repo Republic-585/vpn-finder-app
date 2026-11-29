@@ -3634,3 +3634,14 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar
   min-width:54px!important;
   min-height:54px!important;
 }
+
+
+/* Extend the upper edge of the support avatar glass panel without moving or resizing the avatar. */
+#screen-contact .contact-avatar-glass,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
+  top:calc(env(safe-area-inset-top) + 30px)!important;
+  height:88px!important;
+  min-height:88px!important;
+  padding:22px 8px 2px!important;
+  box-sizing:border-box!important;
+}

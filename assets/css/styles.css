@@ -3217,3 +3217,20 @@ html.profile-screen-active .bottom-nav-dock{
 
 /* Service logos share one centered, non-cropped frame. */
 .service-avatar .avatar-image{object-fit:contain;padding:5px}
+
+/* Compact notification and sound preferences */
+#screen-notifications .notification-settings-section{margin-top:22px}
+#screen-notifications .notification-settings-section h2{margin:0 0 10px 3px;color:var(--secondary);font-size:var(--type-caption);font-weight:var(--weight-semibold)}
+#screen-notifications .notification-settings-section .profile-menu{margin-top:0;border-radius:20px}
+#screen-notifications .notification-setting-row{min-height:56px}
+#screen-notifications .notification-setting-row .profile-menu-leading>span{color:var(--text)}
+#screen-notifications .notification-setting-switch{width:42px;height:26px;padding:3px;display:inline-flex;align-items:center;flex:0 0 auto;border-radius:999px;background:rgba(142,142,147,.34);transition:background 160ms ease}
+#screen-notifications .notification-setting-switch i{width:20px;height:20px;display:block;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transform:translateX(0);transition:transform 160ms ease}
+#screen-notifications .notification-setting-row[aria-pressed="true"] .notification-setting-switch{background:#3390EC}
+#screen-notifications .notification-setting-row[aria-pressed="true"] .notification-setting-switch i{transform:translateX(16px)}
+#screen-notifications .notification-setting-row.is-muted .profile-menu-leading>span{color:var(--secondary)}
+#screen-notifications .notification-settings-status{margin:12px 4px;color:var(--secondary);font-size:var(--type-caption);line-height:1.4}
+#screen-notifications .notification-settings-status[hidden]{display:none}
+#screen-profile .notifications-tile{background:#3390EC!important}
+#screen-profile .notifications-tile svg{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){#screen-notifications .notification-setting-switch,#screen-notifications .notification-setting-switch i{transition:none}}

@@ -3327,3 +3327,62 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-identity-glas
   overflow-wrap:anywhere!important;
   white-space:normal!important;
 }
+
+
+/* Support identity panels: align their top edge with Telegram's native header controls. */
+#screen-contact .contact-intro#contact-intro,
+html.support-inbox-chat-mode #screen-support-inbox #support-thread-title{
+  position:absolute!important;
+  top:0!important;
+  left:0!important;
+  right:0!important;
+  width:100%!important;
+  height:calc(188px + env(safe-area-inset-top))!important;
+  min-height:calc(188px + env(safe-area-inset-top))!important;
+  max-height:calc(188px + env(safe-area-inset-top))!important;
+  margin:0!important;
+  padding:0!important;
+}
+#screen-contact .contact-identity-glass,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-identity-glass{
+  position:absolute!important;
+  top:env(safe-area-inset-top)!important;
+  left:50%!important;
+  right:auto!important;
+  width:max-content!important;
+  max-width:calc(100% - 32px)!important;
+  min-width:190px!important;
+  margin:0!important;
+  padding:6px 26px 17px!important;
+  gap:5px!important;
+  transform:translateX(-50%)!important;
+  box-sizing:border-box!important;
+}
+#screen-contact .contact-identity-glass .contact-support-avatar,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-identity-glass .support-thread-header-avatar{
+  width:96px!important;
+  height:96px!important;
+  flex:0 0 96px!important;
+}
+#screen-contact .contact-identity-glass .contact-intro-copy h2,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-identity-glass .support-thread-header-name{
+  margin:0!important;
+  font-size:17px!important;
+  line-height:1.25!important;
+  font-weight:600!important;
+  letter-spacing:-.025em!important;
+}
+#screen-contact .contact-identity-glass .contact-intro-username,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-identity-glass .support-thread-header-username{
+  margin-top:3px!important;
+  font-size:var(--type-control)!important;
+  line-height:1.35!important;
+  font-weight:var(--weight-medium)!important;
+}
+html.contact-screen-active #screen-contact .support-chat-messages{
+  padding-top:calc(196px + env(safe-area-inset-top))!important;
+}
+html.support-inbox-chat-mode #screen-support-inbox .support-chat-messages{
+  padding-top:calc(196px + env(safe-area-inset-top))!important;
+  scroll-padding-top:calc(196px + env(safe-area-inset-top))!important;
+}

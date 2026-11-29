@@ -2024,6 +2024,16 @@ function serviceCardModel(service) {
   const trialDays = service.trial_days == null ? null : Number(service.trial_days);
   const traffic = cleanCardText(service.traffic_limit || "");
   const description = cleanCardText(service.description || "");
+  const plans = Array.isArray(service.plans) ? service.plans.map(plan => {
+    if (typeof plan === "string") return cleanCardText(plan);
+    if (!plan || typeof plan !== "object") return "";
+    const amount = plan.price_rub ?? plan.price;
+    const numericAmount = amount == null ? NaN : Number(amount);
+    const currency = plan.price_rub !== undefined ? "₽" : cleanCardText(plan.currency || service.price_currency || "");
+    const priceText = Number.isFinite(numericAmount) ? new Intl.NumberFormat("ru-RU").format(numericAmount) + (currency ? " " + currency : "") : "";
+    const period = plan.duration_days ? plan.duration_days + " дн." : plan.duration_months ? plan.duration_months + " мес." : cleanCardText(plan.period || "");
+    return [cleanCardText(plan.name || ""), priceText, period].filter(Boolean).join(" · ");
+  }).filter(Boolean).slice(0, 12) : [];
   const platforms = Array.isArray(service.platforms) ? service.platforms.map(cleanCardText).filter(Boolean) : [];
   const allFeatures = Array.isArray(service.features) ? service.features : [];
   const paymentPattern = /сбп|оплат|карт|visa|mastercard|мир|юmoney|юмани|крипт|usdt|ton|telegram stars|звезд|apple pay|google pay|paypal|перевод/i;
@@ -2046,6 +2056,7 @@ function serviceCardModel(service) {
     trialDays,
     traffic,
     whitelistSupport,
+    plans,
     platforms,
     payments,
     features,
@@ -2067,6 +2078,7 @@ function serviceDetails(service, hideFavoriteAction = false) {
     ${hideFavoriteAction ? "" : `<div class="service-detail-actions"><button class="service-detail-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-detail" data-id="${esc(model.id)}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg></button></div>`}
     ${model.description ? `<p class="service-detail-description">${esc(model.description)}</p>` : ""}
      ${model.detailFacts.length ? `<div class="service-detail-facts">${model.detailFacts.map(([label,value]) => `<div class="service-detail-fact"><span>${esc(cleanCardText(label))}</span><strong>${esc(cleanCardText(value))}</strong></div>`).join("")}</div>` : ""}
+    ${model.plans.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Тарифы")}</span><div class="service-detail-chips">${model.plans.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
     ${model.platforms.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Платформы")}</span><div class="service-detail-chips">${model.platforms.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
     ${model.payments.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Оплата")}</span><div class="service-detail-chips">${model.payments.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
     ${model.features.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Возможности")}</span><div class="service-detail-chips">${model.features.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}

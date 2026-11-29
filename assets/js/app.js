@@ -3025,18 +3025,23 @@ window.visualViewport?.addEventListener("scroll", () => syncContactKeyboardViewp
 window.addEventListener("resize", () => syncContactKeyboardViewport());
 tg?.onEvent?.("viewportChanged", () => syncContactKeyboardViewport(true));
 
-// Open the support bot username using the same Telegram-native link behavior as the profile username.
+// Open the support bot once through Telegram, without allowing other app click handlers to react.
 const contactBotLink = byId("contact-bot-link");
 if (contactBotLink) {
-  contactBotLink.href = "https://t.me/vpn_view_bot";
-  contactBotLink.target = "_blank";
+  const supportBotUrl = "https://t.me/vpn_view_bot";
+  contactBotLink.href = supportBotUrl;
+  contactBotLink.removeAttribute("target");
   contactBotLink.rel = "noopener noreferrer";
-  contactBotLink.onclick = event => {
+  contactBotLink.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
     if (typeof tg?.openTelegramLink === "function") {
-      event.preventDefault();
-      tg.openTelegramLink("https://t.me/vpn_view_bot");
+      tg.openTelegramLink(supportBotUrl);
+    } else {
+      window.location.assign(supportBotUrl);
     }
-  };
+  }, true);
 }
 
 async function loadContactConversation(notifyNewMessages = false) {

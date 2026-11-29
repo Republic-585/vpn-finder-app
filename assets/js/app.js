@@ -633,7 +633,7 @@ let supportSoundsEnabled = true;
 let supportSoundContext = null;
 try { supportSoundsEnabled = localStorage.getItem(SUPPORT_SOUND_KEY) !== "0"; } catch (_) {}
 function updateSupportSoundToggle() {
-  const toggle = byId("profile-sounds-toggle");
+  const toggle = byId("notification-sound-toggle");
   const state = byId("profile-sounds-state");
   if (toggle) {
     toggle.setAttribute("aria-pressed", supportSoundsEnabled ? "true" : "false");
@@ -673,16 +673,80 @@ function playSupportNotificationSound() {
   if (supportSoundContext.state === "running") play();
   else supportSoundContext.resume().then(play).catch(() => {});
 }
-byId("profile-sounds-toggle")?.addEventListener("click", () => {
+const DEFAULT_NOTIFICATION_PREFERENCES = {
+  support_replies_enabled: true,
+  news_enabled: false,
+  important_enabled: true,
+};
+let notificationPreferences = { ...DEFAULT_NOTIFICATION_PREFERENCES };
+let notificationSettingsBusy = false;
+function updateNotificationSwitch(button, enabled) {
+  if (!button) return;
+  button.setAttribute("aria-pressed", enabled ? "true" : "false");
+  button.classList.toggle("is-muted", !enabled);
+}
+function renderNotificationSettings() {
+  document.querySelectorAll("[data-notification-setting]").forEach(button => {
+    updateNotificationSwitch(button, notificationPreferences[button.dataset.notificationSetting] === true);
+    button.disabled = notificationSettingsBusy;
+  });
+  const soundButton = byId("notification-sound-toggle");
+  if (soundButton) {
+    updateNotificationSwitch(soundButton, supportSoundsEnabled);
+    soundButton.disabled = notificationSettingsBusy;
+  }
+}
+async function loadNotificationSettings() {
+  renderNotificationSettings();
+  try {
+    const result = await supportRequest("notification_settings_get");
+    notificationPreferences = { ...DEFAULT_NOTIFICATION_PREFERENCES, ...(result.preferences || {}) };
+    renderNotificationSettings();
+  } catch (_) {
+    const status = byId("notification-settings-status");
+    if (status) {
+      status.textContent = t("Не удалось загрузить настройки.");
+      status.hidden = false;
+    }
+  }
+}
+async function changeNotificationPreference(key) {
+  if (!Object.prototype.hasOwnProperty.call(DEFAULT_NOTIFICATION_PREFERENCES, key) || notificationSettingsBusy) return;
+  const previous = notificationPreferences[key];
+  notificationPreferences[key] = !previous;
+  notificationSettingsBusy = true;
+  renderNotificationSettings();
+  const status = byId("notification-settings-status");
+  if (status) status.hidden = true;
+  try {
+    const result = await supportRequest("notification_settings_update", { [key]: notificationPreferences[key] });
+    notificationPreferences = { ...DEFAULT_NOTIFICATION_PREFERENCES, ...(result.preferences || notificationPreferences) };
+  } catch (_) {
+    notificationPreferences[key] = previous;
+    if (status) {
+      status.textContent = t("Не удалось сохранить настройки. Попробуйте ещё раз.");
+      status.hidden = false;
+    }
+  } finally {
+    notificationSettingsBusy = false;
+    renderNotificationSettings();
+  }
+}
+document.querySelectorAll("[data-notification-setting]").forEach(button => {
+  button.addEventListener("click", () => changeNotificationPreference(button.dataset.notificationSetting));
+});
+byId("notification-sound-toggle")?.addEventListener("click", () => {
   supportSoundsEnabled = !supportSoundsEnabled;
   try { localStorage.setItem(SUPPORT_SOUND_KEY, supportSoundsEnabled ? "1" : "0"); } catch (_) {}
   updateSupportSoundToggle();
+  renderNotificationSettings();
 });
+
 
 const translations = {
   ru: {},
   en: {
-    "Звуки":"Sounds","Вкл.":"On","Выкл.":"Off",
+    "Звуки":"Sounds","Звуки приложения":"App sounds","Уведомления и звуки":"Notifications and sounds","Уведомления":"Notifications","Ответы поддержки":"Support replies","Новости VPN Finder":"VPN Finder news","Важные сообщения":"Important messages","Вкл.":"On","Выкл.":"Off",
     "Ошибки JavaScript":"JavaScript errors","Среднее время загрузки":"Average load time",
     "Ошибки браузера ограничены пятью событиями на один запуск приложения. Время загрузки измеряется по Navigation Timing API.":"Browser errors are capped at five events per app launch. Load time is measured with the Navigation Timing API.",
     "Ошибка JavaScript":"JavaScript error","Время загрузки":"Load time",
@@ -1047,7 +1111,7 @@ function messageSentHaptic() {
   } catch (_) {}
 }
 let moveIndicator = () => {};
-const BACK_SCREENS = new Set(["news", "contact", "owners", "owner-promo", "analytics", "monitoring", "support", "support-inbox", "partner-apply", "partner-dashboard", "partner-admin"]);
+const BACK_SCREENS = new Set(["news", "notifications", "contact", "owners", "owner-promo", "analytics", "monitoring", "support", "support-inbox", "partner-apply", "partner-dashboard", "partner-admin"]);
 let ownersBackScreen = "catalog";
 let screenNavigationHistory = [];
 let savedProfileMenuScrollTop = 0;
@@ -1158,6 +1222,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   if (!alreadyActive) navHaptic();
   if (name === "analytics") loadStatisticsDashboard();
   if (name === "monitoring") loadMonitoringDashboard();
+  if (name === "notifications") loadNotificationSettings();
   if (name === "contact") loadContactConversation();
   if (name === "support-inbox") loadSupportInbox();
   if (name !== "profile") window.scrollTo({ top: 0, behavior: "smooth" });

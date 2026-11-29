@@ -642,19 +642,28 @@ function updateSupportSoundToggle() {
   if (state) state.textContent = t(supportSoundsEnabled ? "Вкл." : "Выкл.");
 }
 function unlockSupportSound() {
-  if (supportSoundContext || typeof window.AudioContext !== "function") return;
   try {
-    supportSoundContext = new window.AudioContext();
-    if (supportSoundContext.state === "suspended") supportSoundContext.resume().catch(() => {});
-  } catch (_) { supportSoundContext = null; }
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!supportSoundContext || supportSoundContext.state === "closed") {
+      supportSoundContext = new AudioContextClass();
+    }
+    if (supportSoundContext.state === "suspended") {
+      supportSoundContext.resume().catch(() => {});
+    }
+  } catch (_) { /* Audio is optional and must never interrupt chat. */ }
 }
-document.addEventListener("pointerdown", unlockSupportSound, { once: true, capture: true });
-document.addEventListener("keydown", unlockSupportSound, { once: true, capture: true });
+// Keep this listener active: iOS may suspend Web Audio again after app switching.
+document.addEventListener("pointerdown", unlockSupportSound, { capture: true, passive: true });
+document.addEventListener("touchstart", unlockSupportSound, { capture: true, passive: true });
+document.addEventListener("keydown", unlockSupportSound, { capture: true });
 function playChatSendSound() {
-  if (!supportSoundsEnabled || !supportSoundContext) return;
+  if (!supportSoundsEnabled) return;
+  unlockSupportSound();
+  const context = supportSoundContext;
+  if (!context) return;
   const play = () => {
-    if (!supportSoundsEnabled || supportSoundContext?.state !== "running") return;
-    const context = supportSoundContext;
+    if (!supportSoundsEnabled || context.state !== "running") return;
     const startAt = context.currentTime + 0.008;
     [[1046.5, 0], [783.99, 0.035]].forEach(([frequency, offset]) => {
       const oscillator = context.createOscillator();
@@ -662,16 +671,16 @@ function playChatSendSound() {
       oscillator.type = "sine";
       oscillator.frequency.setValueAtTime(frequency, startAt + offset);
       gain.gain.setValueAtTime(0.0001, startAt + offset);
-      gain.gain.exponentialRampToValueAtTime(0.012, startAt + offset + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + offset + 0.095);
+      gain.gain.exponentialRampToValueAtTime(0.035, startAt + offset + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + offset + 0.105);
       oscillator.connect(gain);
       gain.connect(context.destination);
       oscillator.start(startAt + offset);
-      oscillator.stop(startAt + offset + 0.1);
+      oscillator.stop(startAt + offset + 0.11);
     });
   };
-  if (supportSoundContext.state === "running") play();
-  else supportSoundContext.resume().then(play).catch(() => {});
+  if (context.state === "running") play();
+  else context.resume().then(play).catch(() => {});
 }
 function playSupportNotificationSound() {
   if (!supportSoundsEnabled || !supportSoundContext) return;
@@ -3053,8 +3062,8 @@ byId("contact-form")?.addEventListener("submit", async event => {
   }
   button.disabled = true;
   try {
-    await supportRequest("send", { message });
     playChatSendSound();
+    await supportRequest("send", { message });
     messageSentHaptic();
     // Clear explicitly instead of relying on form.reset(): iOS Safari can
     // leave a stale, clipped textarea rendering after a height transition.
@@ -3238,8 +3247,8 @@ byId("support-reply-form")?.addEventListener("submit", async event => {
   button.disabled = true;
   try {
     const threadId = activeSupportThreadId;
-    await supportRequest("reply", { thread_id: threadId, message });
     playChatSendSound();
+    await supportRequest("reply", { thread_id: threadId, message });
     messageSentHaptic();
     // Clear explicitly instead of relying on form.reset(): iOS Safari can
     // leave a stale, clipped textarea rendering after a height transition.

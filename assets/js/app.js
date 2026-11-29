@@ -675,7 +675,7 @@ function playSupportNotificationSound() {
 }
 const DEFAULT_NOTIFICATION_PREFERENCES = {
   support_replies_enabled: true,
-  news_enabled: false,
+  news_enabled: true,
   important_enabled: true,
 };
 let notificationPreferences = { ...DEFAULT_NOTIFICATION_PREFERENCES };
@@ -716,6 +716,7 @@ async function loadNotificationSettings() {
 }
 async function changeNotificationPreference(key) {
   if (!Object.prototype.hasOwnProperty.call(DEFAULT_NOTIFICATION_PREFERENCES, key) || notificationSettingsBusy) return;
+  haptic();
   const previous = notificationPreferences[key];
   notificationPreferences[key] = !previous;
   notificationSettingsBusy = true;
@@ -740,10 +741,12 @@ document.querySelectorAll("[data-notification-setting]").forEach(button => {
   button.addEventListener("click", () => changeNotificationPreference(button.dataset.notificationSetting));
 });
 byId("notification-sound-toggle")?.addEventListener("click", () => {
+  haptic();
   supportSoundsEnabled = !supportSoundsEnabled;
   try { localStorage.setItem(SUPPORT_SOUND_KEY, supportSoundsEnabled ? "1" : "0"); } catch (_) {}
   updateSupportSoundToggle();
   renderNotificationSettings();
+  if (supportSoundsEnabled) playSupportNotificationSound();
 });
 
 

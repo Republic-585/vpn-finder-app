@@ -78,6 +78,28 @@ Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return out({ok:false,error:"Method not allowed"},405);
  try{
+  if(req.headers.get("content-type")?.toLowerCase().includes("multipart/form-data")){
+   const form=await req.formData(),raw=String(form.get("initData")||""),v=await verify(raw),u=v?userFrom(v):null;
+   if(!u)return out({ok:false,error:"Telegram authorization is invalid or expired"},401);
+   const file=form.get("file");
+   if(!(file instanceof File)||!file.size)return out({ok:false,error:"Выберите файл логотипа."},400);
+   if(file.size>2*1024*1024)return out({ok:false,error:"Размер логотипа не должен превышать 2 МБ."},413);
+   const types:Record<string,string>={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"};
+   const ext=types[file.type];if(!ext)return out({ok:false,error:"Поддерживаются только PNG, JPG и WebP."},415);
+   const bytes=new Uint8Array(await file.arrayBuffer());
+   const png=bytes.length>=8&&[137,80,78,71,13,10,26,10].every((x,i)=>bytes[i]===x);
+   const jpg=bytes.length>=3&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
+   const webp=bytes.length>=12&&String.fromCharCode(...bytes.slice(0,4))==="RIFF"&&String.fromCharCode(...bytes.slice(8,12))==="WEBP";
+   if(!(png||jpg||webp))return out({ok:false,error:"Файл не похож на корректное изображение."},415);
+   const c=credentials();if(!c)throw new Error("Storage credentials unavailable");
+   const path="pending/"+u.id+"/"+crypto.randomUUID()+"."+ext;
+   const uploaded=await fetch(SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/vpn-service-logos/"+path,{
+    method:"POST",headers:{apikey:c.key,Authorization:"Bearer "+c.key,"Content-Type":file.type,"Cache-Control":"31536000","x-upsert":"false"},body:bytes
+   });
+   if(!uploaded.ok){console.error("partner logo upload failed",uploaded.status);return out({ok:false,error:"Не удалось загрузить логотип. Попробуйте ещё раз."},502);}
+   const logoUrl=SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/public/vpn-service-logos/"+path;
+   return out({ok:true,logo_url:logoUrl,logo_path:path});
+  }
   const b=await req.json().catch(()=>null);if(!b||typeof b!=="object")return out({ok:false,error:"Invalid request"},400);
   const v=typeof b.initData==="string"?await verify(b.initData):null,u=v?userFrom(v):null;
   if(!u)return out({ok:false,error:"Telegram authorization is invalid or expired"},401);

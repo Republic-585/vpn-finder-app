@@ -3221,7 +3221,7 @@ html.profile-screen-active .bottom-nav-dock{
 /* Compact notification and sound preferences */
 #screen-notifications .notification-settings-section{margin-top:22px}
 #screen-notifications .notification-settings-section h2{margin:0 0 10px 3px;color:var(--secondary);font-size:var(--type-caption);font-weight:var(--weight-semibold)}
-#screen-notifications .notification-settings-section .profile-menu{margin-top:0;border-radius:20px}
+#screen-notifications .notification-settings-section .profile-menu{margin-top:0;border-radius:24px}
 #screen-notifications .notification-setting-row{min-height:56px}
 #screen-notifications .notification-setting-row .profile-menu-leading>span{color:var(--text)}
 #screen-notifications .notification-setting-switch{width:42px;height:26px;padding:3px;display:inline-flex;align-items:center;flex:0 0 auto;border-radius:999px;background:rgba(142,142,147,.34);transition:background 160ms ease}

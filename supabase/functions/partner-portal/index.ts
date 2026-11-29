@@ -90,6 +90,7 @@ Deno.serve(async(req:Request)=>{
    const number=(v,min,max)=>{if(v===""||v===null||v===undefined)return null;const n=Number(v);return Number.isFinite(n)&&n>=min&&n<=max?n:NaN;};
    const minPrice=number(p.min_price,0,100000000),devices=number(p.devices_limit,1,1000),countries=number(p.countries_count,1,250),trial=number(p.trial_days,0,365),commission=number(p.commission_value,0,100000000);
    if([minPrice,devices,countries,trial,commission].some(Number.isNaN))return out({ok:false,error:"Проверьте числовые характеристики и цены."},400);
+   if([devices,countries,trial].some(v=>v!==null&&!Number.isInteger(v)))return out({ok:false,error:"Количество устройств, стран и дней должно быть целым числом."},400);
    const applicationId=clean(b.application_id,64),ms=await memberships(uid),payload={
     website_url:website,telegram_url:url(p.telegram_url),description:clean(p.description,1500),logo_url:url(p.logo_url,false),
     contact_telegram:contact,platforms:Array.isArray(p.platforms)?p.platforms.filter((x:unknown)=>typeof x==="string").map((x:string)=>clean(x,40)).filter(Boolean).slice(0,12):[],
@@ -132,6 +133,7 @@ Deno.serve(async(req:Request)=>{
    const number=(v,min,max)=>{if(v===""||v===null||v===undefined)return null;const n=Number(v);return Number.isFinite(n)&&n>=min&&n<=max?n:NaN;};
    const price=number(p.min_price,0,100000000),devices=number(p.devices_limit,1,1000),countries=number(p.countries_count,1,250),trial=number(p.trial_days,0,365);
    if([price,devices,countries,trial].some(Number.isNaN))return out({ok:false,error:"Проверьте числовые характеристики и цены."},400);
+   if([devices,countries,trial].some(v=>v!==null&&!Number.isInteger(v)))return out({ok:false,error:"Количество устройств, стран и дней должно быть целым числом."},400);
    const payload={
     name:clean(p.name,120),website_url:url(p.website_url,false),description:clean(p.description,1500),logo_url:url(p.logo_url,false),
     min_price:price,price_currency:/^[A-Z]{3}$/.test(clean(p.price_currency,3))?p.price_currency:"RUB",

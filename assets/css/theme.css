@@ -151,3 +151,13 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 :root[data-theme="light"] #screen-profile .profile-section-title{
   color:var(--muted)!important;
 }
+
+
+/* Light appearance of the shared support-chat glass identity panels. */
+:root[data-theme="light"] #screen-contact .contact-identity-glass,
+:root[data-theme="light"].support-inbox-chat-mode #screen-support-inbox .support-thread-identity-glass{
+  background:rgba(255,255,255,.72)!important;
+  box-shadow:0 8px 24px rgba(28,39,54,.055)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(155%)!important;
+  backdrop-filter:blur(20px) saturate(155%)!important;
+}

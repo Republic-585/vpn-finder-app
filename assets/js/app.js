@@ -2949,7 +2949,7 @@ function syncContactKeyboardViewport(scrollToLatest = false) {
 }
 function resizeSupportChatField(field) {
   if (!field) return;
-  const minHeight = 44;
+  const minHeight = 48;
   const maxHeight = 112;
   // Measure the wrapped text at the collapsed height. A non-empty one-line
   // draft stays pill-shaped; the composer expands only when text needs a
@@ -2970,7 +2970,7 @@ function clearSupportChatField(field) {
   field.defaultValue = "";
   field.rows = 1;
   field.scrollTop = 0;
-  field.style.setProperty("--composer-input-height", "44px");
+  field.style.setProperty("--composer-input-height", "48px");
   field.style.overflowY = "hidden";
   field.form?.classList.remove("is-expanded");
   field.form?.classList.add("is-collapsed");
@@ -2979,7 +2979,7 @@ function clearSupportChatField(field) {
   field.dispatchEvent(new Event("input", { bubbles: true }));
   field.setSelectionRange?.(0, 0);
   window.requestAnimationFrame(() => {
-    field.style.setProperty("--composer-input-height", "44px");
+    field.style.setProperty("--composer-input-height", "48px");
     void field.offsetHeight;
     window.requestAnimationFrame(() => {
       resizeSupportChatField(field);

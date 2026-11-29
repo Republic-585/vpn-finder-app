@@ -3224,10 +3224,12 @@ async function openSupportThread(threadId, name) {
     const initial = (fullName || username || "П").slice(0, 1).toLocaleUpperCase(appLanguage === "en" ? "en-GB" : "ru-RU");
     const title = byId("support-thread-title");
     title.innerHTML =
-      '<span class="support-thread-header-copy"><strong class="support-thread-header-name">' + esc(fullName) + '</strong>' +
-      (username ? '<a class="support-thread-header-username" href="https://t.me/' + encodeURIComponent(username) + '" target="_blank" rel="noopener noreferrer">@' + esc(username) + '</a>' : '') + '</span>' +
+      '<span class="support-thread-identity-glass">' +
       '<span class="support-thread-header-avatar">' +
       (avatarUrl ? '<img src="' + esc(avatarUrl) + '" alt="" referrerpolicy="no-referrer">' : '<span>' + esc(initial) + '</span>') +
+      '</span>' +
+      '<span class="support-thread-header-copy"><strong class="support-thread-header-name">' + esc(fullName) + '</strong>' +
+      (username ? '<a class="support-thread-header-username" href="https://t.me/' + encodeURIComponent(username) + '" target="_blank" rel="noopener noreferrer">@' + esc(username) + '</a>' : '') + '</span>' +
       '</span>';
     const threadAvatar = title.querySelector(".support-thread-header-avatar img");
     if (threadAvatar) threadAvatar.addEventListener("error", () => {

@@ -253,8 +253,9 @@
   function setLogoPreview(url,label="Логотип") {
     const wrap=$("partner-logo-preview"),img=$("partner-logo-preview-image"),name=$("partner-logo-preview-name");
     if(!wrap||!img||!name)return;
-    if(logoPreviewObjectUrl){URL.revokeObjectURL(logoPreviewObjectUrl);logoPreviewObjectUrl="";}
+    if(logoPreviewObjectUrl&&url!==logoPreviewObjectUrl){URL.revokeObjectURL(logoPreviewObjectUrl);logoPreviewObjectUrl="";}
     if(!url){wrap.hidden=true;img.removeAttribute("src");name.textContent="";return;}
+    if(String(url).startsWith("blob:"))logoPreviewObjectUrl=url;
     img.src=url;name.textContent=label;wrap.hidden=false;
   }
   async function uploadLogo(file) {

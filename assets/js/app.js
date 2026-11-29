@@ -2047,7 +2047,7 @@ function ratingMarkup(serviceId, interactive = false) {
   const hasRatings = Number(rating.count) > 0;
   const shown = hasRatings ? Math.max(1, Math.min(5, Math.round(average))) : "";
   const disabled = state.ratingPending.has(serviceId);
-  const gradientId = "rating-gold-" + String(serviceId).replace(/[^a-zA-Z0-9_-]/g, "") + "-" + Math.random().toString(36).slice(2, 8);
+  const gradientId = "rating-gold-" + String(serviceId).replace(/[^a-zA-Z0-9_-]/g, "_");
   const tag = interactive ? "button" : "span";
   const actionAttrs = interactive
     ? `type="button" data-action="toggle-rating-menu" data-id="${esc(serviceId)}" aria-label="${t("Оценить сервис")}" aria-expanded="false" ${disabled ? "disabled" : ""}`
@@ -2122,7 +2122,7 @@ async function loadServiceRatings() {
 async function saveServiceRating(serviceId, value) {
   if (!tg?.initData || state.ratingPending.has(serviceId)) return;
   state.ratingPending.add(serviceId);
-  renderCatalog();
+  refreshRatingBadgesInPlace();
   if (byId("screen-favorites")?.classList.contains("active")) renderFavorites();
   try {
     await syncTelegramProfile();
@@ -2140,7 +2140,7 @@ async function saveServiceRating(serviceId, value) {
     try { tg?.showAlert?.(t("Не удалось сохранить оценку. Попробуйте ещё раз.")); } catch (_) {}
   } finally {
     state.ratingPending.delete(serviceId);
-    renderCatalog();
+    refreshRatingBadgesInPlace();
     if (byId("screen-favorites")?.classList.contains("active")) renderFavorites();
   }
 }
@@ -3091,20 +3091,5 @@ byId("provider-form")?.addEventListener("submit", event => {
 
 loadServices();
 
-function rotateFeaturedServices() {
-  if (document.visibilityState !== "visible") return;
-  const catalog = byId("screen-catalog");
-  if (!catalog?.classList.contains("active") || state.catalogExpanded || state.query || state.filter !== "all" || state.services.length <= 4) return;
-  const previous = new Set(state.featuredIds);
-  let pool = state.services.filter(service => !previous.has(service.id));
-  if (pool.length < 4) pool = [...state.services];
-  const next = [];
-  while (next.length < 4 && pool.length) {
-    const index = Math.floor(Math.random() * pool.length);
-    next.push(pool.splice(index, 1)[0]);
-  }
-  state.featuredIds = next.map(service => service.id);
-  renderCatalog();
-}
-window.setInterval(rotateFeaturedServices, 7000);
+// Featured services stay stable; catalog changes only after an explicit user action or data update.
 })();

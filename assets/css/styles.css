@@ -3614,3 +3614,23 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar
   width:54px!important;
   height:54px!important;
 }
+
+
+/* Increase only the support avatar glass panel height; keep avatar dimensions unchanged. */
+#screen-contact .contact-avatar-glass,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
+  height:78px!important;
+  min-height:78px!important;
+  padding:12px 8px!important;
+  box-sizing:border-box!important;
+}
+#screen-contact .contact-support-avatar,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar,
+#screen-contact .contact-support-avatar svg,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar img,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar>span{
+  width:54px!important;
+  height:54px!important;
+  min-width:54px!important;
+  min-height:54px!important;
+}

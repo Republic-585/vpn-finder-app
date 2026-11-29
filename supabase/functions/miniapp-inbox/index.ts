@@ -264,7 +264,7 @@ Deno.serve(async req => {
   const user = getUser(data);
   if (!user) return json({ ok: false, error: "Invalid Telegram user" }, 401);
   const isAdmin = String(user.id) === OWNER_TELEGRAM_ID;
-  const action = safeString(body.action, 24);
+  const action = safeString(body.action, 40);
 
   try {
     // Keep the existing VPN-provider submission flow working.

@@ -750,7 +750,7 @@ byId("notification-sound-toggle")?.addEventListener("click", () => {
 const translations = {
   ru: {},
   en: {
-    "Звуки":"Sounds","Звуки приложения":"App sounds","Уведомления и звуки":"Notifications and sounds","Уведомления":"Notifications","Ответы поддержки":"Support replies","Новости VPN Finder":"VPN Finder news","Важные сообщения":"Important messages","Вкл.":"On","Выкл.":"Off",
+    "Звуки":"Sounds","Звуки приложения":"App sounds","Уведомления и звуки":"Notifications and sounds","Уведомления":"Notifications","Ответы поддержки":"Support replies","Новости VPN Finder":"VPN Finder news","Важные сообщения":"Important messages","Не удалось загрузить настройки.":"Could not load settings.","Не удалось сохранить настройки. Попробуйте ещё раз.":"Could not save settings. Please try again.","Вкл.":"On","Выкл.":"Off",
     "Ошибки JavaScript":"JavaScript errors","Среднее время загрузки":"Average load time",
     "Ошибки браузера ограничены пятью событиями на один запуск приложения. Время загрузки измеряется по Navigation Timing API.":"Browser errors are capped at five events per app launch. Load time is measured with the Navigation Timing API.",
     "Ошибка JavaScript":"JavaScript error","Время загрузки":"Load time",

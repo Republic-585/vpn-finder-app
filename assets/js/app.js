@@ -753,7 +753,7 @@ byId("notification-sound-toggle")?.addEventListener("click", () => {
 const translations = {
   ru: {},
   en: {
-    "Звуки":"Sounds","Звуки приложения":"App sounds","Уведомления и звуки":"Notifications and sounds","Уведомления":"Notifications","Ответы поддержки":"Support replies","Новости VPN Finder":"VPN Finder news","Важные сообщения":"Important messages","Не удалось загрузить настройки.":"Could not load settings.","Не удалось сохранить настройки. Попробуйте ещё раз.":"Could not save settings. Please try again.","Вкл.":"On","Выкл.":"Off",
+    "Звуки":"Sounds","Звуки приложения":"App sounds","Уведомления и звуки":"Notifications and sounds","Уведомления":"Notifications","Ответы поддержки":"Support replies","Новости VPN Finder":"VPN Finder news","Важные сообщения":"Important messages","Не удалось загрузить настройки.":"Could not load settings.","Не удалось сохранить настройки. Попробуйте ещё раз.":"Could not save settings. Please try again.","Вкл.":"On","Выкл.":"Off","Ответ поддержки":"Support reply","Новое сообщение от команды VPN Finder.":"You have a new message from the VPN Finder team.","Новое сообщение":"New message","Вам написали в поддержку VPN Finder.":"You have a new message in VPN Finder support.","Открыть":"Open","Закрыть":"Close",
     "Ошибки JavaScript":"JavaScript errors","Среднее время загрузки":"Average load time",
     "Ошибки браузера ограничены пятью событиями на один запуск приложения. Время загрузки измеряется по Navigation Timing API.":"Browser errors are capped at five events per app launch. Load time is measured with the Navigation Timing API.",
     "Ошибка JavaScript":"JavaScript error","Время загрузки":"Load time",
@@ -2837,6 +2837,21 @@ function bindSupportMessageActions(root) {
   });
 }
 // Telegram profile links use native anchors so iOS can open them reliably.
+function showInAppSupportPopup(title, message, screen) {
+  if (typeof tg?.showPopup !== "function") return;
+  try {
+    tg.showPopup({
+      title: t(title),
+      message: t(message),
+      buttons: [
+        { id: "open", type: "default", text: t("Открыть") },
+        { id: "dismiss", type: "cancel", text: t("Закрыть") }
+      ]
+    }, buttonId => {
+      if (buttonId === "open") showScreen(screen);
+    });
+  } catch (_) {}
+}
 function renderContactUnreadBadge(count) {
   const row = byId("contact-unread-badge");
   if (!row) return;
@@ -2863,7 +2878,12 @@ async function loadContactUnreadBadge() {
     const result = await supportRequest("unread_count");
     if (requestId !== contactUnreadRequestId) return;
     const count = Math.max(0, Number(result.count) || 0);
-    if (!byId("screen-contact")?.classList.contains("active") && lastContactUnreadCount !== null && count > lastContactUnreadCount) playSupportNotificationSound();
+    if (!byId("screen-contact")?.classList.contains("active") && lastContactUnreadCount !== null && count > lastContactUnreadCount) {
+      playSupportNotificationSound();
+      if (notificationPreferences.support_replies_enabled !== false) {
+        showInAppSupportPopup("Ответ поддержки", "Новое сообщение от команды VPN Finder.", "contact");
+      }
+    }
     lastContactUnreadCount = count;
     renderContactUnreadBadge(count);
   } catch (_) {}
@@ -3040,7 +3060,10 @@ async function loadSupportUnreadBadge() {
     if (requestId !== supportUnreadRequestId) return;
     const count = Math.max(0, Number(result.count) || 0);
     const isViewingThread = byId("screen-support-inbox")?.classList.contains("active") && activeSupportThreadId !== null;
-    if (!isViewingThread && lastSupportUnreadCount !== null && count > lastSupportUnreadCount) playSupportNotificationSound();
+    if (!isViewingThread && lastSupportUnreadCount !== null && count > lastSupportUnreadCount) {
+      playSupportNotificationSound();
+      showInAppSupportPopup("Новое сообщение", "Вам написали в поддержку VPN Finder.", "support-inbox");
+    }
     lastSupportUnreadCount = count;
     renderSupportUnreadBadge(count);
   } catch (_) {}
@@ -3090,6 +3113,7 @@ async function loadSupportInbox() {
 }
 loadSupportUnreadBadge();
 loadContactUnreadBadge();
+loadNotificationSettings();
 setInterval(() => {
   if (document.visibilityState !== "visible") return;
   loadSupportUnreadBadge();

@@ -2065,7 +2065,7 @@ function serviceDetails(service, hideFavoriteAction = false) {
   const favorite = state.favorites.has(model.id);
   return `<div class="service-detail-panel">
     ${hideFavoriteAction ? "" : `<div class="service-detail-actions"><button class="service-detail-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-detail" data-id="${esc(model.id)}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg></button></div>`}
-    ${model.description ? `<div class="service-detail-group"><p>${esc(model.description)}</p></div>` : ""}
+    ${model.description ? `<p class="service-detail-description">${esc(model.description)}</p>` : ""}
      ${model.detailFacts.length ? `<div class="service-detail-facts">${model.detailFacts.map(([label,value]) => `<div class="service-detail-fact"><span>${esc(cleanCardText(label))}</span><strong>${esc(cleanCardText(value))}</strong></div>`).join("")}</div>` : ""}
     ${model.platforms.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Платформы")}</span><div class="service-detail-chips">${model.platforms.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
     ${model.payments.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Оплата")}</span><div class="service-detail-chips">${model.payments.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
@@ -2206,7 +2206,7 @@ function serviceCard(service, context = "catalog") {
   const favorite = state.favorites.has(model.id);
   const compared = state.compare.has(model.id);
   const price = model.priceLabel;
-  const details = model.compactFacts;
+  const details = model.compactFacts.slice(1);
   const expanded = context === "favorites" && state.expandedServiceId === model.id;
   return `<article class="vpn-card ${expanded ? "expanded" : ""}" data-service="${id}" ${context === "favorites" ? `data-action="toggle-favorite-details" data-id="${id}"` : ""}>
     <div class="vpn-card-top">

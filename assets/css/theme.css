@@ -161,3 +161,14 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   -webkit-backdrop-filter:blur(20px) saturate(155%)!important;
   backdrop-filter:blur(20px) saturate(155%)!important;
 }
+
+
+:root[data-theme="light"] #screen-contact .contact-name-glass,
+:root[data-theme="light"] #screen-contact .contact-avatar-glass,
+:root[data-theme="light"].support-inbox-chat-mode #screen-support-inbox .support-thread-name-glass,
+:root[data-theme="light"].support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
+  background:rgba(255,255,255,.72)!important;
+  box-shadow:0 8px 24px rgba(28,39,54,.055)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(155%)!important;
+  backdrop-filter:blur(20px) saturate(155%)!important;
+}

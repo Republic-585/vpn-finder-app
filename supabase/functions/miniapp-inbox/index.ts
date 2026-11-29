@@ -227,9 +227,15 @@ async function saveNotificationPreferences(telegramId: number, values: Record<st
   return next;
 }
 async function sendSupportReplyNotification(telegramId: number, message: string) {
+  if (!BOT_TOKEN) return;
+  let disableNotification = false;
   try {
     const preferences = await getNotificationPreferences(telegramId);
-    if (!BOT_TOKEN) return;
+    disableNotification = !preferences.support_replies_enabled;
+  } catch {
+    // If preferences cannot be read, preserve the default enabled delivery.
+  }
+  try {
     const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -237,7 +243,7 @@ async function sendSupportReplyNotification(telegramId: number, message: string)
         chat_id: telegramId,
         text: `Вам ответили в поддержке VPN Finder.\n\n${message}`,
         disable_web_page_preview: true,
-        disable_notification: !preferences.support_replies_enabled,
+        disable_notification: disableNotification,
       }),
     });
     const result = await response.json().catch(() => null);

@@ -211,7 +211,7 @@ async function getNotificationPreferences(telegramId: number) {
   const row = rows[0] ?? {};
   return {
     support_replies_enabled: row.support_replies_enabled !== false,
-    news_enabled: row.news_enabled === true,
+    news_enabled: row.news_enabled !== false,
     important_enabled: row.important_enabled !== false,
   };
 }

@@ -260,169 +260,32 @@ body{font-size:var(--type-body);line-height:1.45}
 /* The favorites action row must stay hidden when its expanded card is open. */
 #screen-favorites .favorites-card-actions[hidden]{display:none!important}
 
-/* One fixed-size, shared gold Telegram Star component across every screen */
-.popular-service{gap:4px}
-.popular-service-open{width:100%;min-width:0;padding:3px 1px 0;display:flex;flex-direction:column;align-items:center;gap:10px;border:0;background:transparent;color:var(--text);cursor:default;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-.popular-service-open > span:last-child{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:#F5F5F5;font-size:13px;line-height:1.2;font-weight:600;letter-spacing:-.02em}
-.service-rating{position:relative;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;flex:0 0 36px!important;display:flex;align-items:center;justify-content:center;margin:3px 0 0;overflow:visible;box-sizing:border-box}
-.service-rating-badge{position:relative!important;display:grid!important;place-items:center!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;flex:0 0 36px!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;font-size:0!important;line-height:0!important;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s ease;filter:drop-shadow(0 2px 1px rgba(112,66,0,.34)) drop-shadow(0 4px 5px rgba(0,0,0,.2))}
-.service-rating-badge svg{display:block!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;overflow:visible}
+/* Unified service rating component: one fixed geometry for catalog and favorites. */
+.popular-service{gap:6px}
+.popular-service-open{width:100%;min-width:0;padding:3px 0;display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:transparent;color:var(--text);cursor:default;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.popular-service-open>span:last-child{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:var(--text);font-size:13px;line-height:1.2;font-weight:var(--weight-semibold);letter-spacing:-.02em}
+.service-mini-title-row{min-width:0;display:flex;align-items:center;gap:8px}
+.service-mini-title-row .service-mini-name{min-width:0}
+.service-rating{position:relative;display:flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;min-height:36px;flex:0 0 36px;margin:0;overflow:visible;box-sizing:border-box}
+.service-rating-badge{position:relative;display:grid;place-items:center;width:36px;height:36px;min-width:36px;min-height:36px;max-width:36px;max-height:36px;flex:0 0 36px;padding:0;margin:0;border:0;border-radius:0;background:transparent;font-size:0;line-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:none;filter:drop-shadow(0 2px 1px rgba(112,66,0,.34)) drop-shadow(0 4px 5px rgba(0,0,0,.2))}
+.service-rating-badge svg{display:block;width:36px;height:36px;min-width:36px;min-height:36px;max-width:36px;max-height:36px;overflow:visible}
 .service-rating-badge .telegram-star-shadow{fill:#9C5700;transform:translateY(.65px)}
 .service-rating-badge .telegram-star-face{stroke:#D98A00;stroke-width:.55;stroke-linejoin:round}
 .service-rating-badge .telegram-star-glint{opacity:.7}
-.service-rating-badge span{position:absolute!important;top:50%!important;left:50%!important;display:block!important;width:auto!important;height:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;transform:translate(-50%,-48%)!important;color:#754000!important;font-family:inherit!important;font-size:13px!important;line-height:1!important;font-weight:900!important;letter-spacing:0!important;text-shadow:0 1px 0 rgba(255,255,255,.45);font-variant-numeric:tabular-nums;white-space:nowrap}
-
-.service-rating-badge:active{transform:scale(.92)}
+.service-rating-badge>span{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:0;transform:none;color:#754000;font-family:inherit;font-size:13px;line-height:1;font-weight:900;letter-spacing:0;text-shadow:0 1px 0 rgba(255,255,255,.45);font-variant-numeric:tabular-nums;white-space:nowrap}
+.service-rating-badge:active{opacity:.88}
 .service-rating-badge:disabled{opacity:.55;cursor:default}
-.service-rating-choices{position:absolute;z-index:8;left:40px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:3px;padding:4px 5px;border:1px solid rgba(127,127,127,.16);border-radius:999px;background:var(--card-bg,#fff);box-shadow:0 4px 16px rgba(0,0,0,.16)}
+.service-rating-badge.is-static,.service-rating.is-static{cursor:default;pointer-events:none}
+.service-rating-choices{position:absolute;z-index:9;left:calc(100% + 8px);right:auto;bottom:0;top:auto;transform:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;width:166px;max-width:calc(100vw - 150px);min-width:0;padding:3px;margin:0;border:1px solid rgba(34,158,217,.28);border-radius:13px;background:rgba(34,158,217,.13);box-shadow:0 3px 12px rgba(0,0,0,.18),inset 0 1px 2px rgba(0,0,0,.05);box-sizing:border-box}
 .service-rating-choices[hidden]{display:none!important}
-.service-rating-choice{width:25px;height:25px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text);font-size:12px;font-weight:650;cursor:pointer}
-.service-rating-choice.is-selected{background:var(--telegram-accent,#007AFF);color:#fff}
+.service-rating-choice{width:100%;min-width:0;height:28px;display:grid;place-items:center;padding:0;border:1px solid rgba(34,158,217,.18);border-radius:9px;background:rgba(255,255,255,.8);color:#187DA8;font-size:13px;font-weight:750;cursor:pointer}
+.service-rating-choice.is-selected{border-color:#229ED9;background:#229ED9;color:#fff}
 .service-rating-choice:disabled{opacity:.5}
-
-/* Rating selector lives inside the expanded catalog card, never outside its bounds. */
-.service-list-card > .service-rating{width:calc(100% - 24px)!important;max-width:calc(100% - 24px)!important;height:auto!important;min-height:40px!important;max-height:none!important;flex:0 0 auto!important;justify-content:flex-start;gap:10px;margin:8px 12px 10px!important;overflow:hidden}
-.service-list-card > .service-rating .service-rating-choices{position:static;left:auto;top:auto;transform:none;flex:1 1 auto;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;border:1px solid rgba(34,158,217,.24);border-radius:14px;background:rgba(34,158,217,.10);box-shadow:inset 0 1px 2px rgba(0,0,0,.06);box-sizing:border-box}
-.service-list-card > .service-rating .service-rating-choice{width:100%;min-width:0;height:32px;border:1px solid rgba(34,158,217,.18);border-radius:9px;background:rgba(255,255,255,.72);color:#187DA8;font-size:14px;font-weight:750;transition:background .16s ease,transform .16s ease}
-.service-list-card > .service-rating .service-rating-choice:active{transform:scale(.94)}
-.service-list-card > .service-rating .service-rating-choice.is-selected{border-color:#229ED9;background:#229ED9;color:#fff;box-shadow:0 2px 6px rgba(34,158,217,.24)}
-.service-list-card > .service-rating .service-rating-choice:disabled{opacity:.5}
-@media(prefers-reduced-motion:reduce){.service-list-card > .service-rating .service-rating-choice{transition:none!important}}
-.service-mini-card{width:100%;min-height:76px;padding:11px 12px;display:flex;align-items:center;gap:12px;border:0;border-radius:0;background:transparent;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .22s ease}
-.service-mini-card:active{background:rgba(255,255,255,.035)}
-.service-mini-title-row{min-width:0;display:flex;align-items:center;gap:8px}
-.service-mini-title-row .service-mini-name{min-width:0}
-.service-mini-title-row .service-rating{margin:0!important}
-.popular-service .service-rating{justify-content:center;margin:1px auto 0!important}
-@media(prefers-reduced-motion:reduce){.service-rating-badge,.popular-service-open{transition:none!important}}
-
-/* Non-interactive rating stars outside the expanded catalog row. */
-.service-rating-badge.is-static{cursor:default!important;pointer-events:none!important;}
-.service-rating.is-static{pointer-events:none!important;}
-.service-rating-badge.is-static:active{transform:none!important;}
-
-/* Rating badge overlaps the avatar; selector expands only into the free row space. */
-.service-list-card{position:relative}
-.service-list-card > .service-rating{
-  position:relative!important;
-  left:auto!important;top:auto!important;
-  width:calc(100% - 60px)!important;
-  max-width:calc(100% - 60px)!important;
-  height:36px!important;min-height:36px!important;
-  margin:-28px 12px 0 48px!important;
-  padding:0!important;
-  display:flex!important;align-items:center!important;justify-content:flex-start!important;
-  gap:0!important;overflow:visible!important;
-  z-index:4;
-}
-.service-list-card > .service-rating .service-rating-badge{
-  position:relative!important;z-index:2;flex:0 0 36px!important;
-}
-.service-list-card > .service-rating .service-rating-choices{
-  position:static!important;left:auto!important;top:auto!important;transform:none!important;
-  flex:1 1 auto!important;min-width:0!important;width:auto!important;
-  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
-  gap:3px!important;padding:3px!important;margin-left:5px!important;
-  border:1px solid rgba(34,158,217,.28)!important;border-radius:13px!important;
-  background:rgba(34,158,217,.12)!important;
-  box-shadow:0 3px 12px rgba(0,0,0,.16),inset 0 1px 2px rgba(0,0,0,.05)!important;
-  box-sizing:border-box!important;
-}
-.service-list-card > .service-rating .service-rating-choices[hidden]{display:none!important}
-.service-list-card > .service-rating .service-rating-choice{
-  width:100%!important;min-width:0!important;height:28px!important;
-  padding:0!important;border:1px solid rgba(34,158,217,.18)!important;
-  border-radius:9px!important;background:rgba(255,255,255,.78)!important;
-  color:#187DA8!important;font-size:13px!important;font-weight:750!important;
-}
-.service-list-card > .service-rating .service-rating-choice.is-selected{
-  border-color:#229ED9!important;background:#229ED9!important;color:#fff!important;
-}
-.service-list-card > .service-rating .service-rating-choice:active{transform:scale(.94)}
-.popular-service > .service-rating{position:relative!important;left:auto!important;top:auto!important;transform:none!important;margin:1px auto 0!important}
-@media(max-width:360px){
-  .service-list-card > .service-rating{width:calc(100% - 52px)!important;max-width:calc(100% - 52px)!important;margin-left:44px!important}
-  .service-list-card > .service-rating .service-rating-choices{gap:2px!important;padding:2px!important;margin-left:3px!important}
-  .service-list-card > .service-rating .service-rating-choice{height:26px!important}
-}
-
-/* Expanded catalog: pin every rating badge to the same avatar corner. */
-.service-avatar-rating{
-  position:relative!important;
-  display:block!important;
-  width:64px!important;height:64px!important;
-  min-width:64px!important;flex:0 0 64px!important;
-  overflow:visible!important;
-  align-self:center!important;
-}
-.service-avatar-rating > .service-avatar{
-  position:relative!important;display:block!important;
-  width:64px!important;height:64px!important;
-  min-width:64px!important;flex:0 0 64px!important;
-}
-.service-avatar-rating > .service-rating{
-  position:absolute!important;
-  right:-10px!important;bottom:-10px!important;
-  left:auto!important;top:auto!important;
-  width:auto!important;max-width:none!important;
-  height:auto!important;min-height:0!important;
-  margin:0!important;padding:0!important;
-  display:block!important;overflow:visible!important;
-  z-index:8!important;
-}
-.service-avatar-rating > .service-rating > .service-rating-badge{
-  position:relative!important;
-  display:grid!important;place-items:center!important;
-  width:36px!important;height:36px!important;
-  min-width:36px!important;flex:0 0 36px!important;
-  margin:0!important;padding:0!important;
-}
-.service-avatar-rating > .service-rating > .service-rating-badge svg{
-  width:100%!important;height:100%!important;
-}
-.service-avatar-rating > .service-rating > .service-rating-badge > span{
-  position:absolute!important;inset:0!important;
-  display:grid!important;place-items:center!important;
-  line-height:1!important;
-}
-.service-avatar-rating > .service-rating > .service-rating-choices{
-  position:absolute!important;
-  left:calc(100% + 9px)!important;right:auto!important;
-  bottom:0!important;top:auto!important;
-  transform:none!important;
-  width:166px!important;max-width:calc(100vw - 150px)!important;
-  min-width:0!important;flex:none!important;
-  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
-  gap:3px!important;padding:3px!important;margin:0!important;
-  border:1px solid rgba(34,158,217,.28)!important;
-  border-radius:13px!important;background:rgba(34,158,217,.13)!important;
-  box-shadow:0 3px 12px rgba(0,0,0,.18),inset 0 1px 2px rgba(0,0,0,.05)!important;
-  box-sizing:border-box!important;z-index:9!important;
-}
-.service-avatar-rating > .service-rating > .service-rating-choices[hidden]{display:none!important}
-.service-avatar-rating > .service-rating .service-rating-choice{
-  width:100%!important;min-width:0!important;height:28px!important;
-  padding:0!important;border:1px solid rgba(34,158,217,.18)!important;
-  border-radius:9px!important;background:rgba(255,255,255,.8)!important;
-  color:#187DA8!important;font-size:13px!important;font-weight:750!important;
-}
-.service-avatar-rating > .service-rating .service-rating-choice.is-selected{
-  border-color:#229ED9!important;background:#229ED9!important;color:#fff!important;
-}
-.service-avatar-rating > .service-rating .service-rating-choice:active{transform:scale(.94)}
-
-/* Keep the rating numeral centered inside the star in the expanded-card avatar badge. */
-.service-avatar-rating > .service-rating > .service-rating-badge > span{
-  position:absolute!important;
-  inset:0!important;
-  top:0!important;left:0!important;right:0!important;bottom:0!important;
-  width:100%!important;height:100%!important;
-  margin:0!important;padding:0!important;
-  display:grid!important;place-items:center!important;
-  transform:none!important;
-  line-height:1!important;
-  text-align:center!important;
-}
+.service-avatar-rating{position:relative;display:block;width:64px;height:64px;min-width:64px;min-height:64px;max-width:64px;max-height:64px;flex:0 0 64px;align-self:center;margin:0;padding:0;overflow:visible;transform:none;translate:none;animation:none;transition:none}
+.service-avatar-rating>.service-avatar{position:relative;display:block;width:64px;height:64px;min-width:64px;min-height:64px;max-width:64px;max-height:64px;flex:0 0 64px}
+.service-avatar-rating>.service-rating{position:absolute;right:-9px;bottom:-9px;left:auto;top:auto;width:36px;height:36px;min-width:36px;min-height:36px;max-width:36px;max-height:36px;margin:0;padding:0;display:block;overflow:visible;z-index:8;transform:none;translate:none;animation:none;transition:none}
+.service-avatar-rating>.service-rating>.service-rating-choices{left:calc(100% + 8px);right:auto;bottom:0;top:auto}
+@media(prefers-reduced-motion:reduce){.service-rating-badge,.service-rating-choice{transition:none!important}}
 
 /* VPN owner form: match profile menu typography and prevent iOS input zoom. */
 #screen-owners .profile-form label{font-size:var(--type-control);font-weight:var(--weight-medium)}
@@ -954,215 +817,17 @@ body{font-size:var(--type-body);line-height:1.45}
   }
 }
 
-/* Keep featured rating stars pixel-locked while the four avatars fade in. */
-.popular-service .service-avatar-rating,
-.popular-service .service-rating,
-.popular-service .service-rating-badge,
-.popular-service .service-rating-badge svg {
-  transform: none !important;
-  translate: none !important;
-  animation: none !important;
-  transition: none !important;
-  will-change: auto !important;
-}
-
-/* Featured tiles: lock every rating star to the same avatar-relative coordinates. */
-.popular-service-open > .service-avatar-rating {
-  position: relative !important;
-  display: block !important;
-  width: 64px !important;
-  height: 64px !important;
-  min-width: 64px !important;
-  min-height: 64px !important;
-  max-width: 64px !important;
-  max-height: 64px !important;
-  flex: 0 0 64px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  transform: none !important;
-  translate: none !important;
-}
-.popular-service-open > .service-avatar-rating > .service-rating {
-  position: absolute !important;
-  left: 35px !important;
-  top: 39px !important;
-  right: auto !important;
-  bottom: auto !important;
-  display: block !important;
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  min-height: 36px !important;
-  max-width: 36px !important;
-  max-height: 36px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  flex: 0 0 36px !important;
-  transform: none !important;
-  translate: none !important;
-  animation: none !important;
-  transition: none !important;
-}
-.popular-service-open > .service-avatar-rating > .service-rating > .service-rating-badge,
-.popular-service-open > .service-avatar-rating > .service-rating > .service-rating-badge svg {
-  transition: none !important;
-  animation: none !important;
-  will-change: auto !important;
-  backface-visibility: hidden !important;
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  min-height: 36px !important;
-  max-width: 36px !important;
-  max-height: 36px !important;
-  margin: 0 !important;
-  transform: none !important;
-  translate: none !important;
-  animation: none !important;
-  transition: none !important;
-}
-
-/* Featured avatars: use whole-pixel columns to prevent odd-column star jitter on iOS. */
-.popular-grid{
-  grid-template-columns:repeat(4,64px)!important;
-  justify-content:center!important;
-  gap:8px!important;
-}
-@media(max-width:360px){
-  .popular-grid{gap:0!important}
-}
-
-/* Featured avatars: integer-width tracks prevent alternating star offsets on iOS. */
-.popular-grid{
-  width:calc(100% + 20px)!important;
-  margin-left:-10px!important;
-  grid-template-columns:repeat(4,76px)!important;
-  justify-content:center!important;
-  gap:12px!important;
-}
-.popular-service{
-  width:76px!important;
-  min-width:76px!important;
-  padding-left:0!important;
-  padding-right:0!important;
-}
-.popular-service-open > .service-avatar-rating,
-.popular-service-open > .service-avatar-rating > .service-avatar{
-  width:76px!important;
-  height:76px!important;
-  min-width:76px!important;
-  min-height:76px!important;
-  max-width:76px!important;
-  max-height:76px!important;
-  flex:0 0 76px!important;
-}
-.popular-service-open > .service-avatar-rating > .service-rating{
-  left:47px!important;
-  top:51px!important;
-}
-@media(max-width:375px){
-  .popular-grid{grid-template-columns:repeat(4,72px)!important;gap:8px!important}
-  .popular-service{width:72px!important;min-width:72px!important}
-  .popular-service-open > .service-avatar-rating,
-  .popular-service-open > .service-avatar-rating > .service-avatar{
-    width:72px!important;
-    height:72px!important;
-    min-width:72px!important;
-    min-height:72px!important;
-    max-width:72px!important;
-    max-height:72px!important;
-    flex:0 0 72px!important;
-  }
-  
-}
-@media(max-width:345px){
-  .popular-grid{grid-template-columns:repeat(4,64px)!important;gap:0!important}
-  .popular-service{width:64px!important;min-width:64px!important}
-  .popular-service-open > .service-avatar-rating,
-  .popular-service-open > .service-avatar-rating > .service-avatar{
-    width:64px!important;
-    height:64px!important;
-    min-width:64px!important;
-    min-height:64px!important;
-    max-width:64px!important;
-    max-height:64px!important;
-    flex:0 0 64px!important;
-  }
-  
-}
-
-/* Universal avatar/star geometry.
-   Keep the star fixed to its avatar anchor; suppress layout/entrance motion on the badge wrapper. */
-.service-avatar-rating > .service-rating{
-  left:85.355%!important;
-  top:85.355%!important;
-  right:auto!important;
-  bottom:auto!important;
-  transform:translate(-34%,-31.8%)!important;
-  transition:none!important;
-  animation:none!important;
-  will-change:auto!important;
-}
-.service-avatar-rating{
-  transform:none!important;
-  translate:none!important;
-  transition:none!important;
-  animation:none!important;
-}
-
-/* Catalog expanded rows: keep the rating star anchored to the avatar, independent of row expansion. */
-#screen-catalog .service-list-card > .service-mini-card > .service-avatar-rating{
-  position:relative!important;
-  display:block!important;
-  width:64px!important;
-  height:64px!important;
-  min-width:64px!important;
-  min-height:64px!important;
-  max-width:64px!important;
-  max-height:64px!important;
-  flex:0 0 64px!important;
-  align-self:center!important;
-  margin:0!important;
-  padding:0!important;
-  overflow:visible!important;
-  transform:none!important;
-  translate:none!important;
-  animation:none!important;
-  transition:none!important;
-  will-change:auto!important;
-}
-#screen-catalog .service-list-card > .service-mini-card > .service-avatar-rating > .service-avatar{
-  position:relative!important;
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  min-width:0!important;
-  min-height:0!important;
-  max-width:none!important;
-  max-height:none!important;
-  flex:none!important;
-}
-#screen-catalog .service-list-card > .service-mini-card > .service-avatar-rating > .service-rating{
-  position:absolute!important;
-  left:85.355%!important;
-  top:85.355%!important;
-  right:auto!important;
-  bottom:auto!important;
-  margin:0!important;
-  padding:0!important;
-  transform:none!important;
-  translate:-34% -31.8%!important;
-  animation:none!important;
-  transition:none!important;
-  will-change:auto!important;
-  z-index:8!important;
-}
-#screen-catalog .service-list-card > .service-mini-card > .service-avatar-rating > .service-rating > .service-rating-badge,
-#screen-catalog .service-list-card > .service-mini-card > .service-avatar-rating > .service-rating > .service-rating-badge svg{
-  animation:none!important;
-  transition:none!important;
-  will-change:auto!important;
-}
+/* Canonical four-column featured layout and avatar-relative rating placement. */
+#screen-catalog .popular-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-content:stretch;gap:8px;width:100%;margin:0}
+#screen-catalog .popular-service{width:auto;min-width:0;padding:3px 0 7px}
+#screen-catalog .popular-service-open>.service-avatar-rating{margin:0}
+#screen-catalog .catalog-rest-list>.service-list-card,
+#screen-catalog .catalog-rest-list>.service-list-card.expanded{background:transparent;border:0;border-radius:0;box-shadow:none}
+#screen-catalog .catalog-rest-list>.service-list-card+.service-list-card{border-top:0}
+#screen-catalog .catalog-rest-list>.service-list-card+.service-list-card::before{content:"";position:absolute;top:0;left:88px;right:42px;height:1px;background:var(--line);pointer-events:none}
+#screen-catalog .service-list-card{position:relative}
+#screen-catalog .service-mini-card>.service-avatar-rating{flex:0 0 64px}
+@media(max-width:360px){#screen-catalog .popular-grid{gap:4px}}
 
 /* Owner promo — dedicated interactive 3D gift stage. */
 #screen-owner-promo.owner-promo-screen{min-height:calc(100svh - 130px);padding:0 2px 28px;overflow:hidden}
@@ -3545,3 +3210,7 @@ html.profile-screen-active .bottom-nav-dock{
 #screen-profile .profile-management-title{
   color:var(--muted)!important;
 }
+
+
+/* Catalog stays visually stationary when returning from another navigation tab. */
+#screen-catalog.active{animation:none!important;will-change:auto!important}

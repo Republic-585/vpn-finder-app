@@ -3048,23 +3048,6 @@ async function loadContactConversation(notifyNewMessages = false) {
     renderContactUnreadBadge(0);
   } catch (_) {}
 }
-// Open the bot profile through Telegram's native link handler. This link is navigation,
- // not an in-app action, so it must not trigger any app haptic feedback.
-byId("contact-bot-link")?.addEventListener("click", event => {
-  event.preventDefault();
-  event.stopPropagation();
-  const url = "https://t.me/vpn_view_bot";
-  try {
-    if (typeof tg?.openTelegramLink === "function") {
-      tg.openTelegramLink(url);
-    } else {
-      window.open(url, "_blank", "noopener,noreferrer");
-    }
-  } catch (_) {
-    window.open(url, "_blank", "noopener,noreferrer");
-  }
-}, true);
-
 byId("contact-form")?.addEventListener("submit", async event => {
   event.preventDefault();
   const form = event.currentTarget;

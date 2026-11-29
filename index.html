@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261128-independent-panel-spring-v15">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261127-monitoring-owner-minimal-v1">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261128-theme-sun-icon-v1">
-<link rel="stylesheet" href="./assets/css/partners.css?v=20261129-unified-service-form-v1">
+<link rel="stylesheet" href="./assets/css/partners.css?v=20261129-logo-upload-v1">
 <script src="./assets/avatars/manifest.js?v=20261123-avatar-local-v2"></script>
 <script defer src="./assets/js/app.js?v=20261129-unified-service-card-v3"></script>
 <script defer src="./assets/js/partners.js?v=20261129-unified-service-form-v1"></script>
@@ -306,7 +306,14 @@
         <label>Официальный сайт<input name="website_url" type="url" maxlength="300" required></label>
         <label>Telegram-бот или канал<input name="telegram_url" maxlength="300"></label>
         <label>Описание<textarea name="description" rows="3" maxlength="1500"></textarea></label>
-        <label>Логотип · ссылка<input name="logo_url" type="url" maxlength="500"></label>
+        <label>Логотип · ссылка<input name="logo_url" type="url" maxlength="500" placeholder="https://"></label>
+        <label class="partner-logo-file-label">Или загрузить изображение<input id="partner-logo-file" name="logo_file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <div class="partner-logo-upload-hint">PNG, JPG или WebP · до 2 МБ</div>
+        <div class="partner-logo-preview" id="partner-logo-preview" hidden>
+          <img id="partner-logo-preview-image" alt="Предпросмотр логотипа">
+          <span id="partner-logo-preview-name">Логотип выбран</span>
+          <button type="button" data-action="partner-logo-clear" aria-label="Убрать логотип">Убрать</button>
+        </div>
       </div>
       <div class="partner-step" data-partner-step="2" hidden>
         <label>Минимальная цена<input name="min_price" type="number" min="0" step="0.01" inputmode="decimal"></label>

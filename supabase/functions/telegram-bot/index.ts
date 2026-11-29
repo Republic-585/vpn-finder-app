@@ -314,10 +314,8 @@ Deno.serve(async (req: Request) => {
       const recipientId = message.reply_to_message.forward_origin.sender_user.id;
       if (text) {
         const notificationsEnabled = await isSupportReplyNotificationEnabled(recipientId);
-        if (notificationsEnabled) await sendMessage(recipientId, text);
-        await sendMessage(ADMIN_CHAT_ID, notificationsEnabled
-          ? "Ответ отправлен пользователю."
-          : "Ответ сохранён. Уведомления у пользователя выключены.");
+        await sendMessage(recipientId, text, { disable_notification: !notificationsEnabled });
+        await sendMessage(ADMIN_CHAT_ID, "Ответ отправлен пользователю.");
       } else {
         await sendMessage(ADMIN_CHAT_ID, "Пока можно отправлять ответы только текстом.");
       }

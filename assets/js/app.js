@@ -3025,21 +3025,19 @@ window.visualViewport?.addEventListener("scroll", () => syncContactKeyboardViewp
 window.addEventListener("resize", () => syncContactKeyboardViewport());
 tg?.onEvent?.("viewportChanged", () => syncContactKeyboardViewport(true));
 
-// This control is deliberately not an anchor: avoid Telegram's automatic link-tap feedback.
-byId("contact-bot-link")?.addEventListener("click", event => {
-  event.preventDefault();
-  event.stopPropagation();
-  event.stopImmediatePropagation();
-  try {
+// Open the support bot username using the same Telegram-native link behavior as the profile username.
+const contactBotLink = byId("contact-bot-link");
+if (contactBotLink) {
+  contactBotLink.href = "https://t.me/vpn_view_bot";
+  contactBotLink.target = "_blank";
+  contactBotLink.rel = "noopener noreferrer";
+  contactBotLink.onclick = event => {
     if (typeof tg?.openTelegramLink === "function") {
+      event.preventDefault();
       tg.openTelegramLink("https://t.me/vpn_view_bot");
-    } else {
-      window.location.assign("https://t.me/vpn_view_bot");
     }
-  } catch (_) {
-    window.location.assign("https://t.me/vpn_view_bot");
-  }
-});
+  };
+}
 
 async function loadContactConversation(notifyNewMessages = false) {
   const root = byId("contact-messages");

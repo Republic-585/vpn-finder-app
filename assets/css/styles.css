@@ -3588,3 +3588,29 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar
   width:60px!important;
   height:60px!important;
 }
+
+
+/* Slightly smaller support avatar panel, lowered beneath Telegram's native capsule. */
+#screen-contact .contact-avatar-glass,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
+  top:calc(env(safe-area-inset-top) + 40px)!important;
+  width:70px!important;
+  height:70px!important;
+  min-height:70px!important;
+  flex:0 0 70px!important;
+  padding:8px!important;
+}
+#screen-contact .contact-support-avatar,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar{
+  width:54px!important;
+  height:54px!important;
+  min-width:54px!important;
+  min-height:54px!important;
+  flex:0 0 54px!important;
+}
+#screen-contact .contact-support-avatar svg,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar img,
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar>span{
+  width:54px!important;
+  height:54px!important;
+}

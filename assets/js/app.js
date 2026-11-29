@@ -650,6 +650,29 @@ function unlockSupportSound() {
 }
 document.addEventListener("pointerdown", unlockSupportSound, { once: true, capture: true });
 document.addEventListener("keydown", unlockSupportSound, { once: true, capture: true });
+function playChatSendSound() {
+  if (!supportSoundsEnabled || !supportSoundContext) return;
+  const play = () => {
+    if (!supportSoundsEnabled || supportSoundContext?.state !== "running") return;
+    const context = supportSoundContext;
+    const startAt = context.currentTime + 0.008;
+    [[1046.5, 0], [783.99, 0.035]].forEach(([frequency, offset]) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, startAt + offset);
+      gain.gain.setValueAtTime(0.0001, startAt + offset);
+      gain.gain.exponentialRampToValueAtTime(0.012, startAt + offset + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + offset + 0.095);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(startAt + offset);
+      oscillator.stop(startAt + offset + 0.1);
+    });
+  };
+  if (supportSoundContext.state === "running") play();
+  else supportSoundContext.resume().then(play).catch(() => {});
+}
 function playSupportNotificationSound() {
   if (!supportSoundsEnabled || !supportSoundContext) return;
   const play = () => {
@@ -3031,6 +3054,7 @@ byId("contact-form")?.addEventListener("submit", async event => {
   button.disabled = true;
   try {
     await supportRequest("send", { message });
+    playChatSendSound();
     messageSentHaptic();
     // Clear explicitly instead of relying on form.reset(): iOS Safari can
     // leave a stale, clipped textarea rendering after a height transition.
@@ -3215,6 +3239,7 @@ byId("support-reply-form")?.addEventListener("submit", async event => {
   try {
     const threadId = activeSupportThreadId;
     await supportRequest("reply", { thread_id: threadId, message });
+    playChatSendSound();
     messageSentHaptic();
     // Clear explicitly instead of relying on form.reset(): iOS Safari can
     // leave a stale, clipped textarea rendering after a height transition.

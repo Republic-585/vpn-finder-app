@@ -249,12 +249,34 @@
       commission_currency:get("commission_currency")||"RUB",confirmation_method:get("confirmation_method")||"manual"
     };
   }
+  let logoPreviewObjectUrl="";
+  function setLogoPreview(url,label="Логотип") {
+    const wrap=$("partner-logo-preview"),img=$("partner-logo-preview-image"),name=$("partner-logo-preview-name");
+    if(!wrap||!img||!name)return;
+    if(logoPreviewObjectUrl){URL.revokeObjectURL(logoPreviewObjectUrl);logoPreviewObjectUrl="";}
+    if(!url){wrap.hidden=true;img.removeAttribute("src");name.textContent="";return;}
+    img.src=url;name.textContent=label;wrap.hidden=false;
+  }
+  async function uploadLogo(file) {
+    await ensureProfile();
+    const body=new FormData();body.append("initData",tg.initData);body.append("file",file,file.name||"logo");
+    const response=await fetch(endpoint,{method:"POST",body});
+    const result=await response.json().catch(()=>null);
+    if(!response.ok||!result?.ok)throw new Error(result?.error||"Не удалось загрузить логотип.");
+    return result.logo_url;
+  }
   async function submitApplication(form) {
     const button=$("partner-submit-button");button.disabled=true;feedback("partner-application-status","Отправляем…");
     try{
       const fd=new FormData(form),name=String(fd.get("service_name")||"").trim(),applicationId=String(fd.get("application_id")||"").trim();
-      await api("submit_application",{application_id:applicationId||null,service_name:name,payload:formPayload(form)});
-      form.reset();currentApplication=null;setStep(1);feedback("partner-application-status","Заявка отправлена.");
+      const payload=formPayload(form),logoFile=fd.get("logo_file");
+      if(logoFile instanceof File&&logoFile.size){
+        if(logoFile.size>2*1024*1024)throw new Error("Размер логотипа не должен превышать 2 МБ.");
+        feedback("partner-application-status","Загружаем логотип…");
+        payload.logo_url=await uploadLogo(logoFile);
+      }
+      await api("submit_application",{application_id:applicationId||null,service_name:name,payload});
+      form.reset();setLogoPreview("");currentApplication=null;setStep(1);feedback("partner-application-status","Заявка отправлена.");
       setTimeout(()=>{if(document.querySelector('#screen-owners.active'))loadEntry();},350);
       if(tg?.HapticFeedback?.notificationOccurred)tg.HapticFeedback.notificationOccurred("success");
       setTimeout(()=>document.querySelector('[data-go="owners"]')?.click(),900);
@@ -329,7 +351,7 @@
     const form=$("partner-application-form"),f=form.elements,p=app.payload||{};
     f.application_id.value=app.id;f.service_name.value=app.service_name||"";
     f.website_url.value=p.website_url||"";f.telegram_url.value=p.telegram_url||"";
-    f.description.value=p.description||"";f.logo_url.value=p.logo_url||"";
+    f.description.value=p.description||"";f.logo_url.value=p.logo_url||"";setLogoPreview(p.logo_url||"","Текущий логотип");
     f.min_price.value=p.min_price??"";f.price_currency.value=p.price_currency||"RUB";
     f.devices_limit.value=p.devices_limit??"";f.countries_count.value=p.countries_count??"";
     f.trial_days.value=p.trial_days??"";f.traffic_limit.value=p.traffic_limit||"";
@@ -374,6 +396,7 @@
     else if(action==="partner-edit"){openEdit(button.dataset.serviceId,button.dataset.partnerId);}
     else if(action==="partner-cancel-edit"){$("partner-edit-section").hidden=true;}
     else if(action==="partner-copy-code"){copyCode();}
+    else if(action==="partner-logo-clear"){const input=$("partner-logo-file");if(input)input.value="";setLogoPreview("");}
     else if(action==="partner-copy-ref"){copyValue(button.dataset.url||"");}
     else if(action==="partner-admin-review"){adminAction("application",button.dataset.id,button.dataset.decision);}
     else if(action==="partner-admin-publish"){adminAction("publish",button.dataset.id,"publish");}
@@ -381,6 +404,14 @@
     else return;
     event.preventDefault();event.stopPropagation();
   },true);
+  $("partner-logo-file")?.addEventListener("change",event=>{
+    const file=event.currentTarget.files?.[0];if(!file){setLogoPreview("");return;}
+    const allowed=["image/png","image/jpeg","image/webp"];
+    if(!allowed.includes(file.type)||file.size>2*1024*1024){event.currentTarget.value="";setLogoPreview("");feedback("partner-application-status","Выберите PNG, JPG или WebP до 2 МБ.",true);return;}
+    if(logoPreviewObjectUrl)URL.revokeObjectURL(logoPreviewObjectUrl);
+    logoPreviewObjectUrl=URL.createObjectURL(file);setLogoPreview(logoPreviewObjectUrl,file.name||"Логотип выбран");
+    feedback("partner-application-status","");
+  });
   $("partner-application-form")?.addEventListener("submit",event=>{event.preventDefault();event.stopImmediatePropagation();if(step!==4){if(validateStep())setStep(step+1);return;}submitApplication(event.currentTarget);},true);
   $("partner-edit-form")?.addEventListener("submit",event=>{event.preventDefault();event.stopImmediatePropagation();submitEdit(event.currentTarget);},true);
   $("partner-invite-form")?.addEventListener("submit",event=>{event.preventDefault();event.stopImmediatePropagation();createInvite(event.currentTarget);},true);

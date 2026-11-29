@@ -79,6 +79,7 @@ Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return out({ok:false,error:"Method not allowed"},405);
  try{
   if(req.headers.get("content-type")?.toLowerCase().includes("multipart/form-data")){
+   const requestSize=Number(req.headers.get("content-length")||0);if(requestSize>2*1024*1024+65536)return out({ok:false,error:"Размер логотипа не должен превышать 2 МБ."},413);
    const form=await req.formData(),raw=String(form.get("initData")||""),v=await verify(raw),u=v?userFrom(v):null;
    if(!u)return out({ok:false,error:"Telegram authorization is invalid or expired"},401);
    const file=form.get("file");

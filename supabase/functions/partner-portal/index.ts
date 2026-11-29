@@ -90,7 +90,7 @@ Deno.serve(async(req:Request)=>{
    const png=bytes.length>=8&&[137,80,78,71,13,10,26,10].every((x,i)=>bytes[i]===x);
    const jpg=bytes.length>=3&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
    const webp=bytes.length>=12&&String.fromCharCode(...bytes.slice(0,4))==="RIFF"&&String.fromCharCode(...bytes.slice(8,12))==="WEBP";
-   if(!(png||jpg||webp))return out({ok:false,error:"Файл не похож на корректное изображение."},415);
+   if(!((file.type==="image/png"&&png)||(file.type==="image/jpeg"&&jpg)||(file.type==="image/webp"&&webp)))return out({ok:false,error:"Содержимое файла не соответствует формату изображения."},415);
    const c=credentials();if(!c)throw new Error("Storage credentials unavailable");
    const path="pending/"+u.id+"/"+crypto.randomUUID()+"."+ext;
    const uploaded=await fetch(SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/vpn-service-logos/"+path,{

@@ -4229,3 +4229,19 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 @media(prefers-reduced-motion:reduce){
   .screen.swipe-back-preview,.screen.active.swipe-back-current{will-change:auto}
 }
+
+
+/* iOS edge-back: the page underneath stays completely stationary.
+   It is revealed by the foreground page sliding away, with no scale or dimming. */
+.screen.swipe-back-preview{
+  transform:none!important;
+  transition:none!important;
+  will-change:auto;
+}
+.screen.swipe-back-preview::after{
+  content:none!important;
+  display:none!important;
+}
+.screen.active.swipe-back-current{
+  box-shadow:-8px 0 22px rgba(0,0,0,.16);
+}

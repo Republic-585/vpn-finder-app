@@ -3704,3 +3704,20 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
     width:56px;height:56px;min-width:56px;min-height:56px;max-width:56px;max-height:56px;flex:0 0 56px
   }
 }
+
+
+/* Compact service cards: one clear primary action, details remain secondary. */
+.service-mini-card{gap:10px;min-height:88px;padding:12px 12px}
+.service-mini-copy{gap:3px}
+.service-mini-subtitle{font-size:12.5px;line-height:1.35}
+.service-mini-meta{margin-top:1px;font-size:10.5px;line-height:1.3;opacity:.78}
+.service-mini-connect{flex:0 0 auto;min-width:104px;min-height:38px;padding:0 13px;border-radius:12px;font-size:12px;white-space:nowrap}
+.service-mini-expand{width:24px;height:38px;flex:0 0 24px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.service-mini-expand .service-mini-arrow{width:16px;height:16px;transition:transform .22s ease,color .22s ease}
+.service-list-card.expanded .service-mini-expand .service-mini-arrow{transform:rotate(90deg);color:var(--bright)}
+.service-mini-expand:active{opacity:.65}
+@media(max-width:380px){
+  .service-mini-card{gap:7px;padding-right:9px;padding-left:9px}
+  .service-mini-connect{min-width:94px;min-height:36px;padding:0 10px;font-size:11.5px}
+  .service-mini-expand{width:18px;flex-basis:18px}
+}

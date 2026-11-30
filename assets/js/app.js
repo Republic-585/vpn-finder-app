@@ -1619,6 +1619,7 @@ function finishBackSwipePreview(state) {
   if (state.current) {
     state.current.style.removeProperty("transform");
     state.current.style.removeProperty("--back-drag-x");
+    state.current.style.removeProperty("touch-action");
     state.current.style.removeProperty("transition");
   }
   if (state.preview) {
@@ -1661,7 +1662,8 @@ document.addEventListener("touchstart", event => {
     }
   }
   current.classList.add("swipe-back-current");
-  current.style.transition = "none";
+  current.style.setProperty("touch-action", "pan-y");
+  current.style.setProperty("transition", "none");
   if (preview && preview !== current) preview.style.transition = "none";
   backSwipeStart = {
     x: touch.clientX, y: touch.clientY, lastX: touch.clientX,
@@ -1689,7 +1691,7 @@ document.addEventListener("touchmove", event => {
   state.velocity = (touch.clientX - state.lastX) / elapsed;
   state.lastX = touch.clientX;
   state.lastTime = now;
-  state.current.style.setProperty("--back-drag-x", dx + "px");
+  state.current.style.setProperty("transform", "translate3d(" + dx + "px,0,0)", "important");
   if (state.preview) {
     state.preview.style.setProperty("--back-progress", String(Math.min(1, dx / Math.max(1, window.innerWidth))));
   }
@@ -1705,9 +1707,10 @@ function settleBackSwipe(commit) {
   backSwipeAnimating = true;
   const duration = commit ? 255 : 225;
   const easing = commit ? "cubic-bezier(.22,1,.36,1)" : "cubic-bezier(.2,.8,.2,1)";
-  state.current.style.transition = "transform " + duration + "ms " + easing;
+  state.current.style.setProperty("transition", "transform " + duration + "ms " + easing);
+  state.current.style.setProperty("transform", commit ? "translate3d(100vw,0,0)" : "translate3d(0,0,0)", "important");
   if (state.preview) state.preview.style.transition = "transform " + duration + "ms " + easing + ", opacity " + duration + "ms " + easing;
-  state.current.style.setProperty("--back-drag-x", commit ? window.innerWidth + "px" : "0px");
+
   if (state.preview) state.preview.style.setProperty("--back-progress", commit ? "1" : "0");
   window.setTimeout(() => {
     backSwipeAnimating = false;

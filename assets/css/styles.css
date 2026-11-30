@@ -3689,3 +3689,18 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   .service-detail-fact strong{font-size:13px}
   .service-detail-chips span{font-size:11.5px}
 }
+
+/* Service card avatars match the featured popular-service avatar size. */
+#screen-catalog .service-mini-card>.service-avatar-rating,
+#screen-catalog .service-mini-card>.service-avatar-rating>.service-avatar,
+#screen-catalog .service-mini-card>.service-avatar{
+  width:64px;height:64px;min-width:64px;min-height:64px;max-width:64px;max-height:64px;flex:0 0 64px
+}
+@media(max-width:360px){
+  #screen-catalog .popular-avatar,
+  #screen-catalog .service-mini-card>.service-avatar-rating,
+  #screen-catalog .service-mini-card>.service-avatar-rating>.service-avatar,
+  #screen-catalog .service-mini-card>.service-avatar{
+    width:56px;height:56px;min-width:56px;min-height:56px;max-width:56px;max-height:56px;flex:0 0 56px
+  }
+}

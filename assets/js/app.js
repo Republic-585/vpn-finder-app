@@ -1194,7 +1194,13 @@ function markNewsAsRead() {
 }
 updateNewsBadge();
 
+let suppressNextScreenEntrance = false;
+let suppressNextNavigationHaptic = false;
 function showScreen(name, backScreen = null, isHistoryBack = false) {
+  const suppressEntrance = suppressNextScreenEntrance;
+  const suppressHaptic = suppressNextNavigationHaptic;
+  suppressNextScreenEntrance = false;
+  suppressNextNavigationHaptic = false;
   screens.forEach(screen => screen.classList.remove("swipe-back-no-entry"));
   const previousScreenName = document.querySelector(".screen.active")?.dataset.screen;
   if (previousScreenName && ((previousScreenName === "profile") !== (name === "profile"))) {
@@ -1260,13 +1266,21 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
     document.body.classList.remove("catalog-promo-open");
   }
   if ((name === "analytics" || name === "support-inbox" || name === "monitoring") && Number(tg?.initDataUnsafe?.user?.id || 0) !== ANALYTICS_OWNER_TELEGRAM_ID) return;
-  const animateFromProfileMenu = previousScreenName === "profile" && BACK_SCREENS.has(name) && previousScreenName !== name;
-  const animateServiceDetail = name === "service-detail" && previousScreenName !== "service-detail";
+  const animateFromProfileMenu = !suppressEntrance && previousScreenName === "profile" && BACK_SCREENS.has(name) && previousScreenName !== name;
+  const animateServiceDetail = !suppressEntrance && name === "service-detail" && previousScreenName !== "service-detail";
   const alreadyActive = screens.some(screen => screen.dataset.screen === name && screen.classList.contains("active"));
   screens.forEach(screen => {
     screen.classList.remove("profile-menu-slide-in", "service-detail-slide-in");
     screen.classList.toggle("active", screen.dataset.screen === name);
   });
+  if (suppressEntrance) {
+    screens.forEach(screen => {
+      screen.classList.remove("swipe-back-current", "swipe-back-preview");
+      screen.style.removeProperty("transform");
+      screen.style.removeProperty("transition");
+      screen.style.removeProperty("--back-progress");
+    });
+  }
   if (animateFromProfileMenu || animateServiceDetail) {
     const destinationScreen = screens.find(screen => screen.dataset.screen === name);
     if (destinationScreen) {
@@ -1284,7 +1298,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   byId("profile-nav-button")?.classList.toggle("is-current", name === "profile");
   navBar?.classList.toggle("profile-active", name === "profile");
   moveIndicator();
-  if (!alreadyActive) navHaptic();
+  if (!alreadyActive && !suppressHaptic) navHaptic();
   if (name === "analytics") loadStatisticsDashboard();
   if (name === "monitoring") loadMonitoringDashboard();
   if (name === "notifications") loadNotificationSettings();
@@ -1695,15 +1709,21 @@ function settleBackSwipe(commit) {
   state.current.style.transform = commit ? "translate3d(100vw,0,0)" : "translate3d(0,0,0)";
   if (state.preview) state.preview.style.setProperty("--back-progress", commit ? "1" : "0");
   window.setTimeout(() => {
-    finishBackSwipePreview(state);
     backSwipeAnimating = false;
     if (commit) {
+      // Keep the revealed page in place while showScreen commits it as the active page.
+      // This avoids a second entrance animation after the interactive drag completes.
+      suppressNextScreenEntrance = !!state.preview;
+      suppressNextNavigationHaptic = !!state.preview;
+      if (!state.preview) finishBackSwipePreview(state);
       try {
         const feedback = tg?.HapticFeedback;
         if (typeof feedback?.impactOccurred === "function") feedback.impactOccurred("light");
         else feedback?.selectionChanged?.();
       } catch (_) {}
       performBackSwipeNavigation();
+    } else {
+      finishBackSwipePreview(state);
     }
   }, duration + 25);
 }

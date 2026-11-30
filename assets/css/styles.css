@@ -4154,3 +4154,11 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 #screen-profile .home-screen-action.home-screen-dismiss{
   font-weight:var(--weight-regular)!important;
 }
+
+/* Home Screen prompt: centered copy with profile-menu typography throughout. */
+.home-screen-prompt{text-align:center}
+.home-screen-copy h2,.home-screen-copy p{font-size:var(--type-control)!important;line-height:1.4!important;text-align:center}
+.home-screen-copy h2,.home-screen-copy p{font-weight:var(--weight-regular)!important}
+.home-screen-copy h2 strong,.home-screen-copy p strong{font-weight:var(--weight-semibold)!important}
+.home-screen-action{font-size:var(--type-control)!important;justify-content:center;text-align:center}
+.home-screen-status{font-size:var(--type-control)!important;text-align:center}

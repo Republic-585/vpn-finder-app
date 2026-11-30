@@ -1156,7 +1156,9 @@ function messageSentHaptic() {
   } catch (_) {}
 }
 let moveIndicator = () => {};
-const BACK_SCREENS = new Set(["news", "notifications", "contact", "owners", "owner-promo", "analytics", "monitoring", "support", "support-inbox", "partner-apply", "partner-dashboard", "partner-admin"]);
+const BACK_SCREENS = new Set(["news", "notifications", "contact", "owners", "owner-promo", "analytics", "monitoring", "support", "support-inbox", "partner-apply", "partner-dashboard", "partner-admin", "service-detail"]);
+let activeServiceDetailId = null;
+let serviceDetailReturnScrollTop = 0;
 let ownersBackScreen = "catalog";
 let screenNavigationHistory = [];
 let savedProfileMenuScrollTop = 0;
@@ -1185,6 +1187,7 @@ updateNewsBadge();
 function showScreen(name, backScreen = null, isHistoryBack = false) {
   screens.forEach(screen => screen.classList.remove("swipe-back-no-entry"));
   const previousScreenName = document.querySelector(".screen.active")?.dataset.screen;
+  if (name === "service-detail" && previousScreenName !== "service-detail") serviceDetailReturnScrollTop = window.scrollY;
   if (previousScreenName === "profile" && name !== "profile") {
     savedProfileMenuScrollTop = document.querySelector("#screen-profile .profile-view")?.scrollTop || 0;
   }
@@ -1255,7 +1258,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
     }
   }
   nav.forEach(button => {
-    const active = button.dataset.go === name;
+    const active = button.dataset.go === name || (name === "service-detail" && button.dataset.go === "catalog");
     button.classList.toggle("active", active);
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
@@ -1533,6 +1536,7 @@ if (tg?.BackButton) {
       return;
     }
     const currentName = activeScreen?.dataset.screen;
+    if (currentName === "service-detail") { goBackFromServiceDetail(); return; }
     const partnerBack = { "partner-apply": "owners", "partner-dashboard": "owners", "partner-admin": "profile" };
     showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || (currentName === "owner-promo" ? "catalog" : "profile"));
   });
@@ -1569,7 +1573,8 @@ document.addEventListener("touchend", event => {
   backSwipeStart = null;
   if (deltaX >= 90 && deltaY <= 70 && deltaX > deltaY * 1.25) {
     const activeScreen = document.querySelector(".screen.active");
-    if (activeScreen?.dataset.screen === "owner-promo") showScreen("catalog");
+    if (activeScreen?.dataset.screen === "service-detail") goBackFromServiceDetail();
+    else if (activeScreen?.dataset.screen === "owner-promo") showScreen("catalog");
     else if (activeScreen?.dataset.screen === "support-inbox" && activeSupportThreadId !== null) loadSupportInbox();
     else if (BACK_SCREENS.has(activeScreen?.dataset.screen)) { const currentName = activeScreen?.dataset.screen; const partnerBack = { "partner-apply": "owners", "partner-dashboard": "owners", "partner-admin": "profile" }; showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || "profile"); }
   }
@@ -2350,7 +2355,7 @@ function serviceMiniCard(service, index = 0) {
   const expanded = state.expandedServiceId === model.id;
   const favorite = state.favorites.has(model.id);
   return `<article class="service-list-card ${expanded ? "expanded" : ""}" data-service-id="${id}">
-    <div class="service-mini-card" role="button" tabindex="0" data-action="toggle-details" data-id="${id}" aria-expanded="${expanded}">
+    <div class="service-mini-card" role="button" tabindex="0" data-action="open-service" data-id="${id}">
       ${expanded ? serviceAvatarWithRating(service, index) : serviceAvatar(service, "service-avatar", index < 4)}
       <span class="service-mini-copy"><span class="service-mini-title-row"><span class="service-mini-name">${esc(model.name)}</span></span><span class="service-mini-subtitle">${model.compactFacts.map(item => `<span>${esc(cleanCardText(item))}</span>`).join('<span class="service-mini-dot">·</span>')}</span>${serviceMetaMarkup(service, "service-mini-meta")}</span>
       <svg class="service-mini-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>
@@ -2366,7 +2371,7 @@ function serviceMiniCard(service, index = 0) {
 function serviceFeaturedItem(service) {
   const model = serviceCardModel(service);
   return `<div class="popular-service" data-featured-service="${esc(model.id)}">
-    <button class="popular-service-open" type="button" data-action="connect" data-id="${esc(model.id)}" aria-label="${t("Подключить")} ${esc(model.name)}">
+    <button class="popular-service-open" type="button" data-action="open-service" data-id="${esc(model.id)}" aria-label="${esc(model.name)}">
       ${serviceAvatar(service, "popular-avatar", true)}<span>${esc(model.name)}</span>
     </button>
   </div>`;
@@ -2379,7 +2384,7 @@ function serviceCard(service, context = "catalog") {
   const price = model.priceLabel;
   const details = model.compactFacts.slice(1);
   const expanded = context === "favorites" && state.expandedServiceId === model.id;
-  return `<article class="vpn-card ${expanded ? "expanded" : ""}" data-service="${id}" ${context === "favorites" ? `data-action="toggle-favorite-details" data-id="${id}"` : ""}>
+  return `<article class="vpn-card ${expanded ? "expanded" : ""}" data-service="${id}" ${context === "favorites" ? `data-action="open-service" data-id="${id}"` : ""}>
     <div class="vpn-card-top">
       <span class="service-avatar-rating">${serviceAvatar(service, "service-avatar", true)}${expanded ? ratingMarkup(service.id) : ""}</span>
       <div class="service-title"><h3>${esc(model.name)}</h3><div class="service-price">${price}</div></div>
@@ -2403,6 +2408,41 @@ function serviceCard(service, context = "catalog") {
     </div>`}
     ${expanded ? serviceDetails(service, true) + `<button class="favorites-card-toggle is-expanded" type="button" data-action="toggle-favorite-details" data-id="${id}" aria-label="${t("Свернуть")}" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button>` : ""}
   </article>`;
+}
+function renderServiceDetail(service) {
+  if (!service) return;
+  activeServiceDetailId = String(service.id);
+  const model = serviceCardModel(service);
+  const root = byId("service-detail-content");
+  if (!root) return;
+  const favorite = state.favorites.has(model.id);
+  const index = state.services.indexOf(service);
+  const favoriteIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg>';
+  root.innerHTML = `
+    <div class="service-page-nav">
+      <button class="service-page-back" type="button" data-action="service-back" aria-label="${t("Назад")}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg>
+        <span>${t("Каталог")}</span>
+      </button>
+      <button class="service-page-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-detail" data-id="${esc(model.id)}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}">${favoriteIcon}</button>
+    </div>
+    <header class="service-page-hero">
+      <div class="service-page-avatar">${serviceAvatarWithRating(service, index)}</div>
+      <div class="service-page-heading">
+        <h1>${esc(model.name)}</h1>
+        <p>${model.priceLabel === t("Тарифы в боте") ? t("VPN-сервис") : esc(model.priceLabel)}</p>
+      </div>
+    </header>
+    ${model.description ? `<section class="service-page-section service-page-about"><h2>${t("О сервисе")}</h2><p>${esc(model.description)}</p></section>` : ""}
+    ${model.detailFacts.length ? `<section class="service-page-section"><h2>${t("Характеристики")}</h2><div class="service-page-facts">${model.detailFacts.map(([label,value]) => `<div class="service-page-fact"><span>${esc(cleanCardText(label))}</span><strong>${esc(cleanCardText(value))}</strong></div>`).join("")}</div></section>` : ""}
+    <div class="service-page-details">${serviceDetails(service, true).replace(/<p class="service-detail-description">[\s\S]*?<\/p>/, "").replace(/<div class="service-detail-facts">[\s\S]*?<\/div>/, "")}</div>
+  `;
+  trackEvent("service_view", { source: "service_detail" }, service.id);
+}
+function goBackFromServiceDetail() {
+  const target = screenNavigationHistory.pop() || "catalog";
+  showScreen(target, null, true);
+  requestAnimationFrame(() => window.scrollTo({ top: serviceDetailReturnScrollTop, behavior: "auto" }));
 }
 function renderCatalog() {
   const items = visibleServices();
@@ -2519,6 +2559,11 @@ document.addEventListener("click", event => {
     showScreen(button.dataset.go, button.dataset.backScreen || null);
     return;
   }
+  if (button.dataset.action === "service-back") {
+    event.preventDefault();
+    goBackFromServiceDetail();
+    return;
+  }
   if (button.dataset.action === "open-add-service") {
     const promo = byId("catalog-promo-screen");
     if (promo) {
@@ -2538,6 +2583,12 @@ document.addEventListener("click", event => {
   const service = state.services.find(item => item.id === button.dataset.id);
   if (!service) return;
   const action = button.dataset.action;
+  if (action === "open-service") {
+    event.preventDefault();
+    renderServiceDetail(service);
+    showScreen("service-detail");
+    return;
+  }
   if (action === "toggle-rating-menu") {
     event.preventDefault();
     event.stopPropagation();

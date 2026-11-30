@@ -4213,7 +4213,6 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   pointer-events:none;
 }
 .screen.active.swipe-back-current{
-  transform:translate3d(var(--back-drag-x,0px),0,0)!important;
   transition:transform 0ms linear;
   position:relative;
   z-index:1;

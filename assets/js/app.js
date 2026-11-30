@@ -1602,8 +1602,8 @@ if (tg?.BackButton) {
   try { tg.BackButton.hide(); } catch (_) {}
 }
 
-// Interactive iOS-style edge-back gesture. The current page follows the finger;
-// the previous page is revealed underneath and the gesture can be cancelled.
+// Native-feeling iOS edge-back interaction for Telegram's WebView.
+// Horizontal intent captures the gesture; vertical intent remains native scrolling.
 function backSwipeDestination(screenName) {
   if (screenName === "support-inbox" && activeSupportThreadId !== null) return null;
   if (screenName === "service-detail") return screenNavigationHistory[screenNavigationHistory.length - 1] || "catalog";
@@ -1638,6 +1638,7 @@ function performBackSwipeNavigation() {
 }
 let backSwipeStart = null;
 let backSwipeAnimating = false;
+const BACK_SWIPE_EDGE = 24;
 document.addEventListener("touchstart", event => {
   if (backSwipeAnimating || event.touches.length !== 1) {
     backSwipeStart = null;
@@ -1646,7 +1647,7 @@ document.addEventListener("touchstart", event => {
   const current = document.querySelector(".screen.active");
   const screenName = current?.dataset.screen;
   const touch = event.touches[0];
-  if (!BACK_SCREENS.has(screenName) || touch.clientX > 44 ||
+  if (!BACK_SCREENS.has(screenName) || touch.clientX > BACK_SWIPE_EDGE ||
       event.target.closest("input, textarea, select, button, a, [contenteditable='true'], [data-no-back-swipe]")) {
     backSwipeStart = null;
     return;
@@ -1676,24 +1677,31 @@ document.addEventListener("touchmove", event => {
   const state = backSwipeStart;
   if (!state || event.touches.length !== 1 || backSwipeAnimating) return;
   const touch = event.touches[0];
-  const dx = Math.max(0, touch.clientX - state.x);
+  const rawDx = touch.clientX - state.x;
+  const dx = Math.max(0, rawDx);
   const dy = Math.abs(touch.clientY - state.y);
-  if (!state.horizontal && dy > 10 && dy > dx * 1.1) {
+
+  // Decide direction early. A vertical gesture is handed back to WebKit unchanged.
+  if (!state.horizontal && dy > 8 && dy > dx * 1.08) {
     finishBackSwipePreview(state);
     backSwipeStart = null;
     return;
   }
-  if (!state.horizontal && dx > 5 && dx > dy * 1.15) state.horizontal = true;
+  if (!state.horizontal && dx > 4 && dx > dy * 1.12) state.horizontal = true;
   if (!state.horizontal) return;
+
   event.preventDefault();
   const now = performance.now();
   const elapsed = Math.max(1, now - state.lastTime);
   state.velocity = (touch.clientX - state.lastX) / elapsed;
   state.lastX = touch.clientX;
   state.lastTime = now;
+
+  // 1:1 finger tracking is the defining part of the interactive iOS transition.
   state.current.style.setProperty("transform", "translate3d(" + dx + "px,0,0)", "important");
   if (state.preview) {
-    state.preview.style.setProperty("--back-progress", String(Math.min(1, dx / Math.max(1, window.innerWidth))));
+    const progress = Math.min(1, dx / Math.max(1, window.innerWidth));
+    state.preview.style.setProperty("--back-progress", String(progress));
   }
 }, { passive: false, capture: true });
 function settleBackSwipe(commit) {
@@ -1705,31 +1713,25 @@ function settleBackSwipe(commit) {
     return;
   }
   backSwipeAnimating = true;
-  const duration = commit ? 255 : 225;
-  const easing = commit ? "cubic-bezier(.22,1,.36,1)" : "cubic-bezier(.2,.8,.2,1)";
+  const duration = commit ? 300 : 280;
+  const easing = commit ? "cubic-bezier(.32,.72,0,1)" : "cubic-bezier(.2,.8,.2,1)";
   state.current.style.setProperty("transition", "transform " + duration + "ms " + easing);
   state.current.style.setProperty("transform", commit ? "translate3d(100vw,0,0)" : "translate3d(0,0,0)", "important");
   if (state.preview) state.preview.style.transition = "transform " + duration + "ms " + easing + ", opacity " + duration + "ms " + easing;
-
   if (state.preview) state.preview.style.setProperty("--back-progress", commit ? "1" : "0");
+
   window.setTimeout(() => {
     backSwipeAnimating = false;
     if (commit) {
-      // Keep the revealed page in place while showScreen commits it as the active page.
-      // This avoids a second entrance animation after the interactive drag completes.
+      // Keep the revealed destination stationary while navigation state is committed.
       suppressNextScreenEntrance = !!state.preview;
       suppressNextNavigationHaptic = !!state.preview;
       if (!state.preview) finishBackSwipePreview(state);
-      try {
-        const feedback = tg?.HapticFeedback;
-        if (typeof feedback?.impactOccurred === "function") feedback.impactOccurred("light");
-        else feedback?.selectionChanged?.();
-      } catch (_) {}
       performBackSwipeNavigation();
     } else {
       finishBackSwipePreview(state);
     }
-  }, duration + 25);
+  }, duration + 20);
 }
 document.addEventListener("touchend", event => {
   const state = backSwipeStart;
@@ -1740,9 +1742,9 @@ document.addEventListener("touchend", event => {
   const touch = event.changedTouches[0];
   const dx = touch.clientX - state.x;
   const dy = Math.abs(touch.clientY - state.y);
-  const threshold = Math.max(72, window.innerWidth * .28);
+  const threshold = Math.max(80, window.innerWidth * .33);
   const commit = state.horizontal && dy <= 90 &&
-    (dx >= threshold || (dx >= 54 && state.velocity >= .48));
+    (dx >= threshold || (dx >= 56 && state.velocity >= .55));
   settleBackSwipe(commit);
 }, { passive: true, capture: true });
 document.addEventListener("touchcancel", () => settleBackSwipe(false), { passive: true, capture: true });

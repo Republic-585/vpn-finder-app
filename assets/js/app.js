@@ -2363,7 +2363,6 @@ function serviceFeaturedItem(service) {
     <button class="popular-service-open" type="button" data-action="connect" data-id="${esc(model.id)}" aria-label="${t("Подключить")} ${esc(model.name)}">
       ${serviceAvatar(service, "popular-avatar", true)}<span>${esc(model.name)}</span>
     </button>
-    ${serviceMetaMarkup(service, "popular-service-meta")}
   </div>`;
 }
 function serviceCard(service, context = "catalog") {

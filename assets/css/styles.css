@@ -3656,3 +3656,13 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   padding:32px 8px 2px!important;
   box-sizing:border-box!important;
 }
+
+
+/* Catalog conversion metadata and quick-connect popular services */
+.popular-service{gap:5px}
+.popular-service-open{width:100%;padding:0;display:flex;flex-direction:column;align-items:center;gap:10px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.popular-service-open:active{opacity:.76}
+.popular-service-meta{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:9px;line-height:1.2;font-weight:400;text-align:center}
+.service-mini-meta{margin-top:1px;display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;color:var(--muted);font-size:10.5px;line-height:1.25;font-weight:400}
+.popular-service-meta-status,.service-mini-meta-status{opacity:.9}
+@media(max-width:360px){.popular-service-meta{font-size:8px}.service-mini-meta{font-size:10px}}

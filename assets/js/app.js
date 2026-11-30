@@ -2427,10 +2427,6 @@ function renderServiceDetail(service) {
 
   root.innerHTML = `
     <div class="service-page-nav">
-      <button class="service-page-back" type="button" data-action="service-back" aria-label="${t("Назад")}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg>
-        <span>${t("Назад")}</span>
-      </button>
       <button class="service-page-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-detail" data-id="${esc(model.id)}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}">${favoriteIcon}</button>
     </div>
     <header class="service-page-hero">

@@ -4093,3 +4093,43 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   #screen-catalog .service-mini-card{padding-right:90px!important}
   #screen-catalog .service-mini-actions{right:0!important;gap:5px!important}
 }
+
+/* Expanded catalog is a plain list directly on the screen background. */
+#screen-catalog #provider-list{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+#screen-catalog #provider-list>.catalog-rest-list{
+  display:grid!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:14px!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+#screen-catalog .catalog-rest-list>.service-list-card,
+#screen-catalog .catalog-rest-list>.service-list-card.expanded{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+#screen-catalog .service-mini-actions{
+  width:auto!important;
+  max-width:70px!important;
+  right:0!important;
+}
+#screen-catalog .service-mini-card{
+  padding-right:72px!important;
+}
+@media(max-width:380px){
+  #screen-catalog .service-mini-card{padding-right:68px!important}
+}

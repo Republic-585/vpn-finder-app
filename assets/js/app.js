@@ -866,6 +866,8 @@ const translations = {
     "Минимальная сумма — 2,50 USDT.":"Minimum amount is 2.50 USDT.",
     "Сумма скопирована.":"Amount copied.","Адрес скопирован.":"Address copied.",
     "Каталог Finder":"Finder directory","Добавить в каталог":"Add to directory",
+    "Сортировка:":"Sort by:","Сортировка сервисов":"Sort services","Рекомендуемые":"Recommended","По рейтингу":"By rating",
+    "Сначала дешевле":"Lowest price first","Сначала дороже":"Highest price first","Сначала новые":"Newest first",
     "Поддержать VPN Finder":"Support VPN Finder","Помоги проекту развиваться и делать поиск VPN удобнее.":"Help the project grow and make finding a VPN easier.",
     "Выбери сумму поддержки":"Choose an amount to support the project","Или введи свою сумму в Stars":"Or enter your own amount in Stars","Оплатить Stars":"Pay with Stars",
     "КРИПТОВАЛЮТА":"CRYPTOCURRENCY","USDT в сети TON":"USDT on TON network","Переведи любую удобную сумму на адрес ниже. Перед отправкой проверь сеть TON.":"Send any amount to the address below. Make sure you select the TON network before sending.",
@@ -1097,11 +1099,18 @@ const state = {
   filter: "all",
   query: "",
   catalogExpanded: false,
+  catalogSort: "recommended",
   expandedServiceId: null,
   featuredIds: [],
   favorites: new Set(readSet("vpn-finder-favorites")),
   compare: new Set(readSet("vpn-finder-compare"))
 };
+const CATALOG_SORT_KEY = "vpn-finder-catalog-sort";
+const CATALOG_SORT_OPTIONS = new Set(["recommended", "rating", "price-asc", "price-desc", "newest"]);
+try {
+  const savedCatalogSort = localStorage.getItem(CATALOG_SORT_KEY);
+  if (CATALOG_SORT_OPTIONS.has(savedCatalogSort)) state.catalogSort = savedCatalogSort;
+} catch (_) {}
 
 function readSet(key) {
   try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) { return []; }
@@ -1913,6 +1922,17 @@ toggleCatalog?.addEventListener("click", () => {
   renderCatalog();
   animateCatalogTransition(list, previousHeight);
 });
+byId("catalog-sort-select")?.addEventListener("change", event => {
+  const nextSort = event.currentTarget.value;
+  if (!CATALOG_SORT_OPTIONS.has(nextSort)) return;
+  state.catalogSort = nextSort;
+  try { localStorage.setItem(CATALOG_SORT_KEY, nextSort); } catch (_) {}
+  const list = byId("provider-list");
+  const previousHeight = list?.getBoundingClientRect().height || 0;
+  haptic();
+  renderCatalog();
+  animateCatalogTransition(list, previousHeight);
+});
 const searchSuggestions = byId("search-suggestions");
 const SEARCH_SUGGESTION_WORDS = [
   "iPhone", "iOS", "Android", "Windows", "macOS", "MacBook",
@@ -2131,6 +2151,53 @@ function visibleServices() {
     return true;
   });
 }
+function sortCatalogServices(services) {
+  if (state.catalogSort === "recommended") return services;
+  const indexed = services.map((service, index) => ({ service, index }));
+  if (state.catalogSort === "price-asc" || state.catalogSort === "price-desc") {
+    const direction = state.catalogSort === "price-asc" ? 1 : -1;
+    const priceOf = service => {
+      const rubles = Number(service.min_price_rub);
+      if (service.min_price_rub != null && Number.isFinite(rubles)) return rubles;
+      const currency = String(service.price_currency || "RUB").toUpperCase();
+      const amount = Number(service.min_price);
+      return currency === "RUB" && service.min_price != null && Number.isFinite(amount) ? amount : null;
+    };
+    indexed.sort((a, b) => {
+      const left = priceOf(a.service);
+      const right = priceOf(b.service);
+      if (left == null && right == null) return a.index - b.index;
+      if (left == null) return 1;
+      if (right == null) return -1;
+      return (left - right) * direction || a.index - b.index;
+    });
+  } else if (state.catalogSort === "newest") {
+    const timestampOf = service => {
+      const value = Date.parse(service.updated_at || service.data_checked_at || "");
+      return Number.isFinite(value) ? value : 0;
+    };
+    indexed.sort((a, b) => timestampOf(b.service) - timestampOf(a.service) || a.index - b.index);
+  } else if (state.catalogSort === "rating") {
+    const rated = indexed.map(item => {
+      const rating = state.ratings.get(item.service.id) || {};
+      return { ...item, count: Math.max(0, Number(rating.count) || 0), average: Math.max(0, Number(rating.average) || 0) };
+    });
+    const ratedItems = rated.filter(item => item.count > 0);
+    const globalAverage = ratedItems.length
+      ? ratedItems.reduce((sum, item) => sum + item.average * item.count, 0) /
+        ratedItems.reduce((sum, item) => sum + item.count, 0)
+      : 0;
+    const priorCount = 3;
+    rated.sort((a, b) => {
+      if (Boolean(a.count) !== Boolean(b.count)) return a.count ? -1 : 1;
+      const scoreA = a.count ? (a.average * a.count + globalAverage * priorCount) / (a.count + priorCount) : 0;
+      const scoreB = b.count ? (b.average * b.count + globalAverage * priorCount) / (b.count + priorCount) : 0;
+      return scoreB - scoreA || b.count - a.count || a.index - b.index;
+    });
+    return rated.map(item => item.service);
+  }
+  return indexed.map(item => item.service);
+}
 
 const serviceAvatars = {
   "VPN-001": "https://cdn4.telesco.pe/file/j46QtYOOiQPQt2e5sJdYCqT9Y5rx9nvUsxV5Co1yk_3QMoIXgsbgPnifxh6wYahHCf3a0uPnSADmYRwrILknFOmpjLwpSrpldyD6AfJwWTS9vfJ_g_q91jj-geaVjGIwo8DXwE1b3Lco9jbNOOMddhXI-bJ_7MLqc2UGRtnd9DM-X8bujPG0OCrv5C4fLs9l2aMtVzRrf8mp7DU4KcSO0yrapLvn1X58KKjAAilZOFoT0RoKmhQh8BsQj3AFdV1M_csgQ4taBli6q7y1cPnlnYtcvGMgechq4OzAIb94UbuTBVNVIVQGxv-r24IQcutSm_DYInIrdRvDSyGnoUakoQ.jpg",
@@ -2325,6 +2392,7 @@ async function loadServiceRatings() {
     // Update only the rating badges. Re-rendering the catalog here recreated
     // every avatar and star on each app launch, causing visible position jumps.
     refreshRatingBadgesInPlace();
+    if (state.catalogExpanded && state.catalogSort === "rating" && !state.query) renderCatalog();
   } catch (_) { /* Ratings must never interrupt catalog loading. */ }
 }
 async function saveServiceRating(serviceId, value) {
@@ -2505,6 +2573,10 @@ function renderCatalog() {
     toggleCatalog.textContent = state.catalogExpanded ? t("Свернуть") : t("Раскрыть");
     toggleCatalog.setAttribute("aria-expanded", String(state.catalogExpanded));
   }
+  const sortRow = byId("catalog-sort-row");
+  const sortSelect = byId("catalog-sort-select");
+  if (sortRow) sortRow.hidden = !(state.catalogExpanded && !hasQuery && !isFiltered && items.length > 0);
+  if (sortSelect && sortSelect.value !== state.catalogSort) sortSelect.value = state.catalogSort;
   const list = byId("provider-list");
   if (!items.length) {
     list.innerHTML = `<div class="empty-state"><h3>${t("Ничего не найдено")}</h3></div>`;
@@ -2517,7 +2589,8 @@ function renderCatalog() {
   if (!state.featuredIds.length) state.featuredIds = state.services.slice(0, 4).map(service => service.id);
   const featured = state.featuredIds.map(id => state.services.find(service => service.id === id)).filter(Boolean);
   if (state.catalogExpanded) {
-    list.innerHTML = `<div class="catalog-compact-list catalog-rest-list">${items.map((service, index) => serviceMiniCard(service, index)).join("")}</div>`;
+    const orderedItems = sortCatalogServices(items);
+    list.innerHTML = `<div class="catalog-compact-list catalog-rest-list">${orderedItems.map((service, index) => serviceMiniCard(service, index)).join("")}</div>`;
     return;
   }
   list.innerHTML = `<section class="popular-card">

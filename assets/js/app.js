@@ -2417,7 +2417,14 @@ function renderServiceDetail(service) {
   if (!root) return;
   const favorite = state.favorites.has(model.id);
   const index = state.services.indexOf(service);
-  const favoriteIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg>';
+  const favoriteIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg>';
+  const detailGroups = [
+    [t("Тарифы"), model.plans],
+    [t("Платформы"), model.platforms],
+    [t("Оплата"), model.payments],
+    [t("Возможности"), model.features]
+  ].filter(([,items]) => items.length);
+
   root.innerHTML = `
     <div class="service-page-nav">
       <button class="service-page-back" type="button" data-action="service-back" aria-label="${t("Назад")}">
@@ -2435,7 +2442,8 @@ function renderServiceDetail(service) {
     </header>
     ${model.description ? `<section class="service-page-section service-page-about"><h2>${t("О сервисе")}</h2><p>${esc(model.description)}</p></section>` : ""}
     ${model.detailFacts.length ? `<section class="service-page-section"><h2>${t("Характеристики")}</h2><div class="service-page-facts">${model.detailFacts.map(([label,value]) => `<div class="service-page-fact"><span>${esc(cleanCardText(label))}</span><strong>${esc(cleanCardText(value))}</strong></div>`).join("")}</div></section>` : ""}
-    <div class="service-page-details">${serviceDetails(service, true).replace(/<p class="service-detail-description">[\s\S]*?<\/p>/, "").replace(/<div class="service-detail-facts">[\s\S]*?<\/div>/, "")}</div>
+    ${detailGroups.map(([label,items]) => `<section class="service-page-section"><h2>${label}</h2><div class="service-page-chips">${items.map(item => `<span>${esc(item)}</span>`).join("")}</div></section>`).join("")}
+    <button class="connect-button service-page-connect" type="button" data-action="connect" data-id="${esc(model.id)}">${t("Подключить")}</button>
   `;
   trackEvent("service_view", { source: "service_detail" }, service.id);
 }

@@ -1612,8 +1612,15 @@ function backSwipeDestination(screenName) {
   const partnerBack = { "partner-apply": "owners", "partner-dashboard": "owners", "partner-admin": "profile" };
   return partnerBack[screenName] || "profile";
 }
+function restoreBackSwipeSurface(screen, placeholder) {
+  if (!screen || !placeholder?.parentNode) return;
+  placeholder.parentNode.insertBefore(screen, placeholder);
+  placeholder.remove();
+}
 function finishBackSwipePreview(state) {
   if (!state) return;
+  restoreBackSwipeSurface(state.current, state.currentPlaceholder);
+  restoreBackSwipeSurface(state.preview, state.previewPlaceholder);
   state.current?.classList.remove("swipe-back-current");
   state.preview?.classList.remove("swipe-back-preview");
   if (state.current) {
@@ -1654,7 +1661,14 @@ document.addEventListener("touchstart", event => {
   }
   const destination = backSwipeDestination(screenName);
   const preview = destination ? screens.find(screen => screen.dataset.screen === destination) : null;
+  const currentPlaceholder = document.createComment("back-swipe-current");
+  current.parentNode.insertBefore(currentPlaceholder, current);
+  document.body.appendChild(current);
+  let previewPlaceholder = null;
   if (preview && preview !== current) {
+    previewPlaceholder = document.createComment("back-swipe-preview");
+    preview.parentNode.insertBefore(previewPlaceholder, preview);
+    document.body.appendChild(preview);
     preview.classList.add("swipe-back-preview");
     preview.style.setProperty("--back-progress", "0");
     if (destination === "profile") {
@@ -1670,6 +1684,8 @@ document.addEventListener("touchstart", event => {
     x: touch.clientX, y: touch.clientY, lastX: touch.clientX,
     lastTime: performance.now(), velocity: 0, current,
     preview: preview && preview !== current ? preview : null,
+    currentPlaceholder,
+    previewPlaceholder,
     destination, screenName, horizontal: false
   };
 }, { passive: true, capture: true });
@@ -1726,7 +1742,7 @@ function settleBackSwipe(commit) {
       // Keep the revealed destination stationary while navigation state is committed.
       suppressNextScreenEntrance = !!state.preview;
       suppressNextNavigationHaptic = !!state.preview;
-      if (!state.preview) finishBackSwipePreview(state);
+      finishBackSwipePreview(state);
       performBackSwipeNavigation();
     } else {
       finishBackSwipePreview(state);

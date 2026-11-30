@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T00:48:02.950Z",
+  "generatedAt": "2026-11-30T16:57:43.814Z",
   "count": 35,
   "avatars": [
     {
@@ -195,8 +195,8 @@
       "id": "VPN-022",
       "name": "Obraz VPN",
       "file": "VPN-022.jpg",
-      "bytes": 38510,
-      "sha256": "1af9168f940b213072eaf923c028067c57120fbcd5d9facaafef41f545b36d60",
+      "bytes": 43871,
+      "sha256": "7da8c37aa917b9fd372b40ed08d06b984befc665b4d3d616dbe5481dcb96c33f",
       "sourceHost": "cdn4.telesco.pe",
       "finalHost": "cdn4.telesco.pe"
     },

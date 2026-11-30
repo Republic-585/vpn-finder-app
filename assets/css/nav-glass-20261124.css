@@ -178,8 +178,8 @@
   inset:2px;
   border-radius:50%;
   background:#101114;
-  box-shadow:0 0 2px 1px rgba(0,0,0,.8),inset 0 0 2px rgba(255,255,255,.08);
-  filter:blur(1px);
+  box-shadow:0 0 1px .5px rgba(0,0,0,.58),inset 0 0 1px rgba(255,255,255,.045);
+  filter:blur(.65px);
   pointer-events:none;
 }
 .bottom-nav-dock .profile-nav-button::after{
@@ -187,7 +187,7 @@
   position:absolute;
   inset:0;
   z-index:3;
-  padding:2px;
+  padding:1px;
   border-radius:50%;
   pointer-events:none;
   background:conic-gradient(from 0deg,#43D18B 0%,#39D6B8 24%,#43B9F2 52%,#35C9D1 76%,#43D18B 100%);
@@ -196,10 +196,19 @@
   -webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   mask-composite:exclude;
+  transition:padding .9s cubic-bezier(.22,1,.36,1),filter .35s ease;
 }
 .bottom-nav-dock .profile-nav-button.is-current::after,
 .bottom-nav-dock .profile-nav-button.is-pressed::after{
+  padding:3px;
   animation:profile-ring-flow 5.5s linear infinite,profile-ring-breathe 3.2s ease-in-out infinite;
+}
+.bottom-nav-dock .profile-nav-button{
+  transition:transform 1.3s cubic-bezier(.22,1,.36,1);
+}
+.bottom-nav-dock .profile-nav-button:active,
+.bottom-nav-dock .profile-nav-button.is-pressed{
+  transform:scale(1.05)!important;
 }
 .bottom-nav-dock .profile-nav-button img,
 .bottom-nav-dock .profile-nav-button span{

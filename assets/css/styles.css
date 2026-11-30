@@ -1731,7 +1731,7 @@ html,body{max-width:100%;overflow-x:clip}
 /* Center every menu icon optically inside its colored tile and increase its size slightly. */
 #screen-profile .profile-icon-tile{display:flex;align-items:center;justify-content:center;text-align:center}
 #screen-profile .profile-icon-tile svg{display:block;width:25px;height:25px;flex:0 0 25px;margin:0;align-self:center;transform:none}
-#screen-profile .contact-tile svg circle{fill:#fff!important;stroke:none!important}
+#screen-profile .contact-tile svg circle{fill:#fff!important;color:#fff!important;stroke:none!important;opacity:1!important}
 
 /* Contact screen: focused messenger layout without the app navigation dock. */
 body.contact-no-bottom-navigation .bottom-nav-dock{display:none!important}

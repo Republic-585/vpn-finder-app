@@ -4245,3 +4245,32 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 .screen.active.swipe-back-current{
   box-shadow:-8px 0 22px rgba(0,0,0,.16);
 }
+
+
+/* Edge-back foreground: full-bleed viewport surface with rounded left corners. */
+.screen.active.swipe-back-current{
+  top:0!important;
+  left:0!important;
+  width:calc(100% + 36px)!important;
+  min-height:100dvh!important;
+  height:100dvh!important;
+  margin-top:0!important;
+  margin-left:-18px!important;
+  padding-left:18px!important;
+  padding-right:18px!important;
+  border-top-left-radius:42px!important;
+  border-bottom-left-radius:42px!important;
+  border-top-right-radius:0!important;
+  border-bottom-right-radius:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+}
+@media(max-width:360px){
+  .screen.active.swipe-back-current{
+    width:calc(100% + 28px)!important;
+    margin-left:-14px!important;
+    padding-left:14px!important;
+    padding-right:14px!important;
+  }
+}

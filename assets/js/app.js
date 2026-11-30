@@ -1200,7 +1200,10 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   if (previousScreenName && ((previousScreenName === "profile") !== (name === "profile"))) {
     triggerProfileJelly(name === "profile" ? 1 : -1);
   }
-  if (name === "service-detail" && previousScreenName !== "service-detail") serviceDetailReturnScrollTop = window.scrollY;
+  if (name === "service-detail" && previousScreenName !== "service-detail") {
+    serviceDetailReturnScrollTop = window.scrollY;
+    scrollWindowInstantly(0);
+  }
   if (previousScreenName === "profile" && name !== "profile") {
     savedProfileMenuScrollTop = document.querySelector("#screen-profile .profile-view")?.scrollTop || 0;
   }
@@ -1258,15 +1261,16 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   }
   if ((name === "analytics" || name === "support-inbox" || name === "monitoring") && Number(tg?.initDataUnsafe?.user?.id || 0) !== ANALYTICS_OWNER_TELEGRAM_ID) return;
   const animateFromProfileMenu = previousScreenName === "profile" && BACK_SCREENS.has(name) && previousScreenName !== name;
+  const animateServiceDetail = name === "service-detail" && previousScreenName !== "service-detail";
   const alreadyActive = screens.some(screen => screen.dataset.screen === name && screen.classList.contains("active"));
   screens.forEach(screen => {
-    screen.classList.remove("profile-menu-slide-in");
+    screen.classList.remove("profile-menu-slide-in", "service-detail-slide-in");
     screen.classList.toggle("active", screen.dataset.screen === name);
   });
-  if (animateFromProfileMenu) {
+  if (animateFromProfileMenu || animateServiceDetail) {
     const destinationScreen = screens.find(screen => screen.dataset.screen === name);
     if (destinationScreen) {
-      destinationScreen.classList.add("profile-menu-slide-in");
+      destinationScreen.classList.add(animateServiceDetail ? "service-detail-slide-in" : "profile-menu-slide-in");
       // Keep the completed animation class until the next screen change to avoid replaying screen-in.
     }
   }
@@ -1286,8 +1290,9 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   if (name === "notifications") loadNotificationSettings();
   if (name === "contact") loadContactConversation();
   if (name === "support-inbox") loadSupportInbox();
-  if (name !== "profile") window.scrollTo({ top: 0, behavior: "smooth" });
-  else requestAnimationFrame(() => {
+  if (name !== "profile" && name !== "service-detail" && previousScreenName !== "service-detail") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else if (name === "profile") requestAnimationFrame(() => {
     const profileView = document.querySelector("#screen-profile .profile-view");
     if (profileView) profileView.scrollTop = savedProfileMenuScrollTop;
   });
@@ -2556,10 +2561,23 @@ function renderServiceDetail(service) {
   `;
   trackEvent("service_view", { source: "service_detail" }, service.id);
 }
+function scrollWindowInstantly(top) {
+  const root = document.documentElement;
+  const body = document.body;
+  const previousRootBehavior = root.style.scrollBehavior;
+  const previousBodyBehavior = body.style.scrollBehavior;
+  root.style.scrollBehavior = "auto";
+  body.style.scrollBehavior = "auto";
+  window.scrollTo(0, Math.max(0, Number(top) || 0));
+  requestAnimationFrame(() => {
+    root.style.scrollBehavior = previousRootBehavior;
+    body.style.scrollBehavior = previousBodyBehavior;
+  });
+}
 function goBackFromServiceDetail() {
   const target = screenNavigationHistory.pop() || "catalog";
   showScreen(target, null, true);
-  requestAnimationFrame(() => window.scrollTo({ top: serviceDetailReturnScrollTop, behavior: "auto" }));
+  scrollWindowInstantly(serviceDetailReturnScrollTop);
 }
 function renderCatalog() {
   const items = visibleServices();

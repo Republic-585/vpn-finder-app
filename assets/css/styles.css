@@ -4031,3 +4031,65 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   #screen-catalog .service-mini-actions{right:0!important;gap:6px!important}
   #screen-catalog .service-mini-open-pill{min-width:58px!important;padding:0 9px!important}
 }
+
+/* Final catalog viewport safety overrides. */
+#screen-catalog .catalog-compact-list,
+#screen-catalog .catalog-rest-list{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#screen-catalog .catalog-compact-list>.service-list-card,
+#screen-catalog .catalog-rest-list>.service-list-card{
+  position:relative!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+#screen-catalog .service-mini-card{
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  padding:11px 96px 11px 0!important;
+}
+#screen-catalog .service-mini-copy{
+  width:0!important;
+  min-width:0!important;
+  max-width:100%!important;
+  flex:1 1 0!important;
+}
+#screen-catalog .service-mini-actions{
+  position:absolute!important;
+  top:43px!important;
+  right:0!important;
+  left:auto!important;
+  width:auto!important;
+  max-width:96px!important;
+  box-sizing:border-box!important;
+  transform:translateY(-50%)!important;
+  margin:0!important;
+}
+#screen-catalog .catalog-compact-list::before,
+#screen-catalog .catalog-compact-list::after,
+#screen-catalog .catalog-rest-list::before,
+#screen-catalog .catalog-rest-list::after{
+  display:none!important;
+  content:none!important;
+}
+@media(max-width:380px){
+  #screen-catalog .service-mini-card{padding-right:90px!important}
+  #screen-catalog .service-mini-actions{right:0!important;gap:5px!important}
+}

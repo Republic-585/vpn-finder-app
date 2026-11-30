@@ -184,6 +184,9 @@
 }
 .bottom-nav-dock .profile-nav-button::after{
   content:"";
+  scale:var(--profile-ring-scale-x,1) var(--profile-ring-scale-y,1);
+  transform-origin:center;
+  will-change:transform,scale;
   position:absolute;
   inset:0;
   z-index:3;

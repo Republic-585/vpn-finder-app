@@ -4134,3 +4134,23 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 @media(max-width:380px){
   #screen-catalog .service-mini-card{padding-right:68px!important}
 }
+
+/* First-visit Home Screen prompt typography matches profile menu sizing. */
+#screen-profile .home-screen-copy h2,
+#screen-profile .home-screen-copy p{
+  font-size:var(--type-control)!important;
+  line-height:1.4!important;
+  font-weight:var(--weight-regular)!important;
+}
+#screen-profile .home-screen-copy h2 strong,
+#screen-profile .home-screen-copy p strong{
+  color:var(--text)!important;
+  font-weight:var(--weight-bold)!important;
+}
+#screen-profile .home-screen-action{
+  font-size:var(--type-control)!important;
+  font-weight:var(--weight-bold)!important;
+}
+#screen-profile .home-screen-action.home-screen-dismiss{
+  font-weight:var(--weight-regular)!important;
+}

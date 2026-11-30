@@ -3236,7 +3236,7 @@ html.profile-screen-active .bottom-nav-dock{
 #screen-notifications .notification-setting-row.is-muted .profile-menu-leading>span{color:var(--secondary)}
 #screen-notifications .notification-settings-status{margin:12px 4px;color:var(--secondary);font-size:var(--type-caption);line-height:1.4}
 #screen-notifications .notification-settings-status[hidden]{display:none}
-#screen-profile .notifications-tile{background:#C45B8A!important}
+#screen-profile .notifications-tile{background:#D99A32!important}
 #screen-profile .notifications-tile svg{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-reduced-motion:reduce){#screen-notifications .notification-setting-switch,#screen-notifications .notification-setting-switch i{transition:none}}
 
@@ -3250,7 +3250,7 @@ html.profile-screen-active .bottom-nav-dock{
 /* Notification rows: separators align with the label and stop before the switch capsule. */
 #screen-notifications .notification-setting-row{border-bottom:0}
 #screen-notifications .notification-setting-row:not(:last-child)::after{left:15px;right:57px}
-#screen-profile .notifications-tile{background:#D66B5D!important}
+#screen-profile .notifications-tile{background:#D99A32!important}
 
 
 /* Keep the empty composer placeholder fully visible after sending on iOS WebKit. */

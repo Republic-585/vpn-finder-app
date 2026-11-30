@@ -1588,43 +1588,138 @@ if (tg?.BackButton) {
   try { tg.BackButton.hide(); } catch (_) {}
 }
 
-// iOS-style edge swipe: start at the left edge and move right to go back.
-let backSwipeStart = null;
-document.addEventListener("touchstart", event => {
-  if (event.touches.length !== 1 || !document.querySelector(".screen.active")) {
-    backSwipeStart = null;
-    return;
+// Interactive iOS-style edge-back gesture. The current page follows the finger;
+// the previous page is revealed underneath and the gesture can be cancelled.
+function backSwipeDestination(screenName) {
+  if (screenName === "support-inbox" && activeSupportThreadId !== null) return null;
+  if (screenName === "service-detail") return screenNavigationHistory[screenNavigationHistory.length - 1] || "catalog";
+  if (screenName === "owner-promo") return "catalog";
+  if (screenName === "owners") return ownersBackScreen || "catalog";
+  const partnerBack = { "partner-apply": "owners", "partner-dashboard": "owners", "partner-admin": "profile" };
+  return partnerBack[screenName] || "profile";
+}
+function finishBackSwipePreview(state) {
+  if (!state) return;
+  state.current?.classList.remove("swipe-back-current");
+  state.preview?.classList.remove("swipe-back-preview");
+  if (state.current) {
+    state.current.style.removeProperty("transform");
+    state.current.style.removeProperty("transition");
   }
+  if (state.preview) {
+    state.preview.style.removeProperty("transform");
+    state.preview.style.removeProperty("transition");
+  }
+}
+function performBackSwipeNavigation() {
   const activeScreen = document.querySelector(".screen.active");
-  if (!BACK_SCREENS.has(activeScreen?.dataset.screen)) {
+  const currentName = activeScreen?.dataset.screen;
+  if (currentName === "service-detail") goBackFromServiceDetail();
+  else if (currentName === "owner-promo") showScreen("catalog");
+  else if (currentName === "support-inbox" && activeSupportThreadId !== null) loadSupportInbox();
+  else if (BACK_SCREENS.has(currentName)) showScreen(backSwipeDestination(currentName) || "profile");
+}
+let backSwipeStart = null;
+let backSwipeAnimating = false;
+document.addEventListener("touchstart", event => {
+  if (backSwipeAnimating || event.touches.length !== 1) {
     backSwipeStart = null;
     return;
   }
+  const current = document.querySelector(".screen.active");
+  const screenName = current?.dataset.screen;
   const touch = event.touches[0];
-  if (touch.clientX > 64 || event.target.closest("input, textarea, select, [data-no-back-swipe]")) {
+  if (!BACK_SCREENS.has(screenName) || touch.clientX > 28 ||
+      event.target.closest("input, textarea, select, button, a, [contenteditable='true'], [data-no-back-swipe]")) {
     backSwipeStart = null;
     return;
   }
-  backSwipeStart = { x: touch.clientX, y: touch.clientY };
+  const destination = backSwipeDestination(screenName);
+  const preview = destination ? screens.find(screen => screen.dataset.screen === destination) : null;
+  if (preview && preview !== current) {
+    preview.classList.add("swipe-back-preview");
+    if (destination === "profile") {
+      const profileView = preview.querySelector(".profile-view");
+      if (profileView) profileView.scrollTop = savedProfileMenuScrollTop;
+    }
+  }
+  current.classList.add("swipe-back-current");
+  current.style.transition = "none";
+  if (preview && preview !== current) preview.style.transition = "none";
+  backSwipeStart = {
+    x: touch.clientX, y: touch.clientY, lastX: touch.clientX,
+    lastTime: performance.now(), velocity: 0, current,
+    preview: preview && preview !== current ? preview : null,
+    destination, screenName, horizontal: false
+  };
 }, { passive: true });
-document.addEventListener("touchend", event => {
-  if (!backSwipeStart || event.changedTouches.length !== 1) {
+document.addEventListener("touchmove", event => {
+  const state = backSwipeStart;
+  if (!state || event.touches.length !== 1 || backSwipeAnimating) return;
+  const touch = event.touches[0];
+  const dx = Math.max(0, touch.clientX - state.x);
+  const dy = Math.abs(touch.clientY - state.y);
+  if (!state.horizontal && dy > 10 && dy > dx * 1.1) {
+    finishBackSwipePreview(state);
     backSwipeStart = null;
+    return;
+  }
+  if (!state.horizontal && dx > 5 && dx > dy * 1.15) state.horizontal = true;
+  if (!state.horizontal) return;
+  event.preventDefault();
+  const now = performance.now();
+  const elapsed = Math.max(1, now - state.lastTime);
+  state.velocity = (touch.clientX - state.lastX) / elapsed;
+  state.lastX = touch.clientX;
+  state.lastTime = now;
+  state.current.style.transform = "translate3d(" + dx + "px,0,0)";
+  if (state.preview) {
+    state.preview.style.transform = "translate3d(" + (-window.innerWidth * .28 + dx * .28) + "px,0,0)";
+  }
+}, { passive: false });
+function settleBackSwipe(commit) {
+  const state = backSwipeStart;
+  if (!state || backSwipeAnimating) return;
+  backSwipeStart = null;
+  if (!state.horizontal) {
+    finishBackSwipePreview(state);
+    return;
+  }
+  backSwipeAnimating = true;
+  const duration = commit ? 255 : 225;
+  const easing = commit ? "cubic-bezier(.22,1,.36,1)" : "cubic-bezier(.2,.8,.2,1)";
+  state.current.style.transition = "transform " + duration + "ms " + easing;
+  if (state.preview) state.preview.style.transition = "transform " + duration + "ms " + easing;
+  state.current.style.transform = commit ? "translate3d(100vw,0,0)" : "translate3d(0,0,0)";
+  if (state.preview) state.preview.style.transform = commit ? "translate3d(0,0,0)" : "translate3d(" + (-window.innerWidth * .28) + "px,0,0)";
+  window.setTimeout(() => {
+    finishBackSwipePreview(state);
+    backSwipeAnimating = false;
+    if (commit) {
+      try {
+        const feedback = tg?.HapticFeedback;
+        if (typeof feedback?.impactOccurred === "function") feedback.impactOccurred("light");
+        else feedback?.selectionChanged?.();
+      } catch (_) {}
+      performBackSwipeNavigation();
+    }
+  }, duration + 25);
+}
+document.addEventListener("touchend", event => {
+  const state = backSwipeStart;
+  if (!state || event.changedTouches.length !== 1) {
+    if (state) settleBackSwipe(false);
     return;
   }
   const touch = event.changedTouches[0];
-  const deltaX = touch.clientX - backSwipeStart.x;
-  const deltaY = Math.abs(touch.clientY - backSwipeStart.y);
-  backSwipeStart = null;
-  if (deltaX >= 90 && deltaY <= 70 && deltaX > deltaY * 1.25) {
-    const activeScreen = document.querySelector(".screen.active");
-    if (activeScreen?.dataset.screen === "service-detail") goBackFromServiceDetail();
-    else if (activeScreen?.dataset.screen === "owner-promo") showScreen("catalog");
-    else if (activeScreen?.dataset.screen === "support-inbox" && activeSupportThreadId !== null) loadSupportInbox();
-    else if (BACK_SCREENS.has(activeScreen?.dataset.screen)) { const currentName = activeScreen?.dataset.screen; const partnerBack = { "partner-apply": "owners", "partner-dashboard": "owners", "partner-admin": "profile" }; showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || "profile"); }
-  }
+  const dx = touch.clientX - state.x;
+  const dy = Math.abs(touch.clientY - state.y);
+  const threshold = Math.max(72, window.innerWidth * .28);
+  const commit = state.horizontal && dy <= 90 &&
+    (dx >= threshold || (dx >= 54 && state.velocity >= .48));
+  settleBackSwipe(commit);
 }, { passive: true });
-document.addEventListener("touchcancel", () => { backSwipeStart = null; }, { passive: true });
+document.addEventListener("touchcancel", () => settleBackSwipe(false), { passive: true });
 
 // Horizontal navigation between the four primary tabs.
 // Gestures start only on free page space; content and controls keep their native behavior.

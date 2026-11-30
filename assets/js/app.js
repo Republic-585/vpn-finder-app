@@ -1609,6 +1609,7 @@ function finishBackSwipePreview(state) {
   if (state.preview) {
     state.preview.style.removeProperty("transform");
     state.preview.style.removeProperty("transition");
+    state.preview.style.removeProperty("top");
   }
 }
 function performBackSwipeNavigation() {
@@ -1638,6 +1639,7 @@ document.addEventListener("touchstart", event => {
   const preview = destination ? screens.find(screen => screen.dataset.screen === destination) : null;
   if (preview && preview !== current) {
     preview.classList.add("swipe-back-preview");
+    preview.style.top = (-serviceDetailReturnScrollTop) + "px";
     if (destination === "profile") {
       const profileView = preview.querySelector(".profile-view");
       if (profileView) profileView.scrollTop = savedProfileMenuScrollTop;

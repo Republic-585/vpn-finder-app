@@ -3789,3 +3789,99 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 .service-page-avatar .avatar-frame,.service-page-avatar .avatar-image,.service-page-avatar .avatar-fallback{border-radius:22.5%}
 .service-page-nav{min-height:40px;justify-content:flex-end;margin:4px 0 22px}
 @media(max-width:380px){.service-page-avatar .service-avatar-rating,.service-page-avatar .service-avatar-rating>.service-avatar{width:80px;height:80px;min-width:80px;min-height:80px;max-width:80px;max-height:80px;flex-basis:80px}}
+
+
+/* Catalog list: compact open capsule, favorite beside it, no row separators. */
+#screen-catalog .catalog-compact-list>.service-list-card+.service-list-card{
+  border-top:0!important;
+  border-radius:0!important;
+}
+#screen-catalog .service-list-card::before,
+#screen-catalog .service-list-card::after{
+  display:none!important;
+  content:none!important;
+}
+#screen-catalog .service-list-card{
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+#screen-catalog .service-mini-card{
+  padding-right:116px!important;
+}
+#screen-catalog .service-mini-actions{
+  position:absolute!important;
+  z-index:2!important;
+  top:50%!important;
+  right:12px!important;
+  transform:translateY(-50%)!important;
+  min-height:0!important;
+  padding:0!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:8px!important;
+}
+#screen-catalog .service-mini-open-pill{
+  min-width:62px;
+  height:30px;
+  padding:0 11px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  border:0;
+  border-radius:999px;
+  background:rgba(255,255,255,.095);
+  color:var(--text);
+  font-size:12px;
+  line-height:1;
+  font-weight:600;
+  white-space:nowrap;
+  pointer-events:none;
+}
+#screen-catalog .service-mini-favorite{
+  width:30px!important;
+  height:30px!important;
+  flex:0 0 30px!important;
+  margin:0!important;
+}
+/* Use the same iOS app-icon silhouette as the expanded service detail avatar. */
+#screen-catalog .service-mini-card>.avatar-frame,
+#screen-catalog .service-mini-card>.service-avatar-rating,
+#screen-catalog .service-mini-card>.service-avatar-rating>.avatar-frame,
+#screen-catalog .service-mini-card .avatar-frame,
+#screen-catalog .service-mini-card .avatar-image,
+#screen-catalog .service-mini-card .avatar-fallback{
+  border-radius:22.5%!important;
+}
+#screen-catalog .service-mini-card .avatar-frame{
+  overflow:hidden!important;
+  background:var(--raised)!important;
+  clip-path:none!important;
+}
+#screen-catalog .service-mini-card .avatar-image{
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  padding:0!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  transform:none!important;
+}
+#screen-catalog .service-mini-card .avatar-fallback{
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  padding:0!important;
+  display:grid!important;
+  place-items:center!important;
+}
+@media(max-width:380px){
+  #screen-catalog .service-mini-card{padding-right:110px!important}
+  #screen-catalog .service-mini-actions{right:9px!important;gap:6px!important}
+  #screen-catalog .service-mini-open-pill{min-width:58px;padding:0 9px}
+}

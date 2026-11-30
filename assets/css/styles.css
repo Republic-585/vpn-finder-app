@@ -3742,3 +3742,36 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 }
 #screen-catalog .service-mini-favorite.is-favorite{color:#e53935}
 #screen-catalog .service-mini-favorite.is-favorite svg{fill:currentColor;stroke:currentColor}
+
+
+/* Dedicated App Store-style service detail screen */
+#screen-service-detail{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.service-page-nav{min-height:48px;display:flex;align-items:center;justify-content:space-between;margin:4px 0 22px}
+.service-page-back{display:inline-flex;align-items:center;gap:5px;min-height:42px;padding:0 8px 0 0;border:0;background:transparent;color:var(--bright);font-size:14px;font-weight:600;cursor:pointer}
+.service-page-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.service-page-favorite{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--raised);color:var(--secondary);cursor:pointer}
+.service-page-favorite svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.service-page-favorite.is-favorite{color:#E53935}
+.service-page-favorite.is-favorite svg{fill:currentColor;stroke:currentColor}
+.service-page-hero{display:flex;align-items:center;gap:17px;padding:4px 0 24px}
+.service-page-avatar{width:88px;height:88px;flex:0 0 88px;display:grid;place-items:center}
+.service-page-avatar .service-avatar,.service-page-avatar .service-avatar-fallback{width:76px;height:76px;border-radius:23px}
+.service-page-avatar .service-avatar-rating{position:relative}
+.service-page-heading{min-width:0;flex:1}
+.service-page-heading h1{margin:0 0 7px;color:var(--text);font-size:25px;line-height:1.12;letter-spacing:-.045em;font-weight:700;overflow-wrap:anywhere}
+.service-page-heading p{margin:0;color:var(--secondary);font-size:14px;line-height:1.4}
+.service-page-section{margin:0 0 22px;padding:18px 0;border-top:1px solid var(--line)}
+.service-page-section h2{margin:0 0 12px;color:var(--text);font-size:17px;line-height:1.25;font-weight:650;letter-spacing:-.025em}
+.service-page-about p{margin:0;color:var(--secondary);font-size:14px;line-height:1.55;white-space:pre-line}
+.service-page-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.service-page-fact{min-width:0;padding:12px;border-radius:14px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.service-page-fact span{color:var(--muted);font-size:11px}
+.service-page-fact strong{color:var(--text);font-size:14px;font-weight:650;overflow-wrap:anywhere}
+.service-page-details .service-detail-panel{padding:0;border:0;background:transparent}
+.service-page-details .service-detail-description,.service-page-details .service-detail-facts{display:none}
+.service-page-details .service-detail-group{margin:0 0 20px;padding-top:18px;border-top:1px solid var(--line)}
+.service-page-details .service-detail-label{display:block;margin-bottom:10px;color:var(--text);font-size:17px;font-weight:650;letter-spacing:-.025em}
+.service-page-details .service-detail-chips{display:flex;flex-wrap:wrap;gap:8px}
+.service-page-details .service-detail-chips span{padding:9px 11px;border-radius:11px;background:var(--panel);color:var(--secondary);font-size:12px;line-height:1.3}
+.service-page-details .service-detail-connect{width:100%;min-height:48px;margin:8px 0 16px;border-radius:15px;font-size:14px}
+@media(max-width:380px){.service-page-hero{gap:12px}.service-page-avatar{width:76px;height:76px;flex-basis:76px}.service-page-avatar .service-avatar,.service-page-avatar .service-avatar-fallback{width:68px;height:68px}.service-page-heading h1{font-size:22px}}

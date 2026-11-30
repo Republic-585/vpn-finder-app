@@ -399,23 +399,45 @@ function renderMonitoringDashboard(data) {
   const incidents = Array.isArray(data.incidents) ? data.incidents : [];
   const runs = Array.isArray(data.runs) ? data.runs : [];
   const active = incidents.filter(item => item.status === "active");
-  const latestTechnicalRun = runs.find(item => item.check_type === "technical");
-  const healthChecks = Array.isArray(data.health_checks) ? data.health_checks.map(item =>
-    item.key === "monitoring" && latestTechnicalRun && latestTechnicalRun.status !== "ok"
-      ? { ...item, status: "warning", detail: "Последняя техническая проверка завершилась ошибкой" }
-      : item
-  ) : [];
-  const audit = data.security_audit || null;
+  const latestRun = type => runs.find(item => item.check_type === type) || null;
+  const runState = (type, maxAgeMs) => {
+    const run = latestRun(type);
+    if (!run) return { status: "unknown", detail: "История проверок отсутствует", run: null };
+    const stamp = Date.parse(run.finished_at || run.started_at || "");
+    if (!Number.isFinite(stamp)) return { status: "unknown", detail: "Время последней проверки не определено", run };
+    const age = Date.now() - stamp;
+    if (run.status !== "ok") return { status: "warning", detail: "Последняя проверка завершилась ошибкой", run };
+    if (age > maxAgeMs) return { status: "unknown", detail: "Результат устарел · " + monitoringDate(run.finished_at || run.started_at), run };
+    return { status: "healthy", detail: "Проверено · " + monitoringDate(run.finished_at || run.started_at), run };
+  };
+  const technicalState = runState("technical", 15 * 60 * 1000);
+  const securityState = runState("security", 15 * 60 * 1000);
+  const businessState = runState("business", 2 * 60 * 60 * 1000);
+  const healthChecks = [
+    { key: "technical", label: "Технические проверки", status: technicalState.status, detail: technicalState.detail },
+    { key: "security", label: "Аудит безопасности", status: securityState.status, detail: securityState.detail },
+    { key: "business", label: "Бизнес-мониторинг", status: businessState.status, detail: businessState.detail }
+  ];
   const securityActivity = data.security_activity || null;
   const securityEvents = Array.isArray(data.security_events) ? data.security_events : [];
-  const securityActivityError = data.security_activity_error === true;
+  const securityActivityError = data.security_activity_error === true || !securityActivity;
+  const activityFindingsForAudit = Array.isArray(securityActivity?.findings) ? securityActivity.findings : [];
+  const audit = securityActivity ? {
+    generated_at: securityActivity.generated_at,
+    counts: {
+      critical: activityFindingsForAudit.filter(item => item.severity === "critical").length,
+      warning: activityFindingsForAudit.filter(item => item.severity === "warning").length,
+      info: activityFindingsForAudit.filter(item => item.severity === "info").length
+    },
+    findings: activityFindingsForAudit
+  } : null;
   const checkCritical = healthChecks.some(item => item.status === "critical");
   const checkWarning = healthChecks.some(item => item.status === "warning");
   const checkUnknown = healthChecks.some(item => item.status === "unknown");
   const critical = active.some(item => item.severity === "critical") || checkCritical;
-  const unknown = healthChecks.length === 0 || checkUnknown || !data.backup_check || data.backup_check.status === "unknown";
-  const stateLabel = healthChecks.length === 0 ? "Состояние не подтверждено" : critical ? "Критическая проблема" : active.length || checkWarning ? "Есть предупреждения" : unknown ? "Часть проверок не подтверждена" : "Все проверки пройдены";
-  const stateClass = healthChecks.length === 0 ? "is-unknown" : critical ? "is-critical" : active.length || checkWarning ? "is-warning" : unknown ? "is-unknown" : "is-ok";
+  const unknown = checkUnknown;
+  const stateLabel = critical ? "Критическая проблема" : active.length || checkWarning ? "Есть предупреждения" : unknown ? "Часть проверок не подтверждена" : "Все проверки пройдены";
+  const stateClass = critical ? "is-critical" : active.length || checkWarning ? "is-warning" : unknown ? "is-unknown" : "is-ok";
   const lastRun = runs[0];
   const fmt = new Intl.NumberFormat(appLanguage === "en" ? "en-US" : "ru-RU");
   const healthStatusLabel = status => status === "healthy" ? "В норме" : status === "warning" ? "Внимание" : status === "critical" ? "Проблема" : "Нет данных";
@@ -478,26 +500,26 @@ function renderMonitoringDashboard(data) {
     return "healthy";
   };
   const statusText = status => status === "healthy" ? "В норме" : status === "warning" ? "Внимание" : status === "critical" ? "Проблема" : "Не проверено";
-  const serviceChecks = healthChecks.filter(item => item.key !== "security");
+  const serviceChecks = healthChecks.filter(item => item.key === "technical" || item.key === "business");
   const securityChecks = healthChecks.filter(item => item.key === "security");
   const serviceStatus = statusFrom(serviceChecks);
   const securityStatus = Number(audit?.counts?.critical || 0) > 0 || securityChecks.some(item => item.status === "critical") ? "critical" : Number(audit?.counts?.warning || 0) > 0 || securityChecks.some(item => item.status === "warning") ? "warning" : statusFrom(securityChecks);
   const performanceSamples = Number(snapshot.performance_samples_24h || 0);
   const performanceStatus = Number(snapshot.errors_1h || 0) >= Number(settings.error_threshold || 5) ? "warning" : performanceSamples ? "healthy" : "unknown";
-  const backupCheck = data.backup_check || null;
-  const backupStatus = backupCheck?.status || "unknown";
+  const backupCheck = null;
+  const backupStatus = "unknown";
   const serviceHealthy = serviceChecks.filter(item => item.status === "healthy").length;
   const serviceDetail = serviceChecks.length ? serviceHealthy + " из " + serviceChecks.length + " проверок в норме" : "Нет подтверждённых проверок";
-  const securityDetail = "Критических: " + Number(audit?.counts?.critical || 0) + " · предупреждений: " + Number(audit?.counts?.warning || 0);
+  const securityDetail = securityActivityError ? securityState.detail : "Критических: " + Number(audit?.counts?.critical || 0) + " · предупреждений: " + Number(audit?.counts?.warning || 0);
   const performanceDetail = performanceSamples ? "p95 загрузки: " + p95 + " · ошибок за час: " + fmt.format(snapshot.errors_1h || 0) : "Пока нет пользовательских измерений";
-  const backupDetail = backupCheck?.description || "Резервное восстановление не проверено в тестовой среде";
+  const backupDetail = "Автоматическая проверка восстановления не настроена";
   const activeIncidentRows = active.length ? active.map(item => {
     const auditDetails = item.fingerprint === "security_audit_warning" ? auditFindings.filter(finding => finding.severity === "warning").map(finding => finding.title + ": " + finding.description).join(" ") : "";
     const description = [item.description, auditDetails].filter(Boolean).join(" ");
     const level = item.severity === "critical" ? "Критично" : item.severity === "warning" ? "Внимание" : "Информация";
     return '<article class="monitoring-incident"><div class="monitoring-incident-top"><strong>' + esc(item.title) + '</strong><span class="monitoring-severity ' + esc(item.severity) + '">' + level + '</span></div><p>' + esc(description) + '</p><div class="monitoring-incident-meta"><span>Активно</span><time>' + monitoringDate(item.last_seen_at) + '</time><span>Повторений: ' + fmt.format(item.occurrences || 1) + '</span></div></article>';
   }).join("") : '<p class="monitoring-empty">Активных проблем не обнаружено.</p>';
-  const backupNotice = backupStatus === "healthy" ? "" : '<div class="monitoring-attention-note"><strong>Резервное восстановление не проверено</strong><span>Перед релизом нужно выполнить тест восстановления в отдельной среде.</span></div>';
+  const backupNotice = '<div class="monitoring-attention-note"><strong>Резервное восстановление не проверено</strong><span>Автоматический тест восстановления пока не настроен. Это отдельное ограничение, оно не отменяет результаты технических проверок.</span></div>';
   root.innerHTML =
     '<div class="monitoring-toolbar"><span class="monitoring-status ' + stateClass + '"><i></i>' + stateLabel + '</span><button type="button" class="monitoring-action" data-monitoring-action="refresh">Обновить</button></div>' +
     '<div class="monitoring-overview-grid">' +

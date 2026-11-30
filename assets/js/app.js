@@ -2348,13 +2348,19 @@ function serviceMiniCard(service, index = 0) {
   const model = serviceCardModel(service);
   const id = esc(model.id);
   const expanded = state.expandedServiceId === model.id;
+  const favorite = state.favorites.has(model.id);
   return `<article class="service-list-card ${expanded ? "expanded" : ""}" data-service-id="${id}">
     <div class="service-mini-card" role="button" tabindex="0" data-action="toggle-details" data-id="${id}" aria-expanded="${expanded}">
       ${expanded ? serviceAvatarWithRating(service, index) : serviceAvatar(service, "service-avatar", index < 4)}
       <span class="service-mini-copy"><span class="service-mini-title-row"><span class="service-mini-name">${esc(model.name)}</span></span><span class="service-mini-subtitle">${model.compactFacts.map(item => `<span>${esc(cleanCardText(item))}</span>`).join('<span class="service-mini-dot">·</span>')}</span>${serviceMetaMarkup(service, "service-mini-meta")}</span>
       <svg class="service-mini-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>
     </div>
-    ${expanded ? serviceDetails(service, false) : ""}
+    <div class="service-mini-actions">
+      <button class="service-mini-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-mini" data-id="${id}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg>
+      </button>
+    </div>
+    ${expanded ? serviceDetails(service, true) : ""}
   </article>`;
 }
 function serviceFeaturedItem(service) {
@@ -2636,6 +2642,17 @@ document.addEventListener("click", event => {
     return;
   }
   if (action === "connect") openReferral(service);
+  if (action === "favorite-mini") {
+    const removing = state.favorites.has(service.id);
+    toggleSet(state.favorites, "vpn-finder-favorites", service.id);
+    const favorite = state.favorites.has(service.id);
+    trackEvent(removing ? "favorite_remove" : "favorite_add", {}, service.id);
+    button.classList.toggle("is-favorite", favorite);
+    button.setAttribute("aria-pressed", String(favorite));
+    button.setAttribute("aria-label", favorite ? t("Убрать") : t("Избранное"));
+    renderFavorites();
+    return;
+  }
   if (action === "favorite-detail") {
     toggleSet(state.favorites, "vpn-finder-favorites", service.id);
     const favorite = state.favorites.has(service.id);

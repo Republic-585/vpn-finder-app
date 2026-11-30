@@ -790,6 +790,7 @@ byId("notification-sound-toggle")?.addEventListener("click", () => {
 const translations = {
   ru: {},
   en: {
+    "Обновлено":"Updated","Проверено":"Verified","Нужна проверка":"Check needed","Не проверено":"Not checked",
     "Звуки":"Sounds","Звуки приложения":"App sounds","Уведомления и звуки":"Notifications and sounds","Уведомления":"Notifications","Ответы поддержки":"Support replies","Новости VPN Finder":"VPN Finder news","Важные сообщения":"Important messages","Не удалось загрузить настройки.":"Could not load settings.","Не удалось сохранить настройки. Попробуйте ещё раз.":"Could not save settings. Please try again.","Вкл.":"On","Выкл.":"Off","Ответ поддержки":"Support reply","Новое сообщение от команды VPN Finder.":"You have a new message from the VPN Finder team.","Новое сообщение":"New message","Вам написали в поддержку VPN Finder.":"You have a new message in VPN Finder support.","Открыть":"Open","Закрыть":"Close",
     "Ошибки JavaScript":"JavaScript errors","Среднее время загрузки":"Average load time",
     "Ошибки браузера ограничены пятью событиями на один запуск приложения. Время загрузки измеряется по Navigation Timing API.":"Browser errors are capped at five events per app launch. Load time is measured with the Navigation Timing API.",
@@ -2318,6 +2319,23 @@ async function saveServiceRating(serviceId, value) {
 function serviceAvatarWithRating(service, index = 0, interactive = true) {
   return `<span class="service-avatar-rating">${serviceAvatar(service, "service-avatar", index < 4)}${ratingMarkup(service.id, interactive)}</span>`;
 }
+function serviceMetaMarkup(service, className) {
+  const updatedAt = service?.updated_at ? new Date(service.updated_at) : null;
+  const updatedLabel = updatedAt && Number.isFinite(updatedAt.getTime())
+    ? new Intl.DateTimeFormat(appLanguage === "en" ? "en-GB" : "ru-RU", {
+        timeZone: "Europe/Moscow", day: "2-digit", month: "2-digit", year: "numeric"
+      }).format(updatedAt)
+    : "—";
+  let checkStatus = "Не проверено";
+  if (service?.data_checked_at) {
+    const checkedAt = new Date(String(service.data_checked_at) + "T12:00:00Z");
+    if (Number.isFinite(checkedAt.getTime())) {
+      const ageDays = Math.floor((Date.now() - checkedAt.getTime()) / 86400000);
+      checkStatus = ageDays <= 30 ? "Проверено" : "Нужна проверка";
+    }
+  }
+  return `<span class="${className}"><span>${t("Обновлено")} ${esc(updatedLabel)}</span><span class="${className}-status">${t(checkStatus)}</span></span>`;
+}
 function serviceMiniCard(service, index = 0) {
   const model = serviceCardModel(service);
   const id = esc(model.id);
@@ -2325,7 +2343,7 @@ function serviceMiniCard(service, index = 0) {
   return `<article class="service-list-card ${expanded ? "expanded" : ""}" data-service-id="${id}">
     <div class="service-mini-card" role="button" tabindex="0" data-action="toggle-details" data-id="${id}" aria-expanded="${expanded}">
       ${expanded ? serviceAvatarWithRating(service, index) : serviceAvatar(service, "service-avatar", index < 4)}
-      <span class="service-mini-copy"><span class="service-mini-title-row"><span class="service-mini-name">${esc(model.name)}</span></span><span class="service-mini-subtitle">${model.compactFacts.map(item => `<span>${esc(cleanCardText(item))}</span>`).join('<span class="service-mini-dot">·</span>')}</span></span>
+      <span class="service-mini-copy"><span class="service-mini-title-row"><span class="service-mini-name">${esc(model.name)}</span></span><span class="service-mini-subtitle">${model.compactFacts.map(item => `<span>${esc(cleanCardText(item))}</span>`).join('<span class="service-mini-dot">·</span>')}</span>${serviceMetaMarkup(service, "service-mini-meta")}</span>
       <svg class="service-mini-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>
     </div>
     ${expanded ? serviceDetails(service, false) : ""}
@@ -2334,7 +2352,10 @@ function serviceMiniCard(service, index = 0) {
 function serviceFeaturedItem(service) {
   const model = serviceCardModel(service);
   return `<div class="popular-service" data-featured-service="${esc(model.id)}">
-    <div class="popular-service-open">${serviceAvatar(service, "service-avatar", true)}<span>${esc(model.name)}</span></div>
+    <button class="popular-service-open" type="button" data-action="connect" data-id="${esc(model.id)}" aria-label="${t("Подключить")} ${esc(model.name)}">
+      ${serviceAvatar(service, "popular-avatar", true)}<span>${esc(model.name)}</span>
+    </button>
+    ${serviceMetaMarkup(service, "popular-service-meta")}
   </div>`;
 }
 function serviceCard(service, context = "catalog") {
@@ -2641,11 +2662,30 @@ document.addEventListener("click", event => {
   }
 });
 
+async function loadCatalogPopularity(services) {
+  try {
+    const response = await fetch(SUPABASE_URL + "/functions/v1/catalog-popularity", {
+      method: "GET",
+      headers: { apikey: SUPABASE_KEY }
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok || !result?.ok || !Array.isArray(result.featured_ids)) return;
+    const available = new Set(services.map(service => service.id));
+    const ranked = result.featured_ids.filter(id => available.has(id));
+    if (!ranked.length) return;
+    const fallback = services.map(service => service.id).filter(id => !ranked.includes(id));
+    state.featuredIds = [...ranked, ...fallback].slice(0, 4);
+    if (!state.query && state.filter === "all" && !state.catalogExpanded) renderCatalog();
+  } catch (_) {
+    // Popularity is an enhancement; the catalog remains usable if statistics are unavailable.
+  }
+}
+
 async function loadServices() {
   const list = byId("provider-list");
   list.innerHTML = `<div class="loading-state" aria-hidden="true"></div>`;
   try {
-    const url = SUPABASE_URL + "/rest/v1/vpn_services?select=id,slug,name,referral_url,logo_url,description,min_price_rub,min_price,price_currency,devices_limit,countries_count,trial_days,traffic_limit,platforms,plans,features,whitelist_support,status,sort_order&status=eq.active&order=sort_order.asc";
+    const url = SUPABASE_URL + "/rest/v1/vpn_services?select=id,slug,name,referral_url,logo_url,description,min_price_rub,min_price,price_currency,devices_limit,countries_count,trial_days,traffic_limit,platforms,plans,features,whitelist_support,status,sort_order,data_checked_at,updated_at&status=eq.active&order=sort_order.asc";
     const response = await fetch(url, { headers: { apikey: SUPABASE_KEY } });
     if (!response.ok) throw new Error("Catalog request failed");
     state.services = await response.json();
@@ -2653,6 +2693,7 @@ async function loadServices() {
     renderCatalog();
     updateCounts();
     loadServiceRatings();
+    loadCatalogPopularity(state.services);
   } catch (_) {
     list.innerHTML = `<div class="empty-state"><h3>${t("Не удалось загрузить")}</h3><button class="primary-button" type="button" id="retry-load">${t("Повторить")}</button></div>`;
     byId("retry-load")?.addEventListener("click", loadServices);

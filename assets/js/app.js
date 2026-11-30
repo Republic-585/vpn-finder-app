@@ -2208,6 +2208,7 @@ function serviceDetails(service, hideFavoriteAction = false) {
     ${model.platforms.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Платформы")}</span><div class="service-detail-chips">${model.platforms.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
     ${model.payments.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Оплата")}</span><div class="service-detail-chips">${model.payments.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
     ${model.features.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Возможности")}</span><div class="service-detail-chips">${model.features.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
+    <button class="connect-button service-detail-connect" type="button" data-action="connect" data-id="${esc(model.id)}">${t("Подключить")}</button>
   </div>`;
 }
 
@@ -2348,11 +2349,10 @@ function serviceMiniCard(service, index = 0) {
   const id = esc(model.id);
   const expanded = state.expandedServiceId === model.id;
   return `<article class="service-list-card ${expanded ? "expanded" : ""}" data-service-id="${id}">
-    <div class="service-mini-card">
+    <div class="service-mini-card" role="button" tabindex="0" data-action="toggle-details" data-id="${id}" aria-expanded="${expanded}">
       ${expanded ? serviceAvatarWithRating(service, index) : serviceAvatar(service, "service-avatar", index < 4)}
-      <span class="service-mini-copy"><span class="service-mini-title-row"><span class="service-mini-name">${esc(model.name)}</span></span><span class="service-mini-subtitle"><span>${esc(model.priceLabel)}</span></span>${serviceMetaMarkup(service, "service-mini-meta")}</span>
-      <button class="connect-button service-mini-connect" type="button" data-action="connect" data-id="${id}">${t("Подключить")}</button>
-      <button class="service-mini-expand" type="button" data-action="toggle-details" data-id="${id}" aria-label="${t(expanded ? "Свернуть" : "Возможности")}" aria-expanded="${expanded}"><svg class="service-mini-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button>
+      <span class="service-mini-copy"><span class="service-mini-title-row"><span class="service-mini-name">${esc(model.name)}</span></span><span class="service-mini-subtitle">${model.compactFacts.map(item => `<span>${esc(cleanCardText(item))}</span>`).join('<span class="service-mini-dot">·</span>')}</span>${serviceMetaMarkup(service, "service-mini-meta")}</span>
+      <svg class="service-mini-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>
     </div>
     ${expanded ? serviceDetails(service, false) : ""}
   </article>`;
@@ -2611,8 +2611,7 @@ document.addEventListener("click", event => {
       const previousCard = list.querySelector('.service-list-card[data-service-id="' + CSS.escape(state.expandedServiceId) + '"]');
       if (previousCard && previousCard !== currentCard) {
         previousCard.classList.remove("expanded");
-        previousCard.querySelector(".service-mini-expand")?.setAttribute("aria-expanded", "false");
-        previousCard.querySelector(".service-mini-expand")?.setAttribute("aria-label", t("Возможности"));
+        previousCard.querySelector(".service-mini-card")?.setAttribute("aria-expanded", "false");
         previousCard.querySelector(".service-detail-panel")?.remove();
         const previousAvatarWrap = previousCard.querySelector(".service-avatar-rating");
         if (previousAvatarWrap) previousAvatarWrap.outerHTML = serviceAvatar(state.services.find(item => item.id === state.expandedServiceId), "service-avatar", false);
@@ -2622,18 +2621,16 @@ document.addEventListener("click", event => {
       currentCard?.classList.remove("expanded");
       currentCard?.querySelector(".service-detail-panel")?.remove();
       button.setAttribute("aria-expanded", "false");
-      button.setAttribute("aria-label", t("Возможности"));
       const avatarWrap = currentCard?.querySelector(".service-avatar-rating");
       if (avatarWrap) avatarWrap.outerHTML = serviceAvatar(service, "service-avatar", false);
       state.expandedServiceId = null;
     } else {
       currentCard?.classList.add("expanded");
       button.setAttribute("aria-expanded", "true");
-      button.setAttribute("aria-label", t("Свернуть"));
       trackEvent("service_view", {}, service.id);
-      const avatar = currentCard?.querySelector(".service-avatar");
+      const avatar = button.querySelector(".service-avatar");
       if (avatar) avatar.outerHTML = serviceAvatarWithRating(service, state.services.indexOf(service));
-      currentCard?.querySelector(".service-mini-card")?.insertAdjacentHTML("afterend", serviceDetails(service, false));
+      button.insertAdjacentHTML("afterend", serviceDetails(service, false));
       state.expandedServiceId = service.id;
     }
     return;

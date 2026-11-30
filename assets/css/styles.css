@@ -4182,3 +4182,29 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 @media(prefers-reduced-motion:reduce){
   .screen.active.service-detail-slide-in{animation:none!important;will-change:auto}
 }
+
+
+/* Interactive edge-back: reveal the previous screen beneath the moving page. */
+.main-content{isolation:isolate}
+.screen.swipe-back-preview{
+  display:block!important;
+  position:absolute;
+  z-index:0;
+  top:0;
+  left:0;
+  width:100%;
+  min-height:100%;
+  pointer-events:none;
+  visibility:visible;
+  transform:translate3d(-28%,0,0);
+  will-change:transform;
+}
+.screen.active.swipe-back-current{
+  position:relative;
+  z-index:1;
+  will-change:transform;
+  backface-visibility:hidden;
+}
+@media(prefers-reduced-motion:reduce){
+  .screen.swipe-back-preview,.screen.active.swipe-back-current{will-change:auto}
+}

@@ -823,7 +823,7 @@ const translations = {
     "Партнёрские переходы":"Affiliate clicks","Событие":"Event","Сервис":"Service","Время":"Time",
     "Статистика":"Statistics","Пользователи и сессии":"Users and sessions","Пользователь":"User","Источник":"Source","Активность":"Activity","Источники трафика":"Traffic sources","Тип":"Type","Статус":"Status","Сумма":"Amount","Комиссия":"Commission","Не удалось открыть партнёрскую ссылку. Попробуйте ещё раз.":"Could not open the partner link. Please try again.",
     "Всего пользователей":"Total users","Новые за 24 часа":"New in 24 hours","Активные за 24 часа":"Active in 24 hours","Активные за 7 дней":"Active in 7 days","Активные за 30 дней":"Active in 30 days","Всего событий":"Total events","Последние пользователи":"Recent users",
-    "Поиск":"Search","Очистить поиск":"Clear search","Популярный выбор":"Popular services","Добавьте VPN сервис":"Add your VPN service","в каталог":"to the directory","Подробнее":"Learn more","Добавьте ваш сервис":"Add your service","Расскажите о своём VPN — мы рассмотрим заявку для каталога Finder.":"Tell us about your VPN. We’ll review it for the Finder directory.","Добавить сервис":"Add service","Посмотреть все":"View all","Свернуть":"Show less",
+    "Поиск":"Search","Очистить поиск":"Clear search","Популярный выбор":"Popular services","Добавьте VPN сервис":"Add your VPN service","в каталог":"to the directory","Подробнее":"Learn more","Добавьте ваш сервис":"Add your service","Расскажите о своём VPN — мы рассмотрим заявку для каталога Finder.":"Tell us about your VPN. We’ll review it for the Finder directory.","Добавить сервис":"Add service","Раскрыть":"Expand","Свернуть":"Show less",
     "Фильтры":"Filters","Все":"All","Бесплатно":"Free","Сравнение":"Compare","Избранное":"Favorites","Профиль":"Profile",
     "Загрузка профиля…":"Loading profile…","Не удалось загрузить профиль":"Could not load profile","Пользователь":"User","Откройте приложение через Telegram":"Open the app through Telegram",
     "Добавление Finder VPN на экран Домой":"Add Finder VPN to your Home Screen","Открывайте":"Open","в одно касание.":"with one tap.",
@@ -2407,7 +2407,7 @@ function renderCatalog() {
   if (filterStrip) filterStrip.hidden = !state.catalogExpanded || hasQuery;
   if (toggleCatalog) {
     toggleCatalog.hidden = hasQuery;
-    toggleCatalog.textContent = state.catalogExpanded ? t("Свернуть") : t("Посмотреть все");
+    toggleCatalog.textContent = state.catalogExpanded ? t("Свернуть") : t("Раскрыть");
     toggleCatalog.setAttribute("aria-expanded", String(state.catalogExpanded));
   }
   const list = byId("provider-list");

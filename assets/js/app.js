@@ -2328,10 +2328,18 @@ function serviceMetaMarkup(service, className) {
     : "—";
   let checkStatus = "Не проверено";
   if (service?.data_checked_at) {
-    const checkedAt = new Date(String(service.data_checked_at) + "T12:00:00Z");
+    const checkedDay = String(service.data_checked_at).slice(0, 10);
+    const checkedAt = new Date(checkedDay + "T12:00:00Z");
+    const updatedDay = updatedAt && Number.isFinite(updatedAt.getTime())
+      ? new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Europe/Moscow", year: "numeric", month: "2-digit", day: "2-digit"
+        }).format(updatedAt)
+      : "";
     if (Number.isFinite(checkedAt.getTime())) {
       const ageDays = Math.floor((Date.now() - checkedAt.getTime()) / 86400000);
-      checkStatus = ageDays <= 30 ? "Проверено" : "Нужна проверка";
+      checkStatus = ageDays <= 30 && (!updatedDay || updatedDay <= checkedDay)
+        ? "Проверено"
+        : "Нужна проверка";
     }
   }
   return `<span class="${className}"><span>${t("Обновлено")} ${esc(updatedLabel)}</span><span class="${className}-status">${t(checkStatus)}</span></span>`;

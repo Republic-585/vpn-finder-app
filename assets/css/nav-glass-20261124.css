@@ -178,8 +178,8 @@
   inset:2px;
   border-radius:50%;
   background:#101114;
-  box-shadow:0 0 1px .5px rgba(0,0,0,.58),inset 0 0 1px rgba(255,255,255,.045);
-  filter:blur(.65px);
+  box-shadow:none;
+  filter:none;
   pointer-events:none;
 }
 .bottom-nav-dock .profile-nav-button::after{
@@ -187,7 +187,7 @@
   position:absolute;
   inset:0;
   z-index:3;
-  padding:1px;
+  padding:2px;
   border-radius:50%;
   pointer-events:none;
   background:conic-gradient(from 0deg,#43D18B 0%,#39D6B8 24%,#43B9F2 52%,#35C9D1 76%,#43D18B 100%);

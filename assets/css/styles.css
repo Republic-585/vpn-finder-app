@@ -3782,3 +3782,10 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 
 .service-page-meta{margin-top:7px;display:flex;flex-wrap:wrap;gap:6px}
 .service-page-meta>*{font-size:10px!important}
+
+/* Match the iOS app-icon silhouette on the service detail page */
+.service-page-avatar .service-avatar-rating{width:88px;height:88px;min-width:88px;min-height:88px;max-width:88px;max-height:88px;flex:0 0 88px}
+.service-page-avatar .service-avatar-rating>.service-avatar{width:88px;height:88px;min-width:88px;min-height:88px;max-width:88px;max-height:88px;flex:0 0 88px}
+.service-page-avatar .avatar-frame,.service-page-avatar .avatar-image,.service-page-avatar .avatar-fallback{border-radius:22.5%}
+.service-page-nav{min-height:40px;justify-content:flex-end;margin:4px 0 22px}
+@media(max-width:380px){.service-page-avatar .service-avatar-rating,.service-page-avatar .service-avatar-rating>.service-avatar{width:80px;height:80px;min-width:80px;min-height:80px;max-width:80px;max-height:80px;flex-basis:80px}}

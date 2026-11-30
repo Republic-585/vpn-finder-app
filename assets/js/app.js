@@ -1156,6 +1156,7 @@ function messageSentHaptic() {
   } catch (_) {}
 }
 let moveIndicator = () => {};
+let triggerProfileJelly = () => {};
 const BACK_SCREENS = new Set(["news", "notifications", "contact", "owners", "owner-promo", "analytics", "monitoring", "support", "support-inbox", "partner-apply", "partner-dashboard", "partner-admin", "service-detail"]);
 let activeServiceDetailId = null;
 let serviceDetailReturnScrollTop = 0;
@@ -1187,6 +1188,9 @@ updateNewsBadge();
 function showScreen(name, backScreen = null, isHistoryBack = false) {
   screens.forEach(screen => screen.classList.remove("swipe-back-no-entry"));
   const previousScreenName = document.querySelector(".screen.active")?.dataset.screen;
+  if (previousScreenName && ((previousScreenName === "profile") !== (name === "profile"))) {
+    triggerProfileJelly(name === "profile" ? 1 : -1);
+  }
   if (name === "service-detail" && previousScreenName !== "service-detail") serviceDetailReturnScrollTop = window.scrollY;
   if (previousScreenName === "profile" && name !== "profile") {
     savedProfileMenuScrollTop = document.querySelector("#screen-profile .profile-view")?.scrollTop || 0;
@@ -1305,6 +1309,11 @@ if (navBar) {
   let panelSpringY = 1;
   let panelSpringVelocityX = 0;
   let panelSpringVelocityY = 0;
+  let profileSpringX = 1;
+  let profileSpringY = 1;
+  let profileSpringVelocityX = 0;
+  let profileSpringVelocityY = 0;
+  const profileRingButton = byId("profile-nav-button");
   let lastPointerX = 0;
   let lastPointerTime = performance.now();
   let suppressNavClickUntil = 0;
@@ -1384,6 +1393,21 @@ if (navBar) {
     const stretchY = 1 - Math.min(Math.abs(velocity) * 0.01, 0.1);
     blob.style.transform = `translateX(${currentX}px) scale(${stretchX}, ${stretchY})`;
 
+    // The detached profile ring uses the same damped spring constants as the moving glass lens.
+    profileSpringVelocityX = (profileSpringVelocityX + (1 - profileSpringX) * stiffness) * damping;
+    profileSpringVelocityY = (profileSpringVelocityY + (1 - profileSpringY) * stiffness) * damping;
+    profileSpringX += profileSpringVelocityX;
+    profileSpringY += profileSpringVelocityY;
+    if (Math.abs(profileSpringVelocityX) < 0.00008 && Math.abs(profileSpringVelocityY) < 0.00008 &&
+        Math.abs(profileSpringX - 1) < 0.0003 && Math.abs(profileSpringY - 1) < 0.0003) {
+      profileSpringX = 1;
+      profileSpringY = 1;
+      profileSpringVelocityX = 0;
+      profileSpringVelocityY = 0;
+    }
+    profileRingButton?.style.setProperty("--profile-ring-scale-x", profileSpringX.toFixed(4));
+    profileRingButton?.style.setProperty("--profile-ring-scale-y", profileSpringY.toFixed(4));
+
     // The dock has its own damped spring, separate from the moving tab lens.
     // Motion energy only sets a gentle target; the panel eases toward it and settles independently.
     const movementEnergy = Math.min(Math.abs(velocity) / 14, 1);
@@ -1412,6 +1436,13 @@ if (navBar) {
       Math.abs(panelSpringY - 1) >= 0.0003;
     navBar.classList.toggle("is-liquid-moving", panelMoving);
     requestAnimationFrame(animateBlob);
+  };
+
+  triggerProfileJelly = direction => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    // A small impulse starts the ring's elastic overshoot; the shared spring loop settles it.
+    profileSpringVelocityX += direction * 0.12;
+    profileSpringVelocityY -= direction * 0.045;
   };
 
   const nearestItem = () => closestItemAt(currentX);

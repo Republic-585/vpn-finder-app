@@ -143,10 +143,10 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 }
 
 /* Theme selector sun icon tile: a distinct warm coral accent. */
-.profile-menu-leading .theme-tile {background:#D96C5F!important;}
+.profile-menu-leading .theme-tile {background:#20B8A6!important;}
 
 #screen-profile .profile-menu-leading .profile-icon-tile.theme-tile{
-  background-color:#D96C5F!important;
+  background-color:#20B8A6!important;
 }
 :root[data-theme="light"] #screen-profile .profile-section-title{
   color:var(--muted)!important;

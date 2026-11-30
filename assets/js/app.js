@@ -1646,7 +1646,7 @@ document.addEventListener("touchstart", event => {
   const current = document.querySelector(".screen.active");
   const screenName = current?.dataset.screen;
   const touch = event.touches[0];
-  if (!BACK_SCREENS.has(screenName) || touch.clientX > 28 ||
+  if (!BACK_SCREENS.has(screenName) || touch.clientX > 44 ||
       event.target.closest("input, textarea, select, button, a, [contenteditable='true'], [data-no-back-swipe]")) {
     backSwipeStart = null;
     return;
@@ -1671,7 +1671,7 @@ document.addEventListener("touchstart", event => {
     preview: preview && preview !== current ? preview : null,
     destination, screenName, horizontal: false
   };
-}, { passive: true });
+}, { passive: true, capture: true });
 document.addEventListener("touchmove", event => {
   const state = backSwipeStart;
   if (!state || event.touches.length !== 1 || backSwipeAnimating) return;
@@ -1695,7 +1695,7 @@ document.addEventListener("touchmove", event => {
   if (state.preview) {
     state.preview.style.setProperty("--back-progress", String(Math.min(1, dx / Math.max(1, window.innerWidth))));
   }
-}, { passive: false });
+}, { passive: false, capture: true });
 function settleBackSwipe(commit) {
   const state = backSwipeStart;
   if (!state || backSwipeAnimating) return;
@@ -1744,8 +1744,8 @@ document.addEventListener("touchend", event => {
   const commit = state.horizontal && dy <= 90 &&
     (dx >= threshold || (dx >= 54 && state.velocity >= .48));
   settleBackSwipe(commit);
-}, { passive: true });
-document.addEventListener("touchcancel", () => settleBackSwipe(false), { passive: true });
+}, { passive: true, capture: true });
+document.addEventListener("touchcancel", () => settleBackSwipe(false), { passive: true, capture: true });
 
 // Horizontal navigation between the four primary tabs.
 // Gestures start only on free page space; content and controls keep their native behavior.
@@ -2687,18 +2687,25 @@ function scrollWindowInstantly(top) {
   const body = document.body;
   const previousRootBehavior = root.style.scrollBehavior;
   const previousBodyBehavior = body.style.scrollBehavior;
+  const target = Math.max(0, Number(top) || 0);
   root.style.scrollBehavior = "auto";
   body.style.scrollBehavior = "auto";
-  window.scrollTo(0, Math.max(0, Number(top) || 0));
+  window.scrollTo({ left: 0, top: target, behavior: "instant" });
   requestAnimationFrame(() => {
-    root.style.scrollBehavior = previousRootBehavior;
-    body.style.scrollBehavior = previousBodyBehavior;
+    window.scrollTo({ left: 0, top: target, behavior: "instant" });
+    requestAnimationFrame(() => {
+      root.style.scrollBehavior = previousRootBehavior;
+      body.style.scrollBehavior = previousBodyBehavior;
+    });
   });
 }
 function goBackFromServiceDetail() {
   const target = screenNavigationHistory.pop() || "catalog";
   showScreen(target, null, true);
-  scrollWindowInstantly(serviceDetailReturnScrollTop);
+  // Restore after the destination screen has completed layout, avoiding a top-then-jump.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    scrollWindowInstantly(serviceDetailReturnScrollTop);
+  }));
 }
 function renderCatalog() {
   const items = visibleServices();

@@ -196,6 +196,9 @@
   -webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   mask-composite:exclude;
+}
+.bottom-nav-dock .profile-nav-button.is-current::after,
+.bottom-nav-dock .profile-nav-button.is-pressed::after{
   animation:profile-ring-flow 5.5s linear infinite,profile-ring-breathe 3.2s ease-in-out infinite;
 }
 .bottom-nav-dock .profile-nav-button img,

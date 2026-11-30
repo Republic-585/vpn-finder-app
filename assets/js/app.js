@@ -2208,7 +2208,6 @@ function serviceDetails(service, hideFavoriteAction = false) {
     ${model.platforms.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Платформы")}</span><div class="service-detail-chips">${model.platforms.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
     ${model.payments.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Оплата")}</span><div class="service-detail-chips">${model.payments.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
     ${model.features.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Возможности")}</span><div class="service-detail-chips">${model.features.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
-    <button class="connect-button service-detail-connect" type="button" data-action="connect" data-id="${esc(model.id)}">${t("Подключить")}</button>
   </div>`;
 }
 
@@ -2351,7 +2350,8 @@ function serviceMiniCard(service, index = 0) {
   return `<article class="service-list-card ${expanded ? "expanded" : ""}" data-service-id="${id}">
     <div class="service-mini-card" role="button" tabindex="0" data-action="toggle-details" data-id="${id}" aria-expanded="${expanded}">
       ${expanded ? serviceAvatarWithRating(service, index) : serviceAvatar(service, "service-avatar", index < 4)}
-      <span class="service-mini-copy"><span class="service-mini-title-row"><span class="service-mini-name">${esc(model.name)}</span></span><span class="service-mini-subtitle">${model.compactFacts.map(item => `<span>${esc(cleanCardText(item))}</span>`).join('<span class="service-mini-dot">·</span>')}</span>${serviceMetaMarkup(service, "service-mini-meta")}</span>
+      <span class="service-mini-copy"><span class="service-mini-title-row"><span class="service-mini-name">${esc(model.name)}</span></span><span class="service-mini-subtitle"><span>${esc(model.priceLabel)}</span></span>${serviceMetaMarkup(service, "service-mini-meta")}</span>
+      <button class="connect-button service-mini-connect" type="button" data-action="connect" data-id="${id}">${t("Подключить")}</button>
       <svg class="service-mini-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>
     </div>
     ${expanded ? serviceDetails(service, false) : ""}

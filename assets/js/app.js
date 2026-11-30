@@ -2354,10 +2354,26 @@ function serviceMiniCard(service, index = 0) {
   const id = esc(model.id);
   const expanded = state.expandedServiceId === model.id;
   const favorite = state.favorites.has(model.id);
+  const updatedAt = service?.updated_at ? new Date(service.updated_at) : null;
+  const updatedLabel = updatedAt && Number.isFinite(updatedAt.getTime())
+    ? new Intl.DateTimeFormat(appLanguage === "en" ? "en-GB" : "ru-RU", {
+        timeZone: "Europe/Moscow", day: "2-digit", month: "2-digit", year: "numeric"
+      }).format(updatedAt)
+    : "";
+  const priceMarkup = model.price == null
+    ? ""
+    : `<span class="service-mini-price">${t("От ")}${esc(model.price)}</span>`;
+  const updatedMarkup = updatedLabel
+    ? `<span class="service-mini-updated">${t("Обновлено")} ${esc(updatedLabel)}</span>`
+    : "";
   return `<article class="service-list-card ${expanded ? "expanded" : ""}" data-service-id="${id}">
     <div class="service-mini-card" role="button" tabindex="0" data-action="open-service" data-id="${id}">
       ${expanded ? serviceAvatarWithRating(service, index) : serviceAvatar(service, "service-avatar", index < 4)}
-      <span class="service-mini-copy"><span class="service-mini-title-row"><span class="service-mini-name">${esc(model.name)}</span></span><span class="service-mini-subtitle">${model.compactFacts.map(item => `<span>${esc(cleanCardText(item))}</span>`).join('<span class="service-mini-dot">·</span>')}</span>${serviceMetaMarkup(service, "service-mini-meta")}</span>
+      <span class="service-mini-copy">
+        <span class="service-mini-title-row"><span class="service-mini-name">${esc(model.name)}</span></span>
+        ${model.description ? `<span class="service-mini-subtitle">${esc(model.description)}</span>` : ""}
+        ${priceMarkup || updatedMarkup ? `<span class="service-mini-meta">${priceMarkup}${updatedMarkup}</span>` : ""}
+      </span>
     </div>
     <div class="service-mini-actions">
       <span class="service-mini-open-pill" aria-hidden="true">${t("Открыть")}</span>

@@ -3791,6 +3791,66 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 @media(max-width:380px){.service-page-avatar .service-avatar-rating,.service-page-avatar .service-avatar-rating>.service-avatar{width:80px;height:80px;min-width:80px;min-height:80px;max-width:80px;max-height:80px;flex-basis:80px}}
 
 
+
+/* Repair catalog row sizing and keep controls inside the viewport. */
+#screen-catalog .catalog-compact-list,
+#screen-catalog .catalog-rest-list{
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  box-sizing:border-box!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+#screen-catalog .catalog-compact-list>.service-list-card,
+#screen-catalog .catalog-rest-list>.service-list-card{
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  background:transparent!important;
+}
+#screen-catalog .service-mini-card{
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  padding-left:0!important;
+  padding-right:100px!important;
+}
+#screen-catalog .service-mini-copy{
+  width:0!important;
+  max-width:100%!important;
+  flex:1 1 0!important;
+}
+#screen-catalog .service-mini-actions{
+  position:absolute!important;
+  top:43px!important;
+  right:0!important;
+  left:auto!important;
+  width:auto!important;
+  max-width:100px!important;
+  box-sizing:border-box!important;
+  transform:translateY(-50%)!important;
+  margin:0!important;
+}
+#screen-catalog .catalog-compact-list::before,
+#screen-catalog .catalog-compact-list::after,
+#screen-catalog .catalog-rest-list::before,
+#screen-catalog .catalog-rest-list::after{
+  display:none!important;
+  content:none!important;
+  background:transparent!important;
+}
+@media(max-width:380px){
+  #screen-catalog .service-mini-card{padding-right:94px!important}
+  #screen-catalog .service-mini-actions{right:0!important;gap:5px!important}
+}
+
 /* VPN Finder catalog: compact service cards with a shared avatar/action centerline. */
 #screen-catalog .catalog-compact-list,
 #screen-catalog .catalog-rest-list{

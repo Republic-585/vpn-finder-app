@@ -3662,7 +3662,30 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 .popular-service{gap:5px}
 .popular-service-open{width:100%;padding:0;display:flex;flex-direction:column;align-items:center;gap:10px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .popular-service-open:active{opacity:.76}
-.popular-service-meta{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:9px;line-height:1.2;font-weight:400;text-align:center}
-.service-mini-meta{margin-top:1px;display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;color:var(--muted);font-size:10.5px;line-height:1.25;font-weight:400}
-.popular-service-meta-status,.service-mini-meta-status{opacity:.9}
-@media(max-width:360px){.popular-service-meta{font-size:8px}.service-mini-meta{font-size:10px}}
+.service-mini-meta{margin-top:2px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;color:var(--muted);font-size:11.5px;line-height:1.35;font-weight:500}
+.service-mini-meta-status{opacity:.95}
+
+
+/* Service card typography aligned with the profile menu system font and weight. */
+.service-mini-name{font-family:inherit;font-size:16px;line-height:1.25;font-weight:600;letter-spacing:-.02em}
+.service-mini-subtitle{font-family:inherit;font-size:13px;line-height:1.45;font-weight:500;column-gap:8px;row-gap:4px}
+.service-mini-meta{font-family:inherit;font-size:11.5px;line-height:1.4;font-weight:500;gap:4px 9px}
+.service-title h3{font-family:inherit;font-size:16px;line-height:1.25;font-weight:600;letter-spacing:-.02em}
+.service-price{font-family:inherit;font-size:14px;line-height:1.35;font-weight:600}
+.vpn-tag{font-family:inherit;font-size:12px;line-height:1.35;font-weight:500;padding:7px 10px}
+.service-detail-description{font-family:inherit;font-size:13.5px;line-height:1.55;font-weight:400}
+.service-detail-fact span,.service-detail-label{font-family:inherit;font-size:12px;line-height:1.35;font-weight:500}
+.service-detail-fact strong{font-family:inherit;font-size:13.5px;line-height:1.4;font-weight:600}
+.service-detail-chips span{font-family:inherit;font-size:12px;line-height:1.35;font-weight:500;padding:7px 10px}
+.service-detail-connect,.vpn-card .connect-button{font-family:inherit;font-size:13px;font-weight:600}
+@media(max-width:360px){
+  .service-mini-name{font-size:15.5px}
+  .service-mini-subtitle{font-size:12.5px}
+  .service-mini-meta{font-size:11px}
+  .service-title h3{font-size:15.5px}
+  .service-price{font-size:13.5px}
+  .service-detail-description{font-size:13px}
+  .service-detail-fact span,.service-detail-label{font-size:11.5px}
+  .service-detail-fact strong{font-size:13px}
+  .service-detail-chips span{font-size:11.5px}
+}

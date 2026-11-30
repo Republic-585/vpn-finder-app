@@ -1609,7 +1609,7 @@ function finishBackSwipePreview(state) {
   if (state.preview) {
     state.preview.style.removeProperty("transform");
     state.preview.style.removeProperty("transition");
-    state.preview.style.removeProperty("top");
+    state.preview.style.removeProperty("--back-progress");
   }
 }
 function performBackSwipeNavigation() {
@@ -1639,7 +1639,7 @@ document.addEventListener("touchstart", event => {
   const preview = destination ? screens.find(screen => screen.dataset.screen === destination) : null;
   if (preview && preview !== current) {
     preview.classList.add("swipe-back-preview");
-    preview.style.top = (-serviceDetailReturnScrollTop) + "px";
+    preview.style.setProperty("--back-progress", "0");
     if (destination === "profile") {
       const profileView = preview.querySelector(".profile-view");
       if (profileView) profileView.scrollTop = savedProfileMenuScrollTop;
@@ -1676,7 +1676,7 @@ document.addEventListener("touchmove", event => {
   state.lastTime = now;
   state.current.style.transform = "translate3d(" + dx + "px,0,0)";
   if (state.preview) {
-    state.preview.style.transform = "translate3d(" + (-window.innerWidth * .28 + dx * .28) + "px,0,0)";
+    state.preview.style.setProperty("--back-progress", String(Math.min(1, dx / Math.max(1, window.innerWidth))));
   }
 }, { passive: false });
 function settleBackSwipe(commit) {
@@ -1691,9 +1691,9 @@ function settleBackSwipe(commit) {
   const duration = commit ? 255 : 225;
   const easing = commit ? "cubic-bezier(.22,1,.36,1)" : "cubic-bezier(.2,.8,.2,1)";
   state.current.style.transition = "transform " + duration + "ms " + easing;
-  if (state.preview) state.preview.style.transition = "transform " + duration + "ms " + easing;
+  if (state.preview) state.preview.style.transition = "transform " + duration + "ms " + easing + ", opacity " + duration + "ms " + easing;
   state.current.style.transform = commit ? "translate3d(100vw,0,0)" : "translate3d(0,0,0)";
-  if (state.preview) state.preview.style.transform = commit ? "translate3d(0,0,0)" : "translate3d(" + (-window.innerWidth * .28) + "px,0,0)";
+  if (state.preview) state.preview.style.setProperty("--back-progress", commit ? "1" : "0");
   window.setTimeout(() => {
     finishBackSwipePreview(state);
     backSwipeAnimating = false;

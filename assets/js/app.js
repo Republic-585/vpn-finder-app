@@ -2377,9 +2377,7 @@ function serviceMiniCard(service, index = 0) {
     </div>
     <div class="service-mini-actions">
       <span class="service-mini-open-pill" aria-hidden="true">${t("Открыть")}</span>
-      <button class="service-mini-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-mini" data-id="${id}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg>
-      </button>
+      
     </div>
     ${expanded ? serviceDetails(service, true) : ""}
   </article>`;
@@ -2488,7 +2486,7 @@ function renderCatalog() {
   if (!state.featuredIds.length) state.featuredIds = state.services.slice(0, 4).map(service => service.id);
   const featured = state.featuredIds.map(id => state.services.find(service => service.id === id)).filter(Boolean);
   if (state.catalogExpanded) {
-    list.innerHTML = `<section class="popular-card"><div class="catalog-compact-list catalog-rest-list">${items.map((service, index) => serviceMiniCard(service, index)).join("")}</div></section>`;
+    list.innerHTML = `<div class="catalog-compact-list catalog-rest-list">${items.map((service, index) => serviceMiniCard(service, index)).join("")}</div>`;
     return;
   }
   list.innerHTML = `<section class="popular-card">

@@ -10,13 +10,13 @@
 <script>
 (()=>{try{const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";document.documentElement.dataset.theme=s==="light"?"light":"dark";document.documentElement.style.colorScheme=document.documentElement.dataset.theme;}catch(_){document.documentElement.dataset.theme="dark";}})();
 </script>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261201-home-prompt-centered-v1">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261201-catalog-sort-v1">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261201-profile-jelly-spring-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261127-monitoring-owner-minimal-v1">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261129-support-avatar-v12">
 <link rel="stylesheet" href="./assets/css/partners.css?v=20261129-logo-upload-v1">
 <script src="./assets/avatars/manifest.js?v=20261123-avatar-local-v2"></script>
-<script defer src="./assets/js/app.js?v=20261201-profile-jelly-spring-v1"></script>
+<script defer src="./assets/js/app.js?v=20261201-catalog-sort-v1"></script>
 <script defer src="./assets/js/partners.js?v=20261129-unified-service-form-v1"></script>
 </head>
 <body>
@@ -56,6 +56,18 @@
       <button class="catalog-promo-dismiss" type="button" data-action="dismiss-catalog-promo" aria-label="Закрыть баннер"></button>
     </div>
     <div class="catalog-section-heading"><h2>Популярный выбор</h2><button id="toggle-catalog" type="button" aria-expanded="false">Посмотреть все</button></div>
+    <div class="catalog-sort-row" id="catalog-sort-row" hidden>
+      <span class="catalog-sort-label">Сортировка:</span>
+      <label class="catalog-sort-control">
+        <select id="catalog-sort-select" aria-label="Сортировка сервисов">
+          <option value="recommended">Рекомендуемые</option>
+          <option value="rating">По рейтингу</option>
+          <option value="price-asc">Сначала дешевле</option>
+          <option value="price-desc">Сначала дороже</option>
+          <option value="newest">Сначала новые</option>
+        </select>
+      </label>
+    </div>
     <div class="provider-list" id="provider-list"><div class="loading-state"><span class="loader"></span></div></div>
   </section>
 

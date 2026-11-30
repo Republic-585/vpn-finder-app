@@ -3804,7 +3804,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   position:relative!important;
   margin:0!important;
   overflow:hidden!important;
-  border:1px solid rgba(255,255,255,.055)!important;
+  border:0!important;
   border-radius:16px!important;
   background:var(--raised)!important;
   box-shadow:none!important;
@@ -3817,7 +3817,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 #screen-catalog .service-mini-card{
   min-height:86px!important;
   box-sizing:border-box!important;
-  padding:11px 116px 11px 12px!important;
+  padding:11px 108px 11px 6px!important;
   display:flex!important;
   align-items:flex-start!important;
   gap:12px!important;
@@ -3900,7 +3900,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   position:absolute!important;
   z-index:2!important;
   top:43px!important;
-  right:12px!important;
+  right:6px!important;
   transform:translateY(-50%)!important;
   min-height:0!important;
   padding:0!important;
@@ -3967,7 +3967,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   place-items:center!important;
 }
 @media(max-width:380px){
-  #screen-catalog .service-mini-card{padding-right:110px!important}
-  #screen-catalog .service-mini-actions{right:9px!important;gap:6px!important}
+  #screen-catalog .service-mini-card{padding-right:102px!important}
+  #screen-catalog .service-mini-actions{right:5px!important;gap:6px!important}
   #screen-catalog .service-mini-open-pill{min-width:58px!important;padding:0 9px!important}
 }

@@ -2383,7 +2383,7 @@ function serviceCard(service, context = "catalog") {
   const compared = state.compare.has(model.id);
   const price = model.priceLabel;
   const details = model.compactFacts.slice(1);
-  const expanded = context === "favorites" && state.expandedServiceId === model.id;
+  const expanded = false;
   return `<article class="vpn-card ${expanded ? "expanded" : ""}" data-service="${id}" ${context === "favorites" ? `data-action="open-service" data-id="${id}"` : ""}>
     <div class="vpn-card-top">
       <span class="service-avatar-rating">${serviceAvatar(service, "service-avatar", true)}${expanded ? ratingMarkup(service.id) : ""}</span>
@@ -2402,11 +2402,11 @@ function serviceCard(service, context = "catalog") {
     ${details.length ? `<div class="vpn-tags">${details.map(item => `<span class="vpn-tag">${esc(item)}</span>`).join("")}</div>` : ""}
     ${context === "favorites" ? (!expanded ? `<div class="vpn-card-bottom favorites-card-actions">
       <button class="connect-button" type="button" data-action="connect" data-id="${id}">${t("Подключить")}</button>
-    </div><button class="favorites-card-toggle" type="button" data-action="toggle-favorite-details" data-id="${id}" aria-label="${t("Возможности")}" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button>` : "") : `<div class="vpn-card-bottom">
+    </div>` : "") : `<div class="vpn-card-bottom">
       <button class="connect-button" type="button" data-action="connect" data-id="${id}">${t("Подключить")}</button>
       ${context === "compare" ? `<button class="remove-button" type="button" data-action="remove-${context}" data-id="${id}">${t("Убрать")}</button>` : ""}
     </div>`}
-    ${expanded ? serviceDetails(service, true) + `<button class="favorites-card-toggle is-expanded" type="button" data-action="toggle-favorite-details" data-id="${id}" aria-label="${t("Свернуть")}" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button>` : ""}
+    ${expanded ? serviceDetails(service, true) + `` : ""}
   </article>`;
 }
 function renderServiceDetail(service) {
@@ -2429,7 +2429,7 @@ function renderServiceDetail(service) {
     <div class="service-page-nav">
       <button class="service-page-back" type="button" data-action="service-back" aria-label="${t("Назад")}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg>
-        <span>${t("Каталог")}</span>
+        <span>${t("Назад")}</span>
       </button>
       <button class="service-page-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-detail" data-id="${esc(model.id)}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}">${favoriteIcon}</button>
     </div>
@@ -2437,7 +2437,7 @@ function renderServiceDetail(service) {
       <div class="service-page-avatar">${serviceAvatarWithRating(service, index)}</div>
       <div class="service-page-heading">
         <h1>${esc(model.name)}</h1>
-        <p>${model.priceLabel === t("Тарифы в боте") ? t("VPN-сервис") : esc(model.priceLabel)}</p>
+        <p>${model.priceLabel === t("Тарифы в боте") ? t("VPN-сервис") : esc(model.priceLabel)}</p>${serviceMetaMarkup(service, "service-page-meta")}
       </div>
     </header>
     ${model.description ? `<section class="service-page-section service-page-about"><h2>${t("О сервисе")}</h2><p>${esc(model.description)}</p></section>` : ""}

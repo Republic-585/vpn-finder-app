@@ -3721,3 +3721,6 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   .service-mini-connect{min-width:94px;min-height:36px;padding:0 10px;font-size:11.5px}
   .service-mini-expand{width:18px;flex-basis:18px}
 }
+
+.service-mini-card{cursor:default}
+.service-mini-card:active{background:transparent}

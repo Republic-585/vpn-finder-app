@@ -436,7 +436,7 @@ function renderMonitoringDashboard(data) {
   const checkUnknown = healthChecks.some(item => item.status === "unknown");
   const critical = active.some(item => item.severity === "critical") || checkCritical;
   const unknown = checkUnknown;
-  const stateLabel = critical ? "Критическая проблема" : active.length || checkWarning ? "Есть предупреждения" : unknown ? "Часть проверок не подтверждена" : "Все проверки пройдены";
+  const stateLabel = critical ? "Критическая проблема" : active.length || checkWarning ? "Есть предупреждения" : unknown ? "Часть проверок не подтверждена" : "Проверки мониторинга в норме";
   const stateClass = critical ? "is-critical" : active.length || checkWarning ? "is-warning" : unknown ? "is-unknown" : "is-ok";
   const lastRun = runs[0];
   const fmt = new Intl.NumberFormat(appLanguage === "en" ? "en-US" : "ru-RU");

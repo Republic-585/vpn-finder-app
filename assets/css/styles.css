@@ -3704,3 +3704,41 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
     width:56px;height:56px;min-width:56px;min-height:56px;max-width:56px;max-height:56px;flex:0 0 56px
   }
 }
+
+
+/* Keep the catalog favorite control visually separate from card disclosure. */
+#screen-catalog .service-mini-actions{
+  min-height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  padding:0 12px 5px;
+  box-sizing:border-box;
+}
+#screen-catalog .service-mini-favorite{
+  width:30px;
+  height:30px;
+  flex:0 0 30px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:color .18s,transform .18s;
+}
+#screen-catalog .service-mini-favorite:active{transform:scale(.9)}
+#screen-catalog .service-mini-favorite svg{
+  width:19px;
+  height:19px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#screen-catalog .service-mini-favorite.is-favorite{color:#e53935}
+#screen-catalog .service-mini-favorite.is-favorite svg{fill:currentColor;stroke:currentColor}

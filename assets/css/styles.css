@@ -4184,7 +4184,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 }
 
 
-/* Native-feeling interactive edge-back: opaque foreground page over a stationary, dimmed previous page. */
+/* Interactive edge-back: both page surfaces keep full, even corner rounding. */
 .main-content{isolation:isolate}
 .screen.swipe-back-preview{
   display:block!important;
@@ -4198,7 +4198,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   visibility:visible;
   transform:scale(calc(.96 + var(--back-progress,0) * .04));
   transform-origin:center center;
-  border-radius:16px;
+  border-radius:32px;
   overflow:hidden;
   will-change:transform;
 }
@@ -4217,12 +4217,14 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   z-index:1;
   min-height:100vh;
   background:var(--bg);
-  border-radius:16px 0 0 16px;
+  border-radius:32px;
+  overflow:hidden;
   box-shadow:-12px 0 34px rgba(0,0,0,.24);
   animation:none!important;
   will-change:transform;
   backface-visibility:hidden;
 }
+.screen.active.swipe-back-no-entry{animation:none!important}
 @media(prefers-reduced-motion:reduce){
   .screen.swipe-back-preview,.screen.active.swipe-back-current{will-change:auto}
 }

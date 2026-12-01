@@ -4186,7 +4186,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 
 /* Minimal Lottie star on the Support screen. */
 #screen-support .support-art{width:min(88vw,340px);height:clamp(220px,36svh,300px);display:grid;place-items:center}
-#screen-support .support-lottie{width:100%;height:100%;display:grid;place-items:center}
+#screen-support .support-lottie{width:34%!important;height:34%!important;display:grid;place-items:center;overflow:visible}
 #screen-support .support-lottie svg{display:block;width:100%;height:100%;overflow:visible}
 @media(max-height:700px){#screen-support .support-art{height:clamp(170px,30svh,220px)}}
 
@@ -4195,7 +4195,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 #screen-support .support-art{touch-action:pan-y;cursor:grab}
 #screen-support .support-art.is-dragging{cursor:grabbing}
 #screen-support .support-lottie svg{
-  transform:perspective(760px) translate3d(0,-38px,0) scale(.38) rotateX(var(--star-tilt-x,0deg)) rotateY(var(--star-tilt-y,0deg));
+  transform:perspective(760px) translate3d(0,-12px,0) rotateX(var(--star-tilt-x,0deg)) rotateY(var(--star-tilt-y,0deg));
   transform-origin:50% 50%;
   transform-style:preserve-3d;
   transition:transform 520ms cubic-bezier(.2,.75,.25,1);
@@ -4203,17 +4203,15 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 }
 #screen-support .support-art{position:relative;overflow:visible}
 #screen-support .support-heart-particle{
-  position:fixed!important;z-index:99999;left:50%;top:20vh;pointer-events:none;
-  font-size:clamp(18px,3.2vw,27px);line-height:1;
-  filter:drop-shadow(0 3px 9px rgba(0,0,0,.22));
-  animation:support-heart-burst 2400ms cubic-bezier(.16,.72,.22,1) var(--heart-delay,0ms) both;
-  will-change:transform,opacity;
+  position:absolute;z-index:5;left:50%;top:43%;pointer-events:none;
+  font-size:19px;line-height:1;
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,.2));
+  animation:support-heart-burst 850ms cubic-bezier(.16,.72,.24,1) var(--heart-delay,0ms) both;
 }
 @keyframes support-heart-burst{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(.28) rotate(-22deg)}
-  9%{opacity:1}
-  72%{opacity:1}
-  100%{opacity:0;transform:translate(calc(-50% + var(--heart-x)),calc(-50% + var(--heart-y))) scale(1.12) rotate(28deg)}
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(-18deg)}
+  12%{opacity:1}
+  100%{opacity:0;transform:translate(calc(-50% + var(--heart-x)),calc(-50% + var(--heart-y))) scale(1.05) rotate(18deg)}
 }
 #screen-support .support-art.is-dragging .support-lottie svg{transition:none}
 @media(prefers-reduced-motion:reduce){

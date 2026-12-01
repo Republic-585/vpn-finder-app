@@ -1,0 +1,14 @@
+Telegram Desktop animation asset notice
+
+Asset used by VPN Finder:
+- assets/animations/telegram-star-appear.tgs.b64
+- Original upstream file: Telegram/Resources/animations/star_reaction/appear.tgs
+- Upstream repository: https://github.com/telegramdesktop/tdesktop
+- Upstream source revision: dev (retrieved 2026-12-01)
+- Upstream file SHA: e47d5492eb8b5b27037efe0f3a6fdb4c95997761
+- Upstream repository license: GNU General Public License, version 3 (GPL-3.0-only)
+- License text is included in TELEGRAM-DESKTOP-GPL-3.0.txt.
+
+The animation is an original Telegram Desktop resource. It is not a Telegram Mini App SDK asset and is not represented as an official Telegram endorsement of VPN Finder. Preserve this notice and the accompanying license when redistributing the asset.
+
+The VPN Finder integration code is separate from the upstream animation asset. Review GPL-3.0 obligations before redistributing the asset or a combined distribution.

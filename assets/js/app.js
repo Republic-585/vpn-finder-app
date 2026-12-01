@@ -1359,37 +1359,41 @@ function rigOwnerPromoAnimation(animationData) {
     });
   };
 
-  // Left wing: greeting wave, lift, then a clear downward gesture toward the CTA.
+  // The left wing performs a readable toss, returns to neutral, then points down at the CTA.
   setKeys(layer(3)?.ks?.r, [
-    [0, -4], [20, -20], [42, -4], [62, 24], [82, 40],
-    [108, 12], [128, -30], [145, -30], [162, -10], [180, -4]
+    [0, -4], [16, -4], [30, 30], [44, 72], [58, 42],
+    [76, -4], [92, 24], [108, 48], [122, 18],
+    [138, -120], [180, -120]
   ]);
-  // Right wing: counter-motion gives the character a second independent gesture.
+
+  // The opposite wing reacts to the catch, then settles independently.
   setKeys(layer(24)?.ks?.r, [
-    [0, 155.658], [24, 143], [48, 160], [72, 183],
-    [96, 165], [120, 137], [148, 160], [180, 155.658]
+    [0, 155.658], [24, 155.658], [42, 143], [60, 160],
+    [82, 183], [98, 137], [112, 145], [128, 160],
+    [150, 155.658], [180, 155.658]
   ]);
-  // Body: a small anticipatory lift, recoil on the catch, and a soft landing.
+
+  // Small body anticipation and a soft recoil on the catch, without moving the whole sticker in CSS.
   setKeys(layer(31)?.ks?.p, [
-    [0, [102.369, 47, 0]], [32, [102.369, 39, 0]],
-    [52, [102.369, 45, 0]], [88, [102.369, 52, 0]],
-    [118, [102.369, 47, 0]], [148, [102.369, 40, 0]],
-    [180, [102.369, 47, 0]]
+    [0, [102.369, 47, 0]], [30, [102.369, 43, 0]],
+    [48, [102.369, 39, 0]], [62, [102.369, 47, 0]],
+    [94, [102.369, 51, 0]], [108, [102.369, 44, 0]],
+    [126, [102.369, 47, 0]], [180, [102.369, 47, 0]]
   ]);
-  // Preserve the source blink, add two deliberate blinks and a one-eye wink.
+
+  // Preserve natural blinks and add a single-eye wink after the catch.
   setKeys(layer(11)?.ks?.s, [
     [0, [110, 110, 100]], [38, [110, 110, 100]],
     [41, [110, 5, 100]], [44, [110, 110, 100]],
-    [148, [110, 110, 100]], [151, [110, 5, 100]],
-    [154, [110, 110, 100]], [180, [110, 110, 100]]
+    [124, [110, 110, 100]], [129, [110, 5, 100]],
+    [135, [110, 110, 100]], [180, [110, 110, 100]]
   ]);
   setKeys(layer(15)?.ks?.s, [
     [0, [110, 110, 100]], [38, [110, 110, 100]],
     [41, [110, 5, 100]], [44, [110, 110, 100]],
     [98, [110, 110, 100]], [102, [110, 5, 100]],
-    [108, [110, 110, 100]], [148, [110, 110, 100]],
-    [151, [110, 5, 100]], [154, [110, 110, 100]],
-    [180, [110, 110, 100]]
+    [108, [110, 110, 100]], [124, [110, 110, 100]],
+    [135, [110, 110, 100]], [180, [110, 110, 100]]
   ]);
   return animationData;
 }

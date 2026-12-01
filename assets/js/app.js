@@ -1687,8 +1687,7 @@ document.addEventListener("touchstart", event => {
   }
   const destination = backSwipeDestination(screenName);
   const preview = destination ? screens.find(screen => screen.dataset.screen === destination) : null;
-  // Preserve the exact on-screen vertical position before detaching the page from its scroll container.
-  const currentRect = current.getBoundingClientRect();
+  // The detached foreground is pinned to the full viewport by the swipe CSS (inset: 0).
   const currentTopStyle = current.style.getPropertyValue("top");
   const currentTopPriority = current.style.getPropertyPriority("top");
   const currentPlaceholder = document.createComment("back-swipe-current");
@@ -1710,7 +1709,7 @@ document.addEventListener("touchstart", event => {
     }
   }
   current.classList.add("swipe-back-current");
-  current.style.setProperty("top", currentRect.top + "px", "important");
+  current.style.removeProperty("top");
   current.style.setProperty("touch-action", "pan-y");
   current.style.setProperty("transition", "none");
   if (preview && preview !== current) preview.style.transition = "none";

@@ -1,7 +1,7 @@
 Telegram Desktop animation asset notice
 
 Asset used by VPN Finder:
-- assets/animations/telegram-star-appear.tgs.b64
+- assets/animations/telegram-star-appear.tgs.txt
 - Original upstream file: Telegram/Resources/animations/star_reaction/appear.tgs
 - Upstream repository: https://github.com/telegramdesktop/tdesktop
 - Upstream source revision: dev (retrieved 2026-12-01)

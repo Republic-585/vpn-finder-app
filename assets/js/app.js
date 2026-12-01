@@ -1322,12 +1322,20 @@ function setSupportStarAnimationActive(active) {
 
 let ownerPromoLottieInstance = null;
 let ownerPromoLottieLoading = null;
+async function loadOwnerPromoTgsAnimation() {
+  const response = await fetch("./assets/images/1.tgs?v=20261202-owner-utia-1", { cache: "no-store" });
+  if (!response.ok) throw new Error("Owner promo TGS unavailable (" + response.status + ")");
+  if (!("DecompressionStream" in window)) throw new Error("Gzip decompression is not supported");
+  const compressed = await response.arrayBuffer();
+  const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return await new Response(stream).json();
+}
 function initOwnerPromoAnimation() {
   const container = byId("owner-promo-duck-lottie");
   if (!container || ownerPromoLottieInstance || ownerPromoLottieLoading || !window.lottie?.loadAnimation) return;
   ownerPromoLottieLoading = (async () => {
     try {
-      const animationData = await loadTelegramStarAnimation();
+      const animationData = await loadOwnerPromoTgsAnimation();
       if (!container.isConnected) return;
       ownerPromoLottieInstance = window.lottie.loadAnimation({
         container, renderer: "svg", loop: true, autoplay: false, animationData
@@ -1338,7 +1346,7 @@ function initOwnerPromoAnimation() {
             byId("screen-owner-promo")?.classList.contains("active")) ownerPromoLottieInstance?.play();
       });
     } catch (error) {
-      console.error("Owner promo Utya animation could not be loaded.", error);
+      console.error("Owner promo Utya TGS animation could not be loaded.", error);
       if (container.isConnected) container.replaceChildren();
     } finally {
       ownerPromoLottieLoading = null;

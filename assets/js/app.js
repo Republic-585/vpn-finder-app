@@ -1249,8 +1249,8 @@ function bindSupportStarInteraction(container) {
   art.addEventListener("lostpointercapture", resetTilt);
 }
 async function loadTelegramStarAnimation() {
-  const response = await fetch("./assets/animations/telegram-star-select.tgs.txt?v=20261201-telegram-stars-select-v1", { cache: "force-cache" });
-  if (!response.ok) throw new Error("Telegram Star idle animation asset unavailable");
+  const response = await fetch("./assets/animations/utya-kiss.tgs.txt?v=20261201-utya-kiss-v1", { cache: "force-cache" });
+  if (!response.ok) throw new Error("Utya kiss animation asset unavailable");
   const base64 = (await response.text()).replace(/\s/g, "");
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
@@ -1281,7 +1281,7 @@ function initSupportStarAnimation() {
         if (!reduceMotion && byId("screen-support")?.classList.contains("active")) supportLottieInstance?.play();
       });
     } catch (error) {
-      console.warn("Telegram Star idle animation could not be loaded; using local fallback.", error);
+      console.warn("Utya kiss animation could not be loaded; using local fallback.", error);
       if (!container.isConnected) return;
       supportLottieInstance = window.lottie.loadAnimation({
         container,

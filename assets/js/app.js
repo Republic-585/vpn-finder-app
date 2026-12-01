@@ -1256,10 +1256,11 @@ function bindSupportStarInteraction(container) {
     if (activePointer !== event.pointerId) return;
     const rect = art.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const horizontal = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - .5) * 2));
-    const vertical = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - .5) * 2));
-    container.style.setProperty("--star-tilt-y", `${horizontal * 13}deg`);
-    container.style.setProperty("--star-tilt-x", `${vertical * -10}deg`);
+    const origin = pointerStart || { x: event.clientX, y: event.clientY };
+    const horizontal = Math.max(-1, Math.min(1, (event.clientX - origin.x) / Math.max(48, rect.width * .42)));
+    const vertical = Math.max(-1, Math.min(1, (event.clientY - origin.y) / Math.max(48, rect.height * .42)));
+    container.style.setProperty("--star-tilt-y", `${horizontal * 24}deg`);
+    container.style.setProperty("--star-tilt-x", `${vertical * -20}deg`);
   });
   art.addEventListener("pointerup", event => {
     if (activePointer !== event.pointerId) return;

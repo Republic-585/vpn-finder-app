@@ -1650,6 +1650,11 @@ function finishBackSwipePreview(state) {
     state.current.style.removeProperty("--back-drag-x");
     state.current.style.removeProperty("touch-action");
     state.current.style.removeProperty("transition");
+    if (state.currentTopStyle) {
+      state.current.style.setProperty("top", state.currentTopStyle, state.currentTopPriority);
+    } else {
+      state.current.style.removeProperty("top");
+    }
   }
   if (state.preview) {
     state.preview.style.removeProperty("transform");
@@ -1682,6 +1687,10 @@ document.addEventListener("touchstart", event => {
   }
   const destination = backSwipeDestination(screenName);
   const preview = destination ? screens.find(screen => screen.dataset.screen === destination) : null;
+  // Preserve the exact on-screen vertical position before detaching the page from its scroll container.
+  const currentRect = current.getBoundingClientRect();
+  const currentTopStyle = current.style.getPropertyValue("top");
+  const currentTopPriority = current.style.getPropertyPriority("top");
   const currentPlaceholder = document.createComment("back-swipe-current");
   current.parentNode.insertBefore(currentPlaceholder, current);
   document.body.appendChild(current);
@@ -1701,6 +1710,7 @@ document.addEventListener("touchstart", event => {
     }
   }
   current.classList.add("swipe-back-current");
+  current.style.setProperty("top", currentRect.top + "px", "important");
   current.style.setProperty("touch-action", "pan-y");
   current.style.setProperty("transition", "none");
   if (preview && preview !== current) preview.style.transition = "none";
@@ -1710,6 +1720,8 @@ document.addEventListener("touchstart", event => {
     preview: preview && preview !== current ? preview : null,
     currentPlaceholder,
     previewPlaceholder,
+    currentTopStyle,
+    currentTopPriority,
     destination, screenName, horizontal: false
   };
 }, { passive: true, capture: true });

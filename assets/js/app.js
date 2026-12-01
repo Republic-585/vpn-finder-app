@@ -1218,9 +1218,39 @@ updateNewsBadge();
 
 let supportLottieInstance = null;
 let supportLottieLoading = null;
+function bindSupportStarInteraction(container) {
+  const art = container?.closest(".support-art");
+  if (!art || art.dataset.starInteractionReady === "true") return;
+  art.dataset.starInteractionReady = "true";
+  let activePointer = null;
+  const resetTilt = () => {
+    container.style.setProperty("--star-tilt-x", "0deg");
+    container.style.setProperty("--star-tilt-y", "0deg");
+    art.classList.remove("is-dragging");
+    activePointer = null;
+  };
+  art.addEventListener("pointerdown", event => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    activePointer = event.pointerId;
+    art.classList.add("is-dragging");
+    art.setPointerCapture?.(event.pointerId);
+  });
+  art.addEventListener("pointermove", event => {
+    if (activePointer !== event.pointerId) return;
+    const rect = art.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const horizontal = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - .5) * 2));
+    const vertical = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - .5) * 2));
+    container.style.setProperty("--star-tilt-y", `${horizontal * 18}deg`);
+    container.style.setProperty("--star-tilt-x", `${vertical * -13}deg`);
+  });
+  art.addEventListener("pointerup", resetTilt);
+  art.addEventListener("pointercancel", resetTilt);
+  art.addEventListener("lostpointercapture", resetTilt);
+}
 async function loadTelegramStarAnimation() {
-  const response = await fetch("./assets/animations/telegram-star-appear.tgs.txt?v=20261201-telegram-stars-native-v1", { cache: "force-cache" });
-  if (!response.ok) throw new Error("Telegram Star animation asset unavailable");
+  const response = await fetch("./assets/animations/telegram-star-center.tgs.txt?v=20261201-telegram-stars-interactive-v1", { cache: "force-cache" });
+  if (!response.ok) throw new Error("Telegram Star idle animation asset unavailable");
   const base64 = (await response.text()).replace(/\s/g, "");
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
@@ -1233,6 +1263,7 @@ async function loadTelegramStarAnimation() {
 function initSupportStarAnimation() {
   const container = byId("support-star-animation");
   if (!container || supportLottieInstance || supportLottieLoading || !window.lottie?.loadAnimation) return;
+  bindSupportStarInteraction(container);
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   supportLottieLoading = (async () => {
     try {
@@ -1246,10 +1277,11 @@ function initSupportStarAnimation() {
         animationData
       });
       supportLottieInstance.addEventListener("DOMLoaded", () => {
+        supportLottieInstance?.setSpeed(0.62);
         if (!reduceMotion && byId("screen-support")?.classList.contains("active")) supportLottieInstance?.play();
       });
     } catch (error) {
-      console.warn("Telegram Star animation could not be loaded; using local fallback.", error);
+      console.warn("Telegram Star idle animation could not be loaded; using local fallback.", error);
       if (!container.isConnected) return;
       supportLottieInstance = window.lottie.loadAnimation({
         container,
@@ -1258,6 +1290,7 @@ function initSupportStarAnimation() {
         autoplay: !reduceMotion,
         path: "./assets/animations/support-star.json"
       });
+      supportLottieInstance.addEventListener("DOMLoaded", () => supportLottieInstance?.setSpeed(0.62));
     } finally {
       supportLottieLoading = null;
     }

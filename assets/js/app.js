@@ -1221,7 +1221,7 @@ let supportLottieLoading = null;
 async function loadTelegramStarAnimation() {
   const response = await fetch("./assets/animations/telegram-star-appear.tgs.txt?v=20261201-telegram-stars-native-v1", { cache: "force-cache" });
   if (!response.ok) throw new Error("Telegram Star animation asset unavailable");
-  const base64 = (await response.text()).replace(/\\s/g, "");
+  const base64 = (await response.text()).replace(/\s/g, "");
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);

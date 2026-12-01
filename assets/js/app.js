@@ -1639,28 +1639,76 @@ function restoreBackSwipeSurface(screen, placeholder) {
   placeholder.parentNode.insertBefore(screen, placeholder);
   placeholder.remove();
 }
+function snapshotInlineStyles(element, properties) {
+  return Object.fromEntries(properties.map(property => [
+    property,
+    { value: element.style.getPropertyValue(property), priority: element.style.getPropertyPriority(property) }
+  ]));
+}
+function restoreInlineStyles(element, snapshot) {
+  if (!element || !snapshot) return;
+  Object.entries(snapshot).forEach(([property, saved]) => {
+    if (saved.value) element.style.setProperty(property, saved.value, saved.priority);
+    else element.style.removeProperty(property);
+  });
+}
+function beginBackSwipePreview(state) {
+  if (!state || state.prepared) return;
+  const body = document.body;
+  state.bodyStyles = snapshotInlineStyles(body, ["position", "top", "left", "right", "width", "overflow"]);
+  state.currentStyles = snapshotInlineStyles(state.current, ["transform", "transition", "touch-action", "top"]);
+  state.previewStyles = state.preview ? snapshotInlineStyles(state.preview, ["transform", "transition", "top"]) : null;
+
+  // Lock the document before detaching either page. The saved document offset is
+  // transferred into the page's own scroll position, preventing a vertical jump.
+  body.style.setProperty("position", "fixed", "important");
+  body.style.setProperty("top", "-" + state.viewportScrollTop + "px", "important");
+  body.style.setProperty("left", "0", "important");
+  body.style.setProperty("right", "0", "important");
+  body.style.setProperty("width", "100%", "important");
+  body.style.setProperty("overflow", "hidden", "important");
+
+  state.currentPlaceholder = document.createComment("back-swipe-current");
+  state.current.parentNode.insertBefore(state.currentPlaceholder, state.current);
+  body.appendChild(state.current);
+
+  if (state.preview && state.preview !== state.current) {
+    state.previewPlaceholder = document.createComment("back-swipe-preview");
+    state.preview.parentNode.insertBefore(state.previewPlaceholder, state.preview);
+    body.appendChild(state.preview);
+    state.preview.classList.add("swipe-back-preview");
+    state.preview.style.setProperty("transition", "none");
+    if (state.destination === "profile") {
+      const profileView = state.preview.querySelector(".profile-view");
+      if (profileView) profileView.scrollTop = savedProfileMenuScrollTop;
+    } else if (state.destination === "catalog" && state.screenName === "service-detail") {
+      state.preview.scrollTop = serviceDetailReturnScrollTop;
+    } else {
+      state.preview.scrollTop = state.previewOriginalScrollTop;
+    }
+  }
+
+  state.current.classList.add("swipe-back-current");
+  state.current.style.setProperty("touch-action", "pan-y");
+  state.current.style.setProperty("transition", "none");
+  state.current.scrollTop = state.viewportScrollTop;
+  state.prepared = true;
+}
 function finishBackSwipePreview(state) {
   if (!state) return;
-  restoreBackSwipeSurface(state.current, state.currentPlaceholder);
-  restoreBackSwipeSurface(state.preview, state.previewPlaceholder);
+  if (state.prepared) {
+    restoreBackSwipeSurface(state.current, state.currentPlaceholder);
+    restoreBackSwipeSurface(state.preview, state.previewPlaceholder);
+  }
   state.current?.classList.remove("swipe-back-current");
   state.preview?.classList.remove("swipe-back-preview");
-  if (state.current) {
-    state.current.style.removeProperty("transform");
-    state.current.style.removeProperty("--back-drag-x");
-    state.current.style.removeProperty("touch-action");
-    state.current.style.removeProperty("transition");
-    if (state.currentTopStyle) {
-      state.current.style.setProperty("top", state.currentTopStyle, state.currentTopPriority);
-    } else {
-      state.current.style.removeProperty("top");
-    }
-    state.current.scrollTop = state.originalScreenScrollTop || 0;
-  }
-  if (state.preview) {
-    state.preview.style.removeProperty("transform");
-    state.preview.style.removeProperty("transition");
-    state.preview.style.removeProperty("--back-progress");
+  restoreInlineStyles(state.current, state.currentStyles);
+  restoreInlineStyles(state.preview, state.previewStyles);
+  state.current.scrollTop = state.originalScreenScrollTop;
+  if (state.preview) state.preview.scrollTop = state.previewOriginalScrollTop;
+  if (state.prepared) {
+    restoreInlineStyles(document.body, state.bodyStyles);
+    window.scrollTo({ top: state.viewportScrollTop, behavior: "auto" });
   }
 }
 function performBackSwipeNavigation() {
@@ -1688,45 +1736,21 @@ document.addEventListener("touchstart", event => {
   }
   const destination = backSwipeDestination(screenName);
   const preview = destination ? screens.find(screen => screen.dataset.screen === destination) : null;
-  // Preserve the page scroll position without adding artificial vertical padding.
-  const viewportScrollTop = window.scrollY;
-  const originalScreenScrollTop = current.scrollTop;
-  const currentTopStyle = current.style.getPropertyValue("top");
-  const currentTopPriority = current.style.getPropertyPriority("top");
-  const currentPlaceholder = document.createComment("back-swipe-current");
-  current.parentNode.insertBefore(currentPlaceholder, current);
-  document.body.appendChild(current);
-  let previewPlaceholder = null;
-  if (preview && preview !== current) {
-    previewPlaceholder = document.createComment("back-swipe-preview");
-    preview.parentNode.insertBefore(previewPlaceholder, preview);
-    document.body.appendChild(preview);
-    preview.classList.add("swipe-back-preview");
-    preview.style.setProperty("--back-progress", "0");
-    if (destination === "profile") {
-      const profileView = preview.querySelector(".profile-view");
-      if (profileView) profileView.scrollTop = savedProfileMenuScrollTop;
-    } else if (destination === "catalog" && screenName === "service-detail") {
-      // Reveal the catalog at its previous position during the gesture itself.
-      preview.scrollTop = serviceDetailReturnScrollTop;
-    }
-  }
-  current.classList.add("swipe-back-current");
-  current.style.removeProperty("top");
-  current.scrollTop = viewportScrollTop;
-  current.style.setProperty("touch-action", "pan-y");
-  current.style.setProperty("transition", "none");
-  if (preview && preview !== current) preview.style.transition = "none";
   backSwipeStart = {
-    x: touch.clientX, y: touch.clientY, lastX: touch.clientX,
-    lastTime: performance.now(), velocity: 0, current,
+    x: touch.clientX,
+    y: touch.clientY,
+    lastX: touch.clientX,
+    lastTime: performance.now(),
+    velocity: 0,
+    current,
     preview: preview && preview !== current ? preview : null,
-    currentPlaceholder,
-    previewPlaceholder,
-    currentTopStyle,
-    currentTopPriority,
-    originalScreenScrollTop,
-    destination, screenName, horizontal: false
+    viewportScrollTop: window.scrollY,
+    originalScreenScrollTop: current.scrollTop,
+    previewOriginalScrollTop: preview?.scrollTop || 0,
+    destination,
+    screenName,
+    horizontal: false,
+    prepared: false
   };
 }, { passive: true, capture: true });
 document.addEventListener("touchmove", event => {
@@ -1737,13 +1761,16 @@ document.addEventListener("touchmove", event => {
   const dx = Math.max(0, rawDx);
   const dy = Math.abs(touch.clientY - state.y);
 
-  // Decide direction early. A vertical gesture is handed back to WebKit unchanged.
+  // Do not touch the DOM until horizontal intent is clear. Vertical scrolling
+  // therefore remains entirely native and cannot trigger a page re-layout.
   if (!state.horizontal && dy > 8 && dy > dx * 1.08) {
-    finishBackSwipePreview(state);
     backSwipeStart = null;
     return;
   }
-  if (!state.horizontal && dx > 4 && dx > dy * 1.12) state.horizontal = true;
+  if (!state.horizontal && dx > 4 && dx > dy * 1.12) {
+    state.horizontal = true;
+    beginBackSwipePreview(state);
+  }
   if (!state.horizontal) return;
 
   event.preventDefault();
@@ -1753,33 +1780,26 @@ document.addEventListener("touchmove", event => {
   state.lastX = touch.clientX;
   state.lastTime = now;
 
-  // 1:1 finger tracking is the defining part of the interactive iOS transition.
+  // The foreground tracks the finger 1:1; the previous page remains stationary.
   state.current.style.setProperty("transform", "translate3d(" + dx + "px,0,0)", "important");
-  if (state.preview) {
-    const progress = Math.min(1, dx / Math.max(1, window.innerWidth));
-    state.preview.style.setProperty("--back-progress", String(progress));
-  }
 }, { passive: false, capture: true });
 function settleBackSwipe(commit) {
   const state = backSwipeStart;
   if (!state || backSwipeAnimating) return;
   backSwipeStart = null;
-  if (!state.horizontal) {
+  if (!state.horizontal || !state.prepared) {
     finishBackSwipePreview(state);
     return;
   }
   backSwipeAnimating = true;
   const duration = commit ? 300 : 280;
-  const easing = commit ? "cubic-bezier(.32,.72,0,1)" : "cubic-bezier(.2,.8,.2,1)";
+  const easing = "cubic-bezier(.32,.72,0,1)";
   state.current.style.setProperty("transition", "transform " + duration + "ms " + easing);
   state.current.style.setProperty("transform", commit ? "translate3d(100vw,0,0)" : "translate3d(0,0,0)", "important");
-  if (state.preview) state.preview.style.transition = "transform " + duration + "ms " + easing + ", opacity " + duration + "ms " + easing;
-  if (state.preview) state.preview.style.setProperty("--back-progress", commit ? "1" : "0");
 
   window.setTimeout(() => {
     backSwipeAnimating = false;
     if (commit) {
-      // Keep the revealed destination stationary while navigation state is committed.
       suppressNextScreenEntrance = !!state.preview;
       suppressNextNavigationHaptic = !!state.preview;
       finishBackSwipePreview(state);

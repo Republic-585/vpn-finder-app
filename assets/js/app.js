@@ -1672,13 +1672,13 @@ function beginBackSwipePreview(state) {
   state.current.parentNode.insertBefore(state.currentPlaceholder, state.current);
   body.appendChild(state.current);
   // body is fixed at -scrollY, so restore the screen's original document-space Y.
-  state.current.style.setProperty("top", state.documentTop + "px", "important");
+  state.current.style.setProperty("top", state.viewportScrollTop + "px", "important");
 
   if (state.preview && state.preview !== state.current) {
     state.previewPlaceholder = document.createComment("back-swipe-preview");
     state.preview.parentNode.insertBefore(state.previewPlaceholder, state.preview);
     body.appendChild(state.preview);
-    state.preview.style.setProperty("top", state.documentTop + "px", "important");
+    state.preview.style.setProperty("top", state.viewportScrollTop + "px", "important");
     state.preview.classList.add("swipe-back-preview");
     state.preview.style.setProperty("transition", "none");
     if (state.destination === "profile") {

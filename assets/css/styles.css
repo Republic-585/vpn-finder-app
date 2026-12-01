@@ -4182,3 +4182,10 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 @media(prefers-reduced-motion:reduce){
   .screen.active.service-detail-slide-in{animation:none!important;will-change:auto}
 }
+
+
+/* Minimal Lottie star on the Support screen. */
+#screen-support .support-art{width:min(88vw,340px);height:clamp(220px,36svh,300px);display:grid;place-items:center}
+#screen-support .support-lottie{width:100%;height:100%;display:grid;place-items:center}
+#screen-support .support-lottie svg{display:block;width:100%;height:100%;overflow:visible}
+@media(max-height:700px){#screen-support .support-art{height:clamp(170px,30svh,220px)}}

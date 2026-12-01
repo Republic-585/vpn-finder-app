@@ -4317,3 +4317,10 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 @media(prefers-reduced-motion:reduce){
   #screen-owner-promo .owner-promo-duck-lottie{animation:none!important}
 }
+
+
+/* The Utya rig now animates its vector parts directly; never translate the whole sticker. */
+#screen-owner-promo .owner-promo-duck-lottie{
+  animation:none!important;
+  transform:none!important;
+}

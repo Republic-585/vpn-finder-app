@@ -4211,3 +4211,5 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   .screen.active.service-detail-slide-in{animation:none!important;will-change:auto}
   .screen.swipe-back-current{transition:none!important}
 }
+
+.screen.active.screen-transition-settled{animation:none!important;transform:none!important;will-change:auto}

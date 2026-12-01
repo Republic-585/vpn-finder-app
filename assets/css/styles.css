@@ -4245,3 +4245,42 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   border:0!important;
   background:transparent!important;
 }
+
+/* Owner promo: Utya character with the Finder shield. */
+#screen-owner-promo .owner-promo-art::before{animation:none!important}
+#screen-owner-promo .owner-promo-duck-lottie{
+  position:relative;z-index:3;width:min(78%,270px);height:100%;
+  display:grid;place-items:center;overflow:visible;
+}
+#screen-owner-promo .owner-promo-duck-lottie svg{
+  display:block;width:100%;height:100%;overflow:visible;
+  filter:drop-shadow(0 15px 18px rgba(0,0,0,.24));
+}
+#screen-owner-promo .owner-promo-shield{
+  position:absolute;z-index:4;left:50%;top:12%;width:clamp(54px,16vw,72px);height:auto;
+  overflow:visible;filter:drop-shadow(0 5px 9px rgba(0,0,0,.32));
+  transform-origin:50% 50%;animation:owner-shield-toss 2.8s cubic-bezier(.45,0,.55,1) infinite;
+}
+#screen-owner-promo .owner-promo-shield-body{fill:#3390EC;stroke:rgba(255,255,255,.92);stroke-width:13;stroke-linejoin:round}
+#screen-owner-promo .owner-promo-shield-check{fill:none;stroke:#fff;stroke-width:25;stroke-linecap:round;stroke-linejoin:round}
+#screen-owner-promo .owner-promo-shadow{z-index:1;animation:owner-shadow-float 2.8s ease-in-out infinite}
+@keyframes owner-shield-toss{
+  0%,100%{opacity:0;transform:translate(-50%,34px) scale(.72) rotate(-18deg)}
+  12%{opacity:1;transform:translate(calc(-50% - 35px),-5px) scale(.9) rotate(-24deg)}
+  35%{opacity:1;transform:translate(-50%,-34px) scale(1.02) rotate(12deg)}
+  57%{opacity:1;transform:translate(calc(-50% + 35px),-5px) scale(.9) rotate(24deg)}
+  72%{opacity:1;transform:translate(-50%,30px) scale(.78) rotate(8deg)}
+  84%{opacity:0;transform:translate(-50%,34px) scale(.72) rotate(-18deg)}
+}
+@keyframes owner-shadow-float{
+  0%,100%{transform:translateX(-50%) scale(.92);opacity:.28}
+  50%{transform:translateX(-50%) scale(1.08);opacity:.42}
+}
+@media(max-height:700px){
+  #screen-owner-promo .owner-promo-duck-lottie{width:min(74%,235px)}
+  #screen-owner-promo .owner-promo-shield{top:10%;width:clamp(48px,14vw,62px)}
+}
+@media(prefers-reduced-motion:reduce){
+  #screen-owner-promo .owner-promo-shield,#screen-owner-promo .owner-promo-shadow{animation:none!important}
+  #screen-owner-promo .owner-promo-shield{opacity:1;transform:translate(-50%,0)}
+}

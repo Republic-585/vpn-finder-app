@@ -1262,15 +1262,16 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   }
   if ((name === "analytics" || name === "support-inbox" || name === "monitoring") && Number(tg?.initDataUnsafe?.user?.id || 0) !== ANALYTICS_OWNER_TELEGRAM_ID) return;
   const animateFromProfileMenu = previousScreenName === "profile" && BACK_SCREENS.has(name) && previousScreenName !== name;
+  const animateServiceDetail = name === "service-detail" && previousScreenName !== "service-detail";
   const alreadyActive = screens.some(screen => screen.dataset.screen === name && screen.classList.contains("active"));
   screens.forEach(screen => {
-    screen.classList.remove("profile-menu-slide-in");
+    screen.classList.remove("profile-menu-slide-in", "service-detail-slide-in", "swipe-back-current", "swipe-back-underlay");
     screen.classList.toggle("active", screen.dataset.screen === name);
   });
-  if (animateFromProfileMenu) {
+  if (animateFromProfileMenu || animateServiceDetail) {
     const destinationScreen = screens.find(screen => screen.dataset.screen === name);
     if (destinationScreen) {
-      destinationScreen.classList.add("profile-menu-slide-in");
+      destinationScreen.classList.add(animateServiceDetail ? "service-detail-slide-in" : "profile-menu-slide-in");
       // Keep the completed animation class until the next screen change to avoid replaying screen-in.
     }
   }
@@ -1620,37 +1621,44 @@ function clearBackSwipePreview(state) {
   backSwipeState = null;
 }
 
-function finishBackSwipe(state, commit) {
+function finishBackSwipe(state, commit, releaseVelocity = 0) {
   if (!state) return;
   cancelAnimationFrame(backSwipeAnimation);
-  const from = state.x;
-  const to = commit ? window.innerWidth : 0;
-  const started = performance.now();
-  const duration = commit ? 250 : 220;
-  const ease = t => 1 - Math.pow(1 - t, 3);
+  const target = commit ? window.innerWidth : 0;
+  const stiffness = (2 * Math.PI / 0.35) ** 2;
+  const damping = 2 * Math.sqrt(stiffness);
+  let position = state.x;
+  let velocity = releaseVelocity * 1000;
+  let previousTime = performance.now();
   const step = now => {
-    const progress = Math.min(1, (now - started) / duration);
-    const value = from + (to - from) * ease(progress);
-    state.current.style.setProperty("--swipe-back-x", value + "px");
-    if (progress < 1) {
-      backSwipeAnimation = requestAnimationFrame(step);
+    const dt = Math.min(0.032, (now - previousTime) / 1000);
+    previousTime = now;
+    for (let index = 0; index < 4; index += 1) {
+      const h = dt / 4;
+      velocity += (-stiffness * (position - target) - damping * velocity) * h;
+      position += velocity * h;
+    }
+    if (Math.abs(position - target) < 0.5 && Math.abs(velocity) < 5) {
+      state.current.style.setProperty("--swipe-back-x", target + "px");
+      backSwipeAnimation = 0;
+      clearBackSwipePreview(state);
+      if (!commit) return;
+      navHaptic();
+      if (state.screenName === "service-detail") {
+        goBackFromServiceDetail();
+        return;
+      }
+      if (state.screenName === "owner-promo") {
+        screenNavigationHistory.pop();
+        showScreen("catalog", null, true);
+        return;
+      }
+      const targetName = screenNavigationHistory.pop() || state.targetName;
+      showScreen(targetName, null, true);
       return;
     }
-    backSwipeAnimation = 0;
-    clearBackSwipePreview(state);
-    if (!commit) return;
-    navHaptic();
-    if (state.screenName === "service-detail") {
-      goBackFromServiceDetail();
-      return;
-    }
-    if (state.screenName === "owner-promo") {
-      screenNavigationHistory.pop();
-      showScreen("catalog", null, true);
-      return;
-    }
-    const target = screenNavigationHistory.pop() || state.targetName;
-    showScreen(target, null, true);
+    state.current.style.setProperty("--swipe-back-x", position + "px");
+    backSwipeAnimation = requestAnimationFrame(step);
   };
   backSwipeAnimation = requestAnimationFrame(step);
 }
@@ -1716,7 +1724,7 @@ function releaseBackSwipe(event, cancelled = false) {
   const last = state.samples[state.samples.length - 1];
   const velocity = (last.x - first.x) / Math.max(1, last.t - first.t);
   const commit = !cancelled && (velocity > 0.5 || (state.x > window.innerWidth * 0.35 && velocity > -0.3));
-  finishBackSwipe(state, commit);
+  finishBackSwipe(state, commit, cancelled ? 0 : velocity);
 }
 document.addEventListener("pointerup", event => releaseBackSwipe(event, false), { capture: true, passive: true });
 document.addEventListener("pointercancel", event => releaseBackSwipe(event, true), { capture: true, passive: true });

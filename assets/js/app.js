@@ -1265,9 +1265,12 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   const animateServiceDetail = name === "service-detail" && previousScreenName !== "service-detail";
   const alreadyActive = screens.some(screen => screen.dataset.screen === name && screen.classList.contains("active"));
   screens.forEach(screen => {
-    screen.classList.remove("profile-menu-slide-in", "service-detail-slide-in", "swipe-back-current", "swipe-back-underlay");
+    screen.classList.remove("profile-menu-slide-in", "service-detail-slide-in", "swipe-back-current", "swipe-back-underlay", "screen-transition-settled");
     screen.classList.toggle("active", screen.dataset.screen === name);
   });
+  if (isHistoryBack) {
+    screens.find(screen => screen.dataset.screen === name)?.classList.add("screen-transition-settled");
+  }
   if (animateFromProfileMenu || animateServiceDetail) {
     const destinationScreen = screens.find(screen => screen.dataset.screen === name);
     if (destinationScreen) {
@@ -1612,6 +1615,7 @@ function resolveBackSwipeTarget(screenName) {
 function clearBackSwipePreview(state) {
   if (!state) return;
   state.current.classList.remove("swipe-back-current");
+  state.current.classList.add("screen-transition-settled");
   state.underlay?.classList.remove("swipe-back-underlay");
   state.current.style.removeProperty("--swipe-back-x");
   state.underlay?.style.removeProperty("--swipe-underlay-y");

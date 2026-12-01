@@ -1217,19 +1217,51 @@ function markNewsAsRead() {
 updateNewsBadge();
 
 let supportLottieInstance = null;
-let supportLottieInitialized = false;
+let supportLottieLoading = null;
+async function loadTelegramStarAnimation() {
+  const response = await fetch("./assets/animations/telegram-star-appear.tgs.txt?v=20261201-telegram-stars-native-v1", { cache: "force-cache" });
+  if (!response.ok) throw new Error("Telegram Star animation asset unavailable");
+  const base64 = (await response.text()).replace(/\\s/g, "");
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  if (!("DecompressionStream" in window)) throw new Error("Gzip decompression is not supported");
+  const compressed = new Blob([bytes]);
+  const stream = compressed.stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Response(stream).json();
+}
 function initSupportStarAnimation() {
   const container = byId("support-star-animation");
-  if (!container || supportLottieInitialized || !window.lottie?.loadAnimation) return;
-  supportLottieInitialized = true;
+  if (!container || supportLottieInstance || supportLottieLoading || !window.lottie?.loadAnimation) return;
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  supportLottieInstance = window.lottie.loadAnimation({
-    container,
-    renderer: "svg",
-    loop: true,
-    autoplay: !reduceMotion,
-    path: "./assets/animations/support-star.json"
-  });
+  supportLottieLoading = (async () => {
+    try {
+      const animationData = await loadTelegramStarAnimation();
+      if (!container.isConnected) return;
+      supportLottieInstance = window.lottie.loadAnimation({
+        container,
+        renderer: "svg",
+        loop: true,
+        autoplay: false,
+        animationData
+      });
+      supportLottieInstance.addEventListener("DOMLoaded", () => {
+        if (!reduceMotion && byId("screen-support")?.classList.contains("active")) supportLottieInstance?.play();
+      });
+    } catch (error) {
+      console.warn("Telegram Star animation could not be loaded; using local fallback.", error);
+      if (!container.isConnected) return;
+      supportLottieInstance = window.lottie.loadAnimation({
+        container,
+        renderer: "svg",
+        loop: true,
+        autoplay: !reduceMotion,
+        path: "./assets/animations/support-star.json"
+      });
+    } finally {
+      supportLottieLoading = null;
+    }
+  })();
 }
 function setSupportStarAnimationActive(active) {
   if (active) {

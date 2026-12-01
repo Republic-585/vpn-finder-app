@@ -1249,7 +1249,7 @@ function bindSupportStarInteraction(container) {
   art.addEventListener("lostpointercapture", resetTilt);
 }
 async function loadTelegramStarAnimation() {
-  const response = await fetch("./assets/animations/telegram-star-center.tgs.txt?v=20261201-telegram-stars-interactive-v1", { cache: "force-cache" });
+  const response = await fetch("./assets/animations/telegram-star-select.tgs.txt?v=20261201-telegram-stars-select-v1", { cache: "force-cache" });
   if (!response.ok) throw new Error("Telegram Star idle animation asset unavailable");
   const base64 = (await response.text()).replace(/\s/g, "");
   const binary = atob(base64);

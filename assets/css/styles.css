@@ -4324,3 +4324,25 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   animation:none!important;
   transform:none!important;
 }
+
+
+/* Synchronized 3.66s scene: the shield leaves the left wing, arcs over Utya and is caught by the right wing. */
+#screen-owner-promo .owner-promo-shield{
+  top:23%;
+  width:clamp(50px,14vw,64px);
+  animation:owner-shield-toss 3.66s cubic-bezier(.45,0,.55,1) infinite;
+}
+@keyframes owner-shield-toss{
+  0%,100%{opacity:0;transform:translate(-50%,34px) scale(.68) rotate(-24deg)}
+  10%{opacity:0;transform:translate(calc(-50% - 38px),18px) scale(.68) rotate(-24deg)}
+  13%{opacity:1;transform:translate(calc(-50% - 40px),8px) scale(.86) rotate(-32deg)}
+  24%{opacity:1;transform:translate(calc(-50% - 22px),-42px) scale(1.02) rotate(-8deg)}
+  39%{opacity:1;transform:translate(-50%,-68px) scale(1.08) rotate(12deg)}
+  53%{opacity:1;transform:translate(calc(-50% + 28px),-40px) scale(1.02) rotate(28deg)}
+  59%{opacity:1;transform:translate(calc(-50% + 39px),5px) scale(.88) rotate(36deg)}
+  64%{opacity:0;transform:translate(calc(-50% + 36px),18px) scale(.68) rotate(18deg)}
+  68%,96%{opacity:0;transform:translate(-50%,34px) scale(.68) rotate(-24deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  #screen-owner-promo .owner-promo-shield{animation:none!important;opacity:0!important}
+}

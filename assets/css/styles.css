@@ -4184,100 +4184,9 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 }
 
 
-/* Interactive edge-back: both page surfaces keep full, even corner rounding. */
-.main-content{isolation:isolate}
+/* Interactive iOS back swipe: the document is locked only after horizontal intent. */
 .screen.swipe-back-preview{
   display:block!important;
-  position:absolute;
-  z-index:0;
-  top:0;
-  left:0;
-  width:100%;
-  min-height:100%;
-  pointer-events:none;
-  visibility:visible;
-  transform:scale(calc(.96 + var(--back-progress,0) * .04));
-  transform-origin:center center;
-  border-radius:32px;
-  overflow:hidden;
-  will-change:transform;
-}
-.screen.swipe-back-preview::after{
-  content:"";
-  position:absolute;
-  z-index:20;
-  inset:0;
-  border-radius:inherit;
-  background:rgba(0,0,0,.24);
-  opacity:calc(1 - var(--back-progress,0));
-  pointer-events:none;
-}
-.screen.active.swipe-back-current{
-  transition:transform 0ms linear;
-  position:relative;
-  z-index:1;
-  min-height:100vh;
-  background:var(--bg);
-  border-radius:32px;
-  overflow:hidden;
-  box-shadow:-12px 0 34px rgba(0,0,0,.24);
-  animation:none!important;
-  will-change:transform;
-  backface-visibility:hidden;
-}
-.screen.active.swipe-back-no-entry{animation:none!important}
-@media(prefers-reduced-motion:reduce){
-  .screen.swipe-back-preview,.screen.active.swipe-back-current{will-change:auto}
-}
-
-
-/* iOS edge-back: the page underneath stays completely stationary.
-   It is revealed by the foreground page sliding away, with no scale or dimming. */
-.screen.swipe-back-preview{
-  transform:none!important;
-  transition:none!important;
-  will-change:auto;
-}
-.screen.swipe-back-preview::after{
-  content:none!important;
-  display:none!important;
-}
-.screen.active.swipe-back-current{
-  box-shadow:-8px 0 22px rgba(0,0,0,.16);
-}
-
-
-/* Edge-back foreground: full-bleed viewport surface with rounded left corners. */
-.screen.active.swipe-back-current{
-  top:0!important;
-  left:0!important;
-  width:calc(100% + 36px)!important;
-  min-height:100dvh!important;
-  height:100dvh!important;
-  margin-top:0!important;
-  margin-left:-18px!important;
-  padding-left:18px!important;
-  padding-right:18px!important;
-  border-top-left-radius:42px!important;
-  border-bottom-left-radius:42px!important;
-  border-top-right-radius:0!important;
-  border-bottom-right-radius:0!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  -webkit-overflow-scrolling:touch;
-}
-@media(max-width:360px){
-  .screen.active.swipe-back-current{
-    width:calc(100% + 28px)!important;
-    margin-left:-14px!important;
-    padding-left:14px!important;
-    padding-right:14px!important;
-  }
-}
-
-
-/* iOS edge-back surfaces use the viewport itself, not the clipped content column. */
-.screen.swipe-back-preview{
   position:fixed!important;
   inset:0!important;
   z-index:0!important;
@@ -4299,6 +4208,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   -webkit-overflow-scrolling:touch;
 }
 .screen.active.swipe-back-current{
+  display:block!important;
   position:fixed!important;
   inset:0!important;
   z-index:1!important;
@@ -4317,7 +4227,11 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   overflow-y:auto!important;
   background:var(--bg)!important;
   box-shadow:-8px 0 22px rgba(0,0,0,.16)!important;
+  animation:none!important;
+  will-change:transform;
+  backface-visibility:hidden;
   -webkit-overflow-scrolling:touch;
+  touch-action:pan-y!important;
 }
 @media(max-width:360px){
   .screen.swipe-back-preview,
@@ -4325,4 +4239,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
     padding-left:14px!important;
     padding-right:14px!important;
   }
+}
+@media(prefers-reduced-motion:reduce){
+  .screen.active.swipe-back-current{will-change:auto}
 }

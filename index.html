@@ -10,14 +10,14 @@
 <script>
 (()=>{try{const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";document.documentElement.dataset.theme=s==="light"?"light":"dark";document.documentElement.style.colorScheme=document.documentElement.dataset.theme;}catch(_){document.documentElement.dataset.theme="dark";}})();
 </script>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261202-cache-refresh-v2">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261202-utia-owner-promo-v1">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261201-profile-jelly-spring-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261127-monitoring-owner-minimal-v1">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261201-light-splash-graphite-v1">
 <link rel="stylesheet" href="./assets/css/partners.css?v=20261129-logo-upload-v1">
 <script src="./assets/avatars/manifest.js?v=20261123-avatar-local-v2"></script>
 <script defer src="./assets/vendor/lottie.min.js?v=20261201-support-star-lottie-v1"></script>
-<script defer src="./assets/js/app.js?v=20261202-cache-refresh-v2"></script>
+<script defer src="./assets/js/app.js?v=20261202-utia-owner-promo-v1"></script>
 <script defer src="./assets/js/partners.js?v=20261129-unified-service-form-v1"></script>
 </head>
 <body>
@@ -276,16 +276,12 @@
   <section class="screen owner-promo-screen" id="screen-owner-promo" data-screen="owner-promo" aria-label="Для владельцев VPN">
     <div class="owner-promo-content">
       <div class="owner-promo-art" aria-hidden="true">
-        <span class="owner-promo-orbit owner-promo-orbit-a"></span>
-        <span class="owner-promo-orbit owner-promo-orbit-b"></span>
-        <span class="owner-promo-spark owner-promo-spark-a">✦</span>
-        <span class="owner-promo-spark owner-promo-spark-b">✧</span>
-        <span class="owner-promo-spark owner-promo-spark-c">✦</span>
-        <span class="owner-promo-spark owner-promo-spark-d">·</span>
-        <span class="owner-promo-spark owner-promo-spark-e">✧</span>
+        <div class="owner-promo-duck-lottie" id="owner-promo-duck-lottie"></div>
+        <svg class="owner-promo-shield" viewBox="0 0 512 512" aria-hidden="true">
+          <path class="owner-promo-shield-body" d="M256 106 C278 116 329 139 378 151 C394 155 402 168 402 185 C402 292 365 362 273 399 C262 404 250 404 239 399 C147 362 110 292 110 185 C110 168 118 155 134 151 C183 139 234 116 256 106 Z"/>
+          <path class="owner-promo-shield-check" d="M198 255 L247 304 L316 225"/>
+        </svg>
         <span class="owner-promo-shadow"></span>
-        <img src="./assets/images/Glossy%20Blue%20Gift%20with%20Golden%20Bow.png" alt="Глянцевая голубая подарочная коробка с золотым бантом">
-        <span class="owner-promo-orbit owner-promo-orbit-front"></span>
       </div>
       <div class="owner-promo-copy">
         <span class="owner-promo-eyebrow">VPN FINDER · ДЛЯ ВЛАДЕЛЬЦЕВ</span>

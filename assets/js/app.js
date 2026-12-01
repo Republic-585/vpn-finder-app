@@ -1223,15 +1223,37 @@ function bindSupportStarInteraction(container) {
   if (!art || art.dataset.starInteractionReady === "true") return;
   art.dataset.starInteractionReady = "true";
   let activePointer = null;
+  let pointerStart = null;
   const resetTilt = () => {
     container.style.setProperty("--star-tilt-x", "0deg");
     container.style.setProperty("--star-tilt-y", "0deg");
     art.classList.remove("is-dragging");
     activePointer = null;
+    pointerStart = null;
+  };
+  const burstHearts = () => {
+    const hearts = ["💛", "💗", "💖", "💕", "💛", "💞", "💓", "💗"];
+    hearts.forEach((heart, index) => {
+      const particle = document.createElement("span");
+      const angle = (Math.PI * 2 * index / hearts.length) - Math.PI / 2;
+      const distance = 48 + (index % 3) * 13;
+      particle.className = "support-heart-particle";
+      particle.textContent = heart;
+      particle.style.setProperty("--heart-x", `${Math.cos(angle) * distance}px`);
+      particle.style.setProperty("--heart-y", `${Math.sin(angle) * distance - 12}px`);
+      particle.style.setProperty("--heart-delay", `${(index % 4) * 22}ms`);
+      art.appendChild(particle);
+      particle.addEventListener("animationend", () => particle.remove(), { once: true });
+    });
+    art.classList.remove("is-heart-burst");
+    void art.offsetWidth;
+    art.classList.add("is-heart-burst");
+    window.setTimeout(() => art.classList.remove("is-heart-burst"), 420);
   };
   art.addEventListener("pointerdown", event => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     activePointer = event.pointerId;
+    pointerStart = { x: event.clientX, y: event.clientY };
     art.classList.add("is-dragging");
     art.setPointerCapture?.(event.pointerId);
   });
@@ -1241,10 +1263,17 @@ function bindSupportStarInteraction(container) {
     if (!rect.width || !rect.height) return;
     const horizontal = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - .5) * 2));
     const vertical = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - .5) * 2));
-    container.style.setProperty("--star-tilt-y", `${horizontal * 18}deg`);
-    container.style.setProperty("--star-tilt-x", `${vertical * -13}deg`);
+    container.style.setProperty("--star-tilt-y", `${horizontal * 13}deg`);
+    container.style.setProperty("--star-tilt-x", `${vertical * -10}deg`);
   });
-  art.addEventListener("pointerup", resetTilt);
+  art.addEventListener("pointerup", event => {
+    if (activePointer !== event.pointerId) return;
+    const moved = pointerStart
+      ? Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y)
+      : 0;
+    resetTilt();
+    if (moved < 16) burstHearts();
+  });
   art.addEventListener("pointercancel", resetTilt);
   art.addEventListener("lostpointercapture", resetTilt);
 }

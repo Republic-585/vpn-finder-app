@@ -4184,23 +4184,26 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 }
 
 
-/* Interactive iOS back swipe: the document is locked only after horizontal intent. */
+/* Interactive iOS back swipe: both layers match the visible viewport. */
 .screen.swipe-back-preview{
   display:block!important;
   position:absolute!important;
   top:0!important;
   left:0!important;
   right:0!important;
+  bottom:0!important;
   z-index:0!important;
   width:100%!important;
-  height:auto!important;
+  height:100vh!important;
+  height:100dvh!important;
   min-height:100vh!important;
+  min-height:100dvh!important;
   margin:0!important;
   padding:0 18px calc(112px + env(safe-area-inset-bottom))!important;
   box-sizing:border-box!important;
   border:0!important;
   border-radius:0!important;
-  overflow:visible!important;
+  overflow:hidden!important;
   background:var(--bg)!important;
   transform:none!important;
   transition:none!important;
@@ -4213,19 +4216,20 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   top:0!important;
   left:0!important;
   right:0!important;
+  bottom:0!important;
   z-index:1!important;
   width:100%!important;
-  height:auto!important;
+  height:100vh!important;
+  height:100dvh!important;
   min-height:100vh!important;
+  min-height:100dvh!important;
   margin:0!important;
   padding:0 18px calc(112px + env(safe-area-inset-bottom))!important;
   box-sizing:border-box!important;
   border:0!important;
-  border-top-left-radius:42px!important;
-  border-bottom-left-radius:42px!important;
-  border-top-right-radius:0!important;
-  border-bottom-right-radius:0!important;
-  overflow:visible!important;
+  border-radius:42px 0 0 42px!important;
+  overflow:hidden!important;
+  clip-path:inset(0 round 42px 0 0 42px)!important;
   background:var(--bg)!important;
   box-shadow:-8px 0 22px rgba(0,0,0,.16)!important;
   animation:none!important;

@@ -4185,17 +4185,17 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 
 
 /* Minimal Lottie star on the Support screen. */
-#screen-support .support-art{width:min(88vw,340px);height:clamp(220px,36svh,300px);display:grid;place-items:center}
+#screen-support .support-art{width:min(88vw,340px);height:clamp(150px,21svh,180px);display:grid;place-items:center;margin-bottom:4px!important}
 #screen-support .support-lottie{width:100%;height:100%;display:grid;place-items:center}
 #screen-support .support-lottie svg{display:block;width:100%;height:100%;overflow:visible}
-@media(max-height:700px){#screen-support .support-art{height:clamp(170px,30svh,220px)}}
+@media(max-height:700px){#screen-support .support-art{height:clamp(125px,18svh,150px)}}
 
 
 /* Support star: lift the artwork clear of the heading and allow gentle finger-controlled tilt. */
 #screen-support .support-art{touch-action:pan-y;cursor:grab}
 #screen-support .support-art.is-dragging{cursor:grabbing}
 #screen-support .support-lottie svg{
-  transform:perspective(760px) translate3d(0,-38px,0) scale(.72) rotateX(var(--star-tilt-x,0deg)) rotateY(var(--star-tilt-y,0deg));
+  transform:perspective(760px) translate3d(0,-22px,0) scale(.38) rotateX(var(--star-tilt-x,0deg)) rotateY(var(--star-tilt-y,0deg));
   transform-origin:50% 50%;
   transform-style:preserve-3d;
   transition:transform 520ms cubic-bezier(.2,.75,.25,1);
@@ -4203,22 +4203,17 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 }
 #screen-support .support-art{position:relative;overflow:visible}
 #screen-support .support-heart-particle{
-  position:absolute;z-index:5;left:50%;top:43%;pointer-events:none;
-  font-size:19px;line-height:1;
-  filter:drop-shadow(0 2px 5px rgba(0,0,0,.2));
-  animation:support-heart-burst 850ms cubic-bezier(.16,.72,.24,1) var(--heart-delay,0ms) both;
+  position:fixed;z-index:30;left:50%;top:24vh;pointer-events:none;
+  font-size:clamp(18px,3.2vw,27px);line-height:1;
+  filter:drop-shadow(0 3px 9px rgba(0,0,0,.22));
+  animation:support-heart-burst 1900ms cubic-bezier(.16,.72,.22,1) var(--heart-delay,0ms) both;
+  will-change:transform,opacity;
 }
 @keyframes support-heart-burst{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(-18deg)}
-  12%{opacity:1}
-  100%{opacity:0;transform:translate(calc(-50% + var(--heart-x)),calc(-50% + var(--heart-y))) scale(1.05) rotate(18deg)}
-}
-#screen-support .support-art.is-heart-burst .support-lottie{
-  animation:support-utya-tap 380ms cubic-bezier(.2,.8,.25,1);
-}
-@keyframes support-utya-tap{
-  0%,100%{transform:translateY(0) scale(1)}
-  42%{transform:translateY(-7px) scale(1.035)}
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(-22deg)}
+  10%{opacity:1}
+  68%{opacity:1}
+  100%{opacity:0;transform:translate(calc(-50% + var(--heart-x)),calc(-50% + var(--heart-y))) scale(1.18) rotate(24deg)}
 }
 #screen-support .support-art.is-dragging .support-lottie svg{transition:none}
 @media(prefers-reduced-motion:reduce){

@@ -4186,13 +4186,13 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 
 /* Minimal Lottie star on the Support screen. */
 #screen-support .support-art{width:min(88vw,340px);height:clamp(220px,36svh,300px);display:grid;place-items:center}
-#screen-support .support-lottie{width:34%!important;height:34%!important;display:grid;place-items:center;overflow:visible}
+#screen-support .support-lottie{width:46%!important;height:46%!important;display:grid;place-items:center;overflow:visible}
 #screen-support .support-lottie svg{display:block;width:100%;height:100%;overflow:visible}
 @media(max-height:700px){#screen-support .support-art{height:clamp(170px,30svh,220px)}}
 
 
 /* Support star: lift the artwork clear of the heading and allow gentle finger-controlled tilt. */
-#screen-support .support-art{touch-action:pan-y;cursor:grab}
+#screen-support .support-art{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #screen-support .support-art.is-dragging{cursor:grabbing}
 #screen-support .support-lottie svg{
   transform:perspective(760px) translate3d(0,-12px,0) rotateX(var(--star-tilt-x,0deg)) rotateY(var(--star-tilt-y,0deg));

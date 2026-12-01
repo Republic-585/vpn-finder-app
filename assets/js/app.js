@@ -1623,7 +1623,7 @@ document.addEventListener("touchstart", event => {
     return;
   }
   const touch = event.touches[0];
-  if (touch.clientX > 64 || event.target.closest("input, textarea, select, [data-no-back-swipe]")) {
+  if (event.target.closest("input, textarea, select, [data-no-back-swipe]")) {
     backSwipeStart = null;
     return;
   }

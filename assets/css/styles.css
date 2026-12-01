@@ -4172,3 +4172,42 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 #screen-catalog .catalog-sort-control::after{content:"";position:absolute;right:1px;top:50%;width:6px;height:6px;border-right:1.5px solid var(--secondary);border-bottom:1.5px solid var(--secondary);transform:translateY(-70%) rotate(45deg);pointer-events:none}
 #screen-catalog #catalog-sort-select{max-width:100%;padding:5px 0;border:0;outline:0;background:transparent;color:var(--text);font-family:inherit;font-size:12px;font-weight:500;line-height:1.2;text-align:right;text-align-last:right;appearance:none;-webkit-appearance:none;cursor:pointer}
 #screen-catalog #catalog-sort-select option{background:#202124;color:#fff}
+
+
+/* Interactive screen transitions: the underlay stays still while the foreground follows the finger. */
+.screen.active{touch-action:pan-y}
+.screen.swipe-back-underlay{
+  display:block!important;
+  position:absolute!important;
+  top:var(--swipe-underlay-y,0px)!important;
+  right:0!important;
+  left:0!important;
+  z-index:1!important;
+  width:100%!important;
+  min-height:100%!important;
+  margin:0!important;
+  animation:none!important;
+  transform:none!important;
+  pointer-events:none!important;
+}
+.screen.swipe-back-current{
+  display:block!important;
+  position:relative!important;
+  z-index:2!important;
+  animation:none!important;
+  transform:translate3d(var(--swipe-back-x,0px),0,0)!important;
+  will-change:transform;
+  border-radius:20px 0 0 20px;
+}
+.screen.active.service-detail-slide-in{
+  animation:service-detail-page-in .35s cubic-bezier(.32,.72,0,1) both!important;
+  will-change:transform;
+}
+@keyframes service-detail-page-in{
+  from{transform:translate3d(100%,0,0)}
+  to{transform:translate3d(0,0,0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .screen.active.service-detail-slide-in{animation:none!important;will-change:auto}
+  .screen.swipe-back-current{transition:none!important}
+}

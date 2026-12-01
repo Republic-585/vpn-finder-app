@@ -1324,7 +1324,7 @@ let ownerPromoLottieInstance = null;
 let ownerPromoLottieLoading = null;
 async function ensureOwnerPromoLottie() {
   if (window.lottie?.loadAnimation) return window.lottie;
-  const response = await fetch("./assets/vendor/lottie.min.js?v=20261202-owner-utia-rig-v5", { cache: "force-cache" });
+  const response = await fetch("./assets/vendor/lottie.min.js?v=20261202-owner-utia-rig-v6", { cache: "force-cache" });
   if (!response.ok) throw new Error("Lottie renderer unavailable (" + response.status + ")");
   const source = await response.text();
   // Evaluate the UMD bundle in the page's global scope so its browser export is attached to window.lottie.
@@ -1363,7 +1363,7 @@ function rigOwnerPromoAnimation(animationData) {
   setKeys(layer(3)?.ks?.r, [
     [0, -4], [16, -4], [30, 30], [44, 72], [58, 42],
     [76, -4], [92, 24], [108, 48], [122, 18],
-    [138, -120], [180, -120]
+    [138, -120], [168, -120], [174, -4], [180, -4]
   ]);
 
   // The opposite wing reacts to the catch, then settles independently.

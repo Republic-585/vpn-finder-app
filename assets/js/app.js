@@ -1322,6 +1322,22 @@ function setSupportStarAnimationActive(active) {
 
 let ownerPromoLottieInstance = null;
 let ownerPromoLottieLoading = null;
+async function ensureOwnerPromoLottie() {
+  if (window.lottie?.loadAnimation) return window.lottie;
+  const source = "./assets/vendor/lottie.min.js?v=20261202-owner-utia-rig-v4";
+  await new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = source;
+    script.async = true;
+    script.onload = () => window.lottie?.loadAnimation
+      ? resolve()
+      : reject(new Error("Lottie renderer loaded without its API"));
+    script.onerror = () => reject(new Error("Lottie renderer script failed to load"));
+    document.head.appendChild(script);
+  });
+  return window.lottie;
+}
+
 async function loadOwnerPromoTgsAnimation() {
   const response = await fetch("./assets/images/1.tgs?v=20261202-owner-utia-1", { cache: "no-store" });
   if (!response.ok) throw new Error("Owner promo TGS unavailable (" + response.status + ")");
@@ -1385,9 +1401,10 @@ function rigOwnerPromoAnimation(animationData) {
 
 function initOwnerPromoAnimation() {
   const container = byId("owner-promo-duck-lottie");
-  if (!container || ownerPromoLottieInstance || ownerPromoLottieLoading || !window.lottie?.loadAnimation) return;
+  if (!container || ownerPromoLottieInstance || ownerPromoLottieLoading) return;
   ownerPromoLottieLoading = (async () => {
     try {
+      await ensureOwnerPromoLottie();
       const animationData = rigOwnerPromoAnimation(await loadOwnerPromoTgsAnimation());
       if (!container.isConnected) return;
       ownerPromoLottieInstance = window.lottie.loadAnimation({

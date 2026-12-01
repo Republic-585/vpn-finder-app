@@ -1691,7 +1691,8 @@ function beginBackSwipePreview(state) {
   state.current.classList.add("swipe-back-current");
   state.current.style.setProperty("touch-action", "pan-y");
   state.current.style.setProperty("transition", "none");
-  state.current.scrollTop = state.viewportScrollTop;
+  // The fixed body retains the document's original vertical offset.
+  // Keep the screen in document coordinates; do not copy window.scrollY into screen.scrollTop.
   state.prepared = true;
 }
 function finishBackSwipePreview(state) {

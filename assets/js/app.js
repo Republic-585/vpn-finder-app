@@ -1224,16 +1224,22 @@ function bindSupportStarInteraction(container) {
   art.dataset.starInteractionReady = "true";
   let activePointer = null;
   let pointerStart = null;
-  const burstHearts = () => {
-    const hearts = ["💛", "💗", "💖", "💕", "💞", "💓", "💝", "❤️"];
-    hearts.forEach((heart, index) => {
+  const burstHearts = (clientX, clientY) => {
+    const treats = ["💛", "💗", "💖", "💕", "🎂", "💞", "💓", "🍰", "💝", "❤️", "🧁"];
+    const rect = art.getBoundingClientRect();
+    const originX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+    const originY = Math.max(0, Math.min(rect.height, clientY - rect.top));
+    treats.forEach((treat, index) => {
       const particle = document.createElement("span");
-      const angle = (Math.PI * 2 * index / hearts.length) - Math.PI / 2;
-      particle.className = "support-heart-particle";
-      particle.textContent = heart;
+      const angle = (Math.PI * 2 * index / treats.length) - Math.PI / 2;
+      const isCake = treat === "🎂" || treat === "🍰" || treat === "🧁";
+      particle.className = "support-heart-particle" + (isCake ? " support-cake-particle" : "");
+      particle.textContent = treat;
+      particle.style.setProperty("--burst-x", `${originX}px`);
+      particle.style.setProperty("--burst-y", `${originY}px`);
       particle.style.setProperty("--heart-x", `${Math.cos(angle) * 112}px`);
       particle.style.setProperty("--heart-y", `${Math.sin(angle) * 104}px`);
-      particle.style.setProperty("--heart-delay", `${index * 35}ms`);
+      particle.style.setProperty("--heart-delay", `${index * 28}ms`);
       art.appendChild(particle);
       particle.addEventListener("animationend", () => particle.remove(), { once: true });
     });
@@ -1248,7 +1254,7 @@ function bindSupportStarInteraction(container) {
     const moved = pointerStart ? Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y) : 0;
     activePointer = null;
     pointerStart = null;
-    if (moved < 16) burstHearts();
+    if (moved < 16) burstHearts(event.clientX, event.clientY);
   });
   const cancelPointer = () => { activePointer = null; pointerStart = null; };
   art.addEventListener("pointercancel", cancelPointer);

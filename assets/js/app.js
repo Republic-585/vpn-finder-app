@@ -1655,11 +1655,7 @@ function finishBackSwipePreview(state) {
     } else {
       state.current.style.removeProperty("top");
     }
-    if (state.currentPaddingTopStyle) {
-      state.current.style.setProperty("padding-top", state.currentPaddingTopStyle, state.currentPaddingTopPriority);
-    } else {
-      state.current.style.removeProperty("padding-top");
-    }
+    state.current.scrollTop = state.originalScreenScrollTop || 0;
   }
   if (state.preview) {
     state.preview.style.removeProperty("transform");
@@ -1692,13 +1688,11 @@ document.addEventListener("touchstart", event => {
   }
   const destination = backSwipeDestination(screenName);
   const preview = destination ? screens.find(screen => screen.dataset.screen === destination) : null;
-  // Keep the viewport surface full-height while compensating the content for its former screen offset.
-  const currentRect = current.getBoundingClientRect();
+  // Preserve the page scroll position without adding artificial vertical padding.
+  const viewportScrollTop = window.scrollY;
+  const originalScreenScrollTop = current.scrollTop;
   const currentTopStyle = current.style.getPropertyValue("top");
   const currentTopPriority = current.style.getPropertyPriority("top");
-  const currentPaddingTopStyle = current.style.getPropertyValue("padding-top");
-  const currentPaddingTopPriority = current.style.getPropertyPriority("padding-top");
-  const currentBasePaddingTop = parseFloat(getComputedStyle(current).paddingTop) || 0;
   const currentPlaceholder = document.createComment("back-swipe-current");
   current.parentNode.insertBefore(currentPlaceholder, current);
   document.body.appendChild(current);
@@ -1719,7 +1713,7 @@ document.addEventListener("touchstart", event => {
   }
   current.classList.add("swipe-back-current");
   current.style.removeProperty("top");
-  current.style.setProperty("padding-top", (currentBasePaddingTop + Math.max(0, currentRect.top)) + "px", "important");
+  current.scrollTop = viewportScrollTop;
   current.style.setProperty("touch-action", "pan-y");
   current.style.setProperty("transition", "none");
   if (preview && preview !== current) preview.style.transition = "none";
@@ -1731,8 +1725,7 @@ document.addEventListener("touchstart", event => {
     previewPlaceholder,
     currentTopStyle,
     currentTopPriority,
-    currentPaddingTopStyle,
-    currentPaddingTopPriority,
+    originalScreenScrollTop,
     destination, screenName, horizontal: false
   };
 }, { passive: true, capture: true });

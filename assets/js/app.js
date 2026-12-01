@@ -1232,23 +1232,21 @@ function bindSupportStarInteraction(container) {
     pointerStart = null;
   };
   const burstHearts = () => {
-    const hearts = ["💛", "💗", "💖", "💕", "💛", "💞", "💓", "💗"];
+    const hearts = ["💛", "💗", "💖", "💕", "💞", "💓", "💝", "❤️", "💗", "💛", "💖", "💕", "💞", "💓", "💝", "❤️", "💗", "💛"];
+    const screen = byId("screen-support") || art;
     hearts.forEach((heart, index) => {
       const particle = document.createElement("span");
       const angle = (Math.PI * 2 * index / hearts.length) - Math.PI / 2;
-      const distance = 48 + (index % 3) * 13;
+      const horizontal = Math.cos(angle) * (30 + (index % 4) * 5);
+      const vertical = Math.sin(angle) * (15 + (index % 3) * 5) - 7;
       particle.className = "support-heart-particle";
       particle.textContent = heart;
-      particle.style.setProperty("--heart-x", `${Math.cos(angle) * distance}px`);
-      particle.style.setProperty("--heart-y", `${Math.sin(angle) * distance - 12}px`);
-      particle.style.setProperty("--heart-delay", `${(index % 4) * 22}ms`);
-      art.appendChild(particle);
+      particle.style.setProperty("--heart-x", `${horizontal}vw`);
+      particle.style.setProperty("--heart-y", `${vertical}vh`);
+      particle.style.setProperty("--heart-delay", `${(index % 6) * 55}ms`);
+      screen.appendChild(particle);
       particle.addEventListener("animationend", () => particle.remove(), { once: true });
     });
-    art.classList.remove("is-heart-burst");
-    void art.offsetWidth;
-    art.classList.add("is-heart-burst");
-    window.setTimeout(() => art.classList.remove("is-heart-burst"), 420);
   };
   art.addEventListener("pointerdown", event => {
     if (event.pointerType === "mouse" && event.button !== 0) return;

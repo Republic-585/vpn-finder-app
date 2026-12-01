@@ -1319,6 +1319,41 @@ function setSupportStarAnimationActive(active) {
   }
 }
 
+
+let ownerPromoLottieInstance = null;
+let ownerPromoLottieLoading = null;
+function initOwnerPromoAnimation() {
+  const container = byId("owner-promo-duck-lottie");
+  if (!container || ownerPromoLottieInstance || ownerPromoLottieLoading || !window.lottie?.loadAnimation) return;
+  ownerPromoLottieLoading = (async () => {
+    try {
+      const animationData = await loadTelegramStarAnimation();
+      if (!container.isConnected) return;
+      ownerPromoLottieInstance = window.lottie.loadAnimation({
+        container, renderer: "svg", loop: true, autoplay: false, animationData
+      });
+      ownerPromoLottieInstance.addEventListener("DOMLoaded", () => {
+        ownerPromoLottieInstance?.setSpeed(0.82);
+        if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches &&
+            byId("screen-owner-promo")?.classList.contains("active")) ownerPromoLottieInstance?.play();
+      });
+    } catch (error) {
+      console.error("Owner promo Utya animation could not be loaded.", error);
+      if (container.isConnected) container.replaceChildren();
+    } finally {
+      ownerPromoLottieLoading = null;
+    }
+  })();
+}
+function setOwnerPromoAnimationActive(active) {
+  if (active) {
+    initOwnerPromoAnimation();
+    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) ownerPromoLottieInstance?.play();
+  } else {
+    ownerPromoLottieInstance?.pause();
+  }
+}
+
 function showScreen(name, backScreen = null, isHistoryBack = false) {
   screens.forEach(screen => screen.classList.remove("swipe-back-no-entry"));
   const previousScreenName = document.querySelector(".screen.active")?.dataset.screen;
@@ -1357,6 +1392,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   document.documentElement.classList.toggle("support-screen-active", name === "support");
   document.body.classList.toggle("support-screen-active", name === "support");
   setSupportStarAnimationActive(name === "support");
+  setOwnerPromoAnimationActive(name === "owner-promo");
   const supportMethod = document.querySelector("[data-support-tab].is-active")?.dataset.supportTab || "stars";
   const useNativeOwnerPromoButton = name === "owner-promo" && !!ownerPromoNativeButton;
   const useNativeProviderSubmitButton = false;

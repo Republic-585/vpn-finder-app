@@ -1224,12 +1224,47 @@ function bindSupportStarInteraction(container) {
   art.dataset.starInteractionReady = "true";
   let activePointer = null;
   let pointerStart = null;
-  const resetTilt = () => {
-    container.style.setProperty("--star-tilt-x", "0deg");
-    container.style.setProperty("--star-tilt-y", "0deg");
-    art.classList.remove("is-dragging");
-    activePointer = null;
-    pointerStart = null;
+  let eyeTargets = [];
+  const resetEyes = () => {
+    eyeTargets.forEach(node => {
+      node.style.setProperty("--eye-x", "0px");
+      node.style.setProperty("--eye-y", "0px");
+    });
+  };
+  const discoverEyes = () => {
+    const svg = container.querySelector("svg");
+    if (!svg) return;
+    const vb = svg.viewBox?.baseVal;
+    const width = vb?.width || Number(svg.getAttribute("width")) || 512;
+    const height = vb?.height || Number(svg.getAttribute("height")) || 512;
+    const candidates = [...svg.querySelectorAll("path,circle,ellipse")].flatMap(node => {
+      try {
+        const box = node.getBBox();
+        const fill = (getComputedStyle(node).fill || node.getAttribute("fill") || "").toLowerCase();
+        const dark = fill.includes("0, 0, 0") || fill.includes("#000") || fill.includes("#1") || fill.includes("#2") || fill.includes("#3");
+        const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+        const small = box.width > width * .008 && box.height > height * .008 && box.width < width * .12 && box.height < height * .12;
+        const faceZone = cx > width * .2 && cx < width * .8 && cy > height * .12 && cy < height * .72;
+        return dark && small && faceZone ? [{node, cx, cy, area:box.width*box.height}] : [];
+      } catch { return []; }
+    });
+    let best = null, bestScore = Infinity;
+    for (let i=0;i<candidates.length;i++) for(let k=i+1;k<candidates.length;k++){
+      const a=candidates[i],b=candidates[k];
+      const symmetry=Math.abs((a.cx+b.cx)/2-width/2)/width;
+      const separation=Math.abs(a.cx-b.cx)/width;
+      const level=Math.abs(a.cy-b.cy)/height;
+      const score=symmetry*3+Math.abs(separation-.12)+level*2;
+      if(a.cx!==b.cx && score<bestScore && separation>.035 && separation<.34 && level<.055){best=[a,b];bestScore=score;}
+    }
+    if (!best) return;
+    eyeTargets = best.map(item => item.node);
+    eyeTargets.forEach(node => {
+      node.style.transformBox = "fill-box";
+      node.style.transformOrigin = "center";
+      node.style.transition = "transform 90ms linear";
+      node.style.willChange = "transform";
+    });
   };
   const burstHearts = () => {
     const hearts = ["💛", "💗", "💖", "💕", "💞", "💓", "💝", "❤️"];
@@ -1251,6 +1286,7 @@ function bindSupportStarInteraction(container) {
     pointerStart = { x: event.clientX, y: event.clientY };
     art.classList.add("is-dragging");
     art.setPointerCapture?.(event.pointerId);
+    if (!eyeTargets.length) discoverEyes();
   });
   art.addEventListener("pointermove", event => {
     if (activePointer !== event.pointerId) return;
@@ -1259,19 +1295,26 @@ function bindSupportStarInteraction(container) {
     const origin = pointerStart || { x: event.clientX, y: event.clientY };
     const horizontal = Math.max(-1, Math.min(1, (event.clientX - origin.x) / Math.max(48, rect.width * .42)));
     const vertical = Math.max(-1, Math.min(1, (event.clientY - origin.y) / Math.max(48, rect.height * .42)));
-    container.style.setProperty("--star-tilt-y", `${horizontal * 24}deg`);
-    container.style.setProperty("--star-tilt-x", `${vertical * -20}deg`);
+    eyeTargets.forEach(node => {
+      node.style.setProperty("--eye-x", `${horizontal * 5}px`);
+      node.style.setProperty("--eye-y", `${vertical * 4}px`);
+      node.style.transform = `translate(${horizontal * 5}px,${vertical * 4}px)`;
+    });
   });
   art.addEventListener("pointerup", event => {
     if (activePointer !== event.pointerId) return;
-    const moved = pointerStart
-      ? Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y)
-      : 0;
-    resetTilt();
+    const moved = pointerStart ? Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y) : 0;
+    activePointer = null; pointerStart = null;
+    art.classList.remove("is-dragging");
+    resetEyes();
     if (moved < 16) burstHearts();
   });
-  art.addEventListener("pointercancel", resetTilt);
-  art.addEventListener("lostpointercapture", resetTilt);
+  art.addEventListener("pointercancel", () => {activePointer=null;pointerStart=null;art.classList.remove("is-dragging");resetEyes();});
+  art.addEventListener("lostpointercapture", () => {activePointer=null;pointerStart=null;art.classList.remove("is-dragging");resetEyes();});
+  if (window.MutationObserver) {
+    const observer = new MutationObserver(() => { if (!eyeTargets.length) discoverEyes(); if (eyeTargets.length) observer.disconnect(); });
+    observer.observe(container, {childList:true,subtree:true});
+  }
 }
 async function loadTelegramStarAnimation() {
   const response = await fetch("./assets/animations/utya-kiss.tgs.txt?v=20261201-utya-kiss-v1", { cache: "force-cache" });

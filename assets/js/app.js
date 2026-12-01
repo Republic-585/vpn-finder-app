@@ -1330,12 +1330,65 @@ async function loadOwnerPromoTgsAnimation() {
   const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
   return await new Response(stream).json();
 }
+function rigOwnerPromoAnimation(animationData) {
+  const composition = animationData?.assets?.find(asset => asset.id === "comp_0");
+  if (!composition?.layers) return animationData;
+  const layer = id => composition.layers.find(item => item.ind === id);
+  const ease = { i: { x: [0.667], y: [1] }, o: { x: [0.333], y: [0] } };
+  const setKeys = (property, frames) => {
+    if (!property) return;
+    property.a = 1;
+    property.k = frames.map(([t, value], index) => {
+      const keyframe = { ...ease, t, s: Array.isArray(value) ? value : [value] };
+      if (index === frames.length - 1) {
+        delete keyframe.i;
+        delete keyframe.o;
+      }
+      return keyframe;
+    });
+  };
+
+  // Left wing: greeting wave, lift, then a clear downward gesture toward the CTA.
+  setKeys(layer(3)?.ks?.r, [
+    [0, -4], [20, -20], [42, -4], [62, 24], [82, 40],
+    [108, 12], [128, -30], [145, -30], [162, -10], [180, -4]
+  ]);
+  // Right wing: counter-motion gives the character a second independent gesture.
+  setKeys(layer(24)?.ks?.r, [
+    [0, 155.658], [24, 143], [48, 160], [72, 183],
+    [96, 165], [120, 137], [148, 160], [180, 155.658]
+  ]);
+  // Body: a small anticipatory lift, recoil on the catch, and a soft landing.
+  setKeys(layer(31)?.ks?.p, [
+    [0, [102.369, 47, 0]], [32, [102.369, 39, 0]],
+    [52, [102.369, 45, 0]], [88, [102.369, 52, 0]],
+    [118, [102.369, 47, 0]], [148, [102.369, 40, 0]],
+    [180, [102.369, 47, 0]]
+  ]);
+  // Preserve the source blink, add two deliberate blinks and a one-eye wink.
+  setKeys(layer(11)?.ks?.s, [
+    [0, [110, 110, 100]], [38, [110, 110, 100]],
+    [41, [110, 5, 100]], [44, [110, 110, 100]],
+    [148, [110, 110, 100]], [151, [110, 5, 100]],
+    [154, [110, 110, 100]], [180, [110, 110, 100]]
+  ]);
+  setKeys(layer(15)?.ks?.s, [
+    [0, [110, 110, 100]], [38, [110, 110, 100]],
+    [41, [110, 5, 100]], [44, [110, 110, 100]],
+    [98, [110, 110, 100]], [102, [110, 5, 100]],
+    [108, [110, 110, 100]], [148, [110, 110, 100]],
+    [151, [110, 5, 100]], [154, [110, 110, 100]],
+    [180, [110, 110, 100]]
+  ]);
+  return animationData;
+}
+
 function initOwnerPromoAnimation() {
   const container = byId("owner-promo-duck-lottie");
   if (!container || ownerPromoLottieInstance || ownerPromoLottieLoading || !window.lottie?.loadAnimation) return;
   ownerPromoLottieLoading = (async () => {
     try {
-      const animationData = await loadOwnerPromoTgsAnimation();
+      const animationData = rigOwnerPromoAnimation(await loadOwnerPromoTgsAnimation());
       if (!container.isConnected) return;
       ownerPromoLottieInstance = window.lottie.loadAnimation({
         container, renderer: "svg", loop: true, autoplay: false, animationData

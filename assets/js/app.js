@@ -1216,13 +1216,7 @@ function markNewsAsRead() {
 }
 updateNewsBadge();
 
-let suppressNextScreenEntrance = false;
-let suppressNextNavigationHaptic = false;
 function showScreen(name, backScreen = null, isHistoryBack = false) {
-  const suppressEntrance = suppressNextScreenEntrance;
-  const suppressHaptic = suppressNextNavigationHaptic;
-  suppressNextScreenEntrance = false;
-  suppressNextNavigationHaptic = false;
   screens.forEach(screen => screen.classList.remove("swipe-back-no-entry"));
   const previousScreenName = document.querySelector(".screen.active")?.dataset.screen;
   if (previousScreenName && ((previousScreenName === "profile") !== (name === "profile"))) {
@@ -1288,21 +1282,13 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
     document.body.classList.remove("catalog-promo-open");
   }
   if ((name === "analytics" || name === "support-inbox" || name === "monitoring") && Number(tg?.initDataUnsafe?.user?.id || 0) !== ANALYTICS_OWNER_TELEGRAM_ID) return;
-  const animateFromProfileMenu = !suppressEntrance && previousScreenName === "profile" && BACK_SCREENS.has(name) && previousScreenName !== name;
-  const animateServiceDetail = !suppressEntrance && name === "service-detail" && previousScreenName !== "service-detail";
+  const animateFromProfileMenu = previousScreenName === "profile" && BACK_SCREENS.has(name) && previousScreenName !== name;
+  const animateServiceDetail = name === "service-detail" && previousScreenName !== "service-detail";
   const alreadyActive = screens.some(screen => screen.dataset.screen === name && screen.classList.contains("active"));
   screens.forEach(screen => {
     screen.classList.remove("profile-menu-slide-in", "service-detail-slide-in");
     screen.classList.toggle("active", screen.dataset.screen === name);
   });
-  if (suppressEntrance) {
-    screens.forEach(screen => {
-      screen.classList.remove("swipe-back-current", "swipe-back-preview");
-      screen.style.removeProperty("transform");
-      screen.style.removeProperty("transition");
-      screen.style.removeProperty("--back-progress");
-    });
-  }
   if (animateFromProfileMenu || animateServiceDetail) {
     const destinationScreen = screens.find(screen => screen.dataset.screen === name);
     if (destinationScreen) {
@@ -1320,7 +1306,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   byId("profile-nav-button")?.classList.toggle("is-current", name === "profile");
   navBar?.classList.toggle("profile-active", name === "profile");
   moveIndicator();
-  if (!alreadyActive && !suppressHaptic) navHaptic();
+  if (!alreadyActive) navHaptic();
   if (name === "analytics") loadStatisticsDashboard();
   if (name === "monitoring") loadMonitoringDashboard();
   if (name === "notifications") loadNotificationSettings();
@@ -1624,211 +1610,43 @@ if (tg?.BackButton) {
   try { tg.BackButton.hide(); } catch (_) {}
 }
 
-// Native-feeling iOS edge-back interaction for Telegram's WebView.
-// Horizontal intent captures the gesture; vertical intent remains native scrolling.
-function backSwipeDestination(screenName) {
-  if (screenName === "support-inbox" && activeSupportThreadId !== null) return null;
-  if (screenName === "service-detail") return screenNavigationHistory[screenNavigationHistory.length - 1] || "catalog";
-  if (screenName === "owner-promo") return "catalog";
-  if (screenName === "owners") return ownersBackScreen || "catalog";
-  const partnerBack = { "partner-apply": "owners", "partner-dashboard": "owners", "partner-admin": "profile" };
-  return partnerBack[screenName] || "profile";
-}
-function restoreBackSwipeSurface(screen, placeholder) {
-  if (!screen || !placeholder?.parentNode) return;
-  placeholder.parentNode.insertBefore(screen, placeholder);
-  placeholder.remove();
-}
-function snapshotInlineStyles(element, properties) {
-  return Object.fromEntries(properties.map(property => [
-    property,
-    { value: element.style.getPropertyValue(property), priority: element.style.getPropertyPriority(property) }
-  ]));
-}
-function restoreInlineStyles(element, snapshot) {
-  if (!element || !snapshot) return;
-  Object.entries(snapshot).forEach(([property, saved]) => {
-    if (saved.value) element.style.setProperty(property, saved.value, saved.priority);
-    else element.style.removeProperty(property);
-  });
-}
-function beginBackSwipePreview(state) {
-  if (!state || state.prepared) return;
-  const body = document.body;
-  state.bodyStyles = snapshotInlineStyles(body, ["position", "top", "left", "right", "width", "overflow"]);
-  state.currentStyles = snapshotInlineStyles(state.current, ["transform", "transition", "touch-action", "top"]);
-  state.previewStyles = state.preview ? snapshotInlineStyles(state.preview, ["transform", "transition", "top"]) : null;
-
-  // Lock the document before detaching either page. The saved document offset is
-  // transferred into the page's own scroll position, preventing a vertical jump.
-  body.style.setProperty("position", "fixed", "important");
-  body.style.setProperty("top", "-" + state.viewportScrollTop + "px", "important");
-  body.style.setProperty("left", "0", "important");
-  body.style.setProperty("right", "0", "important");
-  body.style.setProperty("width", "100%", "important");
-  body.style.setProperty("overflow", "hidden", "important");
-
-  state.currentPlaceholder = document.createComment("back-swipe-current");
-  state.current.parentNode.insertBefore(state.currentPlaceholder, state.current);
-  body.appendChild(state.current);
-  // body is fixed at -scrollY, so restore the screen's original document-space Y.
-  state.current.style.setProperty("top", state.documentTop + "px", "important");
-
-  if (state.preview && state.preview !== state.current) {
-    state.previewPlaceholder = document.createComment("back-swipe-preview");
-    state.preview.parentNode.insertBefore(state.previewPlaceholder, state.preview);
-    body.appendChild(state.preview);
-    state.preview.style.setProperty("top", state.documentTop + "px", "important");
-    state.preview.classList.add("swipe-back-preview");
-    state.preview.style.setProperty("transition", "none");
-    if (state.destination === "profile") {
-      const profileView = state.preview.querySelector(".profile-view");
-      if (profileView) profileView.scrollTop = savedProfileMenuScrollTop;
-    } else if (state.destination === "catalog" && state.screenName === "service-detail") {
-      state.preview.scrollTop = serviceDetailReturnScrollTop;
-    } else {
-      state.preview.scrollTop = state.previewOriginalScrollTop;
-    }
-  }
-
-  state.current.classList.add("swipe-back-current");
-  state.current.style.setProperty("touch-action", "pan-y");
-  state.current.style.setProperty("transition", "none");
-  // The fixed body retains the document's original vertical offset.
-  // Keep the screen in document coordinates; do not copy window.scrollY into screen.scrollTop.
-  state.prepared = true;
-}
-function finishBackSwipePreview(state) {
-  if (!state) return;
-  if (state.prepared) {
-    restoreBackSwipeSurface(state.current, state.currentPlaceholder);
-    restoreBackSwipeSurface(state.preview, state.previewPlaceholder);
-  }
-  state.current?.classList.remove("swipe-back-current");
-  state.preview?.classList.remove("swipe-back-preview");
-  restoreInlineStyles(state.current, state.currentStyles);
-  restoreInlineStyles(state.preview, state.previewStyles);
-  state.current.scrollTop = state.originalScreenScrollTop;
-  if (state.preview) state.preview.scrollTop = state.previewOriginalScrollTop;
-  if (state.prepared) {
-    restoreInlineStyles(document.body, state.bodyStyles);
-    window.scrollTo({ top: state.viewportScrollTop, behavior: "auto" });
-  }
-}
-function performBackSwipeNavigation() {
-  const activeScreen = document.querySelector(".screen.active");
-  const currentName = activeScreen?.dataset.screen;
-  if (currentName === "service-detail") goBackFromServiceDetail();
-  else if (currentName === "owner-promo") showScreen("catalog");
-  else if (currentName === "support-inbox" && activeSupportThreadId !== null) loadSupportInbox();
-  else if (BACK_SCREENS.has(currentName)) showScreen(backSwipeDestination(currentName) || "profile");
-}
+// iOS-style edge swipe: start at the left edge and move right to go back.
 let backSwipeStart = null;
-let backSwipeAnimating = false;
 document.addEventListener("touchstart", event => {
-  if (backSwipeAnimating || event.touches.length !== 1) {
+  if (event.touches.length !== 1 || !document.querySelector(".screen.active")) {
     backSwipeStart = null;
     return;
   }
-  const current = document.querySelector(".screen.active");
-  const screenName = current?.dataset.screen;
+  const activeScreen = document.querySelector(".screen.active");
+  if (!BACK_SCREENS.has(activeScreen?.dataset.screen)) {
+    backSwipeStart = null;
+    return;
+  }
   const touch = event.touches[0];
-  if (!BACK_SCREENS.has(screenName) ||
-      event.target.closest("input, textarea, select, button, a, [contenteditable='true'], [data-no-back-swipe]")) {
+  if (touch.clientX > 64 || event.target.closest("input, textarea, select, [data-no-back-swipe]")) {
     backSwipeStart = null;
     return;
   }
-  const destination = backSwipeDestination(screenName);
-  const preview = destination ? screens.find(screen => screen.dataset.screen === destination) : null;
-  backSwipeStart = {
-    x: touch.clientX,
-    y: touch.clientY,
-    lastX: touch.clientX,
-    lastTime: performance.now(),
-    velocity: 0,
-    current,
-    preview: preview && preview !== current ? preview : null,
-    viewportScrollTop: window.scrollY,
-    documentTop: current.getBoundingClientRect().top + window.scrollY,
-    originalScreenScrollTop: current.scrollTop,
-    previewOriginalScrollTop: preview?.scrollTop || 0,
-    destination,
-    screenName,
-    horizontal: false,
-    prepared: false
-  };
-}, { passive: true, capture: true });
-document.addEventListener("touchmove", event => {
-  const state = backSwipeStart;
-  if (!state || event.touches.length !== 1 || backSwipeAnimating) return;
-  const touch = event.touches[0];
-  const rawDx = touch.clientX - state.x;
-  const dx = Math.max(0, rawDx);
-  const dy = Math.abs(touch.clientY - state.y);
-
-  // Do not touch the DOM until horizontal intent is clear. Vertical scrolling
-  // therefore remains entirely native and cannot trigger a page re-layout.
-  if (!state.horizontal && dy > 8 && dy > dx * 1.08) {
-    backSwipeStart = null;
-    return;
-  }
-  if (!state.horizontal && dx > 4 && dx > dy * 1.12) {
-    state.horizontal = true;
-    beginBackSwipePreview(state);
-  }
-  if (!state.horizontal) return;
-
-  event.preventDefault();
-  const now = performance.now();
-  const elapsed = Math.max(1, now - state.lastTime);
-  state.velocity = (touch.clientX - state.lastX) / elapsed;
-  state.lastX = touch.clientX;
-  state.lastTime = now;
-
-  // The foreground tracks the finger 1:1; the previous page remains stationary.
-  state.current.style.setProperty("transform", "translate3d(" + dx + "px,0,0)", "important");
-}, { passive: false, capture: true });
-function settleBackSwipe(commit) {
-  const state = backSwipeStart;
-  if (!state || backSwipeAnimating) return;
-  backSwipeStart = null;
-  if (!state.horizontal || !state.prepared) {
-    finishBackSwipePreview(state);
-    return;
-  }
-  backSwipeAnimating = true;
-  const duration = commit ? 300 : 280;
-  const easing = "cubic-bezier(.32,.72,0,1)";
-  state.current.style.setProperty("transition", "transform " + duration + "ms " + easing);
-  state.current.style.setProperty("transform", commit ? "translate3d(100vw,0,0)" : "translate3d(0,0,0)", "important");
-
-  window.setTimeout(() => {
-    backSwipeAnimating = false;
-    if (commit) {
-      suppressNextScreenEntrance = !!state.preview;
-      suppressNextNavigationHaptic = !!state.preview;
-      finishBackSwipePreview(state);
-      performBackSwipeNavigation();
-    } else {
-      finishBackSwipePreview(state);
-    }
-  }, duration + 20);
-}
+  backSwipeStart = { x: touch.clientX, y: touch.clientY };
+}, { passive: true });
 document.addEventListener("touchend", event => {
-  const state = backSwipeStart;
-  if (!state || event.changedTouches.length !== 1) {
-    if (state) settleBackSwipe(false);
+  if (!backSwipeStart || event.changedTouches.length !== 1) {
+    backSwipeStart = null;
     return;
   }
   const touch = event.changedTouches[0];
-  const dx = touch.clientX - state.x;
-  const dy = Math.abs(touch.clientY - state.y);
-  const threshold = Math.max(80, window.innerWidth * .33);
-  const commit = state.horizontal && dy <= 90 &&
-    (dx >= threshold || (dx >= 56 && state.velocity >= .55));
-  settleBackSwipe(commit);
-}, { passive: true, capture: true });
-document.addEventListener("touchcancel", () => settleBackSwipe(false), { passive: true, capture: true });
+  const deltaX = touch.clientX - backSwipeStart.x;
+  const deltaY = Math.abs(touch.clientY - backSwipeStart.y);
+  backSwipeStart = null;
+  if (deltaX >= 90 && deltaY <= 70 && deltaX > deltaY * 1.25) {
+    const activeScreen = document.querySelector(".screen.active");
+    if (activeScreen?.dataset.screen === "service-detail") goBackFromServiceDetail();
+    else if (activeScreen?.dataset.screen === "owner-promo") showScreen("catalog");
+    else if (activeScreen?.dataset.screen === "support-inbox" && activeSupportThreadId !== null) loadSupportInbox();
+    else if (BACK_SCREENS.has(activeScreen?.dataset.screen)) { const currentName = activeScreen?.dataset.screen; const partnerBack = { "partner-apply": "owners", "partner-dashboard": "owners", "partner-admin": "profile" }; showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || "profile"); }
+  }
+}, { passive: true });
+document.addEventListener("touchcancel", () => { backSwipeStart = null; }, { passive: true });
 
 // Horizontal navigation between the four primary tabs.
 // Gestures start only on free page space; content and controls keep their native behavior.

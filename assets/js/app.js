@@ -1655,6 +1655,11 @@ function finishBackSwipePreview(state) {
     } else {
       state.current.style.removeProperty("top");
     }
+    if (state.currentPaddingTopStyle) {
+      state.current.style.setProperty("padding-top", state.currentPaddingTopStyle, state.currentPaddingTopPriority);
+    } else {
+      state.current.style.removeProperty("padding-top");
+    }
   }
   if (state.preview) {
     state.preview.style.removeProperty("transform");
@@ -1687,9 +1692,13 @@ document.addEventListener("touchstart", event => {
   }
   const destination = backSwipeDestination(screenName);
   const preview = destination ? screens.find(screen => screen.dataset.screen === destination) : null;
-  // The detached foreground is pinned to the full viewport by the swipe CSS (inset: 0).
+  // Keep the viewport surface full-height while compensating the content for its former screen offset.
+  const currentRect = current.getBoundingClientRect();
   const currentTopStyle = current.style.getPropertyValue("top");
   const currentTopPriority = current.style.getPropertyPriority("top");
+  const currentPaddingTopStyle = current.style.getPropertyValue("padding-top");
+  const currentPaddingTopPriority = current.style.getPropertyPriority("padding-top");
+  const currentBasePaddingTop = parseFloat(getComputedStyle(current).paddingTop) || 0;
   const currentPlaceholder = document.createComment("back-swipe-current");
   current.parentNode.insertBefore(currentPlaceholder, current);
   document.body.appendChild(current);
@@ -1710,6 +1719,7 @@ document.addEventListener("touchstart", event => {
   }
   current.classList.add("swipe-back-current");
   current.style.removeProperty("top");
+  current.style.setProperty("padding-top", (currentBasePaddingTop + Math.max(0, currentRect.top)) + "px", "important");
   current.style.setProperty("touch-action", "pan-y");
   current.style.setProperty("transition", "none");
   if (preview && preview !== current) preview.style.transition = "none";
@@ -1721,6 +1731,8 @@ document.addEventListener("touchstart", event => {
     previewPlaceholder,
     currentTopStyle,
     currentTopPriority,
+    currentPaddingTopStyle,
+    currentPaddingTopPriority,
     destination, screenName, horizontal: false
   };
 }, { passive: true, capture: true });

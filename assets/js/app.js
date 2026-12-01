@@ -1261,16 +1261,26 @@ function bindSupportStarInteraction(container) {
   art.addEventListener("lostpointercapture", cancelPointer);
 }
 async function loadTelegramStarAnimation() {
-  const response = await fetch("./assets/animations/utya-kiss.tgs.txt?v=20261201-utya-kiss-v1", { cache: "force-cache" });
-  if (!response.ok) throw new Error("Utya kiss animation asset unavailable");
-  const base64 = (await response.text()).replace(/\s/g, "");
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  if (!("DecompressionStream" in window)) throw new Error("Gzip decompression is not supported");
-  const compressed = new Blob([bytes]);
-  const stream = compressed.stream().pipeThrough(new DecompressionStream("gzip"));
-  return new Response(stream).json();
+  const assetPath = "./assets/animations/utya-kiss.tgs.txt?v=20261202-utya-kiss-v2";
+  let lastError;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const url = attempt === 0 ? assetPath : assetPath + "&retry=" + Date.now();
+      const response = await fetch(url, { cache: "no-store" });
+      if (!response.ok) throw new Error("Utya kiss animation asset unavailable (" + response.status + ")");
+      const base64 = (await response.text()).replace(/\\s/g, "");
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      if (!("DecompressionStream" in window)) throw new Error("Gzip decompression is not supported");
+      const compressed = new Blob([bytes]);
+      const stream = compressed.stream().pipeThrough(new DecompressionStream("gzip"));
+      return await new Response(stream).json();
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError || new Error("Utya kiss animation could not be loaded");
 }
 function initSupportStarAnimation() {
   const container = byId("support-star-animation");
@@ -1293,16 +1303,8 @@ function initSupportStarAnimation() {
         if (!reduceMotion && byId("screen-support")?.classList.contains("active")) supportLottieInstance?.play();
       });
     } catch (error) {
-      console.warn("Utya kiss animation could not be loaded; using local fallback.", error);
-      if (!container.isConnected) return;
-      supportLottieInstance = window.lottie.loadAnimation({
-        container,
-        renderer: "svg",
-        loop: true,
-        autoplay: !reduceMotion,
-        path: "./assets/animations/support-star.json"
-      });
-      supportLottieInstance.addEventListener("DOMLoaded", () => supportLottieInstance?.setSpeed(0.62));
+      console.error("Utya kiss animation could not be loaded after retry.", error);
+      if (container.isConnected) container.replaceChildren();
     } finally {
       supportLottieLoading = null;
     }

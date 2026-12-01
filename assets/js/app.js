@@ -1324,17 +1324,12 @@ let ownerPromoLottieInstance = null;
 let ownerPromoLottieLoading = null;
 async function ensureOwnerPromoLottie() {
   if (window.lottie?.loadAnimation) return window.lottie;
-  const source = "./assets/vendor/lottie.min.js?v=20261202-owner-utia-rig-v4";
-  await new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = source;
-    script.async = true;
-    script.onload = () => window.lottie?.loadAnimation
-      ? resolve()
-      : reject(new Error("Lottie renderer loaded without its API"));
-    script.onerror = () => reject(new Error("Lottie renderer script failed to load"));
-    document.head.appendChild(script);
-  });
+  const response = await fetch("./assets/vendor/lottie.min.js?v=20261202-owner-utia-rig-v5", { cache: "force-cache" });
+  if (!response.ok) throw new Error("Lottie renderer unavailable (" + response.status + ")");
+  const source = await response.text();
+  // Evaluate the UMD bundle in the page's global scope so its browser export is attached to window.lottie.
+  (0, eval)(source);
+  if (!window.lottie?.loadAnimation) throw new Error("Lottie renderer did not expose its browser API");
   return window.lottie;
 }
 

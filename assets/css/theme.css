@@ -33,11 +33,14 @@
 :root[data-theme="light"] .app-shell {background-color:var(--bg)!important}
 :root[data-theme="light"] .startup-splash,
 :root[data-theme="light"] .analytics-loading-overlay {background:var(--bg)!important}
+:root[data-theme="light"] {
+  --startup-ink:#303238;
+}
 :root[data-theme="light"] .startup-brand-name,
-:root[data-theme="light"] .startup-brand-name span {color:var(--text)!important}
-:root[data-theme="light"] .startup-brand-mark svg,
-:root[data-theme="light"] .startup-loading span {stroke:var(--text)}
-:root[data-theme="light"] .startup-loading span {background:var(--blue)}
+:root[data-theme="light"] .startup-brand-name span {color:var(--startup-ink)!important}
+:root[data-theme="light"] .startup-brand-mark svg {stroke:var(--startup-ink)!important}
+:root[data-theme="light"] .startup-loading {background:rgba(48,50,56,.16)!important}
+:root[data-theme="light"] .startup-loading span {background:var(--startup-ink)!important}
 :root[data-theme="light"] .catalog-section-heading h2,
 :root[data-theme="light"] #screen-catalog .catalog-section-heading h2 {color:var(--muted)!important}
 :root[data-theme="light"] .popular-card,

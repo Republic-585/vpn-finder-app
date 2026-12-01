@@ -6,8 +6,8 @@ Asset used by VPN Finder:
 - Upstream repository: https://github.com/telegramdesktop/tdesktop
 - Upstream source revision: dev (retrieved 2026-12-01)
 - Upstream file SHA: e47d5492eb8b5b27037efe0f3a6fdb4c95997761
-- Upstream repository license: GNU General Public License, version 3 (GPL-3.0-only)
-- License text is included in TELEGRAM-DESKTOP-GPL-3.0.txt.
+- Upstream repository license: GNU General Public License, version 3 or later (GPL-3.0-or-later)
+- The license text is included in TELEGRAM-DESKTOP-GPL-3.0.txt; upstream's GPLv3-or-later statement is included in TELEGRAM-DESKTOP-LEGAL.txt.
 
 The animation is an original Telegram Desktop resource. It is not a Telegram Mini App SDK asset and is not represented as an official Telegram endorsement of VPN Finder. Preserve this notice and the accompanying license when redistributing the asset.
 

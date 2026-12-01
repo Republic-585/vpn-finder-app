@@ -1216,6 +1216,30 @@ function markNewsAsRead() {
 }
 updateNewsBadge();
 
+let supportLottieInstance = null;
+let supportLottieInitialized = false;
+function initSupportStarAnimation() {
+  const container = byId("support-star-animation");
+  if (!container || supportLottieInitialized || !window.lottie?.loadAnimation) return;
+  supportLottieInitialized = true;
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  supportLottieInstance = window.lottie.loadAnimation({
+    container,
+    renderer: "svg",
+    loop: true,
+    autoplay: !reduceMotion,
+    path: "./assets/animations/support-star.json"
+  });
+}
+function setSupportStarAnimationActive(active) {
+  if (active) {
+    initSupportStarAnimation();
+    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) supportLottieInstance?.play();
+  } else {
+    supportLottieInstance?.pause();
+  }
+}
+
 function showScreen(name, backScreen = null, isHistoryBack = false) {
   screens.forEach(screen => screen.classList.remove("swipe-back-no-entry"));
   const previousScreenName = document.querySelector(".screen.active")?.dataset.screen;
@@ -1253,6 +1277,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   document.documentElement.classList.remove("support-inbox-chat-mode");
   document.documentElement.classList.toggle("support-screen-active", name === "support");
   document.body.classList.toggle("support-screen-active", name === "support");
+  setSupportStarAnimationActive(name === "support");
   const supportMethod = document.querySelector("[data-support-tab].is-active")?.dataset.supportTab || "stars";
   const useNativeOwnerPromoButton = name === "owner-promo" && !!ownerPromoNativeButton;
   const useNativeProviderSubmitButton = false;

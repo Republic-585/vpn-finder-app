@@ -4189,3 +4189,19 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 #screen-support .support-lottie{width:100%;height:100%;display:grid;place-items:center}
 #screen-support .support-lottie svg{display:block;width:100%;height:100%;overflow:visible}
 @media(max-height:700px){#screen-support .support-art{height:clamp(170px,30svh,220px)}}
+
+
+/* Support star: lift the artwork clear of the heading and allow gentle finger-controlled tilt. */
+#screen-support .support-art{touch-action:pan-y;cursor:grab}
+#screen-support .support-art.is-dragging{cursor:grabbing}
+#screen-support .support-lottie svg{
+  transform:perspective(760px) translate3d(0,-20px,0) rotateX(var(--star-tilt-x,0deg)) rotateY(var(--star-tilt-y,0deg));
+  transform-origin:50% 50%;
+  transform-style:preserve-3d;
+  transition:transform 520ms cubic-bezier(.2,.75,.25,1);
+  will-change:transform;
+}
+#screen-support .support-art.is-dragging .support-lottie svg{transition:none}
+@media(prefers-reduced-motion:reduce){
+  #screen-support .support-lottie svg{transition:none!important}
+}

@@ -1671,11 +1671,14 @@ function beginBackSwipePreview(state) {
   state.currentPlaceholder = document.createComment("back-swipe-current");
   state.current.parentNode.insertBefore(state.currentPlaceholder, state.current);
   body.appendChild(state.current);
+  // body is fixed at -scrollY, so restore the screen's original document-space Y.
+  state.current.style.setProperty("top", state.documentTop + "px", "important");
 
   if (state.preview && state.preview !== state.current) {
     state.previewPlaceholder = document.createComment("back-swipe-preview");
     state.preview.parentNode.insertBefore(state.previewPlaceholder, state.preview);
     body.appendChild(state.preview);
+    state.preview.style.setProperty("top", state.documentTop + "px", "important");
     state.preview.classList.add("swipe-back-preview");
     state.preview.style.setProperty("transition", "none");
     if (state.destination === "profile") {
@@ -1746,6 +1749,7 @@ document.addEventListener("touchstart", event => {
     current,
     preview: preview && preview !== current ? preview : null,
     viewportScrollTop: window.scrollY,
+    documentTop: current.getBoundingClientRect().top + window.scrollY,
     originalScreenScrollTop: current.scrollTop,
     previewOriginalScrollTop: preview?.scrollTop || 0,
     destination,

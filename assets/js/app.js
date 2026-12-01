@@ -1667,7 +1667,6 @@ function performBackSwipeNavigation() {
 }
 let backSwipeStart = null;
 let backSwipeAnimating = false;
-const BACK_SWIPE_EDGE = 24;
 document.addEventListener("touchstart", event => {
   if (backSwipeAnimating || event.touches.length !== 1) {
     backSwipeStart = null;
@@ -1676,7 +1675,7 @@ document.addEventListener("touchstart", event => {
   const current = document.querySelector(".screen.active");
   const screenName = current?.dataset.screen;
   const touch = event.touches[0];
-  if (!BACK_SCREENS.has(screenName) || touch.clientX > BACK_SWIPE_EDGE ||
+  if (!BACK_SCREENS.has(screenName) ||
       event.target.closest("input, textarea, select, button, a, [contenteditable='true'], [data-no-back-swipe]")) {
     backSwipeStart = null;
     return;
@@ -1696,6 +1695,9 @@ document.addEventListener("touchstart", event => {
     if (destination === "profile") {
       const profileView = preview.querySelector(".profile-view");
       if (profileView) profileView.scrollTop = savedProfileMenuScrollTop;
+    } else if (destination === "catalog" && screenName === "service-detail") {
+      // Reveal the catalog at its previous position during the gesture itself.
+      preview.scrollTop = serviceDetailReturnScrollTop;
     }
   }
   current.classList.add("swipe-back-current");
@@ -2741,11 +2743,9 @@ function scrollWindowInstantly(top) {
 }
 function goBackFromServiceDetail() {
   const target = screenNavigationHistory.pop() || "catalog";
+  // Restore before revealing the destination so it never appears at the top first.
+  scrollWindowInstantly(serviceDetailReturnScrollTop);
   showScreen(target, null, true);
-  // Restore after the destination screen has completed layout, avoiding a top-then-jump.
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    scrollWindowInstantly(serviceDetailReturnScrollTop);
-  }));
 }
 function renderCatalog() {
   const items = visibleServices();

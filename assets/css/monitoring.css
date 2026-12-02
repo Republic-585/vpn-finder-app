@@ -44,3 +44,52 @@
 .monitoring-details[open]>summary:after{content:"−"}
 .monitoring-details-content{display:grid;gap:10px;padding:0 10px 10px}
 @media(min-width:520px){.monitoring-overview-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+
+/* Monitoring typography: align hierarchy with the 13px profile menu rows. */
+.monitoring-dashboard{font-size:13px;gap:14px}
+.monitoring-status{font-size:12px;padding:9px 12px}
+.monitoring-action{min-height:38px;font-size:13px}
+.monitoring-summary article{min-height:82px;padding:13px}
+.monitoring-summary article span{font-size:11px;line-height:1.4}
+.monitoring-summary article strong{font-size:22px}
+.monitoring-panel{padding:16px}
+.monitoring-panel-heading{margin-bottom:13px}
+.monitoring-panel-heading h2{font-size:15px;font-weight:650}
+.monitoring-panel-heading>span{font-size:11px}
+.monitoring-metric,.monitoring-schedule,.monitoring-run{min-height:44px;font-size:13px}
+.monitoring-metric>strong,.monitoring-schedule>strong{font-size:13px}
+.monitoring-note{font-size:12px;line-height:1.5}
+.monitoring-setting{min-height:64px;padding:11px 0}
+.monitoring-setting strong{font-size:13px}
+.monitoring-setting small{font-size:11px;line-height:1.4}
+.monitoring-primary-action{min-height:46px;font-size:13px}
+.monitoring-incident{padding:13px}
+.monitoring-incident-top strong{font-size:13px;line-height:1.4}
+.monitoring-severity{font-size:11px}
+.monitoring-incident p{font-size:12px;line-height:1.5}
+.monitoring-incident-meta{font-size:11px;gap:10px}
+.monitoring-run strong{font-size:12px}
+.monitoring-run time{font-size:11px}
+.monitoring-empty,.monitoring-loading{font-size:13px;line-height:1.5}
+.monitoring-health-row{gap:7px 12px;padding:13px 0}
+.monitoring-health-name strong{font-size:13px;font-weight:600}
+.monitoring-health-state{font-size:12px}
+.monitoring-health-row small{font-size:11px;line-height:1.45}
+.monitoring-security-event{padding:12px 0}
+.monitoring-security-event strong{font-size:12px}
+.monitoring-security-event small{font-size:11px;line-height:1.4}
+.monitoring-security-event time{font-size:11px}
+.monitoring-overview-card{min-height:120px;padding:14px;gap:8px}
+.monitoring-overview-card>span{font-size:11px}
+.monitoring-overview-card>strong{font-size:15px;line-height:1.3}
+.monitoring-overview-card>small{font-size:11px;line-height:1.45}
+.monitoring-attention-note{padding:13px}
+.monitoring-attention-note strong{font-size:13px}
+.monitoring-attention-note span{font-size:12px;line-height:1.5}
+.monitoring-details>summary{min-height:52px;padding:16px;font-size:13px}
+.monitoring-details-content{gap:12px;padding:0 12px 12px}
+@media(max-width:380px){
+  .monitoring-overview-grid{grid-template-columns:1fr}
+  .monitoring-summary article{padding:11px}
+}

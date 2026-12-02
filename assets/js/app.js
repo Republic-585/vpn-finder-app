@@ -443,7 +443,7 @@ function renderMonitoringDashboard(data) {
   const checkUnknown = healthChecks.some(item => item.status === "unknown");
   const critical = active.some(item => item.severity === "critical") || checkCritical;
   const unknown = checkUnknown;
-  const stateLabel = critical ? "Критическая проблема" : active.length || checkWarning ? "Есть предупреждения" : unknown ? "Часть проверок не подтверждена" : "Проверки мониторинга в норме";
+  const stateLabel = critical ? "Критическая проблема" : active.length || checkWarning ? "Есть предупреждения" : unknown ? "Статус не подтверждён" : "Система работает";
   const stateClass = critical ? "is-critical" : active.length || checkWarning ? "is-warning" : unknown ? "is-unknown" : "is-ok";
   const lastRun = runs[0];
   const fmt = new Intl.NumberFormat(appLanguage === "en" ? "en-US" : "ru-RU");
@@ -540,7 +540,7 @@ function renderMonitoringDashboard(data) {
       '<div class="monitoring-schedule"><span>Критические проблемы</span><strong>Сразу</strong></div>' +
       '<div class="monitoring-schedule"><span>Предупреждения</span><strong>В отчёте · 10:00 МСК</strong></div>' +
       '<div class="monitoring-schedule"><span>Последняя проверка</span><strong>' + monitoringDate(lastRun?.finished_at || lastRun?.started_at) + '</strong></div>' +
-      '<button type="button" class="monitoring-primary-action" data-monitoring-action="test" ' + (data.telegram_configured ? "" : "disabled") + '>Отправить тестовое уведомление</button>' +
+      '<button type="button" class="connect-button monitoring-primary-action" data-monitoring-action="test" ' + (data.telegram_configured ? "" : "disabled") + '>Отправить тестовое уведомление</button>' +
     '</section>' +
     '<details class="monitoring-details"><summary>Технические подробности</summary><div class="monitoring-details-content">' +
       '<section class="monitoring-panel"><div class="monitoring-panel-heading"><h2>Проверки сервисов</h2><span>' + fmt.format(healthChecks.length) + '</span></div><div class="monitoring-health-list">' + healthRows + '</div></section>' +

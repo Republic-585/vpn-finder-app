@@ -93,3 +93,48 @@
   .monitoring-overview-grid{grid-template-columns:1fr}
   .monitoring-summary article{padding:11px}
 }
+
+
+/* Monitoring refinements: flat blocks, shared action style and aligned run states. */
+.monitoring-summary article,
+.monitoring-panel,
+.monitoring-incident,
+.monitoring-overview-card,
+.monitoring-attention-note,
+.monitoring-details {
+  border: 0;
+}
+.monitoring-run {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 76px 96px;
+  align-items: center;
+  gap: 8px;
+}
+.monitoring-run strong {
+  display: block;
+  width: 100%;
+  text-align: center;
+  justify-self: stretch;
+}
+.monitoring-run time {
+  text-align: right;
+  white-space: nowrap;
+}
+.monitoring-primary-action.connect-button {
+  display: block;
+  width: 100%;
+  flex: none;
+  min-height: 40px;
+  margin-top: 14px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.monitoring-primary-action.connect-button:active {
+  transform: scale(.98);
+  filter: brightness(1.08);
+}

@@ -267,10 +267,17 @@ window.addEventListener("unhandledrejection", () => {
 window.addEventListener("load", () => {
   const navigation = performance.getEntriesByType("navigation")[0];
   if (!navigation) return;
-  const loadMs = Math.round(navigation.loadEventEnd || navigation.domContentLoadedEventEnd || 0);
+  // loadEventEnd may still be 0 while the load event is being dispatched.
+  // performance.now() here measures navigation start -> completed window load.
+  const loadMs = Math.round(performance.now());
+  const domMs = Math.round(navigation.domContentLoadedEventEnd || 0);
+  const responseMs = Math.round(navigation.responseEnd || 0);
   if (loadMs > 0) trackEvent("app_performance", {
+    metric_version: 2,
+    measurement: "window_load",
     load_ms: loadMs,
-    dom_ms: Math.round(navigation.domContentLoadedEventEnd || 0)
+    dom_ms: domMs,
+    response_ms: responseMs
   });
 }, { once: true });
 let analyticsPeriod = "30d";

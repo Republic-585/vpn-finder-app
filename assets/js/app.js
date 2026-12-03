@@ -1291,11 +1291,12 @@ async function loadTelegramStarAnimation() {
 }
 function initSupportStarAnimation() {
   const container = byId("support-star-animation");
-  if (!container || supportLottieInstance || supportLottieLoading || !window.lottie?.loadAnimation) return;
+  if (!container || supportLottieInstance || supportLottieLoading) return;
   bindSupportStarInteraction(container);
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   supportLottieLoading = (async () => {
     try {
+      await ensureOwnerPromoLottie();
       const animationData = await loadTelegramStarAnimation();
       if (!container.isConnected) return;
       supportLottieInstance = window.lottie.loadAnimation({
@@ -1438,7 +1439,27 @@ function setOwnerPromoAnimationActive(active) {
   }
 }
 
+let partnersModulePromise = null;
+function ensurePartnersModule() {
+  if (partnersModulePromise) return partnersModulePromise;
+  partnersModulePromise = new Promise(resolve => {
+    const script = document.createElement("script");
+    script.src = "./assets/js/partners.js?v=20261203-lazy-partners-v1";
+    script.onload = () => resolve(true);
+    script.onerror = () => {
+      partnersModulePromise = null;
+      console.error("[VPN Finder] Partner module could not be loaded.");
+      resolve(false);
+    };
+    document.head.appendChild(script);
+  });
+  return partnersModulePromise;
+}
+
 function showScreen(name, backScreen = null, isHistoryBack = false) {
+  if (["owners", "partner-apply", "partner-dashboard", "partner-admin"].includes(name)) {
+    ensurePartnersModule();
+  }
   screens.forEach(screen => screen.classList.remove("swipe-back-no-entry"));
   const previousScreenName = document.querySelector(".screen.active")?.dataset.screen;
   if (previousScreenName && ((previousScreenName === "profile") !== (name === "profile"))) {

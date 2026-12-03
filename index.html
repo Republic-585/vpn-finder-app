@@ -16,9 +16,9 @@
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261201-light-splash-graphite-v1">
 <link rel="stylesheet" href="./assets/css/partners.css?v=20261129-logo-upload-v1">
 <script src="./assets/avatars/manifest.js?v=20261123-avatar-local-v2"></script>
-<script defer src="./assets/vendor/lottie.min.js?v=20261201-support-star-lottie-v1"></script>
-<script defer src="./assets/js/app.js?v=20261202-performance-metric-v2"></script>
-<script defer src="./assets/js/partners.js?v=20261129-unified-service-form-v1"></script>
+
+<script defer src="./assets/js/app.js?v=20261203-lazy-load-v1"></script>
+
 </head>
 <body>
 <div class="startup-splash" id="startup-splash" role="status" aria-label="VPN Finder загружается">
@@ -51,7 +51,7 @@
     <div class="search-suggestions" id="search-suggestions" hidden></div>
     <div class="catalog-promo-wrap popular-card" id="catalog-promo-banner">
       <div class="catalog-promo-banner">
-        <img src="./assets/images/VPN%20Finder%20Gift%20Box%20Promotion.png" alt="VPN Finder — продвижение VPN-сервиса">
+        <img src="./assets/images/VPN%20Finder%20Gift%20Box%20Promotion.png" alt="VPN Finder — продвижение VPN-сервиса" decoding="async" fetchpriority="high">
       </div>
       <button class="catalog-promo-more-hit" type="button" data-go="owner-promo" data-back-screen="catalog" aria-label="Подробнее о размещении VPN-сервиса"></button>
       <button class="catalog-promo-dismiss" type="button" data-action="dismiss-catalog-promo" aria-label="Закрыть баннер"></button>

@@ -442,4 +442,6 @@
   });
   document.querySelectorAll(".screen").forEach(node=>observer.observe(node,{attributes:true,attributeFilter:["class"]}));
   if($("screen-owners")?.classList.contains("active"))loadEntry();
+  if($("screen-partner-dashboard")?.classList.contains("active"))loadDashboard();
+  if($("screen-partner-admin")?.classList.contains("active"))loadAdmin();
 })();

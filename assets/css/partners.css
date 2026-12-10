@@ -198,26 +198,3 @@
   cursor: default;
   filter: none;
 }
-
-
-/* Keep mutually exclusive partner entry states truly hidden. */
-#screen-owners [hidden] {
-  display: none !important;
-}
-#screen-owners .partner-benefit,
-#screen-owners .partner-application-state,
-#screen-owners .partner-entry,
-#screen-owners .partner-member-entry,
-#screen-owners .partner-invite-box {
-  border: 0 !important;
-  box-shadow: none !important;
-  background-image: none !important;
-}
-#screen-owners .partner-benefit::after,
-#screen-owners .partner-application-state::before,
-#screen-owners .partner-application-state::after,
-#screen-owners .partner-invite-box::before,
-#screen-owners .partner-invite-box::after {
-  content: none !important;
-  display: none !important;
-}

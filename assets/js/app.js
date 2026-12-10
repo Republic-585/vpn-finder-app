@@ -2676,7 +2676,7 @@ function serviceReviewsMarkup(serviceId, page = false) {
   const currentRating = Number(existing?.rating || state.ratings.get(serviceId)?.my_rating || 0);
   return `<section class="service-reviews-section ${page ? "service-page-section" : ""}" data-reviews-service="${esc(serviceId)}">
     <div class="service-reviews-heading"><h3>${t("Отзывы")}</h3><span>${reviews.length}</span></div>
-    ${existing?.moderation_status === "pending" ? `<div class="service-review-pending-note">${t("Отзыв ожидает проверки")}</div><button class="service-review-delete" type="button" data-action="delete-own-review" data-id="${esc(serviceId)}">${t("Удалить отзыв")}</button>` : ""}
+    <div class="service-review-own-status" data-review-own-status></div>
     <button class="service-reviews-write" type="button" data-action="open-review-composer" data-id="${esc(serviceId)}">${existing ? t("Изменить отзыв") : t("Написать отзыв")}</button>
     <div class="service-review-composer" data-review-composer data-service-id="${esc(serviceId)}" data-selected-rating="${currentRating}" hidden>
       <h4>${existing ? t("Редактировать отзыв") : t("Оцените сервис")}</h4>
@@ -2701,6 +2701,10 @@ function refreshReviewsInPlace() {
     const myReview = state.myReviews.get(id) || null;
     const write = section.querySelector(".service-reviews-write");
     if (write) write.textContent = myReview ? t("Изменить отзыв") : t("Написать отзыв");
+    const ownStatus = section.querySelector("[data-review-own-status]");
+    if (ownStatus) ownStatus.innerHTML = myReview?.moderation_status === "pending"
+      ? `<span>${t("Отзыв ожидает проверки")}</span><button class="service-review-delete" type="button" data-action="delete-own-review" data-id="${esc(id)}">${t("Удалить отзыв")}</button>`
+      : "";
     const composer = section.querySelector("[data-review-composer]");
     if (composer) {
       const rating = Number(myReview?.rating || state.ratings.get(id)?.my_rating || 0);

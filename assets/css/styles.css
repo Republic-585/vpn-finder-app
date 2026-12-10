@@ -240,8 +240,8 @@ body{font-size:var(--type-body);line-height:1.45}
 /* Telegram-red favorite heart in the top-right corner of favorite cards */
 #screen-favorites .vpn-card{position:relative}
 #screen-favorites .vpn-card-top{padding-right:38px}
-#screen-favorites .favorites-favorite-action{width:34px;height:34px;position:absolute;top:9px;right:9px;color:#e53935!important;background:transparent!important;box-shadow:none!important;border:0!important}
-#screen-favorites .favorites-favorite-action svg{width:19px;height:19px;stroke:#e53935;fill:#e53935}
+#screen-favorites .favorites-favorite-action{width:36px;height:36px;position:absolute;top:9px;right:9px;display:grid;place-items:center;padding:0;box-sizing:border-box;line-height:0;border-radius:50%;color:#e53935!important;background:var(--raised)!important;box-shadow:none!important;border:0!important}
+#screen-favorites .favorites-favorite-action svg{display:block;width:20px;height:20px;margin:0;stroke:#e53935;fill:#e53935}
 
 /* Favorite cards: left-aligned connect action and explicit expand/collapse control */
 #screen-favorites .vpn-card-bottom.favorites-card-actions{justify-content:flex-start;align-items:center}
@@ -3747,8 +3747,8 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 
 /* Dedicated App Store-style service detail screen */
 #screen-service-detail{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-.service-page-favorite{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--raised);color:var(--secondary);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.service-page-favorite svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.service-page-favorite{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;padding:0;box-sizing:border-box;line-height:0;border:0;border-radius:50%;background:var(--raised);color:var(--secondary);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.service-page-favorite svg{display:block;width:20px;height:20px;margin:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .service-page-favorite.is-favorite{color:#E53935}
 .service-page-favorite.is-favorite svg{fill:currentColor;stroke:currentColor}
 .service-page-hero{display:flex;align-items:center;gap:17px;padding:4px 0 24px}

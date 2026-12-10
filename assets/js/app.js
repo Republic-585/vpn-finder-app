@@ -2586,7 +2586,7 @@ function ratingMarkup(serviceId) {
     <span class="service-rating-count">${count ? countLabel : t("Пока нет оценок")}</span>
     <strong class="service-rating-average">${shown}</strong>
     <div class="service-rating-stars" aria-hidden="true">${ratingStarsMarkup(average)}</div>
-    <button class="service-rating-open" type="button" data-action="open-review-sheet" data-id="${esc(serviceId)}">${t("Оценить сервис")}</button>
+    <button class="service-rating-open" type="button" data-action="open-review-composer" data-id="${esc(serviceId)}">${t("Оценить сервис")}</button>
   </div>`;
 }
 function reviewsContentMarkup(serviceId) {
@@ -2604,7 +2604,7 @@ function reviewsContentMarkup(serviceId) {
       </div>
       <div class="service-review-stars" aria-label="${esc(review.rating)} ${t("из 5")}">${ratingStarsMarkup(Number(review.rating) || 0)}</div>
       <p>${esc(review.text || "")}</p>
-      ${review.is_mine ? `<button class="service-review-edit" type="button" data-action="open-review-sheet" data-id="${esc(serviceId)}">${t("Изменить отзыв")}</button>` : ""}
+      ${review.is_mine ? `<button class="service-review-edit" type="button" data-action="open-review-composer" data-id="${esc(serviceId)}">${t("Изменить отзыв")}</button>` : ""}
     </article>`;
   }).join("");
 }
@@ -2614,7 +2614,7 @@ function serviceReviewsMarkup(serviceId, page = false) {
   const currentRating = Number(existing?.rating || state.ratings.get(serviceId)?.my_rating || 0);
   return `<section class="service-reviews-section ${page ? "service-page-section" : ""}" data-reviews-service="${esc(serviceId)}">
     <div class="service-reviews-heading"><h3>${t("Отзывы")}</h3><span>${reviews.length}</span></div>
-    <button class="service-reviews-write" type="button" data-action="open-review-sheet" data-id="${esc(serviceId)}">${existing ? t("Изменить отзыв") : t("Написать отзыв")}</button>
+    <button class="service-reviews-write" type="button" data-action="open-review-composer" data-id="${esc(serviceId)}">${existing ? t("Изменить отзыв") : t("Написать отзыв")}</button>
     <div class="service-review-composer" data-review-composer data-service-id="${esc(serviceId)}" data-selected-rating="${currentRating}" hidden>
       <h4>${existing ? t("Редактировать отзыв") : t("Оцените сервис")}</h4>
       <div class="service-review-rating-choices">${ratingStarsMarkup(currentRating,true)}</div>
@@ -2636,8 +2636,21 @@ function refreshReviewsInPlace() {
     if (headingCount) headingCount.textContent = String((state.reviews.get(id) || []).length);
     const list = section.querySelector(".service-reviews-list");
     if (list) list.innerHTML = reviewsContentMarkup(id);
+    const myReview = state.myReviews.get(id) || null;
     const write = section.querySelector(".service-reviews-write");
-    if (write) write.textContent = state.myReviews.has(id) ? t("Изменить отзыв") : t("Написать отзыв");
+    if (write) write.textContent = myReview ? t("Изменить отзыв") : t("Написать отзыв");
+    const composer = section.querySelector("[data-review-composer]");
+    if (composer) {
+      const rating = Number(myReview?.rating || state.ratings.get(id)?.my_rating || 0);
+      composer.dataset.selectedRating = String(rating);
+      composer.querySelectorAll(".review-star-choice").forEach(star => {
+        star.classList.toggle("is-selected", Number(star.dataset.rating) <= rating);
+      });
+      const textarea = composer.querySelector(".service-review-textarea");
+      if (textarea) textarea.value = myReview?.text || "";
+      const heading = composer.querySelector("h4");
+      if (heading) heading.textContent = myReview ? t("Редактировать отзыв") : t("Оцените сервис");
+    }
   });
 }
 
@@ -3038,7 +3051,7 @@ document.addEventListener("click", event => {
     showScreen("service-detail");
     return;
   }
-  if (action === "open-review-sheet") {
+  if (action === "open-review-composer") {
     event.preventDefault();
     event.stopPropagation();
     const section = button.closest("[data-reviews-service]");

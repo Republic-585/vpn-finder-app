@@ -2711,7 +2711,7 @@ function serviceMiniCard(service, index = 0) {
       </span>
     </div>
     <div class="service-mini-actions">
-      <span class="service-mini-open-pill" aria-hidden="true">${t("Открыть")}</span>
+      <button class="service-mini-open-pill" type="button" data-action="open-service" data-id="${id}" aria-label="${t("Открыть")} ${esc(model.name)}">${t("Открыть")}</button>
       
     </div>
     ${expanded ? serviceDetails(service, true) : ""}

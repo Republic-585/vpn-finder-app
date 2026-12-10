@@ -2743,7 +2743,7 @@ async function saveServiceReview(serviceId, value, reviewText) {
   }
 }
 function serviceAvatarWithRating(service, index = 0, interactive = true) {
-  return `<span class="service-avatar-rating-stack">${serviceAvatar(service, "service-avatar", index < 4)}${ratingMarkup(service.id, interactive)}</span>`;
+  return `<span class="service-avatar-rating-stack favorites-rating-stack">${serviceAvatar(service, "service-avatar", index < 4)}${ratingMarkup(service.id, interactive)}</span>`;
 }
 function serviceMetaMarkup(service, className) {
   const updatedAt = service?.updated_at ? new Date(service.updated_at) : null;

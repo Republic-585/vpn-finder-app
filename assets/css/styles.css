@@ -4414,3 +4414,42 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 #screen-catalog .service-mini-card:active{
   background:transparent!important;
 }
+
+
+/* Definitive iOS/WebView pressed/focus highlight removal for catalog service rows.
+   Keep the row visually flat in every interaction state, including momentum scroll. */
+#screen-catalog .catalog-compact-list > .service-list-card,
+#screen-catalog .catalog-rest-list > .service-list-card,
+#screen-catalog .service-list-card,
+#screen-catalog .service-mini-card,
+#screen-catalog .service-mini-card:active,
+#screen-catalog .service-mini-card:focus,
+#screen-catalog .service-mini-card:focus-visible,
+#screen-catalog .service-list-card:active,
+#screen-catalog .service-list-card:focus,
+#screen-catalog .service-list-card:focus-within,
+#screen-catalog .service-mini-open-pill,
+#screen-catalog .service-mini-open-pill:active,
+#screen-catalog .service-mini-open-pill:focus,
+#screen-catalog .service-mini-open-pill:focus-visible {
+  -webkit-tap-highlight-color: rgba(0,0,0,0) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+#screen-catalog .service-mini-card,
+#screen-catalog .service-mini-card:active,
+#screen-catalog .service-mini-card:focus,
+#screen-catalog .service-mini-card:focus-visible,
+#screen-catalog .service-list-card,
+#screen-catalog .service-list-card:active,
+#screen-catalog .service-list-card:focus,
+#screen-catalog .service-list-card:focus-within {
+  background: transparent !important;
+  transition: none !important;
+}
+#screen-catalog .service-mini-open-pill:focus,
+#screen-catalog .service-mini-open-pill:focus-visible,
+#screen-catalog .service-mini-open-pill:active {
+  filter: none !important;
+  outline: none !important;
+}

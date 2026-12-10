@@ -77,3 +77,50 @@
 .partner-logo-preview img{width:52px;height:52px;flex:0 0 52px;object-fit:contain;padding:4px;border-radius:50%;background:var(--app-bg)}
 .partner-logo-preview span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:var(--type-secondary)}
 .partner-logo-preview button{border:0;background:transparent;color:var(--bright);font:inherit;font-size:var(--type-caption);font-weight:var(--weight-semibold)}
+
+
+/* VPN Finder Partners — simplified owner entry screen. */
+#screen-owners .page-heading{margin-bottom:26px}
+#screen-owners .page-heading p{display:none}
+#screen-owners .partner-entry,
+#screen-owners .partner-member-entry{gap:22px}
+#screen-owners .partner-benefits{gap:12px}
+#screen-owners .partner-benefit{
+  min-height:0;padding:0;border:0;
+  color:var(--text);font-size:var(--type-control);font-weight:var(--weight-medium);
+}
+#screen-owners .partner-benefit:first-child{border-top:0}
+#screen-owners .partner-benefit:before{
+  width:6px;height:6px;flex-basis:6px;margin-right:11px;
+  background:var(--secondary);
+}
+#screen-owners .partner-primary{min-height:44px}
+#screen-owners .partner-invite-box{
+  gap:9px;padding:0;margin-top:2px;
+}
+#screen-owners .partner-invite-box>label{
+  color:var(--muted);font-size:var(--type-secondary);font-weight:var(--weight-medium);
+}
+#screen-owners .partner-inline-field{gap:8px}
+#screen-owners .partner-inline-field input{
+  min-height:44px;padding:0 13px;border:0;border-radius:12px;
+  background:var(--panel);box-shadow:none;
+}
+#screen-owners .partner-small-button{
+  min-height:40px;padding:0 8px;border:0;background:transparent;
+  color:var(--bright);font-weight:var(--weight-semibold);
+}
+#screen-owners .partner-application-state{
+  gap:8px;padding:0;border:0;background:transparent;
+}
+#screen-owners .partner-application-state strong{
+  font-size:var(--type-card-title);font-weight:var(--weight-semibold);
+}
+#screen-owners .partner-application-state p{
+  margin:0;color:var(--secondary);font-size:var(--type-secondary);line-height:1.45;
+}
+#screen-owners .profile-form-status:empty{display:none}
+@media(max-width:360px){
+  #screen-owners .partner-inline-field{align-items:center;flex-direction:row}
+  #screen-owners .partner-small-button{width:auto;flex:0 0 auto}
+}

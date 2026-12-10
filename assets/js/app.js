@@ -2704,7 +2704,9 @@ function refreshReviewsInPlace() {
     const ownStatus = section.querySelector("[data-review-own-status]");
     if (ownStatus) ownStatus.innerHTML = myReview?.moderation_status === "pending"
       ? `<span>${t("Отзыв ожидает проверки")}</span><button class="service-review-delete" type="button" data-action="delete-own-review" data-id="${esc(id)}">${t("Удалить отзыв")}</button>`
-      : "";
+      : myReview?.moderation_status === "rejected"
+        ? `<span>${t(myReview.has_published_review ? "Новая версия отзыва не прошла проверку. Опубликованная версия сохранена." : "Отзыв не прошёл модерацию. Вы можете отправить новую версию.")}</span>`
+        : "";
     const composer = section.querySelector("[data-review-composer]");
     if (composer) {
       const rating = Number(myReview?.rating || state.ratings.get(id)?.my_rating || 0);

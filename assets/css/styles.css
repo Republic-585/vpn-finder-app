@@ -4357,3 +4357,17 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   display:block;width:100%!important;height:100%!important;overflow:visible;
   filter:none;transform:none;animation:none;
 }
+
+
+/* Support screen alignment and unified Telegram Stars amount selector. */
+#screen-support .support-lottie svg{
+  transform:none!important;
+}
+#screen-support .support-method-container .support-stars-panel .support-form{
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}

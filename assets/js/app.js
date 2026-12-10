@@ -1349,76 +1349,18 @@ async function loadOwnerPromoTgsAnimation() {
   const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
   return await new Response(stream).json();
 }
-function rigOwnerPromoAnimation(animationData) {
-  const composition = animationData?.assets?.find(asset => asset.id === "comp_0");
-  if (!composition?.layers) return animationData;
-  const layer = id => composition.layers.find(item => item.ind === id);
-  const ease = { i: { x: [0.667], y: [1] }, o: { x: [0.333], y: [0] } };
-  const setKeys = (property, frames) => {
-    if (!property) return;
-    property.a = 1;
-    property.k = frames.map(([t, value], index) => {
-      const keyframe = { ...ease, t, s: Array.isArray(value) ? value : [value] };
-      if (index === frames.length - 1) {
-        delete keyframe.i;
-        delete keyframe.o;
-      }
-      return keyframe;
-    });
-  };
-
-  // The left wing performs a readable toss, returns to neutral, then points down at the CTA.
-  setKeys(layer(3)?.ks?.r, [
-    [0, -4], [16, -4], [30, 30], [44, 72], [58, 42],
-    [76, -4], [92, 24], [108, 48], [122, 18],
-    [138, -120], [168, -120], [174, -4], [180, -4]
-  ]);
-
-  // The opposite wing reacts to the catch, then settles independently.
-  setKeys(layer(24)?.ks?.r, [
-    [0, 155.658], [24, 155.658], [42, 143], [60, 160],
-    [82, 183], [98, 137], [112, 145], [128, 160],
-    [150, 155.658], [180, 155.658]
-  ]);
-
-  // Small body anticipation and a soft recoil on the catch, without moving the whole sticker in CSS.
-  setKeys(layer(31)?.ks?.p, [
-    [0, [102.369, 47, 0]], [30, [102.369, 43, 0]],
-    [48, [102.369, 39, 0]], [62, [102.369, 47, 0]],
-    [94, [102.369, 51, 0]], [108, [102.369, 44, 0]],
-    [126, [102.369, 47, 0]], [180, [102.369, 47, 0]]
-  ]);
-
-  // Preserve natural blinks and add a single-eye wink after the catch.
-  setKeys(layer(11)?.ks?.s, [
-    [0, [110, 110, 100]], [38, [110, 110, 100]],
-    [41, [110, 5, 100]], [44, [110, 110, 100]],
-    [124, [110, 110, 100]], [129, [110, 5, 100]],
-    [135, [110, 110, 100]], [180, [110, 110, 100]]
-  ]);
-  setKeys(layer(15)?.ks?.s, [
-    [0, [110, 110, 100]], [38, [110, 110, 100]],
-    [41, [110, 5, 100]], [44, [110, 110, 100]],
-    [98, [110, 110, 100]], [102, [110, 5, 100]],
-    [108, [110, 110, 100]], [124, [110, 110, 100]],
-    [135, [110, 110, 100]], [180, [110, 110, 100]]
-  ]);
-  return animationData;
-}
-
 function initOwnerPromoAnimation() {
   const container = byId("owner-promo-duck-lottie");
   if (!container || ownerPromoLottieInstance || ownerPromoLottieLoading) return;
   ownerPromoLottieLoading = (async () => {
     try {
       await ensureOwnerPromoLottie();
-      const animationData = rigOwnerPromoAnimation(await loadOwnerPromoTgsAnimation());
+      const animationData = await loadOwnerPromoTgsAnimation();
       if (!container.isConnected) return;
       ownerPromoLottieInstance = window.lottie.loadAnimation({
         container, renderer: "svg", loop: true, autoplay: false, animationData
       });
       ownerPromoLottieInstance.addEventListener("DOMLoaded", () => {
-        ownerPromoLottieInstance?.setSpeed(0.82);
         if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches &&
             byId("screen-owner-promo")?.classList.contains("active")) ownerPromoLottieInstance?.play();
       });

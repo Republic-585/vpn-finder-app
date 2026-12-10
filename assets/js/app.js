@@ -2591,7 +2591,6 @@ function ratingMarkup(serviceId) {
 }
 function reviewsContentMarkup(serviceId) {
   const reviews = state.reviews.get(serviceId) || [];
-  const myReview = state.myReviews.get(serviceId);
   if (!reviews.length) return `<p class="service-reviews-empty">${t("Пока нет отзывов. Будьте первым.")}</p>`;
   return reviews.slice(0,20).map(review => {
     const date = review.created_at ? new Date(review.created_at) : null;
@@ -2605,7 +2604,7 @@ function reviewsContentMarkup(serviceId) {
       </div>
       <div class="service-review-stars" aria-label="${esc(review.rating)} ${t("из 5")}">${ratingStarsMarkup(Number(review.rating) || 0)}</div>
       <p>${esc(review.text || "")}</p>
-      ${review.is_mine || myReview ? `<button class="service-review-edit" type="button" data-action="open-review-sheet" data-id="${esc(serviceId)}">${t("Изменить отзыв")}</button>` : ""}
+      ${review.is_mine ? `<button class="service-review-edit" type="button" data-action="open-review-sheet" data-id="${esc(serviceId)}">${t("Изменить отзыв")}</button>` : ""}
     </article>`;
   }).join("");
 }
@@ -2645,7 +2644,6 @@ function openServiceReviewSheet(service) {
   const updateCounter = () => { if (counter) counter.textContent = textarea.value.length + " / 1000"; };
   textarea?.addEventListener("input", updateCounter);
   updateCounter();
-  requestAnimationFrame(() => textarea?.focus({preventScroll:true}));
 }
 function closeServiceReviewSheet() {
   document.querySelector(".service-review-sheet-backdrop")?.remove();
@@ -3051,7 +3049,8 @@ document.addEventListener("click", event => {
     closeServiceReviewSheet();
     return;
   }
-  const service = state.services.find(item => String(item.id) === String(button.dataset.id));
+  const serviceId = button.dataset.id || button.closest(".service-review-sheet")?.dataset.serviceId;
+  const service = state.services.find(item => String(item.id) === String(serviceId));
   if (!service) return;
   if (action === "open-service") {
     event.preventDefault();

@@ -5023,3 +5023,23 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   .service-review-rating-choices{gap:6px}
   .review-star-choice{flex-basis:36px;width:36px;height:36px}
 }
+
+
+/* Compact rating footprint in the Favorites list */
+.favorites-rating-stack{
+  width:108px!important;
+  min-width:108px!important;
+  max-width:108px!important;
+  flex:0 0 108px!important;
+  align-items:flex-start!important;
+}
+.favorites-rating-stack .service-rating-inline{
+  width:108px!important;
+  max-width:108px!important;
+  gap:2px!important;
+}
+.favorites-rating-stack .service-rating-count{font-size:9px!important}
+.favorites-rating-stack .service-rating-average{font-size:20px!important}
+.favorites-rating-stack .service-rating-stars{gap:2px!important}
+.favorites-rating-stack .service-rating-static-star{width:15px!important;height:15px!important}
+.favorites-rating-stack .service-rating-open{font-size:10px!important;margin-top:1px!important}

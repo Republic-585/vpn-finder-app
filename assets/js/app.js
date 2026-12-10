@@ -2556,7 +2556,7 @@ function ratingMarkup(serviceId, interactive = false) {
   const personal = Number(rating.my_rating) || 0;
   const average = Number(rating.average) || 0;
   const hasRatings = Number(rating.count) > 0;
-  const shown = hasRatings ? Math.max(1, Math.min(5, Math.round(average))) : "";
+  const shown = personal || (hasRatings ? Math.max(1, Math.min(5, Math.round(average))) : "");
   const disabled = state.ratingPending.has(serviceId);
   const gradientId = "rating-gold-" + String(serviceId).replace(/[^a-zA-Z0-9_-]/g, "_");
   const tag = interactive ? "button" : "span";
@@ -2596,7 +2596,7 @@ function refreshRatingBadgesInPlace() {
     const personal = Number(rating.my_rating) || 0;
     const average = Number(rating.average) || 0;
     const hasRatings = Number(rating.count) > 0;
-    const shown = hasRatings ? String(Math.max(1, Math.min(5, Math.round(average)))) : "";
+    const shown = personal ? String(personal) : (hasRatings ? String(Math.max(1, Math.min(5, Math.round(average)))) : "");
     const badge = current.querySelector(".service-rating-badge");
     const number = badge?.querySelector("span");
     if (number) number.textContent = shown;

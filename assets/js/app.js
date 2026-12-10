@@ -2956,7 +2956,7 @@ document.addEventListener("click", event => {
     try { tg?.BackButton?.hide(); } catch (_) {}
     return;
   }
-  const service = state.services.find(item => item.id === button.dataset.id);
+  const service = state.services.find(item => String(item.id) === String(button.dataset.id));
   if (!service) return;
   const action = button.dataset.action;
   if (action === "open-service") {

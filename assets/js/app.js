@@ -2552,7 +2552,7 @@ function serviceDetails(service, hideFavoriteAction = false) {
   const model = serviceCardModel(service);
   const favorite = state.favorites.has(model.id);
   return `<div class="service-detail-panel">
-    <div class="service-detail-rating">${ratingMarkup(model.id, true)}</div>
+    <div class="service-detail-rating">${ratingMarkup(model.id)}</div>
     ${hideFavoriteAction ? "" : `<div class="service-detail-actions"><button class="service-detail-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-detail" data-id="${esc(model.id)}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg></button></div>`}
     ${model.description ? `<p class="service-detail-description">${esc(model.description)}</p>` : ""}
      ${model.detailFacts.length ? `<div class="service-detail-facts">${model.detailFacts.map(([label,value]) => `<div class="service-detail-fact"><span>${esc(cleanCardText(label))}</span><strong>${esc(cleanCardText(value))}</strong></div>`).join("")}</div>` : ""}
@@ -2574,22 +2574,19 @@ function ratingStarsMarkup(value, interactive = false) {
     : `<span class="service-rating-static-star ${value >= n - 0.35 ? "is-filled" : ""}">${ratingStarSvg()}</span>`
   ).join("");
 }
-function ratingMarkup(serviceId, interactive = false) {
+function ratingMarkup(serviceId) {
   const rating = state.ratings.get(serviceId) || {};
   const average = Number(rating.average) || 0;
-  const myRating = Number(rating.my_rating) || Number(state.myReviews.get(serviceId)?.rating) || 0;
   const count = Math.max(0, Number(rating.count) || 0);
   const countLabel = appLanguage === "en"
     ? (count === 1 ? "1 rating" : count + " ratings")
     : count + " " + (count % 10 === 1 && count % 100 !== 11 ? "оценка" : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? "оценки" : "оценок");
   const shown = count ? (Math.round(average * 10) / 10).toLocaleString(appLanguage === "en" ? "en-US" : "ru-RU") : "—";
-  return `<div class="service-rating-inline ${interactive ? "is-interactive" : ""}" data-rating-service="${esc(serviceId)}" aria-label="${t("Рейтинг")} ${shown}">
+  return `<div class="service-rating-inline" data-rating-service="${esc(serviceId)}" aria-label="${t("Рейтинг")} ${shown}">
     <span class="service-rating-count">${count ? countLabel : t("Пока нет оценок")}</span>
     <strong class="service-rating-average">${shown}</strong>
     <div class="service-rating-stars" aria-hidden="true">${ratingStarsMarkup(average)}</div>
-    ${interactive
-      ? `<span class="service-rating-tap-label">${t("Оценить сервис")}</span><div class="service-rating-vote-stars" role="group" aria-label="${t("Оценить сервис")}">${[1,2,3,4,5].map(n => `<button class="service-rating-vote-choice ${myRating >= n ? "is-selected" : ""}" type="button" data-action="service-rating-vote" data-id="${esc(serviceId)}" data-rating="${n}" aria-label="${t("Поставить оценку")} ${n}" ${state.ratingPending.has(serviceId) ? "disabled" : ""}>${ratingStarSvg()}</button>`).join("")}</div>`
-      : `<button class="service-rating-open" type="button" data-action="open-review-composer" data-id="${esc(serviceId)}">${t("Оценить сервис")}</button>`}
+    <button class="service-rating-open" type="button" data-action="open-review-composer" data-id="${esc(serviceId)}">${t("Оценить сервис")}</button>
   </div>`;
 }
 function reviewsContentMarkup(serviceId) {
@@ -2675,11 +2672,6 @@ function refreshRatingBadgesInPlace() {
     if (starsNode) starsNode.innerHTML = ratingStarsMarkup(average);
     const button = current.querySelector(".service-rating-open");
     if (button) button.disabled = state.ratingPending.has(serviceId);
-    const myRating = Number(rating.my_rating) || Number(state.myReviews.get(serviceId)?.rating) || 0;
-    current.querySelectorAll(".service-rating-vote-choice").forEach(star => {
-      star.classList.toggle("is-selected", Number(star.dataset.rating) <= myRating);
-      star.disabled = state.ratingPending.has(serviceId);
-    });
   });
 }
 async function loadServiceRatings() {
@@ -2866,7 +2858,7 @@ function renderServiceDetail(service) {
 
   root.innerHTML = `
     <header class="service-page-hero">
-      <div class="service-page-avatar">${serviceAvatar(service, "service-avatar", index < 4)}${ratingMarkup(model.id, true)}</div>
+      <div class="service-page-avatar">${serviceAvatar(service, "service-avatar", index < 4)}${ratingMarkup(model.id)}</div>
       <div class="service-page-heading">
         <div class="service-page-title-row">
           <h1>${esc(model.name)}</h1>
@@ -3094,15 +3086,6 @@ document.addEventListener("click", event => {
       composer.querySelector(".service-review-textarea")?.focus({preventScroll:true});
       composer.scrollIntoView({behavior:"smooth",block:"nearest"});
     }
-    return;
-  }
-  if (action === "service-rating-vote") {
-    event.preventDefault();
-    event.stopPropagation();
-    const selected = Number(button.dataset.rating);
-    if (selected < 1 || selected > 5 || state.ratingPending.has(service.id)) return;
-    saveServiceRating(service.id, selected);
-    haptic();
     return;
   }
   if (action === "review-rating-choice") {

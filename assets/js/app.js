@@ -2775,13 +2775,13 @@ function renderServiceDetail(service) {
   ].filter(([,items]) => items.length);
 
   root.innerHTML = `
-    <div class="service-page-nav">
-      <button class="service-page-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-detail" data-id="${esc(model.id)}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}">${favoriteIcon}</button>
-    </div>
     <header class="service-page-hero">
       <div class="service-page-avatar">${serviceAvatarWithRating(service, index)}</div>
       <div class="service-page-heading">
-        <h1>${esc(model.name)}</h1>
+        <div class="service-page-title-row">
+          <h1>${esc(model.name)}</h1>
+          <button class="service-page-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-detail" data-id="${esc(model.id)}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}">${favoriteIcon}</button>
+        </div>
         <p>${model.priceLabel === t("Тарифы в боте") ? t("VPN-сервис") : esc(model.priceLabel)}</p>${serviceMetaMarkup(service, "service-page-meta")}
       </div>
     </header>

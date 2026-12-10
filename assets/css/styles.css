@@ -4456,3 +4456,22 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   filter: none !important;
   outline: none !important;
 }
+
+/* App Store-style rating row directly below each service avatar */
+.service-avatar-rating-stack{position:relative;display:flex;flex:0 0 86px;width:86px;min-width:86px;max-width:86px;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;align-self:flex-start;margin:0;padding:0;overflow:visible;transform:none;translate:none;animation:none;transition:none}
+.service-avatar-rating-stack>.service-avatar{position:relative;display:block;width:64px;height:64px;min-width:64px;min-height:64px;max-width:64px;max-height:64px;flex:0 0 64px}
+.service-rating-inline{display:flex;width:100%;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:1px;margin:0;padding:0;line-height:1.1}
+.service-rating-summary{display:flex;align-items:baseline;justify-content:center;gap:3px;min-width:0;white-space:nowrap}
+.service-rating-average{color:var(--text);font-size:11px;line-height:1.1;font-weight:750;font-variant-numeric:tabular-nums}
+.service-rating-count{color:var(--secondary);font-size:8px;line-height:1.1;font-weight:500;white-space:nowrap}
+.service-rating-stars{display:flex;align-items:center;justify-content:center;gap:0;width:100%;min-width:0}
+.service-rating-choice{display:grid;place-items:center;flex:1 1 0;width:auto;min-width:0;height:18px;margin:0;padding:0;border:0;border-radius:3px;background:transparent;color:#F5B82E;font-size:15px;line-height:1;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.service-rating-choice:active{transform:scale(.9);background:var(--raised)}
+.service-rating-choice:disabled{opacity:.45;cursor:default}
+.service-avatar-rating-stack>.service-rating{display:none!important}
+.service-page-avatar .service-avatar-rating-stack{width:104px;min-width:104px;max-width:104px;flex-basis:104px;gap:4px}
+.service-page-avatar .service-avatar-rating-stack>.service-avatar{width:88px;height:88px;min-width:88px;min-height:88px;max-width:88px;max-height:88px;flex-basis:88px}
+.service-page-avatar .service-rating-average{font-size:13px}
+.service-page-avatar .service-rating-count{font-size:9px}
+.service-page-avatar .service-rating-choice{height:21px;font-size:18px}
+@media(max-width:380px){.service-page-avatar .service-avatar-rating-stack{width:80px;min-width:80px;max-width:80px;flex-basis:80px}.service-page-avatar .service-avatar-rating-stack>.service-avatar{width:80px;height:80px;min-width:80px;min-height:80px;max-width:80px;max-height:80px;flex-basis:80px}}

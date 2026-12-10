@@ -1307,7 +1307,7 @@ function initSupportStarAnimation() {
         animationData
       });
       supportLottieInstance.addEventListener("DOMLoaded", () => {
-        supportLottieInstance?.setSpeed(0.62);
+        supportLottieInstance?.setSpeed(1.0);
         if (!reduceMotion && byId("screen-support")?.classList.contains("active")) supportLottieInstance?.play();
       });
     } catch (error) {

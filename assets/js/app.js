@@ -3037,11 +3037,6 @@ document.addEventListener("click", event => {
     return;
   }
   const action = button.dataset.action;
-
-    event.preventDefault();
-    closeReviewComposer();
-    return;
-  }
   const serviceId = button.dataset.id || button.closest("[data-review-composer]")?.dataset.serviceId;
   const service = state.services.find(item => String(item.id) === String(serviceId));
   if (!service) return;

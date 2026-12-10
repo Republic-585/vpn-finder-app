@@ -2950,9 +2950,14 @@ document.addEventListener("click", event => {
     try { tg?.BackButton?.hide(); } catch (_) {}
     return;
   }
+  const action = button.dataset.action;
+  if (action === "close-rating-modal") {
+    event.preventDefault();
+    document.querySelector(".service-rating-modal-backdrop")?.remove();
+    return;
+  }
   const service = state.services.find(item => String(item.id) === String(button.dataset.id));
   if (!service) return;
-  const action = button.dataset.action;
   if (action === "open-service") {
     event.preventDefault();
     renderServiceDetail(service);
@@ -2963,11 +2968,6 @@ document.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
     openServiceRatingModal(service);
-    return;
-  }
-  if (action === "close-rating-modal") {
-    event.preventDefault();
-    document.querySelector(".service-rating-modal-backdrop")?.remove();
     return;
   }
   if (action === "rate") {

@@ -5045,12 +5045,125 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 .favorites-rating-stack .service-rating-open{font-size:10px!important;margin-top:1px!important}
 
 
-/* Preserve the large average value in both service detail layouts. */
-#screen-catalog .service-detail-panel .service-rating-average{
-  font-size:30px!important;
-  line-height:1!important;
+
+/* Brand gold for all rating stars. */
+.service-rating-static-star.is-filled,
+.review-star-choice.is-selected{
+  color:#F5B82E!important;
+}
+.review-star-choice.is-selected{
+  background:rgba(245,184,46,.13)!important;
+}
+.service-rating-open{color:#3390EC!important}
+
+/* Enlarged service avatar with a centered rating stack underneath. */
+.service-page-hero>.service-page-avatar{
+  flex:0 0 116px!important;
+  width:116px!important;
+  align-items:center!important;
+  gap:7px!important;
+}
+.service-page-hero>.service-page-avatar>.service-avatar,
+.service-page-hero>.service-page-avatar>.service-avatar-fallback{
+  flex:0 0 104px!important;
+  width:104px!important;
+  height:104px!important;
+}
+.service-page-hero>.service-page-avatar>.service-rating-inline{
+  width:116px!important;
+  max-width:116px!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  text-align:center!important;
+  gap:3px!important;
+}
+.service-page-hero>.service-page-avatar .service-rating-count{
+  width:100%!important;
+  text-align:center!important;
+  font-size:11px!important;
 }
 .service-page-hero>.service-page-avatar .service-rating-average{
-  font-size:30px!important;
+  width:100%!important;
+  text-align:center!important;
+  font-size:29px!important;
   line-height:1!important;
+}
+.service-page-hero>.service-page-avatar .service-rating-stars{
+  justify-content:center!important;
+  width:100%!important;
+}
+.service-page-hero>.service-page-avatar .service-rating-open{
+  text-align:center!important;
+  align-self:center!important;
+}
+
+/* Inline App Store-style review composer, kept inside the service page. */
+.service-review-composer{
+  display:block;
+  margin:12px 0 16px;
+  padding:16px;
+  border-radius:16px;
+  background:var(--panel);
+  border:1px solid var(--line);
+}
+.service-review-composer[hidden]{display:none!important}
+.service-review-composer h4{
+  margin:0 0 14px;
+  color:var(--text);
+  font-size:16px;
+  line-height:1.3;
+  font-weight:700;
+}
+.service-review-composer .service-review-rating-choices{
+  margin:0 0 18px;
+}
+.service-review-composer .review-star-choice{
+  flex-basis:40px;
+  width:40px;
+  height:40px;
+  border-radius:10px;
+  background:var(--raised,var(--panel));
+  color:var(--hint);
+}
+.service-review-composer .review-star-choice.is-selected{
+  color:#F5B82E!important;
+  background:rgba(245,184,46,.13)!important;
+}
+.service-review-composer .service-review-textarea{
+  min-height:116px;
+  border-color:var(--line);
+  background:var(--bg);
+}
+.service-review-composer .service-review-footer{
+  align-items:flex-end;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.service-review-composer-hint{
+  flex:1 1 140px;
+  color:var(--secondary);
+  font-size:11px;
+  line-height:1.4;
+}
+.service-review-composer .service-review-submit{
+  background:#3390EC;
+}
+.service-reviews-write,.service-review-edit{
+  color:#3390EC;
+}
+@media(max-width:380px){
+  .service-page-hero>.service-page-avatar{
+    flex-basis:104px!important;
+    width:104px!important;
+  }
+  .service-page-hero>.service-page-avatar>.service-avatar,
+  .service-page-hero>.service-page-avatar>.service-avatar-fallback{
+    flex-basis:96px!important;
+    width:96px!important;
+    height:96px!important;
+  }
+  .service-page-hero>.service-page-avatar>.service-rating-inline{
+    width:104px!important;
+    max-width:104px!important;
+  }
 }

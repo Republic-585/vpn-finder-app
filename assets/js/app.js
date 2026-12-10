@@ -819,6 +819,16 @@ byId("notification-sound-toggle")?.addEventListener("click", () => {
 const translations = {
   ru: {},
   en: {
+    "Пока нет оценок":"No ratings yet","Пока нет отзывов. Будьте первым.":"No reviews yet. Be the first.",
+    "Оценить сервис":"Rate this service","Отзывы":"Reviews","Написать отзыв":"Write a review",
+    "Изменить отзыв":"Edit review","Ваш отзыв":"Your review","Ваша оценка":"Your rating",
+    "Отзыв":"Review","Расскажите о скорости, стабильности и удобстве сервиса":"Share your experience with speed, stability and ease of use",
+    "Опубликовать":"Publish","Один отзыв на пользователя для каждого сервиса. Его можно изменить позже.":"One review per user for each service. You can edit it later.",
+    "Отзыв должен содержать от 3 до 1000 символов.":"Review must contain 3 to 1000 characters.",
+    "Не удалось сохранить отзыв. Попробуйте ещё раз.":"Could not save your review. Please try again.",
+    "Сначала выберите оценку от 1 до 5.":"Choose a rating from 1 to 5 first.",
+    "Отзыв должен содержать не менее 3 символов.":"Review must contain at least 3 characters.",
+    "Поставить оценку":"Rate","из 5":"out of 5","Пользователь":"User",
     "Проверено":"Verified","Нужна проверка":"Check needed","Не проверено":"Not checked",
     "Звуки":"Sounds","Звуки приложения":"App sounds","Уведомления и звуки":"Notifications and sounds","Уведомления":"Notifications","Ответы поддержки":"Support replies","Новости VPN Finder":"VPN Finder news","Важные сообщения":"Important messages","Не удалось загрузить настройки.":"Could not load settings.","Не удалось сохранить настройки. Попробуйте ещё раз.":"Could not save settings. Please try again.","Вкл.":"On","Выкл.":"Off","Ответ поддержки":"Support reply","Новое сообщение от команды VPN Finder.":"You have a new message from the VPN Finder team.","Новое сообщение":"New message","Вам написали в поддержку VPN Finder.":"You have a new message in VPN Finder support.","Открыть":"Open","Закрыть":"Close",
     "Ошибки JavaScript":"JavaScript errors","Среднее время загрузки":"Average load time",
@@ -1124,6 +1134,8 @@ const nav = [...document.querySelectorAll(".nav-item")];
 const state = {
   services: [],
   ratings: new Map(),
+  reviews: new Map(),
+  myReviews: new Map(),
   ratingPending: new Set(),
   filter: "all",
   query: "",
@@ -2549,41 +2561,108 @@ function serviceDetails(service, hideFavoriteAction = false) {
     ${model.payments.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Оплата")}</span><div class="service-detail-chips">${model.payments.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
     ${model.features.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Возможности")}</span><div class="service-detail-chips">${model.features.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
     <button class="connect-button service-detail-connect" type="button" data-action="connect" data-id="${esc(model.id)}">${t("Подключить")}</button>
+    ${serviceReviewsMarkup(model.id)}
   </div>`;
 }
 
+function ratingStarSvg(extraClass = "") {
+  return `<svg class="rating-star-svg ${extraClass}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c.42 0 .8.25.98.63l2.27 4.6 5.08.74c.42.06.77.35.91.75.13.4.02.84-.28 1.14l-3.68 3.59.87 5.07c.07.42-.1.83-.45 1.08-.35.25-.8.28-1.18.08L12 18.08l-4.54 2.39c-.38.2-.83.17-1.18-.08-.35-.25-.52-.66-.45-1.08l.87-5.07-3.68-3.59c-.3-.3-.41-.74-.28-1.14.14-.4.49-.69.91-.75l5.08-.74 2.27-4.6c.18-.38.56-.63.98-.63Z"/></svg>`;
+}
+function ratingStarsMarkup(value, interactive = false) {
+  return [1,2,3,4,5].map(n => interactive
+    ? `<button class="review-star-choice ${value >= n ? "is-selected" : ""}" type="button" data-action="review-rating-choice" data-rating="${n}" aria-label="${t("Поставить оценку")} ${n}">${ratingStarSvg()}</button>`
+    : `<span class="service-rating-static-star ${value >= n - 0.35 ? "is-filled" : ""}">${ratingStarSvg()}</span>`
+  ).join("");
+}
 function ratingMarkup(serviceId) {
   const rating = state.ratings.get(serviceId) || {};
   const average = Number(rating.average) || 0;
   const count = Math.max(0, Number(rating.count) || 0);
-  const hasRatings = count > 0;
-  const shown = hasRatings ? (Math.round(average * 10) / 10).toLocaleString(appLanguage === "en" ? "en-US" : "ru-RU") : "—";
-  const countLabel = appLanguage === "en" ? (count === 1 ? "1 rating" : count + " ratings") : count + " " + (count % 10 === 1 && count % 100 !== 11 ? "оценка" : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? "оценки" : "оценок");
-  const stars = [1,2,3,4,5].map(value => `<span class="service-rating-static-star ${average >= value - 0.35 ? "is-filled" : ""}">★</span>`).join("");
-  return `<div class="service-rating-inline" data-rating-service="${esc(serviceId)}" role="group" aria-label="${hasRatings ? t("Рейтинг ") + shown + t(" из 5") + ", " + countLabel : t("Оцените сервис")}">
-    <div class="service-rating-summary"><span class="service-rating-count">${hasRatings ? countLabel : t("Нет оценок")}</span><strong class="service-rating-average">${shown}</strong></div>
-    <div class="service-rating-stars" aria-hidden="true">${stars}</div>
-    <button class="service-rating-open" type="button" data-action="open-rating-modal" data-id="${esc(serviceId)}">${t("Оценить сервис")}</button>
+  const countLabel = appLanguage === "en"
+    ? (count === 1 ? "1 rating" : count + " ratings")
+    : count + " " + (count % 10 === 1 && count % 100 !== 11 ? "оценка" : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? "оценки" : "оценок");
+  const shown = count ? (Math.round(average * 10) / 10).toLocaleString(appLanguage === "en" ? "en-US" : "ru-RU") : "—";
+  return `<div class="service-rating-inline" data-rating-service="${esc(serviceId)}" aria-label="${t("Рейтинг")} ${shown}">
+    <span class="service-rating-count">${count ? countLabel : t("Пока нет оценок")}</span>
+    <strong class="service-rating-average">${shown}</strong>
+    <div class="service-rating-stars" aria-hidden="true">${ratingStarsMarkup(average)}</div>
+    <button class="service-rating-open" type="button" data-action="open-review-sheet" data-id="${esc(serviceId)}">${t("Оценить сервис")}</button>
   </div>`;
 }
-function openServiceRatingModal(service) {
-  document.querySelector(".service-rating-modal-backdrop")?.remove();
-  const id = esc(service.id);
-  const name = esc(service.name || "");
-  const backdrop = document.createElement("div");
-  backdrop.className = "service-rating-modal-backdrop";
-  backdrop.innerHTML = `<section class="service-rating-modal" role="dialog" aria-modal="true" aria-labelledby="service-rating-modal-title" data-rating-service="${id}">
-    <button class="service-rating-modal-close" type="button" data-action="close-rating-modal" aria-label="${t("Закрыть")}">×</button>
-    <h2 id="service-rating-modal-title">${t("Оцените сервис")}</h2>
-    <p>${name}</p>
-    <div class="service-rating-modal-stars">
-      ${[1,2,3,4,5].map(value => `<button class="service-rating-choice" type="button" data-action="rate" data-id="${id}" data-rating="${value}" aria-label="${t("Поставить оценку")} ${value}">★</button>`).join("")}
-    </div>
-    <span class="service-rating-modal-hint">${t("Выберите от 1 до 5 звёзд")}</span>
-  </section>`;
-  backdrop.addEventListener("click", event => { if (event.target === backdrop) backdrop.remove(); });
-  document.body.appendChild(backdrop);
+function reviewsContentMarkup(serviceId) {
+  const reviews = state.reviews.get(serviceId) || [];
+  const myReview = state.myReviews.get(serviceId);
+  if (!reviews.length) return `<p class="service-reviews-empty">${t("Пока нет отзывов. Будьте первым.")}</p>`;
+  return reviews.slice(0,20).map(review => {
+    const date = review.created_at ? new Date(review.created_at) : null;
+    const dateLabel = date && Number.isFinite(date.getTime())
+      ? new Intl.DateTimeFormat(appLanguage === "en" ? "en-GB" : "ru-RU", {day:"numeric",month:"short",year:"numeric"}).format(date)
+      : "";
+    return `<article class="service-review-item">
+      <div class="service-review-top">
+        <strong class="service-review-author">${esc(review.name || t("Пользователь"))}</strong>
+        <time class="service-review-date">${esc(dateLabel)}</time>
+      </div>
+      <div class="service-review-stars" aria-label="${esc(review.rating)} ${t("из 5")}">${ratingStarsMarkup(Number(review.rating) || 0)}</div>
+      <p>${esc(review.text || "")}</p>
+      ${review.is_mine || myReview ? `<button class="service-review-edit" type="button" data-action="open-review-sheet" data-id="${esc(serviceId)}">${t("Изменить отзыв")}</button>` : ""}
+    </article>`;
+  }).join("");
 }
+function serviceReviewsMarkup(serviceId, page = false) {
+  const reviews = state.reviews.get(serviceId) || [];
+  const count = reviews.length;
+  return `<section class="service-reviews-section ${page ? "service-page-section" : ""}" data-reviews-service="${esc(serviceId)}">
+    <div class="service-reviews-heading"><h3>${t("Отзывы")}</h3><span>${count}</span></div>
+    <button class="service-reviews-write" type="button" data-action="open-review-sheet" data-id="${esc(serviceId)}">${state.myReviews.has(serviceId) ? t("Изменить отзыв") : t("Написать отзыв")}</button>
+    <div class="service-reviews-list">${reviewsContentMarkup(serviceId)}</div>
+  </section>`;
+}
+function openServiceReviewSheet(service) {
+  closeServiceReviewSheet();
+  const id = esc(service.id);
+  const existing = state.myReviews.get(service.id) || null;
+  const currentRating = Number(existing?.rating || state.ratings.get(service.id)?.my_rating || 0);
+  const sheet = document.createElement("div");
+  sheet.className = "service-review-sheet-backdrop";
+  sheet.innerHTML = `<section class="service-review-sheet" role="dialog" aria-modal="true" aria-labelledby="service-review-sheet-title" data-service-id="${id}" data-selected-rating="${currentRating}">
+    <div class="service-review-sheet-handle"></div>
+    <div class="service-review-sheet-heading">
+      <div><h2 id="service-review-sheet-title">${existing ? t("Ваш отзыв") : t("Оценить сервис")}</h2><p>${esc(service.name || "")}</p></div>
+      <button type="button" class="service-review-sheet-close" data-action="close-review-sheet" aria-label="${t("Закрыть")}">×</button>
+    </div>
+    <label class="service-review-rating-label">${t("Ваша оценка")}</label>
+    <div class="service-review-rating-choices">${ratingStarsMarkup(currentRating,true)}</div>
+    <label class="service-review-text-label" for="service-review-text">${t("Отзыв")}</label>
+    <textarea id="service-review-text" class="service-review-textarea" maxlength="1000" placeholder="${t("Расскажите о скорости, стабильности и удобстве сервиса")}" rows="4">${esc(existing?.text || "")}</textarea>
+    <div class="service-review-footer"><span class="service-review-counter">0 / 1000</span><button type="button" class="service-review-submit" data-action="submit-review" data-id="${id}" ${state.ratingPending.has(service.id) ? "disabled" : ""}>${t("Опубликовать")}</button></div>
+    <p class="service-review-sheet-note">${t("Один отзыв на пользователя для каждого сервиса. Его можно изменить позже.")}</p>
+  </section>`;
+  sheet.addEventListener("click", event => { if (event.target === sheet) closeServiceReviewSheet(); });
+  document.body.appendChild(sheet);
+  const textarea = sheet.querySelector(".service-review-textarea");
+  const counter = sheet.querySelector(".service-review-counter");
+  const updateCounter = () => { if (counter) counter.textContent = textarea.value.length + " / 1000"; };
+  textarea?.addEventListener("input", updateCounter);
+  updateCounter();
+  requestAnimationFrame(() => textarea?.focus({preventScroll:true}));
+}
+function closeServiceReviewSheet() {
+  document.querySelector(".service-review-sheet-backdrop")?.remove();
+}
+function refreshReviewsInPlace() {
+  document.querySelectorAll("[data-reviews-service]").forEach(section => {
+    const id = section.dataset.reviewsService;
+    if (!id) return;
+    const headingCount = section.querySelector(".service-reviews-heading span");
+    if (headingCount) headingCount.textContent = String((state.reviews.get(id) || []).length);
+    const list = section.querySelector(".service-reviews-list");
+    if (list) list.innerHTML = reviewsContentMarkup(id);
+    const write = section.querySelector(".service-reviews-write");
+    if (write) write.textContent = state.myReviews.has(id) ? t("Изменить отзыв") : t("Написать отзыв");
+  });
+}
+
 function refreshRatingBadgesInPlace() {
   document.querySelectorAll(".service-rating-inline").forEach(current => {
     const serviceId = current.dataset.ratingService;
@@ -2591,22 +2670,20 @@ function refreshRatingBadgesInPlace() {
     const rating = state.ratings.get(serviceId) || {};
     const average = Number(rating.average) || 0;
     const count = Math.max(0, Number(rating.count) || 0);
-    const hasRatings = count > 0;
-    const shown = hasRatings ? (Math.round(average * 10) / 10).toLocaleString(appLanguage === "en" ? "en-US" : "ru-RU") : "—";
-    const countLabel = appLanguage === "en" ? (count === 1 ? "1 rating" : count + " ratings") : count + " " + (count % 10 === 1 && count % 100 !== 11 ? "оценка" : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? "оценки" : "оценок");
+    const shown = count ? (Math.round(average * 10) / 10).toLocaleString(appLanguage === "en" ? "en-US" : "ru-RU") : "—";
+    const countLabel = appLanguage === "en"
+      ? (count === 1 ? "1 rating" : count + " ratings")
+      : count + " " + (count % 10 === 1 && count % 100 !== 11 ? "оценка" : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? "оценки" : "оценок");
     const averageNode = current.querySelector(".service-rating-average");
     const countNode = current.querySelector(".service-rating-count");
     if (averageNode) averageNode.textContent = shown;
-    if (countNode) countNode.textContent = hasRatings ? countLabel : t("Нет оценок");
+    if (countNode) countNode.textContent = count ? countLabel : t("Пока нет оценок");
     const starsNode = current.querySelector(".service-rating-stars");
-    if (starsNode) starsNode.innerHTML = [1,2,3,4,5].map(value => `<span class="service-rating-static-star ${average >= value - 0.35 ? "is-filled" : ""}">★</span>`).join("");
-    current.setAttribute("aria-label", hasRatings ? t("Рейтинг ") + shown + t(" из 5") + ", " + countLabel : t("Оцените сервис"));
-    current.querySelectorAll(".service-rating-choice").forEach(choice => {
-      choice.disabled = state.ratingPending.has(serviceId);
-    });
+    if (starsNode) starsNode.innerHTML = ratingStarsMarkup(average);
+    const button = current.querySelector(".service-rating-open");
+    if (button) button.disabled = state.ratingPending.has(serviceId);
   });
 }
-
 async function loadServiceRatings() {
   if (!tg?.initData || !state.services.length) return;
   try {
@@ -2619,35 +2696,52 @@ async function loadServiceRatings() {
     const result = await response.json().catch(() => null);
     if (!response.ok || !result?.ok) return;
     state.ratings = new Map((result.ratings || []).map(item => [item.service_id, item]));
-    // Update only the rating badges. Re-rendering the catalog here recreated
-    // every avatar and star on each app launch, causing visible position jumps.
+    const grouped = new Map();
+    (result.reviews || []).forEach(review => {
+      if (!grouped.has(review.service_id)) grouped.set(review.service_id, []);
+      grouped.get(review.service_id).push(review);
+    });
+    state.reviews = grouped;
+    state.myReviews = new Map((result.my_reviews || []).map(item => [item.service_id, item]));
     refreshRatingBadgesInPlace();
+    refreshReviewsInPlace();
     if (state.catalogExpanded && state.catalogSort === "rating" && !state.query) renderCatalog();
-  } catch (_) { /* Ratings must never interrupt catalog loading. */ }
+  } catch (_) { /* Ratings and reviews must never interrupt catalog loading. */ }
 }
 async function saveServiceRating(serviceId, value) {
+  return saveServiceReview(serviceId, value, "");
+}
+async function saveServiceReview(serviceId, value, reviewText) {
   if (!tg?.initData || state.ratingPending.has(serviceId)) return;
   state.ratingPending.add(serviceId);
   refreshRatingBadgesInPlace();
-  if (byId("screen-favorites")?.classList.contains("active")) renderFavorites();
   try {
     await syncTelegramProfile();
     if (!profileReady) throw new Error("Profile unavailable");
+    const text = String(reviewText || "").trim();
+    const action = text ? "review" : "vote";
     const response = await fetch(SERVICE_RATINGS_URL, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "vote", initData: tg.initData, service_id: serviceId, rating: value })
+      body: JSON.stringify({
+        action, initData: tg.initData, service_id: serviceId, rating: value,
+        ...(text ? {review_text:text} : {})
+      })
     });
     const result = await response.json().catch(() => null);
-    if (!response.ok || !result?.ok || !result.rating) throw new Error("Rating save failed");
+    if (!response.ok || !result?.ok || !result.rating) throw new Error(result?.error || "Review save failed");
     state.ratings.set(serviceId, result.rating);
+    closeServiceReviewSheet();
     await loadServiceRatings();
     haptic();
-  } catch (_) {
-    try { tg?.showAlert?.(t("Не удалось сохранить оценку. Попробуйте ещё раз.")); } catch (_) {}
+  } catch (error) {
+    const message = error?.message?.includes("3 to 1000")
+      ? t("Отзыв должен содержать от 3 до 1000 символов.")
+      : t("Не удалось сохранить отзыв. Попробуйте ещё раз.");
+    try { tg?.showAlert?.(message); } catch (_) {}
   } finally {
     state.ratingPending.delete(serviceId);
     refreshRatingBadgesInPlace();
-    if (byId("screen-favorites")?.classList.contains("active")) renderFavorites();
+    refreshReviewsInPlace();
   }
 }
 function serviceAvatarWithRating(service, index = 0, interactive = true) {
@@ -2783,6 +2877,7 @@ function renderServiceDetail(service) {
     ${model.detailFacts.length ? `<section class="service-page-section"><h2>${t("Характеристики")}</h2><div class="service-page-facts">${model.detailFacts.map(([label,value]) => `<div class="service-page-fact"><span>${esc(cleanCardText(label))}</span><strong>${esc(cleanCardText(value))}</strong></div>`).join("")}</div></section>` : ""}
     ${detailGroups.map(([label,items]) => `<section class="service-page-section"><h2>${label}</h2><div class="service-page-chips">${items.map(item => `<span>${esc(item)}</span>`).join("")}</div></section>`).join("")}
     <button class="connect-button service-page-connect" type="button" data-action="connect" data-id="${esc(model.id)}">${t("Подключить")}</button>
+    ${serviceReviewsMarkup(model.id, true)}
   `;
   trackEvent("service_view", { source: "service_detail" }, service.id);
 }
@@ -2951,9 +3046,9 @@ document.addEventListener("click", event => {
     return;
   }
   const action = button.dataset.action;
-  if (action === "close-rating-modal") {
+  if (action === "close-review-sheet") {
     event.preventDefault();
-    document.querySelector(".service-rating-modal-backdrop")?.remove();
+    closeServiceReviewSheet();
     return;
   }
   const service = state.services.find(item => String(item.id) === String(button.dataset.id));
@@ -2964,17 +3059,38 @@ document.addEventListener("click", event => {
     showScreen("service-detail");
     return;
   }
-  if (action === "open-rating-modal") {
+  if (action === "open-review-sheet") {
     event.preventDefault();
     event.stopPropagation();
-    openServiceRatingModal(service);
+    openServiceReviewSheet(service);
     return;
   }
-  if (action === "rate") {
+  if (action === "review-rating-choice") {
     event.preventDefault();
-    event.stopPropagation();
-    document.querySelector(".service-rating-modal-backdrop")?.remove();
-    saveServiceRating(service.id, Number(button.dataset.rating));
+    const sheet = button.closest(".service-review-sheet");
+    if (!sheet) return;
+    const selected = Number(button.dataset.rating);
+    sheet.dataset.selectedRating = String(selected);
+    sheet.querySelectorAll(".review-star-choice").forEach(item => {
+      item.classList.toggle("is-selected", Number(item.dataset.rating) <= selected);
+    });
+    haptic();
+    return;
+  }
+  if (action === "submit-review") {
+    event.preventDefault();
+    const sheet = document.querySelector(".service-review-sheet");
+    const selected = Number(sheet?.dataset.selectedRating);
+    const text = sheet?.querySelector(".service-review-textarea")?.value || "";
+    if (!selected) {
+      try { tg?.showAlert?.(t("Сначала выберите оценку от 1 до 5.")); } catch (_) {}
+      return;
+    }
+    if (text.trim().length > 0 && text.trim().length < 3) {
+      try { tg?.showAlert?.(t("Отзыв должен содержать не менее 3 символов.")); } catch (_) {}
+      return;
+    }
+    saveServiceReview(service.id, selected, text);
     return;
   }
   if (action === "toggle-favorite-details") {

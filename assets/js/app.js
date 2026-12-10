@@ -2552,20 +2552,37 @@ function serviceDetails(service, hideFavoriteAction = false) {
   </div>`;
 }
 
-function ratingMarkup(serviceId, interactive = true) {
+function ratingMarkup(serviceId) {
   const rating = state.ratings.get(serviceId) || {};
   const average = Number(rating.average) || 0;
   const count = Math.max(0, Number(rating.count) || 0);
   const hasRatings = count > 0;
   const shown = hasRatings ? (Math.round(average * 10) / 10).toLocaleString(appLanguage === "en" ? "en-US" : "ru-RU") : "—";
-  const disabled = state.ratingPending.has(serviceId);
   const countLabel = appLanguage === "en" ? (count === 1 ? "1 rating" : count + " ratings") : count + " " + (count % 10 === 1 && count % 100 !== 11 ? "оценка" : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? "оценки" : "оценок");
+  const stars = [1,2,3,4,5].map(value => `<span class="service-rating-static-star ${average >= value - 0.35 ? "is-filled" : ""}">★</span>`).join("");
   return `<div class="service-rating-inline" data-rating-service="${esc(serviceId)}" role="group" aria-label="${hasRatings ? t("Рейтинг ") + shown + t(" из 5") + ", " + countLabel : t("Оцените сервис")}">
-    <div class="service-rating-summary"><strong class="service-rating-average">${shown}</strong><span class="service-rating-count">${hasRatings ? countLabel : t("Нет оценок")}</span></div>
-    <div class="service-rating-stars" aria-label="${t("Оцените сервис")}">
-      ${[1,2,3,4,5].map(value => `<button class="service-rating-choice" type="button" data-action="rate" data-id="${esc(serviceId)}" data-rating="${value}" aria-label="${t("Поставить оценку")} ${value}" ${disabled ? "disabled" : ""}>★</button>`).join("")}
-    </div>
+    <div class="service-rating-summary"><span class="service-rating-count">${hasRatings ? countLabel : t("Нет оценок")}</span><strong class="service-rating-average">${shown}</strong></div>
+    <div class="service-rating-stars" aria-hidden="true">${stars}</div>
+    <button class="service-rating-open" type="button" data-action="open-rating-modal" data-id="${esc(serviceId)}">${t("Оценить сервис")}</button>
   </div>`;
+}
+function openServiceRatingModal(service) {
+  document.querySelector(".service-rating-modal-backdrop")?.remove();
+  const id = esc(service.id);
+  const name = esc(service.name || "");
+  const backdrop = document.createElement("div");
+  backdrop.className = "service-rating-modal-backdrop";
+  backdrop.innerHTML = `<section class="service-rating-modal" role="dialog" aria-modal="true" aria-labelledby="service-rating-modal-title" data-rating-service="${id}">
+    <button class="service-rating-modal-close" type="button" data-action="close-rating-modal" aria-label="${t("Закрыть")}">×</button>
+    <h2 id="service-rating-modal-title">${t("Оцените сервис")}</h2>
+    <p>${name}</p>
+    <div class="service-rating-modal-stars">
+      ${[1,2,3,4,5].map(value => `<button class="service-rating-choice" type="button" data-action="rate" data-id="${id}" data-rating="${value}" aria-label="${t("Поставить оценку")} ${value}">★</button>`).join("")}
+    </div>
+    <span class="service-rating-modal-hint">${t("Выберите от 1 до 5 звёзд")}</span>
+  </section>`;
+  backdrop.addEventListener("click", event => { if (event.target === backdrop) backdrop.remove(); });
+  document.body.appendChild(backdrop);
 }
 function refreshRatingBadgesInPlace() {
   document.querySelectorAll(".service-rating-inline").forEach(current => {
@@ -2581,6 +2598,8 @@ function refreshRatingBadgesInPlace() {
     const countNode = current.querySelector(".service-rating-count");
     if (averageNode) averageNode.textContent = shown;
     if (countNode) countNode.textContent = hasRatings ? countLabel : t("Нет оценок");
+    const starsNode = current.querySelector(".service-rating-stars");
+    if (starsNode) starsNode.innerHTML = [1,2,3,4,5].map(value => `<span class="service-rating-static-star ${average >= value - 0.35 ? "is-filled" : ""}">★</span>`).join("");
     current.setAttribute("aria-label", hasRatings ? t("Рейтинг ") + shown + t(" из 5") + ", " + countLabel : t("Оцените сервис"));
     current.querySelectorAll(".service-rating-choice").forEach(choice => {
       choice.disabled = state.ratingPending.has(serviceId);
@@ -2940,9 +2959,21 @@ document.addEventListener("click", event => {
     showScreen("service-detail");
     return;
   }
+  if (action === "open-rating-modal") {
+    event.preventDefault();
+    event.stopPropagation();
+    openServiceRatingModal(service);
+    return;
+  }
+  if (action === "close-rating-modal") {
+    event.preventDefault();
+    document.querySelector(".service-rating-modal-backdrop")?.remove();
+    return;
+  }
   if (action === "rate") {
     event.preventDefault();
     event.stopPropagation();
+    document.querySelector(".service-rating-modal-backdrop")?.remove();
     saveServiceRating(service.id, Number(button.dataset.rating));
     return;
   }

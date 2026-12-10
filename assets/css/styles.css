@@ -757,7 +757,7 @@ body{font-size:var(--type-body);line-height:1.45}
   -webkit-tap-highlight-color:transparent!important;
 }
 
-.search-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin:-6px 0 13px}.search-suggestions[hidden]{display:none}.search-suggestion{min-height:30px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--secondary);font:inherit;font-size:12px;cursor:pointer}.search-suggestion:active{background:var(--raised)}
+.search-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin:-6px 0 13px}.search-suggestions[hidden]{display:none}.search-suggestion{min-height:30px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--secondary);font:inherit;font-size:12px;cursor:pointer}.search-suggestion:active{background:var(--raised)}#screen-catalog .search-suggestions.is-quick-search{display:flex;flex-direction:column;flex-wrap:nowrap;gap:0;margin:-12px 0 16px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}#screen-catalog .search-suggestion.is-quick{width:100%;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;text-align:left;font-size:14px;color:var(--text)}#screen-catalog .search-suggestion.is-quick:active{background:var(--raised)}
 
 /* Expanded catalog: flat service rows with subtle separators, no card backplates. */
 #screen-catalog .catalog-rest-list > .service-list-card,

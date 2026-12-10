@@ -2628,7 +2628,7 @@ function serviceReviewsMarkup(serviceId, page = false) {
     <div class="service-reviews-list">${reviewsContentMarkup(serviceId)}</div>
   </section>`;
 }
-function closeServiceReviewSheet() {
+function closeReviewComposer() {
   document.querySelectorAll(".service-review-composer").forEach(composer => { composer.hidden = true; });
 }
 
@@ -3031,12 +3031,12 @@ document.addEventListener("click", event => {
   const action = button.dataset.action;
   if (action === "close-review-sheet") {
     event.preventDefault();
-    closeServiceReviewSheet();
+    closeReviewComposer();
     return;
   }
 
     event.preventDefault();
-    closeServiceReviewSheet();
+    closeReviewComposer();
     return;
   }
   const serviceId = button.dataset.id || button.closest("[data-review-composer]")?.dataset.serviceId;

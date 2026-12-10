@@ -4508,8 +4508,10 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 /* Stable, compact rating layout inside the expanded catalog service card. */
 #screen-catalog .service-detail-panel .service-detail-rating{
   display:block;
-  width:100%;
-  max-width:190px;
+  position:relative;
+  left:-68px;
+  width:190px;
+  max-width:calc(100% + 68px);
   min-width:0;
   margin:0 0 14px;
   padding:0;
@@ -4588,5 +4590,10 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   white-space:nowrap!important;
 }
 @media(max-width:360px){
-  #screen-catalog .service-detail-panel .service-detail-rating{max-width:100%;margin-bottom:12px}
+  #screen-catalog .service-detail-panel .service-detail-rating{
+    left:-14px;
+    width:190px;
+    max-width:calc(100% + 14px);
+    margin-bottom:12px;
+  }
 }

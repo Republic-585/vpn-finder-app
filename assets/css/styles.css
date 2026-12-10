@@ -5212,3 +5212,27 @@ body.review-keyboard-open{
   outline:0!important;
   box-shadow:none!important;
 }
+
+
+/* App Store-style direct rating selection inside expanded service cards. */
+.service-rating-inline.is-interactive .service-rating-open{display:none!important}
+.service-rating-inline.is-interactive .service-rating-tap-label{
+  display:block!important;margin:5px 0 1px!important;color:var(--secondary)!important;
+  font-size:11px!important;line-height:1.2!important;font-weight:600!important;text-align:center!important;white-space:nowrap!important;
+}
+.service-rating-inline.is-interactive .service-rating-vote-stars{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:2px!important;width:100%!important;margin:0!important;
+}
+.service-rating-inline.is-interactive .service-rating-vote-choice{
+  display:grid!important;place-items:center!important;flex:1 1 0!important;min-width:0!important;width:auto!important;
+  height:24px!important;padding:2px!important;margin:0!important;border:0!important;border-radius:0!important;
+  outline:0!important;box-shadow:none!important;background:transparent!important;color:var(--hint)!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.service-rating-inline.is-interactive .service-rating-vote-choice .rating-star-svg{
+  display:block!important;width:19px!important;height:19px!important;fill:transparent!important;
+  stroke:currentColor!important;stroke-width:2.1!important;
+}
+.service-rating-inline.is-interactive .service-rating-vote-choice.is-selected{color:#F5B82E!important}
+.service-rating-inline.is-interactive .service-rating-vote-choice.is-selected .rating-star-svg{fill:currentColor!important;stroke:currentColor!important}
+.service-rating-inline.is-interactive .service-rating-vote-choice:disabled{opacity:.55!important}

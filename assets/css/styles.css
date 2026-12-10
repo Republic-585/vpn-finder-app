@@ -4597,3 +4597,99 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
     margin-bottom:12px;
   }
 }
+
+
+/* Service detail: keep the rating in the avatar column flow, not over the next section. */
+.service-page-hero{
+  align-items:flex-start!important;
+}
+.service-page-hero>.service-page-avatar{
+  display:flex!important;
+  flex:0 0 88px!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+  width:88px!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+}
+.service-page-hero>.service-page-avatar>.service-avatar,
+.service-page-hero>.service-page-avatar>.service-avatar-fallback{
+  display:block!important;
+  flex:0 0 76px!important;
+  width:76px!important;
+  height:76px!important;
+  margin:0!important;
+}
+.service-page-hero>.service-page-avatar>.service-rating-inline{
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-self:flex-start!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  width:142px!important;
+  max-width:none!important;
+  min-width:0!important;
+  gap:3px!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:left!important;
+}
+.service-page-hero>.service-page-avatar .service-rating-summary{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:baseline!important;
+  justify-content:flex-start!important;
+  width:auto!important;
+  gap:6px!important;
+  white-space:nowrap!important;
+}
+.service-page-hero>.service-page-avatar .service-rating-count{
+  font-size:10px!important;
+  line-height:1.2!important;
+}
+.service-page-hero>.service-page-avatar .service-rating-average{
+  font-size:14px!important;
+  line-height:1.2!important;
+}
+.service-page-hero>.service-page-avatar .service-rating-stars{
+  display:flex!important;
+  width:auto!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:2px!important;
+  margin:0!important;
+}
+.service-page-hero>.service-page-avatar .service-rating-static-star{
+  display:block!important;
+  font-size:16px!important;
+  line-height:1!important;
+}
+.service-page-hero>.service-page-avatar .service-rating-open{
+  display:inline-flex!important;
+  width:auto!important;
+  min-height:0!important;
+  align-self:flex-start!important;
+  margin:1px 0 0!important;
+  padding:0!important;
+  font-size:11px!important;
+  line-height:1.25!important;
+  white-space:nowrap!important;
+}
+@media(max-width:380px){
+  .service-page-hero>.service-page-avatar{
+    flex-basis:76px!important;
+    width:76px!important;
+  }
+  .service-page-hero>.service-page-avatar>.service-avatar,
+  .service-page-hero>.service-page-avatar>.service-avatar-fallback{
+    width:68px!important;
+    height:68px!important;
+    flex-basis:68px!important;
+  }
+  .service-page-hero>.service-page-avatar>.service-rating-inline{
+    width:142px!important;
+  }
+}

@@ -2720,7 +2720,11 @@ async function saveServiceReview(serviceId, value, reviewText) {
     const result = await response.json().catch(() => null);
     if (!response.ok || !result?.ok || !result.rating) throw new Error(result?.error || "Review save failed");
     state.ratings.set(serviceId, result.rating);
-    document.querySelectorAll(`[data-review-composer][data-service-id="${CSS.escape(serviceId)}"]`).forEach(composer => { composer.hidden = true; });
+    document.querySelectorAll(`[data-review-composer][data-service-id="${CSS.escape(serviceId)}"]`).forEach(composer => {
+      composer.querySelector(".service-review-textarea")?.blur();
+      composer.hidden = true;
+    });
+    document.body.classList.remove("review-keyboard-open");
     await loadServiceRatings();
     haptic();
   } catch (error) {
@@ -3072,7 +3076,11 @@ document.addEventListener("click", event => {
     const composer = section?.querySelector("[data-review-composer]");
     if (!composer) return;
     const isOpen = !composer.hidden;
-    document.querySelectorAll("[data-review-composer]").forEach(item => { item.hidden = true; });
+    document.querySelectorAll("[data-review-composer]").forEach(item => {
+      item.querySelector(".service-review-textarea")?.blur();
+      item.hidden = true;
+    });
+    if (isOpen) document.body.classList.remove("review-keyboard-open");
     if (!isOpen) {
       composer.hidden = false;
       composer.querySelector(".service-review-textarea")?.focus({preventScroll:true});

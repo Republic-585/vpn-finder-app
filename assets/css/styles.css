@@ -4779,18 +4779,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 .service-rating-open:disabled{opacity:.45}
 
 /* Telegram-themed bottom sheet for rating and writing a review */
-.service-review-sheet-backdrop{
-  position:fixed;
-  inset:0;
-  z-index:10020;
-  display:flex;
-  align-items:flex-end;
-  justify-content:center;
-  padding:0;
-  background:rgba(0,0,0,.48);
-  -webkit-backdrop-filter:blur(3px);
-  backdrop-filter:blur(3px);
-}
+
 .service-review-sheet{
   width:min(100%,560px);
   max-height:min(88dvh,760px);
@@ -4805,45 +4794,11 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   box-shadow:0 -12px 48px rgba(0,0,0,.22);
   animation:service-review-sheet-in .2s ease-out;
 }
-.service-review-sheet-handle{
-  width:36px;
-  height:4px;
-  margin:0 auto 17px;
-  border-radius:99px;
-  background:var(--tg-theme-hint-color,var(--hint));
-  opacity:.45;
-}
-.service-review-sheet-heading{
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap:14px;
-  margin-bottom:22px;
-}
-.service-review-sheet-heading h2{
-  margin:0 0 5px;
-  color:var(--tg-theme-text-color,var(--text));
-  font-size:20px;
-  line-height:1.2;
-  font-weight:700;
-}
-.service-review-sheet-heading p{
-  margin:0;
-  color:var(--tg-theme-hint-color,var(--secondary));
-  font-size:14px;
-}
-.service-review-sheet-close{
-  flex:0 0 32px;
-  width:32px;
-  height:32px;
-  margin:-3px -6px 0 0;
-  border:0;
-  border-radius:50%;
-  background:var(--tg-theme-secondary-bg-color,var(--panel));
-  color:var(--tg-theme-hint-color,var(--secondary));
-  font-size:24px;
-  line-height:1;
-}
+
+
+
+
+
 .service-review-rating-label,.service-review-text-label{
   display:block;
   margin:0 0 10px;
@@ -4916,12 +4871,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   font-weight:650;
 }
 .service-review-submit:disabled{opacity:.5}
-.service-review-sheet-note{
-  margin:12px 0 0;
-  color:var(--tg-theme-hint-color,var(--hint));
-  font-size:11px;
-  line-height:1.4;
-}
+
 
 /* Reviews list inside the expanded service card */
 .service-reviews-section{
@@ -5014,12 +4964,10 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   padding:0 9px;
   font-size:11px;
 }
-@keyframes service-review-sheet-in{
-  from{opacity:.65;transform:translateY(22px)}
-  to{opacity:1;transform:translateY(0)}
+to{opacity:1;transform:translateY(0)}
 }
 @media(max-width:380px){
-  .service-review-sheet{padding-left:16px;padding-right:16px}
+
   .service-review-rating-choices{gap:6px}
   .review-star-choice{flex-basis:36px;width:36px;height:36px}
 }

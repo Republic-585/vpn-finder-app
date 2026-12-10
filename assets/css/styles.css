@@ -272,11 +272,11 @@ body{font-size:var(--type-body);line-height:1.45}
 .service-rating-badge .telegram-star-shadow{fill:#9C5700;transform:translateY(.65px)}
 .service-rating-badge .telegram-star-face{stroke:#D98A00;stroke-width:.55;stroke-linejoin:round}
 .service-rating-badge .telegram-star-glint{opacity:.7}
-.service-rating-badge>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;width:100%;height:100%;margin:0;padding:0;transform:translateY(-.5px)!important;text-align:center;color:#754000;font-family:inherit;font-size:13px;line-height:1;font-weight:900;letter-spacing:0;text-shadow:0 1px 0 rgba(255,255,255,.45);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;box-sizing:border-box}
+.service-rating-badge>span{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;margin:0;padding:0;transform:none!important;text-align:center;color:#754000;font-family:inherit;font-size:13px;line-height:1;font-weight:900;letter-spacing:0;text-shadow:0 1px 0 rgba(255,255,255,.45);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;box-sizing:border-box}
 .service-rating-badge:active{opacity:.88}
 .service-rating-badge:disabled{opacity:.55;cursor:default}
 .service-rating-badge.is-static,.service-rating.is-static{cursor:default;pointer-events:none}
-.service-rating-choices{position:absolute;z-index:20;left:calc(100% + 8px);right:auto;bottom:0;top:auto;transform:none;display:flex;flex-direction:column;gap:8px;width:196px;max-width:calc(100vw - 118px);min-width:0;padding:10px;margin:0;border:1px solid rgba(34,158,217,.28);border-radius:13px;background:var(--panel);box-shadow:0 5px 18px rgba(0,0,0,.2);box-sizing:border-box}
+.service-rating-choices{position:absolute;z-index:20;left:calc(100% + 8px);right:auto;bottom:0;top:auto;transform:none;display:flex;flex-direction:column;gap:8px;width:196px;max-width:calc(100vw - 118px);min-width:0;padding:10px;margin:0;border:0;border-radius:13px;background:var(--panel);box-shadow:0 5px 18px rgba(0,0,0,.2);box-sizing:border-box}
 .service-rating-choices[hidden]{display:none!important}
 .service-rating-prompt{display:flex;flex-direction:column;gap:2px;min-width:0;padding:0 2px}
 .service-rating-prompt strong{color:var(--text);font-size:12px;line-height:1.3;font-weight:650}

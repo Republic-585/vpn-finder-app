@@ -2568,6 +2568,66 @@ function serviceDetails(service, hideFavoriteAction = false) {
   </div>`;
 }
 
+let reviewModerationLoading = false;
+function renderReviewModeration(reviews) {
+  const root=byId("review-moderation-dashboard");
+  if(!root)return;
+  const items=Array.isArray(reviews)?reviews:[];
+  const pending=items.filter(x=>x.pending_review_status==="pending"&&x.pending_review_text);
+  const published=items.filter(x=>x.review_text);
+  const card=item=>{
+    const textValue=item.pending_review_text||item.review_text||"";
+    const rating=Number(item.pending_review_rating||item.rating||0);
+    const date=item.pending_review_created_at||item.review_created_at||item.review_updated_at;
+    const dateLabel=date?new Intl.DateTimeFormat(appLanguage==="en"?"en-GB":"ru-RU",{dateStyle:"medium",timeStyle:"short"}).format(new Date(date)):"";
+    return `<article class="review-moderation-card" data-moderation-review="${Number(item.id)}">
+      <div class="review-moderation-meta"><strong>${esc(item.service_name||item.service_id)}</strong><span>${esc(item.author_name||"Пользователь")}${item.username?" · @"+esc(item.username):""}</span><time>${esc(dateLabel)}</time></div>
+      <div class="review-moderation-rating">${ratingStarsMarkup(rating)}<span>${rating}/5</span></div>
+      ${item.pending_review_text?'<span class="review-moderation-status is-pending">На проверке</span>':'<span class="review-moderation-status">Опубликован</span>'}
+      ${item.pending_review_text&&item.review_text?'<p class="review-moderation-previous">Текущая публикация: '+esc(item.review_text)+'</p>':""}
+      <p class="review-moderation-text">${esc(textValue)}</p>
+      <div class="review-moderation-editor" hidden>
+        <textarea data-moderation-edit-text maxlength="1000" rows="4">${esc(textValue)}</textarea>
+        <select data-moderation-edit-rating aria-label="Оценка">${[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===rating?'selected':'')+'>'+n+' / 5</option>').join("")}</select>
+        <button type="button" data-action="moderation-edit-save" data-id="${esc(item.service_id)}">Сохранить правки</button>
+      </div>
+      <div class="review-moderation-actions">
+        ${item.pending_review_text?'<button type="button" data-action="moderation-approve" data-id="'+esc(item.service_id)+'">Одобрить</button><button type="button" data-action="moderation-reject" data-id="'+esc(item.service_id)+'">Отклонить</button>':""}
+        <button type="button" data-action="moderation-edit-open" data-id="${esc(item.service_id)}">Исправить</button>
+        <button type="button" data-action="moderation-delete" data-id="${esc(item.service_id)}">Удалить</button>
+      </div>
+    </article>`;
+  };
+  root.innerHTML=`<div class="review-moderation-tabs"><button type="button" data-moderation-tab="pending" class="is-active">На проверке · ${pending.length}</button><button type="button" data-moderation-tab="published">Опубликованные · ${published.length}</button></div>
+    <div class="review-moderation-list" data-moderation-panel="pending">${pending.length?pending.map(card).join(""):'<p class="review-moderation-empty">Нет отзывов на проверке</p>'}</div>
+    <div class="review-moderation-list" data-moderation-panel="published" hidden>${published.length?published.map(card).join(""):'<p class="review-moderation-empty">Пока нет опубликованных отзывов</p>'}</div>`;
+  const badge=document.querySelector(".review-pending-badge");
+  if(badge){badge.textContent=String(pending.length);badge.hidden=!pending.length;}
+  if(!root.dataset.bound){
+    root.dataset.bound="true";
+    root.addEventListener("click",event=>{
+      const tab=event.target.closest("[data-moderation-tab]");
+      if(!tab)return;
+      root.querySelectorAll("[data-moderation-tab]").forEach(b=>b.classList.toggle("is-active",b===tab));
+      root.querySelectorAll("[data-moderation-panel]").forEach(panel=>panel.hidden=panel.dataset.moderationPanel!==tab.dataset.moderationTab);
+    });
+  }
+}
+async function loadReviewModeration() {
+  const root=byId("review-moderation-dashboard");
+  if(!root||reviewModerationLoading)return;
+  if(Number(tg?.initDataUnsafe?.user?.id||0)!==ANALYTICS_OWNER_TELEGRAM_ID){root.textContent=t("Нет доступа.");return;}
+  if(!tg?.initData){root.textContent=t("Откройте приложение в Telegram.");return;}
+  reviewModerationLoading=true;root.classList.add("is-loading");
+  try{
+    const response=await fetch(SERVICE_RATINGS_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"admin_list",initData:tg.initData})});
+    const result=await response.json().catch(()=>null);
+    if(!response.ok||!result?.ok)throw new Error(result?.error||"Moderation load failed");
+    renderReviewModeration(result.reviews||[]);
+  }catch(_){root.textContent=t("Не удалось загрузить отзывы.");}
+  finally{root.classList.remove("is-loading");reviewModerationLoading=false;}
+}
+
 function ratingStarSvg(extraClass = "") {
   return `<svg class="rating-star-svg ${extraClass}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c.42 0 .8.25.98.63l2.27 4.6 5.08.74c.42.06.77.35.91.75.13.4.02.84-.28 1.14l-3.68 3.59.87 5.07c.07.42-.1.83-.45 1.08-.35.25-.8.28-1.18.08L12 18.08l-4.54 2.39c-.38.2-.83.17-1.18-.08-.35-.25-.52-.66-.45-1.08l.87-5.07-3.68-3.59c-.3-.3-.41-.74-.28-1.14.14-.4.49-.69.91-.75l5.08-.74 2.27-4.6c.18-.38.56-.63.98-.63Z"/></svg>`;
 }
@@ -3062,6 +3122,50 @@ document.addEventListener("click", event => {
   const serviceId = button.dataset.id || button.closest("[data-review-composer]")?.dataset.serviceId;
   const service = state.services.find(item => String(item.id) === String(serviceId));
   if (!service) return;
+  if (action === "moderation-approve" || action === "moderation-reject" || action === "moderation-delete" || action === "moderation-edit-open" || action === "moderation-edit-save") {
+    event.preventDefault(); event.stopPropagation();
+    const card=button.closest("[data-moderation-review]");
+    const reviewId=Number(card?.dataset.moderationReview);
+    if(!reviewId)return;
+    if(action==="moderation-edit-open"){const editor=card.querySelector(".review-moderation-editor");if(editor)editor.hidden=!editor.hidden;return;}
+    const review_action=action==="moderation-edit-save"?"edit":action.replace("moderation-","");
+    const payload={action:"admin_review_action",initData:tg?.initData,review_id:reviewId,review_action};
+    if(review_action==="edit"){payload.review_text=card.querySelector("[data-moderation-edit-text]")?.value||"";payload.rating=Number(card.querySelector("[data-moderation-edit-rating]")?.value||0);}
+    const run=async()=>{
+      button.disabled=true;
+      try{
+        const response=await fetch(SERVICE_RATINGS_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+        const result=await response.json().catch(()=>null);
+        if(!response.ok||!result?.ok)throw new Error(result?.error||"Moderation action failed");
+        await loadReviewModeration();await loadServiceRatings();
+      }catch(_){try{tg?.showAlert?.(t("Не удалось выполнить действие. Попробуйте ещё раз."));}catch(_){}}
+      finally{button.disabled=false;}
+    };
+    if(review_action==="delete"||review_action==="reject"){
+      const message=review_action==="delete"?t("Удалить этот отзыв?"):t("Отклонить этот отзыв?");
+      if(typeof tg?.showConfirm==="function")tg.showConfirm(message,ok=>{if(ok)run();});
+      else if(window.confirm(message))run();
+    }else run();
+    return;
+  }
+  if (action === "delete-own-review") {
+    event.preventDefault();event.stopPropagation();
+    const run=async()=>{
+      if(state.ratingPending.has(service.id))return;
+      state.ratingPending.add(service.id);
+      try{
+        const response=await fetch(SERVICE_RATINGS_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"delete_review",initData:tg?.initData,service_id:service.id})});
+        const result=await response.json().catch(()=>null);
+        if(!response.ok||!result?.ok)throw new Error(result?.error||"Delete failed");
+        await loadServiceRatings();
+      }catch(_){try{tg?.showAlert?.(t("Не удалось удалить отзыв. Попробуйте ещё раз."));}catch(_){}}
+      finally{state.ratingPending.delete(service.id);refreshReviewsInPlace();}
+    };
+    const message=t("Удалить ваш отзыв?");
+    if(typeof tg?.showConfirm==="function")tg.showConfirm(message,ok=>{if(ok)run();});
+    else if(window.confirm(message))run();
+    return;
+  }
   if (action === "open-service") {
     event.preventDefault();
     renderServiceDetail(service);

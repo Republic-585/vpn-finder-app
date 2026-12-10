@@ -2553,19 +2553,18 @@ function serviceDetails(service, hideFavoriteAction = false) {
 
 function ratingMarkup(serviceId, interactive = false) {
   const rating = state.ratings.get(serviceId) || {};
-  const personal = Number(rating.my_rating) || 0;
   const average = Number(rating.average) || 0;
   const hasRatings = Number(rating.count) > 0;
-  const shown = personal || (hasRatings ? Math.max(1, Math.min(5, Math.round(average))) : "");
+  const shown = hasRatings ? (Math.round(average * 10) / 10).toLocaleString(appLanguage === "en" ? "en-US" : "ru-RU") : "";
   const disabled = state.ratingPending.has(serviceId);
   const gradientId = "rating-gold-" + String(serviceId).replace(/[^a-zA-Z0-9_-]/g, "_");
   const tag = interactive ? "button" : "span";
   const actionAttrs = interactive
-    ? `type="button" data-action="toggle-rating-menu" data-id="${esc(serviceId)}" aria-label="${t(personal ? "Изменить оценку" : "Оценить сервис")}" aria-expanded="false" title="${t(personal ? "Изменить оценку" : "Оценить сервис")}" ${disabled ? "disabled" : ""}`
+    ? `type="button" data-action="toggle-rating-menu" data-id="${esc(serviceId)}" aria-label="${t("Оценить сервис")}" aria-expanded="false" title="${t("Оценить сервис")}" ${disabled ? "disabled" : ""}`
     : 'aria-hidden="true"';
   const starPath = "M12 1.65c.55 0 1.04.31 1.29.81l2.55 5.17 5.7.83c1.18.17 1.65 1.62.8 2.45l-4.12 4.02.97 5.68c.2 1.18-1.03 2.08-2.08 1.52L12 19.45l-5.1 2.68c-1.06.56-2.29-.34-2.09-1.52l.98-5.68-4.13-4.02c-.85-.83-.38-2.28.8-2.45l5.7-.83 2.55-5.17c.25-.5.74-.81 1.29-.81Z";
   return `<div class="service-rating ${interactive ? "is-interactive" : "is-static"}" role="${interactive ? "group" : "img"}" aria-label="${hasRatings ? t("Рейтинг ") + shown + t(" из 5") : t("Рейтинг пока не сформирован")}">
-    <${tag} class="service-rating-badge ${personal ? "has-vote" : ""} ${interactive ? "is-interactive" : "is-static"}" ${actionAttrs}>
+    <${tag} class="service-rating-badge ${interactive ? "is-interactive" : "is-static"}" ${actionAttrs}>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="${gradientId}" x1="5" y1="2" x2="19" y2="22" gradientUnits="userSpaceOnUse">
@@ -2582,7 +2581,7 @@ function ratingMarkup(serviceId, interactive = false) {
       </svg>
       <span>${shown}</span>
     </${tag}>
-    ${interactive ? `<div class="service-rating-choices" hidden><div class="service-rating-prompt"><strong>${t("Оцените сервис")}</strong><span>${t("Выберите оценку от 1 до 5")}</span></div><div class="service-rating-scale">${[1,2,3,4,5].map(value => `<button class="service-rating-choice ${personal === value ? "is-selected" : ""}" type="button" data-action="rate" data-id="${esc(serviceId)}" data-rating="${value}" aria-label="${t("Поставить оценку")} ${value}" ${disabled ? "disabled" : ""}>${value}</button>`).join("")}</div></div>` : ""}
+    ${interactive ? `<div class="service-rating-choices" hidden><div class="service-rating-prompt"><strong>${t("Оцените сервис")}</strong><span>${t("Выберите оценку от 1 до 5")}</span></div><div class="service-rating-scale">${[1,2,3,4,5].map(value => `<button class="service-rating-choice" type="button" data-action="rate" data-id="${esc(serviceId)}" data-rating="${value}" aria-label="${t("Поставить оценку")} ${value}" ${disabled ? "disabled" : ""}>★</button>`).join("")}</div></div>` : ""}
   </div>`;
 }
 function refreshRatingBadgesInPlace() {
@@ -2593,21 +2592,18 @@ function refreshRatingBadgesInPlace() {
     if (!serviceId) return;
     // Preserve the original star SVG and layout node; update only rating text/state.
     const rating = state.ratings.get(serviceId) || {};
-    const personal = Number(rating.my_rating) || 0;
     const average = Number(rating.average) || 0;
     const hasRatings = Number(rating.count) > 0;
-    const shown = personal ? String(personal) : (hasRatings ? String(Math.max(1, Math.min(5, Math.round(average)))) : "");
+    const shown = hasRatings ? (Math.round(average * 10) / 10).toLocaleString(appLanguage === "en" ? "en-US" : "ru-RU") : "";
     const badge = current.querySelector(".service-rating-badge");
     const number = badge?.querySelector("span");
     if (number) number.textContent = shown;
     if (badge) {
-      badge.classList.toggle("has-vote", Boolean(personal));
       badge.setAttribute("aria-label", hasRatings ? t("Рейтинг ") + shown + t(" из 5") : t("Рейтинг пока не сформирован"));
       if (badge.tagName === "BUTTON") badge.disabled = state.ratingPending.has(serviceId);
     }
     current.setAttribute("aria-label", hasRatings ? t("Рейтинг ") + shown + t(" из 5") : t("Рейтинг пока не сформирован"));
     current.querySelectorAll(".service-rating-choice").forEach(choice => {
-      choice.classList.toggle("is-selected", Number(choice.dataset.rating) === personal);
       choice.disabled = state.ratingPending.has(serviceId);
     });
   });

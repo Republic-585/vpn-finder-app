@@ -73,7 +73,7 @@
         const cabinetActive=(data.memberships||[]).some(group=>(group.links||[]).some(link=>link.status==="active"));
         const cabinetButton=$("partner-dashboard-open");
         const cabinetHint=$("partner-dashboard-unavailable");
-        if(cabinetButton){cabinetButton.disabled=!cabinetActive;if(cabinetActive)cabinetButton.dataset.go="partner-dashboard";else cabinetButton.removeAttribute("data-go");}
+        if(cabinetButton)cabinetButton.disabled=!cabinetActive;
         if(cabinetHint)cabinetHint.hidden=cabinetActive;
         const update=$("partner-entry-member-update");
         if(currentApplication&&update){

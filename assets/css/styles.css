@@ -5212,16 +5212,3 @@ body.review-keyboard-open{
   outline:0!important;
   box-shadow:none!important;
 }
-
-
-/* Rating selection lives with reviews, not under the service's average score. */
-.service-rating-open{display:none!important}
-.service-review-vote{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:7px!important;margin:2px 0 10px!important}
-.service-review-vote-prompt{color:var(--secondary)!important;font-size:13px!important;line-height:1.3!important;font-weight:500!important}
-.service-review-vote-stars{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;width:auto!important;margin:0!important}
-.service-review-vote-choice{display:grid!important;place-items:center!important;flex:0 0 34px!important;width:34px!important;height:34px!important;padding:3px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--hint)!important;box-shadow:none!important}
-.service-review-vote-choice .rating-star-svg{display:block!important;width:27px!important;height:27px!important;fill:transparent!important;stroke:currentColor!important;stroke-width:2!important}
-.service-review-vote-choice.is-selected{color:#F5B82E!important}
-.service-review-vote-choice.is-selected .rating-star-svg{fill:currentColor!important;stroke:currentColor!important}
-.service-review-vote-choice:disabled{opacity:.5!important}
-.service-reviews-write{margin:0 0 12px!important}

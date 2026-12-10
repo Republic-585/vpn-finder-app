@@ -3125,7 +3125,7 @@ document.addEventListener("click", event => {
   const action = button.dataset.action;
   const serviceId = button.dataset.id || button.closest("[data-review-composer]")?.dataset.serviceId;
   const service = state.services.find(item => String(item.id) === String(serviceId));
-  if (!service) return;
+  if (!service && !String(action || "").startsWith("moderation-")) return;
   if (action === "moderation-approve" || action === "moderation-reject" || action === "moderation-delete" || action === "moderation-edit-open" || action === "moderation-edit-save") {
     event.preventDefault(); event.stopPropagation();
     const card=button.closest("[data-moderation-review]");

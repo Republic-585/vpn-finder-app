@@ -361,11 +361,13 @@ async function loadStatisticsDashboard(force = false) {
   const menuRow=byId("analytics-menu-row");
   const inboxMenuRow=byId("support-inbox-menu-row");
   const monitoringMenuRow=byId("monitoring-menu-row");
+  const reviewModerationMenuRow=byId("review-moderation-menu-row");
   const managementGroup=byId("profile-management-group");
   const isOwner=Number(tg?.initDataUnsafe?.user?.id||0)===ANALYTICS_OWNER_TELEGRAM_ID;
   if(menuRow)menuRow.hidden=!isOwner;
   if(inboxMenuRow)inboxMenuRow.hidden=!isOwner;
   if(monitoringMenuRow)monitoringMenuRow.hidden=!isOwner;
+  if(reviewModerationMenuRow)reviewModerationMenuRow.hidden=!isOwner;
   if(managementGroup)managementGroup.hidden=!isOwner;
   if(!isOwner){if(root)root.textContent=t("Нет доступа к статистике.");return;}
   if(!root||analyticsDashboardLoading)return;
@@ -1207,7 +1209,7 @@ function messageSentHaptic() {
 }
 let moveIndicator = () => {};
 let triggerProfileJelly = () => {};
-const BACK_SCREENS = new Set(["news", "notifications", "contact", "owners", "owner-promo", "analytics", "monitoring", "support", "support-inbox", "partner-apply", "partner-dashboard", "partner-admin", "service-detail"]);
+const BACK_SCREENS = new Set(["news", "notifications", "contact", "owners", "owner-promo", "analytics", "monitoring", "review-moderation", "support", "support-inbox", "partner-apply", "partner-dashboard", "partner-admin", "service-detail"]);
 let activeServiceDetailId = null;
 let serviceDetailReturnScrollTop = 0;
 let ownersBackScreen = "catalog";
@@ -1480,7 +1482,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
     promoScreen.hidden = true;
     document.body.classList.remove("catalog-promo-open");
   }
-  if ((name === "analytics" || name === "support-inbox" || name === "monitoring") && Number(tg?.initDataUnsafe?.user?.id || 0) !== ANALYTICS_OWNER_TELEGRAM_ID) return;
+  if ((name === "analytics" || name === "support-inbox" || name === "monitoring" || name === "review-moderation") && Number(tg?.initDataUnsafe?.user?.id || 0) !== ANALYTICS_OWNER_TELEGRAM_ID) return;
   const animateFromProfileMenu = previousScreenName === "profile" && BACK_SCREENS.has(name) && previousScreenName !== name;
   const animateServiceDetail = name === "service-detail" && previousScreenName !== "service-detail";
   const alreadyActive = screens.some(screen => screen.dataset.screen === name && screen.classList.contains("active"));
@@ -1508,6 +1510,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   if (!alreadyActive) navHaptic();
   if (name === "analytics") loadStatisticsDashboard();
   if (name === "monitoring") loadMonitoringDashboard();
+  if (name === "review-moderation") loadReviewModeration();
   if (name === "notifications") loadNotificationSettings();
   if (name === "contact") loadContactConversation();
   if (name === "support-inbox") loadSupportInbox();
@@ -2603,7 +2606,7 @@ function reviewsContentMarkup(serviceId) {
       </div>
       <div class="service-review-stars" aria-label="${esc(review.rating)} ${t("из 5")}">${ratingStarsMarkup(Number(review.rating) || 0)}</div>
       <p>${esc(review.text || "")}</p>
-      ${review.is_mine ? `<button class="service-review-edit" type="button" data-action="open-review-composer" data-id="${esc(serviceId)}">${t("Изменить отзыв")}</button>` : ""}
+      ${review.is_mine ? `<div class="service-review-owner-actions"><button class="service-review-edit" type="button" data-action="open-review-composer" data-id="${esc(serviceId)}">${t("Изменить отзыв")}</button><button class="service-review-delete" type="button" data-action="delete-own-review" data-id="${esc(serviceId)}">${t("Удалить")}</button></div>` : ""}
     </article>`;
   }).join("");
 }
@@ -2613,6 +2616,7 @@ function serviceReviewsMarkup(serviceId, page = false) {
   const currentRating = Number(existing?.rating || state.ratings.get(serviceId)?.my_rating || 0);
   return `<section class="service-reviews-section ${page ? "service-page-section" : ""}" data-reviews-service="${esc(serviceId)}">
     <div class="service-reviews-heading"><h3>${t("Отзывы")}</h3><span>${reviews.length}</span></div>
+    ${existing?.moderation_status === "pending" ? `<div class="service-review-pending-note">${t("Отзыв ожидает проверки")}</div><button class="service-review-delete" type="button" data-action="delete-own-review" data-id="${esc(serviceId)}">${t("Удалить отзыв")}</button>` : ""}
     <button class="service-reviews-write" type="button" data-action="open-review-composer" data-id="${esc(serviceId)}">${existing ? t("Изменить отзыв") : t("Написать отзыв")}</button>
     <div class="service-review-composer" data-review-composer data-service-id="${esc(serviceId)}" data-selected-rating="${currentRating}" hidden>
       <h4>${existing ? t("Редактировать отзыв") : t("Оцените сервис")}</h4>
@@ -2725,6 +2729,7 @@ async function saveServiceReview(serviceId, value, reviewText) {
     });
     document.body.classList.remove("review-keyboard-open");
     await loadServiceRatings();
+    if (action === "review") { try { tg?.showAlert?.(t("Отзыв отправлен на модерацию. Он появится после проверки.")); } catch (_) {} }
     haptic();
   } catch (error) {
     const message = error?.message?.includes("3 to 1000")

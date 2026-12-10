@@ -175,3 +175,33 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   -webkit-backdrop-filter:blur(20px) saturate(155%)!important;
   backdrop-filter:blur(20px) saturate(155%)!important;
 }
+
+/* Final catalog interaction-state reset: loaded after the base catalog stylesheet. */
+#screen-catalog .catalog-compact-list .service-list-card,
+#screen-catalog .catalog-rest-list .service-list-card,
+#screen-catalog .catalog-compact-list .service-mini-card,
+#screen-catalog .catalog-rest-list .service-mini-card,
+#screen-catalog .catalog-compact-list .service-mini-card:active,
+#screen-catalog .catalog-rest-list .service-mini-card:active,
+#screen-catalog .catalog-compact-list .service-mini-card:focus,
+#screen-catalog .catalog-rest-list .service-mini-card:focus,
+#screen-catalog .catalog-compact-list .service-mini-card:focus-visible,
+#screen-catalog .catalog-rest-list .service-mini-card:focus-visible,
+#screen-catalog .catalog-compact-list .service-list-card:active,
+#screen-catalog .catalog-rest-list .service-list-card:active,
+#screen-catalog .catalog-compact-list .service-list-card:focus-within,
+#screen-catalog .catalog-rest-list .service-list-card:focus-within {
+  background: transparent !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: none !important;
+}
+#screen-catalog .service-mini-open-pill,
+#screen-catalog .service-mini-open-pill:active,
+#screen-catalog .service-mini-open-pill:focus,
+#screen-catalog .service-mini-open-pill:focus-visible {
+  -webkit-tap-highlight-color: transparent !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}

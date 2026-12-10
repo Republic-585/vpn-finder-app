@@ -2540,6 +2540,7 @@ function serviceDetails(service, hideFavoriteAction = false) {
   const model = serviceCardModel(service);
   const favorite = state.favorites.has(model.id);
   return `<div class="service-detail-panel">
+    ${ratingMarkup(model.id)}
     ${hideFavoriteAction ? "" : `<div class="service-detail-actions"><button class="service-detail-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-detail" data-id="${esc(model.id)}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg></button></div>`}
     ${model.description ? `<p class="service-detail-description">${esc(model.description)}</p>` : ""}
      ${model.detailFacts.length ? `<div class="service-detail-facts">${model.detailFacts.map(([label,value]) => `<div class="service-detail-fact"><span>${esc(cleanCardText(label))}</span><strong>${esc(cleanCardText(value))}</strong></div>`).join("")}</div>` : ""}
@@ -2677,7 +2678,7 @@ function serviceMiniCard(service, index = 0) {
     : "";
   return `<article class="service-list-card ${expanded ? "expanded" : ""}" data-service-id="${id}">
     <div class="service-mini-card" role="button" tabindex="0" data-action="open-service" data-id="${id}">
-      ${serviceAvatarWithRating(service, index)}
+      ${serviceAvatar(service, "service-avatar", index < 4)}
       <span class="service-mini-copy">
         <span class="service-mini-title-row"><span class="service-mini-name">${esc(model.name)}</span></span>
         ${model.description ? `<span class="service-mini-subtitle">${esc(model.description)}</span>` : ""}
@@ -2709,7 +2710,7 @@ function serviceCard(service, context = "catalog") {
   const expanded = false;
   return `<article class="vpn-card ${expanded ? "expanded" : ""}" data-service="${id}" ${context === "favorites" ? `data-action="open-service" data-id="${id}"` : ""}>
     <div class="vpn-card-top">
-      ${serviceAvatarWithRating(service, state.services.indexOf(service))}
+      ${context === "favorites" ? serviceAvatarWithRating(service, state.services.indexOf(service)) : serviceAvatar(service, "service-avatar", state.services.indexOf(service) < 4)}
       <div class="service-title"><h3>${esc(model.name)}</h3><div class="service-price">${price}</div></div>
       ${context === "catalog" ? `<div class="card-tools">
         <button class="round-action ${favorite ? "selected" : ""}" type="button" data-action="favorite" data-id="${id}" aria-label="${t("Избранное")}" aria-pressed="${favorite}">
@@ -2750,13 +2751,13 @@ function renderServiceDetail(service) {
 
   root.innerHTML = `
     <header class="service-page-hero">
-      <div class="service-page-avatar">${serviceAvatarWithRating(service, index)}</div>
+      <div class="service-page-avatar">${serviceAvatar(service, "service-avatar", index < 4)}</div>
       <div class="service-page-heading">
         <div class="service-page-title-row">
           <h1>${esc(model.name)}</h1>
           <button class="service-page-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-detail" data-id="${esc(model.id)}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}">${favoriteIcon}</button>
         </div>
-        <p>${model.priceLabel === t("Тарифы в боте") ? t("VPN-сервис") : esc(model.priceLabel)}</p>${serviceMetaMarkup(service, "service-page-meta")}
+        <p>${model.priceLabel === t("Тарифы в боте") ? t("VPN-сервис") : esc(model.priceLabel)}</p>${serviceMetaMarkup(service, "service-page-meta")}${ratingMarkup(model.id)}
       </div>
     </header>
     ${model.description ? `<section class="service-page-section service-page-about"><h2>${t("О сервисе")}</h2><p>${esc(model.description)}</p></section>` : ""}

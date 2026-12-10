@@ -2621,7 +2621,6 @@ function serviceReviewsMarkup(serviceId, page = false) {
       <label class="service-review-text-label" for="service-review-text-${esc(serviceId)}">${t("Ваш отзыв")}</label>
       <textarea id="service-review-text-${esc(serviceId)}" class="service-review-textarea" maxlength="1000" placeholder="${t("Расскажите о скорости, стабильности и удобстве сервиса")}" rows="5">${esc(existing?.text || "")}</textarea>
       <div class="service-review-footer">
-        <span class="service-review-composer-hint">${t("Один отзыв на сервис. Его можно изменить позже.")}</span>
         <button type="button" class="service-review-submit" data-action="submit-review" data-id="${esc(serviceId)}" ${state.ratingPending.has(serviceId) ? "disabled" : ""}>${t("Опубликовать")}</button>
       </div>
     </div>
@@ -2862,12 +2861,12 @@ function renderServiceDetail(service) {
           <button class="service-page-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-detail" data-id="${esc(model.id)}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}">${favoriteIcon}</button>
         </div>
         <p>${model.priceLabel === t("Тарифы в боте") ? t("VPN-сервис") : esc(model.priceLabel)}</p>${serviceMetaMarkup(service, "service-page-meta")}
+              <button class="connect-button service-page-connect service-page-connect-top" type="button" data-action="connect" data-id="${esc(model.id)}">${t("Подключить")}</button>
       </div>
     </header>
     ${model.description ? `<section class="service-page-section service-page-about"><h2>${t("О сервисе")}</h2><p>${esc(model.description)}</p></section>` : ""}
     ${model.detailFacts.length ? `<section class="service-page-section"><h2>${t("Характеристики")}</h2><div class="service-page-facts">${model.detailFacts.map(([label,value]) => `<div class="service-page-fact"><span>${esc(cleanCardText(label))}</span><strong>${esc(cleanCardText(value))}</strong></div>`).join("")}</div></section>` : ""}
     ${detailGroups.map(([label,items]) => `<section class="service-page-section"><h2>${label}</h2><div class="service-page-chips">${items.map(item => `<span>${esc(item)}</span>`).join("")}</div></section>`).join("")}
-    <button class="connect-button service-page-connect" type="button" data-action="connect" data-id="${esc(model.id)}">${t("Подключить")}</button>
     ${serviceReviewsMarkup(model.id, true)}
   `;
   trackEvent("service_view", { source: "service_detail" }, service.id);
@@ -2998,6 +2997,21 @@ document.addEventListener("keydown", event => {
   event.preventDefault();
   row.click();
 });
+
+document.addEventListener("focusin", event => {
+  if (event.target?.matches?.(".service-review-textarea")) {
+    document.body.classList.add("review-keyboard-open");
+  }
+}, true);
+document.addEventListener("focusout", event => {
+  if (event.target?.matches?.(".service-review-textarea")) {
+    requestAnimationFrame(() => {
+      if (!document.activeElement?.matches?.(".service-review-textarea")) {
+        document.body.classList.remove("review-keyboard-open");
+      }
+    });
+  }
+}, true);
 
 document.addEventListener("click", event => {
   const button = event.target.closest("[data-action], [data-go]");

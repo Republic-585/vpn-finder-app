@@ -5043,3 +5043,14 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 .favorites-rating-stack .service-rating-stars{gap:2px!important}
 .favorites-rating-stack .service-rating-static-star{width:15px!important;height:15px!important}
 .favorites-rating-stack .service-rating-open{font-size:10px!important;margin-top:1px!important}
+
+
+/* Preserve the large average value in both service detail layouts. */
+#screen-catalog .service-detail-panel .service-rating-average{
+  font-size:30px!important;
+  line-height:1!important;
+}
+.service-page-hero>.service-page-avatar .service-rating-average{
+  font-size:30px!important;
+  line-height:1!important;
+}

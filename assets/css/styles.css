@@ -4346,3 +4346,14 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 @media(prefers-reduced-motion:reduce){
   #screen-owner-promo .owner-promo-shield{animation:none!important;opacity:0!important}
 }
+
+
+/* Owner promo: use the original sticker animation without added character effects. */
+#screen-owner-promo .owner-promo-duck-lottie{
+  position:relative;z-index:2;display:block;width:min(76%,260px);height:100%;
+  margin:0 auto;filter:none;transform:none;animation:none;
+}
+#screen-owner-promo .owner-promo-duck-lottie svg{
+  display:block;width:100%!important;height:100%!important;overflow:visible;
+  filter:none;transform:none;animation:none;
+}

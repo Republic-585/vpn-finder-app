@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261201-profile-jelly-spring-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261201-light-splash-graphite-v1">
-<link rel="stylesheet" href="./assets/css/partners.css?v=20261129-logo-upload-v1">
+<link rel="stylesheet" href="./assets/css/partners.css?v=20261210-partners-clean-v2">
 <script src="./assets/avatars/manifest.js?v=20261123-avatar-local-v2"></script>
 
 <script defer src="./assets/js/app.js?v=20261203-lazy-load-v1"></script>
@@ -308,7 +308,8 @@
     </div>
     <div id="partner-entry-member" class="partner-member-entry" hidden>
       
-      <button class="connect-button partner-primary" type="button" data-go="partner-dashboard">Открыть кабинет</button>
+      <button id="partner-dashboard-open" class="connect-button partner-primary" type="button" data-go="partner-dashboard">Открыть кабинет</button>
+      <p id="partner-dashboard-unavailable" class="partner-dashboard-unavailable" role="status" hidden>Кабинет пока недоступен.</p>
       <div id="partner-entry-member-update" class="partner-application-state" hidden></div>
     </div>
     <div id="partner-entry-application" class="partner-application-state" hidden></div>

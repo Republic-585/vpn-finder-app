@@ -3021,7 +3021,7 @@ document.addEventListener("click", event => {
       button.setAttribute("aria-expanded", "true");
       trackEvent("service_view", {}, service.id);
       const avatar = button.querySelector(".service-avatar");
-      if (avatar) avatar.outerHTML = serviceAvatarWithRating(service, state.services.indexOf(service));
+      if (avatar) avatar.outerHTML = serviceAvatar(service, "service-avatar", state.services.indexOf(service) < 4);
       button.insertAdjacentHTML("afterend", serviceDetails(service, false));
       state.expandedServiceId = service.id;
     }

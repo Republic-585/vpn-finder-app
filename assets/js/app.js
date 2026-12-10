@@ -2540,7 +2540,7 @@ function serviceDetails(service, hideFavoriteAction = false) {
   const model = serviceCardModel(service);
   const favorite = state.favorites.has(model.id);
   return `<div class="service-detail-panel">
-    ${ratingMarkup(model.id)}
+    <div class="service-detail-rating">${ratingMarkup(model.id)}</div>
     ${hideFavoriteAction ? "" : `<div class="service-detail-actions"><button class="service-detail-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-detail" data-id="${esc(model.id)}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg></button></div>`}
     ${model.description ? `<p class="service-detail-description">${esc(model.description)}</p>` : ""}
      ${model.detailFacts.length ? `<div class="service-detail-facts">${model.detailFacts.map(([label,value]) => `<div class="service-detail-fact"><span>${esc(cleanCardText(label))}</span><strong>${esc(cleanCardText(value))}</strong></div>`).join("")}</div>` : ""}

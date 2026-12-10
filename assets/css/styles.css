@@ -4371,3 +4371,18 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   background:transparent!important;
   box-shadow:none!important;
 }
+
+
+/* Catalog service rows: remove touch flash and keep the Open pill clickable. */
+#screen-catalog .service-list-card,
+#screen-catalog .service-mini-card,
+#screen-catalog .service-mini-open-pill{
+  -webkit-tap-highlight-color:transparent!important;
+}
+#screen-catalog .service-mini-card:active{
+  background:transparent!important;
+}
+#screen-catalog .service-mini-open-pill{
+  pointer-events:auto!important;
+  cursor:pointer!important;
+}

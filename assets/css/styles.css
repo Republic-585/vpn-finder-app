@@ -4693,3 +4693,333 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
     width:142px!important;
   }
 }
+
+
+/* App Store-like service rating block */
+.service-rating-inline{
+  display:flex!important;
+  width:max-content!important;
+  max-width:100%;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  gap:4px!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:left!important;
+}
+.service-rating-count{
+  order:0;
+  display:block;
+  color:var(--secondary)!important;
+  font-size:11px!important;
+  line-height:1.25!important;
+  font-weight:500!important;
+}
+.service-rating-average{
+  order:1;
+  display:block;
+  color:var(--text)!important;
+  font-size:30px!important;
+  line-height:1!important;
+  font-weight:750!important;
+  letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;
+}
+.service-rating-stars{
+  order:2;
+  display:flex!important;
+  width:auto!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:3px!important;
+  margin:1px 0 0!important;
+  padding:0!important;
+}
+.service-rating-static-star{
+  display:inline-flex!important;
+  width:21px!important;
+  height:21px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  color:var(--hint)!important;
+  background:transparent!important;
+}
+.service-rating-static-star.is-filled{color:#3390EC!important}
+.rating-star-svg{
+  display:block;
+  width:100%;
+  height:100%;
+  fill:currentColor;
+  stroke:currentColor;
+  stroke-width:.35;
+  stroke-linejoin:round;
+}
+.service-rating-open{
+  order:3;
+  display:inline-flex!important;
+  align-items:center!important;
+  width:auto!important;
+  min-height:0!important;
+  margin:3px 0 0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:#3390EC!important;
+  font:inherit!important;
+  font-size:13px!important;
+  line-height:1.25!important;
+  font-weight:600!important;
+  text-align:left!important;
+  white-space:nowrap!important;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.service-rating-open:active{opacity:.7}
+.service-rating-open:disabled{opacity:.45}
+
+/* Telegram-themed bottom sheet for rating and writing a review */
+.service-review-sheet-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:10020;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  padding:0;
+  background:rgba(0,0,0,.48);
+  -webkit-backdrop-filter:blur(3px);
+  backdrop-filter:blur(3px);
+}
+.service-review-sheet{
+  width:min(100%,560px);
+  max-height:min(88dvh,760px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:10px 20px calc(18px + env(safe-area-inset-bottom));
+  border:1px solid var(--tg-theme-section-separator-color,var(--line));
+  border-bottom:0;
+  border-radius:22px 22px 0 0;
+  background:var(--tg-theme-bg-color,var(--bg));
+  color:var(--tg-theme-text-color,var(--text));
+  box-shadow:0 -12px 48px rgba(0,0,0,.22);
+  animation:service-review-sheet-in .2s ease-out;
+}
+.service-review-sheet-handle{
+  width:36px;
+  height:4px;
+  margin:0 auto 17px;
+  border-radius:99px;
+  background:var(--tg-theme-hint-color,var(--hint));
+  opacity:.45;
+}
+.service-review-sheet-heading{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:22px;
+}
+.service-review-sheet-heading h2{
+  margin:0 0 5px;
+  color:var(--tg-theme-text-color,var(--text));
+  font-size:20px;
+  line-height:1.2;
+  font-weight:700;
+}
+.service-review-sheet-heading p{
+  margin:0;
+  color:var(--tg-theme-hint-color,var(--secondary));
+  font-size:14px;
+}
+.service-review-sheet-close{
+  flex:0 0 32px;
+  width:32px;
+  height:32px;
+  margin:-3px -6px 0 0;
+  border:0;
+  border-radius:50%;
+  background:var(--tg-theme-secondary-bg-color,var(--panel));
+  color:var(--tg-theme-hint-color,var(--secondary));
+  font-size:24px;
+  line-height:1;
+}
+.service-review-rating-label,.service-review-text-label{
+  display:block;
+  margin:0 0 10px;
+  color:var(--tg-theme-text-color,var(--text));
+  font-size:14px;
+  font-weight:650;
+}
+.service-review-rating-choices{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:8px;
+  margin:0 0 22px;
+}
+.review-star-choice{
+  display:grid;
+  place-items:center;
+  flex:0 0 38px;
+  width:38px;
+  height:38px;
+  padding:5px;
+  border:0;
+  border-radius:10px;
+  background:var(--tg-theme-secondary-bg-color,var(--panel));
+  color:var(--tg-theme-hint-color,var(--hint));
+  -webkit-tap-highlight-color:transparent;
+}
+.review-star-choice .rating-star-svg{width:26px;height:26px}
+.review-star-choice.is-selected{color:#3390EC;background:rgba(51,144,236,.12)}
+.service-review-textarea{
+  display:block;
+  width:100%;
+  min-height:104px;
+  resize:vertical;
+  box-sizing:border-box;
+  padding:12px 13px;
+  border:1px solid var(--tg-theme-section-separator-color,var(--line));
+  border-radius:13px;
+  outline:none;
+  background:var(--tg-theme-secondary-bg-color,var(--panel));
+  color:var(--tg-theme-text-color,var(--text));
+  font:inherit;
+  font-size:14px;
+  line-height:1.45;
+}
+.service-review-textarea:focus{border-color:#3390EC}
+.service-review-textarea::placeholder{color:var(--tg-theme-hint-color,var(--hint));opacity:1}
+.service-review-footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:12px;
+}
+.service-review-counter{
+  color:var(--tg-theme-hint-color,var(--hint));
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+}
+.service-review-submit{
+  min-width:138px;
+  min-height:42px;
+  padding:0 18px;
+  border:0;
+  border-radius:12px;
+  background:#3390EC;
+  color:#fff;
+  font:inherit;
+  font-size:14px;
+  font-weight:650;
+}
+.service-review-submit:disabled{opacity:.5}
+.service-review-sheet-note{
+  margin:12px 0 0;
+  color:var(--tg-theme-hint-color,var(--hint));
+  font-size:11px;
+  line-height:1.4;
+}
+
+/* Reviews list inside the expanded service card */
+.service-reviews-section{
+  margin:20px 0 0;
+  padding:18px 0 0;
+  border-top:1px solid var(--line);
+}
+.service-reviews-heading{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:0 0 12px;
+}
+.service-reviews-heading h3{
+  margin:0;
+  color:var(--text);
+  font-size:17px;
+  line-height:1.25;
+  font-weight:700;
+}
+.service-reviews-heading>span{
+  color:var(--secondary);
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+}
+.service-reviews-write,.service-review-edit{
+  display:inline-flex;
+  align-items:center;
+  min-height:34px;
+  margin:0 0 12px;
+  padding:0 12px;
+  border:0;
+  border-radius:10px;
+  background:rgba(51,144,236,.12);
+  color:#3390EC;
+  font:inherit;
+  font-size:13px;
+  font-weight:650;
+}
+.service-reviews-list{display:flex;flex-direction:column;gap:12px}
+.service-reviews-empty{
+  margin:2px 0 0;
+  color:var(--secondary);
+  font-size:13px;
+  line-height:1.45;
+}
+.service-review-item{
+  padding:13px 14px;
+  border-radius:14px;
+  background:var(--panel);
+}
+.service-review-top{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+}
+.service-review-author{
+  min-width:0;
+  overflow:hidden;
+  color:var(--text);
+  font-size:13px;
+  font-weight:650;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.service-review-date{
+  flex:0 0 auto;
+  color:var(--secondary);
+  font-size:10px;
+}
+.service-review-stars{
+  display:flex;
+  align-items:center;
+  gap:2px;
+  margin:7px 0;
+}
+.service-review-stars .service-rating-static-star{width:14px!important;height:14px!important}
+.service-review-item>p{
+  margin:0;
+  color:var(--text);
+  font-size:13px;
+  line-height:1.5;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.service-review-edit{
+  min-height:28px;
+  margin:9px 0 0;
+  padding:0 9px;
+  font-size:11px;
+}
+@keyframes service-review-sheet-in{
+  from{opacity:.65;transform:translateY(22px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:380px){
+  .service-review-sheet{padding-left:16px;padding-right:16px}
+  .service-review-rating-choices{gap:6px}
+  .review-star-choice{flex-basis:36px;width:36px;height:36px}
+}

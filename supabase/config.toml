@@ -1,2 +1,5 @@
 [functions.partner-portal]
 verify_jwt = false
+
+[functions.service-ratings]
+verify_jwt = false

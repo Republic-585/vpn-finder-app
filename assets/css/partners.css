@@ -124,3 +124,34 @@
   #screen-owners .partner-inline-field{align-items:center;flex-direction:row}
   #screen-owners .partner-small-button{width:auto;flex:0 0 auto}
 }
+
+
+/* Final divider reset — Partners entry screen only. */
+#screen-owners .page-heading,
+#screen-owners .partner-entry,
+#screen-owners .partner-member-entry,
+#screen-owners .partner-benefits,
+#screen-owners .partner-benefit,
+#screen-owners .partner-invite-box,
+#screen-owners .partner-application-state,
+#screen-owners #partner-entry-status,
+#screen-owners #partner-invite-status {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+#screen-owners .partner-benefit:first-child {
+  border-top: 0 !important;
+}
+#screen-owners .partner-benefit:last-child {
+  border-bottom: 0 !important;
+}
+#screen-owners .partner-benefits::before,
+#screen-owners .partner-benefits::after,
+#screen-owners .partner-entry::before,
+#screen-owners .partner-entry::after,
+#screen-owners .partner-member-entry::before,
+#screen-owners .partner-member-entry::after {
+  content: none !important;
+  display: none !important;
+}

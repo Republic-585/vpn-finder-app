@@ -5115,3 +5115,92 @@ to{opacity:1;transform:translateY(0)}
     max-width:104px!important;
   }
 }
+
+
+/* Review writing: focused keyboard layout and clean App Store-like form. */
+body.review-keyboard-open .bottom-nav-dock{
+  display:none!important;
+}
+body.review-keyboard-open{
+  padding-bottom:env(safe-area-inset-bottom,0px)!important;
+}
+.service-review-composer{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  padding:12px 0!important;
+  border-radius:0!important;
+}
+.service-review-composer h4{
+  margin-bottom:12px!important;
+}
+.service-review-composer .review-star-choice{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:12px!important;
+}
+.service-review-composer .service-review-textarea{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:16px!important;
+  background:var(--panel)!important;
+  padding:14px!important;
+}
+.service-review-composer .service-review-textarea:focus{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.service-review-composer .service-review-footer{
+  margin-top:14px!important;
+}
+.service-review-composer .service-review-submit,
+.service-reviews-write{
+  min-height:42px!important;
+  border:0!important;
+  border-radius:999px!important;
+  padding:0 22px!important;
+  font-weight:650!important;
+  box-shadow:none!important;
+}
+.service-review-composer .service-review-submit{
+  width:100%!important;
+  min-height:48px!important;
+  border-radius:999px!important;
+}
+.service-reviews-write{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  max-width:100%!important;
+}
+.service-page-hero{
+  align-items:stretch!important;
+}
+.service-page-heading{
+  display:flex!important;
+  flex-direction:column!important;
+  align-self:stretch!important;
+  min-width:0!important;
+}
+.service-page-connect-top{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-height:42px!important;
+  margin: auto 0 0!important;
+  padding:0 16px!important;
+  border:0!important;
+  border-radius:999px!important;
+  box-shadow:none!important;
+}
+.service-reviews-empty{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}

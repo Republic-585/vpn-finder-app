@@ -2610,44 +2610,29 @@ function reviewsContentMarkup(serviceId) {
 }
 function serviceReviewsMarkup(serviceId, page = false) {
   const reviews = state.reviews.get(serviceId) || [];
-  const count = reviews.length;
+  const existing = state.myReviews.get(serviceId) || null;
+  const currentRating = Number(existing?.rating || state.ratings.get(serviceId)?.my_rating || 0);
   return `<section class="service-reviews-section ${page ? "service-page-section" : ""}" data-reviews-service="${esc(serviceId)}">
-    <div class="service-reviews-heading"><h3>${t("Отзывы")}</h3><span>${count}</span></div>
-    <button class="service-reviews-write" type="button" data-action="open-review-sheet" data-id="${esc(serviceId)}">${state.myReviews.has(serviceId) ? t("Изменить отзыв") : t("Написать отзыв")}</button>
+    <div class="service-reviews-heading"><h3>${t("Отзывы")}</h3><span>${reviews.length}</span></div>
+    <button class="service-reviews-write" type="button" data-action="open-review-sheet" data-id="${esc(serviceId)}">${existing ? t("Изменить отзыв") : t("Написать отзыв")}</button>
+    <div class="service-review-composer" data-review-composer data-service-id="${esc(serviceId)}" data-selected-rating="${currentRating}" hidden>
+      <h4>${existing ? t("Редактировать отзыв") : t("Оцените сервис")}</h4>
+      <div class="service-review-rating-choices">${ratingStarsMarkup(currentRating,true)}</div>
+      <label class="service-review-text-label" for="service-review-text-${esc(serviceId)}">${t("Ваш отзыв")}</label>
+      <textarea id="service-review-text-${esc(serviceId)}" class="service-review-textarea" maxlength="1000" placeholder="${t("Расскажите о скорости, стабильности и удобстве сервиса")}" rows="5">${esc(existing?.text || "")}</textarea>
+      <div class="service-review-footer">
+        <span class="service-review-composer-hint">${t("Один отзыв на сервис. Его можно изменить позже.")}</span>
+        <button type="button" class="service-review-submit" data-action="submit-review" data-id="${esc(serviceId)}" ${state.ratingPending.has(serviceId) ? "disabled" : ""}>${t("Опубликовать")}</button>
+      </div>
+    </div>
     <div class="service-reviews-list">${reviewsContentMarkup(serviceId)}</div>
   </section>`;
 }
-function openServiceReviewSheet(service) {
-  closeServiceReviewSheet();
-  const id = esc(service.id);
-  const existing = state.myReviews.get(service.id) || null;
-  const currentRating = Number(existing?.rating || state.ratings.get(service.id)?.my_rating || 0);
-  const sheet = document.createElement("div");
-  sheet.className = "service-review-sheet-backdrop";
-  sheet.innerHTML = `<section class="service-review-sheet" role="dialog" aria-modal="true" aria-labelledby="service-review-sheet-title" data-service-id="${id}" data-selected-rating="${currentRating}">
-    <div class="service-review-sheet-handle"></div>
-    <div class="service-review-sheet-heading">
-      <div><h2 id="service-review-sheet-title">${existing ? t("Ваш отзыв") : t("Оценить сервис")}</h2><p>${esc(service.name || "")}</p></div>
-      <button type="button" class="service-review-sheet-close" data-action="close-review-sheet" aria-label="${t("Закрыть")}">×</button>
-    </div>
-    <label class="service-review-rating-label">${t("Ваша оценка")}</label>
-    <div class="service-review-rating-choices">${ratingStarsMarkup(currentRating,true)}</div>
-    <label class="service-review-text-label" for="service-review-text">${t("Отзыв")}</label>
-    <textarea id="service-review-text" class="service-review-textarea" maxlength="1000" placeholder="${t("Расскажите о скорости, стабильности и удобстве сервиса")}" rows="4">${esc(existing?.text || "")}</textarea>
-    <div class="service-review-footer"><span class="service-review-counter">0 / 1000</span><button type="button" class="service-review-submit" data-action="submit-review" data-id="${id}" ${state.ratingPending.has(service.id) ? "disabled" : ""}>${t("Опубликовать")}</button></div>
-    <p class="service-review-sheet-note">${t("Один отзыв на пользователя для каждого сервиса. Его можно изменить позже.")}</p>
-  </section>`;
-  sheet.addEventListener("click", event => { if (event.target === sheet) closeServiceReviewSheet(); });
-  document.body.appendChild(sheet);
-  const textarea = sheet.querySelector(".service-review-textarea");
-  const counter = sheet.querySelector(".service-review-counter");
-  const updateCounter = () => { if (counter) counter.textContent = textarea.value.length + " / 1000"; };
-  textarea?.addEventListener("input", updateCounter);
-  updateCounter();
-}
 function closeServiceReviewSheet() {
-  document.querySelector(".service-review-sheet-backdrop")?.remove();
+  document.querySelectorAll(".service-review-composer").forEach(composer => { composer.hidden = true; });
 }
+
+
 function refreshReviewsInPlace() {
   document.querySelectorAll("[data-reviews-service]").forEach(section => {
     const id = section.dataset.reviewsService;
@@ -2728,7 +2713,7 @@ async function saveServiceReview(serviceId, value, reviewText) {
     const result = await response.json().catch(() => null);
     if (!response.ok || !result?.ok || !result.rating) throw new Error(result?.error || "Review save failed");
     state.ratings.set(serviceId, result.rating);
-    closeServiceReviewSheet();
+    document.querySelectorAll(`[data-review-composer][data-service-id="${CSS.escape(serviceId)}"]`).forEach(composer => { composer.hidden = true; });
     await loadServiceRatings();
     haptic();
   } catch (error) {
@@ -3049,7 +3034,12 @@ document.addEventListener("click", event => {
     closeServiceReviewSheet();
     return;
   }
-  const serviceId = button.dataset.id || button.closest(".service-review-sheet")?.dataset.serviceId;
+
+    event.preventDefault();
+    closeServiceReviewSheet();
+    return;
+  }
+  const serviceId = button.dataset.id || button.closest("[data-review-composer]")?.dataset.serviceId;
   const service = state.services.find(item => String(item.id) === String(serviceId));
   if (!service) return;
   if (action === "open-service") {
@@ -3061,16 +3051,25 @@ document.addEventListener("click", event => {
   if (action === "open-review-sheet") {
     event.preventDefault();
     event.stopPropagation();
-    openServiceReviewSheet(service);
+    const section = button.closest("[data-reviews-service]");
+    const composer = section?.querySelector("[data-review-composer]");
+    if (!composer) return;
+    const isOpen = !composer.hidden;
+    document.querySelectorAll("[data-review-composer]").forEach(item => { item.hidden = true; });
+    if (!isOpen) {
+      composer.hidden = false;
+      composer.querySelector(".service-review-textarea")?.focus({preventScroll:true});
+      composer.scrollIntoView({behavior:"smooth",block:"nearest"});
+    }
     return;
   }
   if (action === "review-rating-choice") {
     event.preventDefault();
-    const sheet = button.closest(".service-review-sheet");
-    if (!sheet) return;
+    const composer = button.closest("[data-review-composer]");
+    if (!composer) return;
     const selected = Number(button.dataset.rating);
-    sheet.dataset.selectedRating = String(selected);
-    sheet.querySelectorAll(".review-star-choice").forEach(item => {
+    composer.dataset.selectedRating = String(selected);
+    composer.querySelectorAll(".review-star-choice").forEach(item => {
       item.classList.toggle("is-selected", Number(item.dataset.rating) <= selected);
     });
     haptic();
@@ -3078,9 +3077,9 @@ document.addEventListener("click", event => {
   }
   if (action === "submit-review") {
     event.preventDefault();
-    const sheet = document.querySelector(".service-review-sheet");
-    const selected = Number(sheet?.dataset.selectedRating);
-    const text = sheet?.querySelector(".service-review-textarea")?.value || "";
+    const composer = button.closest("[data-review-composer]");
+    const selected = Number(composer?.dataset.selectedRating);
+    const text = composer?.querySelector(".service-review-textarea")?.value || "";
     if (!selected) {
       try { tg?.showAlert?.(t("Сначала выберите оценку от 1 до 5.")); } catch (_) {}
       return;

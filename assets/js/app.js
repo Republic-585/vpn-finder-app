@@ -3054,7 +3054,12 @@ document.addEventListener("click", event => {
   if (action === "open-review-composer") {
     event.preventDefault();
     event.stopPropagation();
-    const section = button.closest("[data-reviews-service]");
+    let section = button.closest("[data-reviews-service]") || document.querySelector(`[data-reviews-service="${CSS.escape(service.id)}"]`);
+    if (!section) {
+      renderServiceDetail(service);
+      showScreen("service-detail");
+      section = document.querySelector(`[data-reviews-service="${CSS.escape(service.id)}"]`);
+    }
     const composer = section?.querySelector("[data-review-composer]");
     if (!composer) return;
     const isOpen = !composer.hidden;

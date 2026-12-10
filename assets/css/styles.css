@@ -4409,3 +4409,8 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 #screen-catalog .service-list-card.expanded{
   background:var(--raised)!important;
 }
+
+/* The row itself must not paint a rectangular pressed overlay. */
+#screen-catalog .service-mini-card:active{
+  background:transparent!important;
+}

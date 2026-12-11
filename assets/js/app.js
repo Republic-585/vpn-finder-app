@@ -2284,10 +2284,11 @@ function stabilizeCatalogSearchViewport() {
 searchBox?.addEventListener("pointerdown", event => {
   if (event.pointerType !== "touch" || !search || document.activeElement === search) return;
   if (event.target instanceof Element && event.target.closest("#clear-search")) return;
-  // Let iOS perform the native input focus and keyboard presentation.
-  // Programmatic focus during pointerdown can make the keyboard animate in
-  // with a translucent intermediate frame inside Telegram's WebView.
+  // Prevent iOS from auto-scrolling the document to reveal the focused input.
+  // Focus explicitly with preventScroll so the banner and catalogue stay in place.
   if (searchFocusScrollY === null) searchFocusScrollY = window.scrollY;
+  event.preventDefault();
+  search.focus({ preventScroll: true });
 }, { capture: true });
 search?.addEventListener("focus", () => {
   if (searchFocusScrollY === null) searchFocusScrollY = window.scrollY;

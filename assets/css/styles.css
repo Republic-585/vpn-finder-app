@@ -5361,3 +5361,12 @@ html.catalog-search-focus-lock .bottom-nav-dock{
 #screen-catalog .search-suggestions:not(.is-quick-search)[hidden]{
   display:none!important;
 }
+
+
+/* Keep the quick-search state visually separate from the rounded search field. */
+#screen-catalog .search-box:has(#search:focus) + .search-suggestions.is-quick-search{
+  margin-top:9px!important;
+}
+#screen-catalog .search-suggestions.is-quick-search{
+  border-radius:18px!important;
+}

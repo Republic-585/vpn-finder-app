@@ -5240,19 +5240,16 @@ body.review-keyboard-open{
 .service-review-own-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:7px 0;color:var(--secondary);font-size:12px}
 
 
-/* Native tactile press feedback for catalog Open buttons. */
+/* Catalog Open buttons use the same press feedback as service Connect buttons. */
 #screen-catalog .service-mini-open-pill{
   transform:scale(1);
-  filter:brightness(1);
+  filter:none;
   transform-origin:center;
-  transition:transform 140ms cubic-bezier(.2,.8,.2,1),filter 140ms ease!important;
+  transition:transform .18s ease,filter .18s ease!important;
   -webkit-tap-highlight-color:transparent!important;
   touch-action:manipulation;
 }
 #screen-catalog .service-mini-open-pill:active{
-  transform:scale(.92)!important;
-  filter:brightness(.68)!important;
-}
-@media(prefers-reduced-motion:reduce){
-  #screen-catalog .service-mini-open-pill{transition:none!important}
+  transform:scale(.98)!important;
+  filter:brightness(1.06)!important;
 }

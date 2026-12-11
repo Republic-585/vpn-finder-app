@@ -2324,15 +2324,24 @@ function submitCatalogSearch(value = search?.value || "") {
     searchSuggestions.innerHTML = "";
   }
   renderCatalog();
+  // Submitting is an intentional navigation to results, not a keyboard
+  // dismissal that should restore the pre-focus scroll position.
+  if (searchFocusUnlockTimer) window.clearTimeout(searchFocusUnlockTimer);
+  searchFocusUnlockTimer = null;
+  searchViewportCorrectionReady = false;
+  cancelCatalogSearchCorrection();
+  searchFocusScrollY = null;
+  document.documentElement.classList.remove("catalog-search-focus-lock");
   search.blur();
   haptic();
-  // Bring the filtered service catalog into view after the keyboard closes.
+  // Wait for iOS/Telegram to finish closing the keyboard before measuring
+  // the results position. This avoids a second, competing scroll correction.
   window.setTimeout(() => {
     const results = byId("provider-list");
     if (!results) return;
     const top = results.getBoundingClientRect().top + window.scrollY - 12;
     window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-  }, 180);
+  }, 560);
 }
 search?.addEventListener("keydown", event => {
   if (event.key !== "Enter") return;

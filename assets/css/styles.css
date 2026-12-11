@@ -5281,3 +5281,9 @@ body.review-keyboard-open{
   border:0!important;
   box-shadow:none!important;
 }
+
+
+/* Hide the bottom navigation and profile shortcut while catalog search is active. */
+html.catalog-search-focus-lock .bottom-nav-dock{
+  display:none!important;
+}

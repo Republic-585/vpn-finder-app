@@ -2163,13 +2163,6 @@ byId("catalog-sort-select")?.addEventListener("change", event => {
   animateCatalogTransition(list, previousHeight);
 });
 const searchSuggestions = byId("search-suggestions");
-const QUICK_SEARCH_QUERIES = [
-  "Для iPhone",
-  "Для Android",
-  "Безлимитный трафик",
-  "Пробный период",
-  "До 200 рублей"
-];
 const SEARCH_SUGGESTION_WORDS = [
   "iPhone", "iOS", "Android", "Windows", "macOS", "MacBook",
   "до 100 рублей", "до 200 рублей", "до 300 рублей",
@@ -2204,11 +2197,9 @@ function renderSearchSuggestions() {
   }
   const query = search.value.trim();
   if (!query) {
-    searchSuggestions.classList.add("is-quick-search");
-    searchSuggestions.innerHTML = QUICK_SEARCH_QUERIES.map(item =>
-      `<button class="search-suggestion is-quick" type="button" data-suggestion="${esc(item)}">${esc(item)}</button>`
-    ).join("");
-    searchSuggestions.hidden = false;
+    searchSuggestions.hidden = true;
+    searchSuggestions.innerHTML = "";
+    searchSuggestions.classList.remove("is-quick-search");
     return;
   }
   searchSuggestions.classList.remove("is-quick-search");

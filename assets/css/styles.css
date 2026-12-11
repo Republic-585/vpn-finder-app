@@ -5287,3 +5287,29 @@ body.review-keyboard-open{
 html.catalog-search-focus-lock .bottom-nav-dock{
   display:none!important;
 }
+
+
+/* Keep search suggestions below the input and fully collapse them on dismiss. */
+#screen-catalog .search-suggestions{
+  position:relative!important;
+  margin:8px 0 16px!important;
+}
+#screen-catalog .search-suggestions[hidden]{
+  display:none!important;
+}
+#screen-catalog .search-suggestions:not(.is-quick-search) .search-suggestion{
+  flex:0 0 auto;
+  min-height:30px;
+  margin:0;
+}
+#screen-catalog .search-box:has(#search:focus){
+  margin-bottom:0!important;
+}
+#screen-catalog .search-box:has(#search:focus) + .search-suggestions.is-quick-search{
+  margin-top:0!important;
+}
+#screen-catalog .clear-search svg{
+  width:14px!important;
+  height:14px!important;
+  stroke-width:2.8!important;
+}

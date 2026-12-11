@@ -5351,3 +5351,9 @@ html.catalog-search-focus-lock .bottom-nav-dock{
   width:14px!important;
   height:14px!important;
 }
+
+/* The hidden attribute must win over the explicit quick-search display rule. */
+#screen-catalog .search-suggestions.is-quick-search[hidden],
+#screen-catalog .search-suggestions:not(.is-quick-search)[hidden]{
+  display:none!important;
+}

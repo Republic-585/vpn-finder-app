@@ -2314,14 +2314,35 @@ window.visualViewport?.addEventListener("scroll", stabilizeCatalogSearchViewport
 window.addEventListener("resize", stabilizeCatalogSearchViewport);
 window.addEventListener("scroll", stabilizeCatalogSearchViewport, { passive: true });
 tg?.onEvent?.("viewportChanged", stabilizeCatalogSearchViewport);
+function submitCatalogSearch(value = search?.value || "") {
+  if (!search) return;
+  search.value = String(value).trim();
+  state.query = search.value.toLowerCase();
+  clearSearch.hidden = !search.value;
+  if (searchSuggestions) {
+    searchSuggestions.hidden = true;
+    searchSuggestions.innerHTML = "";
+  }
+  renderCatalog();
+  search.blur();
+  haptic();
+  // Bring the filtered service catalog into view after the keyboard closes.
+  window.setTimeout(() => {
+    const results = byId("provider-list");
+    if (!results) return;
+    const top = results.getBoundingClientRect().top + window.scrollY - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }, 180);
+}
+search?.addEventListener("keydown", event => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  submitCatalogSearch();
+});
 searchSuggestions?.addEventListener("click", event => {
   const button = event.target.closest("[data-suggestion]");
   if (!button || !search) return;
-  search.value = button.dataset.suggestion;
-  state.query = search.value.trim().toLowerCase();
-  clearSearch.hidden = !search.value;
-  searchSuggestions.hidden = true;
-  renderCatalog();
+  submitCatalogSearch(button.dataset.suggestion);
 });
 clearSearch?.addEventListener("click", () => {
   search.value = "";

@@ -5253,3 +5253,31 @@ body.review-keyboard-open{
   transform:scale(.98)!important;
   filter:brightness(1.06)!important;
 }
+
+
+/* Main catalog search: quick queries become part of the search surface. */
+#screen-catalog .catalog-add-button svg{
+  stroke-width:2.8!important;
+}
+#screen-catalog .search-box:has(#search:focus){
+  margin-bottom:0!important;
+  border:0!important;
+  border-radius:18px 18px 0 0!important;
+  background:var(--panel)!important;
+  box-shadow:none!important;
+}
+#screen-catalog .search-suggestions.is-quick-search{
+  margin:0 0 22px!important;
+  padding:4px 12px 10px!important;
+  border:0!important;
+  border-radius:0 0 18px 18px!important;
+  background:var(--panel)!important;
+  box-shadow:none!important;
+}
+#screen-catalog .search-suggestion.is-quick{
+  font-weight:400!important;
+}
+#screen-catalog .search-suggestions:not(.is-quick-search) .search-suggestion{
+  border:0!important;
+  box-shadow:none!important;
+}

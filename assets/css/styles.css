@@ -5384,3 +5384,13 @@ html.catalog-search-focus-lock .bottom-nav-dock{
   transform:none!important;
   transition:none!important;
 }
+
+
+/* The catalog search remains a full pill in every interaction state. */
+#screen-catalog .search-box,
+#screen-catalog .search-box:active,
+#screen-catalog .search-box:focus,
+#screen-catalog .search-box:focus-within,
+#screen-catalog .search-box:has(#search:focus){
+  border-radius:999px!important;
+}

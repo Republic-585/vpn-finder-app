@@ -5238,3 +5238,21 @@ body.review-keyboard-open{
 .review-moderation-empty{color:var(--secondary);font-size:13px;padding:18px 0}
 
 .service-review-own-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:7px 0;color:var(--secondary);font-size:12px}
+
+
+/* Native tactile press feedback for catalog Open buttons. */
+#screen-catalog .service-mini-open-pill{
+  transform:scale(1);
+  filter:brightness(1);
+  transform-origin:center;
+  transition:transform 140ms cubic-bezier(.2,.8,.2,1),filter 140ms ease!important;
+  -webkit-tap-highlight-color:transparent!important;
+  touch-action:manipulation;
+}
+#screen-catalog .service-mini-open-pill:active{
+  transform:scale(.92)!important;
+  filter:brightness(.68)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #screen-catalog .service-mini-open-pill{transition:none!important}
+}

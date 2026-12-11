@@ -5394,3 +5394,7 @@ html.catalog-search-focus-lock .bottom-nav-dock{
 #screen-catalog .search-box:has(#search:focus){
   border-radius:999px!important;
 }
+
+
+/* Preserve the catalogue's original spacing when search receives focus. */
+#screen-catalog .search-box:has(#search:focus){margin-bottom:22px!important;}

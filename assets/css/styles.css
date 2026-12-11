@@ -5321,7 +5321,11 @@ html.catalog-search-focus-lock .bottom-nav-dock{
 }
 #screen-catalog .search-box:has(#search:focus){
   margin-bottom:0!important;
-  border-radius:18px 18px 0 0!important;
+  border-radius:18px!important;
+}
+/* While typing, the suggestion capsules sit below a fully rounded search field. */
+#screen-catalog .search-box:has(#search:focus) + .search-suggestions:not(.is-quick-search){
+  margin-top:9px!important;
 }
 #screen-catalog .search-suggestions.is-quick-search{
   display:flex!important;

@@ -2235,6 +2235,18 @@ let searchFocusScrollY = null;
 let searchFocusUnlockTimer = null;
 let searchViewportCorrectionFrame = null;
 let searchViewportCorrectionReady = false;
+let searchFocusRestoreFrame = null;
+function keepCatalogSearchPosition() {
+  if (document.activeElement !== search || searchFocusScrollY === null ||
+      Math.abs(window.scrollY - searchFocusScrollY) < 1 || searchFocusRestoreFrame !== null) return;
+  searchFocusRestoreFrame = window.requestAnimationFrame(() => {
+    searchFocusRestoreFrame = null;
+    if (document.activeElement === search && searchFocusScrollY !== null &&
+        Math.abs(window.scrollY - searchFocusScrollY) >= 1) {
+      window.scrollTo({ top: searchFocusScrollY, left: 0, behavior: "instant" });
+    }
+  });
+}
 function cancelCatalogSearchCorrection() {
   if (searchViewportCorrectionFrame !== null) {
     window.cancelAnimationFrame(searchViewportCorrectionFrame);
@@ -2285,6 +2297,10 @@ search?.addEventListener("focus", () => {
   searchViewportCorrectionReady = false;
   cancelCatalogSearchCorrection();
   document.documentElement.classList.add("catalog-search-focus-lock");
+  // Keep the catalogue at exactly the same document position while iOS
+  // resizes its visual viewport to present the native keyboard.
+  keepCatalogSearchPosition();
+  window.requestAnimationFrame(keepCatalogSearchPosition);
   renderSearchSuggestions();
 });
 search?.addEventListener("blur", () => {
@@ -2301,10 +2317,22 @@ search?.addEventListener("blur", () => {
     stabilizeCatalogSearchViewport();
   }, 520);
 });
-window.visualViewport?.addEventListener("resize", stabilizeCatalogSearchViewport);
-window.visualViewport?.addEventListener("scroll", stabilizeCatalogSearchViewport);
-window.addEventListener("resize", stabilizeCatalogSearchViewport);
-window.addEventListener("scroll", stabilizeCatalogSearchViewport, { passive: true });
+window.visualViewport?.addEventListener("resize", () => {
+  keepCatalogSearchPosition();
+  stabilizeCatalogSearchViewport();
+});
+window.visualViewport?.addEventListener("scroll", () => {
+  keepCatalogSearchPosition();
+  stabilizeCatalogSearchViewport();
+});
+window.addEventListener("resize", () => {
+  keepCatalogSearchPosition();
+  stabilizeCatalogSearchViewport();
+});
+window.addEventListener("scroll", () => {
+  keepCatalogSearchPosition();
+  stabilizeCatalogSearchViewport();
+}, { passive: true });
 tg?.onEvent?.("viewportChanged", stabilizeCatalogSearchViewport);
 function submitCatalogSearch(value = search?.value || "") {
   if (!search) return;

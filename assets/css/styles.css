@@ -5370,3 +5370,17 @@ html.catalog-search-focus-lock .bottom-nav-dock{
 #screen-catalog .search-suggestions.is-quick-search{
   border-radius:18px!important;
 }
+
+
+/* Catalog search keeps its original fixed shape during touch and focus. */
+#screen-catalog .search-box,
+#screen-catalog .search-box:active,
+#screen-catalog .search-box:focus-within{
+  height:48px!important;
+  min-height:48px!important;
+  max-height:48px!important;
+  flex:0 0 48px!important;
+  align-self:flex-start!important;
+  transform:none!important;
+  transition:none!important;
+}

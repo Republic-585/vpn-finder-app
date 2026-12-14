@@ -216,38 +216,46 @@
 #screen-owners .partner-primary{margin-top:1px}
 
 
-/* Readability pass: partner entry follows Finder's approved type scale. */
+/* Unified Finder typography — partner entry screen uses the shared type scale. */
 #screen-owners .page-heading h1{
   font-size:var(--type-display);
-  line-height:1.16;
+  line-height:1.12;
+  font-weight:var(--weight-bold);
+  letter-spacing:-.04em;
 }
 #screen-owners .page-heading p{
   font-size:var(--type-body);
   line-height:1.5;
+  font-weight:var(--weight-regular);
+  letter-spacing:normal;
 }
 #screen-owners .partner-platform-benefit strong{
-  font-size:17px;
-  line-height:1.3;
+  font-size:var(--type-card-title);
+  line-height:1.25;
+  font-weight:var(--weight-semibold);
+  letter-spacing:-.02em;
 }
-#screen-owners .partner-platform-benefit p{
-  font-size:var(--type-body);
-  line-height:1.5;
-}
-#screen-owners .partner-platform-steps h2{
-  font-size:18px;
-  line-height:1.3;
-}
+#screen-owners .partner-platform-benefit p,
 #screen-owners .partner-platform-steps ol{
   font-size:var(--type-body);
   line-height:1.5;
+  font-weight:var(--weight-regular);
+  letter-spacing:normal;
+}
+#screen-owners .partner-platform-steps h2{
+  font-size:var(--type-section);
+  line-height:1.25;
+  font-weight:var(--weight-semibold);
+  letter-spacing:-.025em;
 }
 #screen-owners .partner-invite-box>label{
-  font-size:var(--type-body);
+  font-size:var(--type-control);
   line-height:1.4;
+  font-weight:var(--weight-medium);
 }
-#screen-owners .partner-inline-field input{
-  font-size:16px;
-}
+#screen-owners .partner-inline-field input{font-size:16px;line-height:1.4}
 #screen-owners .partner-small-button{
-  font-size:var(--type-body);
+  font-size:var(--type-control);
+  line-height:1.25;
+  font-weight:var(--weight-semibold);
 }

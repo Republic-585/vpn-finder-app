@@ -259,3 +259,21 @@
   line-height:1.25;
   font-weight:var(--weight-semibold);
 }
+
+
+/* Compact partner entry: three clear benefits, one primary action. */
+#screen-owners .page-heading{padding-bottom:8px;margin-bottom:20px}
+#screen-owners .partner-entry{gap:22px}
+#screen-owners .partner-platform-benefits{display:grid;gap:0}
+#screen-owners .partner-platform-benefit{
+  min-height:48px;display:flex;align-items:center;gap:12px;
+  padding:0 2px;border:0;
+}
+#screen-owners .partner-platform-benefit::before{
+  content:"";width:7px;height:7px;flex:0 0 7px;
+  border-radius:50%;background:var(--bright);
+}
+#screen-owners .partner-platform-benefit strong{
+  color:var(--text);font-size:var(--type-card-title);
+  line-height:1.25;font-weight:var(--weight-semibold);letter-spacing:-.02em;
+}

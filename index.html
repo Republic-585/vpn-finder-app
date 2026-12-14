@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261201-profile-jelly-spring-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261210-catalog-row-flat-v2">
-<link rel="stylesheet" href="./assets/css/partners.css?v=20261210-partners-clean-v2">
+<link rel="stylesheet" href="./assets/css/partners.css?v=20261214-partners-platform-v1">
 <script src="./assets/avatars/manifest.js?v=20261123-avatar-local-v2"></script>
 
 <script defer src="./assets/js/app.js?v=20261211-search-prevent-scroll-v1"></script>
@@ -297,22 +297,41 @@
   </section>
 
   <section class="screen partner-screen" id="screen-owners" data-screen="owners">
-    <div class="page-heading"><h1>Партнёрам VPN Finder</h1></div>
+    <div class="page-heading">
+      <h1>Продвигайте свой VPN вместе с VPN Finder</h1>
+      <p>Платформа для привлечения пользователей, аналитики и партнёрского сотрудничества.</p>
+    </div>
     <div id="partner-entry-guest" class="partner-entry" hidden>
-      <div class="partner-benefits">
-        <div class="partner-benefit"><span>Бесплатное размещение</span></div>
-        <div class="partner-benefit"><span>Статистика переходов</span></div>
-        <div class="partner-benefit"><span>Партнёрская комиссия</span></div>
-      </div>
+      <section class="partner-platform-benefits" aria-label="Возможности платформы">
+        <div class="partner-platform-benefit">
+          <strong>Размещение в каталоге</strong>
+          <p>Представьте свой сервис аудитории, которая выбирает VPN.</p>
+        </div>
+        <div class="partner-platform-benefit">
+          <strong>Аналитика продвижения</strong>
+          <p>Отслеживайте переходы и оценивайте интерес к своему сервису.</p>
+        </div>
+        <div class="partner-platform-benefit">
+          <strong>Партнёрская программа</strong>
+          <p>Получайте вознаграждение за привлечённых клиентов на согласованных условиях.</p>
+        </div>
+      </section>
+      <section class="partner-platform-steps" aria-label="Как начать сотрудничество">
+        <h2>Как начать</h2>
+        <ol>
+          <li>Отправьте информацию о VPN-сервисе.</li>
+          <li>Пройдите модерацию и подтвердите условия.</li>
+          <li>После публикации отслеживайте результаты в кабинете.</li>
+        </ol>
+      </section>
       <button class="connect-button partner-primary" type="button" data-go="partner-apply">Добавить VPN-сервис</button>
       <div class="partner-invite-box">
-        <label for="partner-invite-code">Есть приглашение?</label>
+        <label for="partner-invite-code">Уже есть приглашение?</label>
         <div class="partner-inline-field"><input id="partner-invite-code" type="text" autocomplete="off"><button type="button" class="partner-small-button" data-action="partner-accept-invite">Принять</button></div>
         <p class="profile-form-status" id="partner-invite-status" role="status"></p>
       </div>
     </div>
     <div id="partner-entry-member" class="partner-member-entry" hidden>
-      
       <button id="partner-dashboard-open" class="connect-button partner-primary" type="button" data-go="partner-dashboard">Открыть кабинет</button>
       <p id="partner-dashboard-unavailable" class="partner-dashboard-unavailable" role="status" hidden>Кабинет пока недоступен.</p>
       <div id="partner-entry-member-update" class="partner-application-state" hidden></div>

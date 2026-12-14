@@ -198,3 +198,19 @@
   cursor: default;
   filter: none;
 }
+
+
+/* Partner platform positioning — owners entry screen only. */
+#screen-owners .page-heading{margin-bottom:22px}
+#screen-owners .page-heading h1{max-width:560px;line-height:1.16}
+#screen-owners .page-heading p{display:block;margin:9px 0 0;color:var(--secondary);font-size:var(--type-secondary);line-height:1.45}
+#screen-owners .partner-entry{gap:22px}
+#screen-owners .partner-platform-benefits{display:grid;gap:17px}
+#screen-owners .partner-platform-benefit{display:grid;gap:5px}
+#screen-owners .partner-platform-benefit strong{color:var(--text);font-size:var(--type-control);font-weight:var(--weight-semibold)}
+#screen-owners .partner-platform-benefit p{margin:0;color:var(--secondary);font-size:var(--type-secondary);line-height:1.45}
+#screen-owners .partner-platform-steps{display:grid;gap:10px}
+#screen-owners .partner-platform-steps h2{margin:0;color:var(--text);font-size:var(--type-control);font-weight:var(--weight-semibold)}
+#screen-owners .partner-platform-steps ol{display:grid;gap:8px;margin:0;padding-left:21px;color:var(--secondary);font-size:var(--type-secondary);line-height:1.45}
+#screen-owners .partner-platform-steps li{padding-left:2px}
+#screen-owners .partner-primary{margin-top:1px}

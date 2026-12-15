@@ -277,3 +277,33 @@
   color:var(--text);font-size:var(--type-card-title);
   line-height:1.25;font-weight:var(--weight-semibold);letter-spacing:-.02em;
 }
+
+
+/* Partner screen action hierarchy: cabinet is secondary and stays in the heading. */
+#screen-owners .partner-page-heading{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+}
+#screen-owners .partner-page-heading h1{
+  min-width:0;flex:1;margin:0;
+}
+#screen-owners .partner-header-cabinet{flex:0 0 auto;padding-top:1px}
+#screen-owners .partner-header-cabinet[hidden]{display:none!important}
+#screen-owners .partner-cabinet-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:36px;padding:0 11px;border:1px solid var(--line);
+  border-radius:999px;background:var(--panel);color:var(--text);
+  font:inherit;font-size:var(--type-control);font-weight:var(--weight-medium);
+  white-space:nowrap;
+}
+#screen-owners .partner-cabinet-button svg{
+  width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+}
+#screen-owners .partner-cabinet-button:disabled{opacity:.45;cursor:default}
+#screen-owners .partner-dashboard-unavailable{
+  margin:0;color:var(--muted);font-size:var(--type-secondary);line-height:1.4;
+}
+@media(max-width:360px){
+  #screen-owners .partner-page-heading{gap:8px}
+  #screen-owners .partner-cabinet-button{min-height:34px;padding:0 9px;gap:5px}
+}

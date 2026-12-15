@@ -58,6 +58,8 @@
     $("partner-entry-guest").hidden = state !== "guest";
     $("partner-entry-member").hidden = state !== "member";
     $("partner-entry-application").hidden = state !== "application";
+    const cabinet = $("partner-header-cabinet");
+    if (cabinet) cabinet.hidden = state !== "member";
   }
   async function loadEntry() {
     if (entryLoading) return;

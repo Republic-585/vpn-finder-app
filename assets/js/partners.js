@@ -58,8 +58,8 @@
     $("partner-entry-guest").hidden = state !== "guest";
     $("partner-entry-member").hidden = state !== "member";
     $("partner-entry-application").hidden = state !== "application";
-    const cabinet = $("partner-header-cabinet");
-    if (cabinet) cabinet.hidden = state !== "member";
+    const cabinetButton = $("partner-dashboard-open");
+    if (cabinetButton && state !== "member") cabinetButton.removeAttribute("data-go");
   }
   async function loadEntry() {
     if (entryLoading) return;
@@ -74,9 +74,11 @@
         showEntryState("member");
         const cabinetActive=(data.memberships||[]).some(group=>(group.links||[]).some(link=>link.status==="active"));
         const cabinetButton=$("partner-dashboard-open");
-        const cabinetHint=$("partner-dashboard-unavailable");
-        if(cabinetButton)cabinetButton.disabled=!cabinetActive;
-        if(cabinetHint)cabinetHint.hidden=cabinetActive;
+        if(cabinetButton){
+          cabinetButton.disabled=false;
+          if(cabinetActive)cabinetButton.dataset.go="partner-dashboard";
+          else cabinetButton.removeAttribute("data-go");
+        }
         const update=$("partner-entry-member-update");
         if(currentApplication&&update){
           update.hidden=false;
@@ -414,7 +416,15 @@
     const button=event.target.closest("[data-action^='partner-']");
     if(!button)return;
     const action=button.dataset.action;
-    if(action==="partner-step-next"){if(validateStep())setStep(step+1);haptic();}
+    if(action==="partner-open-cabinet"){
+      const active=(currentDashboard?.memberships||[]).some(group=>(group.links||[]).some(link=>link.status==="active"));
+      if(!active){
+        event.preventDefault();
+        event.stopPropagation();
+        tg?.showPopup?.({message:"Сначала добавьте VPN-сервис, чтобы открыть кабинет.",buttons:[{type:"ok"}]});
+      }
+    }
+    else if(action==="partner-step-next"){if(validateStep())setStep(step+1);haptic();}
     else if(action==="partner-step-back"){setStep(step-1);haptic();}
     else if(action==="partner-accept-invite"){acceptInvite();}
     else if(action==="partner-edit-application"){openApplicationEdit();}

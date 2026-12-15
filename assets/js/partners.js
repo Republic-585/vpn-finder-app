@@ -217,25 +217,23 @@
       $("partner-admin-versions").innerHTML="";
     } finally {adminLoading=false;}
   }
-  function setStep(next) {
-    step=Math.max(1,Math.min(4,next));
+  function setStep() {
+    step=1;
     document.querySelectorAll("#partner-application-form [data-partner-step]").forEach(node=>{
-      node.hidden=Number(node.dataset.partnerStep)!==step;
-      node.classList.toggle("is-active",Number(node.dataset.partnerStep)===step);
+      node.hidden=false;
+      node.classList.remove("is-active");
     });
-    $("partner-step-label").textContent=step+" / 4";
-    $("partner-step-name").textContent=stepNames[step-1];
-    document.querySelector('[data-action="partner-step-back"]').hidden=step===1;
-    document.querySelector('[data-action="partner-step-next"]').hidden=step===4;
-    $("partner-submit-button").hidden=step!==4;
   }
-  function validateStep() {
+  function validateApplicationForm() {
     const form=$("partner-application-form");
-    const panel=form.querySelector('[data-partner-step="'+step+'"]');
-    const required=[...panel.querySelectorAll("[required]")];
-    for(const field of required){
-      if(!field.value.trim()||!field.checkValidity()){
-        field.reportValidity?.();field.focus();return false;
+    const fields=[...form.querySelectorAll("input:not([type=hidden]):not([type=file]),textarea,select")];
+    for(const field of fields){
+      const emptyRequired=field.required&&!String(field.value||"").trim();
+      if(emptyRequired||!field.checkValidity()){
+        field.reportValidity?.();
+        field.focus({preventScroll:true});
+        field.scrollIntoView({behavior:"smooth",block:"center"});
+        return false;
       }
     }
     return true;
@@ -397,7 +395,7 @@
     f.commission_model.value=p.commission_model||"manual";f.commission_value.value=p.commission_value??"";
     f.commission_currency.value=p.commission_currency||"RUB";
     f.confirmation_method.value=p.confirmation_method||"manual";f.contact_telegram.value=p.contact_telegram||"";
-    setStep(1);document.querySelector('[data-go="partner-apply"]')?.click();
+    setStep();document.querySelector('[data-go="partner-apply"]')?.click();
   }
   async function acceptInvite() {
     const code=String($("partner-invite-code")?.value||"").trim();
@@ -432,8 +430,6 @@
         tg?.showPopup?.({message:"Сначала добавьте VPN-сервис, чтобы открыть кабинет.",buttons:[{type:"ok"}]});
       }
     }
-    else if(action==="partner-step-next"){if(validateStep())setStep(step+1);haptic();}
-    else if(action==="partner-step-back"){setStep(step-1);haptic();}
     else if(action==="partner-accept-invite"){acceptInvite();}
     else if(action==="partner-edit-application"){openApplicationEdit();}
     else if(action==="partner-edit"){openEdit(button.dataset.serviceId,button.dataset.partnerId);}
@@ -455,7 +451,7 @@
     logoPreviewObjectUrl=URL.createObjectURL(file);setLogoPreview(logoPreviewObjectUrl,file.name||"Логотип выбран");
     feedback("partner-application-status","");
   });
-  $("partner-application-form")?.addEventListener("submit",event=>{event.preventDefault();event.stopImmediatePropagation();if(step!==4){if(validateStep())setStep(step+1);return;}submitApplication(event.currentTarget);},true);
+  $("partner-application-form")?.addEventListener("submit",event=>{event.preventDefault();event.stopImmediatePropagation();if(!validateApplicationForm())return;submitApplication(event.currentTarget);},true);
   $("partner-edit-form")?.addEventListener("submit",event=>{event.preventDefault();event.stopImmediatePropagation();submitEdit(event.currentTarget);},true);
   $("partner-invite-form")?.addEventListener("submit",event=>{event.preventDefault();event.stopImmediatePropagation();createInvite(event.currentTarget);},true);
 

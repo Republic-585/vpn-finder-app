@@ -321,3 +321,5 @@
 #screen-partner-apply .partner-form-section-title{margin:0 0 2px;color:var(--text);font-size:var(--type-section);line-height:1.25;font-weight:var(--weight-semibold);letter-spacing:-.025em}
 #screen-partner-apply .partner-submit-button{width:100%;min-height:48px;margin-top:2px;border-radius:999px}
 #screen-partner-apply .partner-review-note{font-size:var(--type-body);line-height:1.5}
+/* Keep the submitted application visually separated from the invite-code field. */
+#screen-owners #partner-entry-application:not(:empty){margin-top:28px}

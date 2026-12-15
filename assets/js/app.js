@@ -3099,11 +3099,8 @@ async function openReferral(service) {
     const result = await response.json().catch(() => null);
     if (!response.ok || !result?.ok || !result.url) throw new Error("Referral redirect failed");
     if (typeof result.url !== "string" || !result.url.startsWith("https://")) throw new Error("Unsafe referral destination");
-    const launchMode = result.launch_mode === "mini_app" ? "mini_app" : "bot";
-    trackEvent("connect_click", { click_id: result.click_id, launch_mode: launchMode }, service.id);
+    trackEvent("connect_click", { click_id: result.click_id }, service.id);
     if (/^https:\/\/(?:www\.)?(?:t\.me|telegram\.me)(\/|\?|#|$)/i.test(result.url)) {
-      // Telegram resolves direct Mini App links (/bot/app or ?startapp=)
-      // into the Mini App; ordinary bot links open the bot chat.
       if (typeof tg.openTelegramLink !== "function") throw new Error("Telegram link handler unavailable");
       tg.openTelegramLink(result.url);
     } else {

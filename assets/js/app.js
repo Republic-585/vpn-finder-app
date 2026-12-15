@@ -1400,7 +1400,7 @@ function ensurePartnersModule() {
   if (partnersModulePromise) return partnersModulePromise;
   partnersModulePromise = new Promise(resolve => {
     const script = document.createElement("script");
-    script.src = "./assets/js/partners.js?v=20261215-cabinet-visible-v2";
+    script.src = "./assets/js/partners.js?v=20261215-single-form-v1";
     script.onload = () => resolve(true);
     script.onerror = () => {
       partnersModulePromise = null;

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-11T12:07:26.236Z",
-  "count": 35,
+  "generatedAt": "2026-12-15T20:19:29.584Z",
+  "count": 36,
   "avatars": [
     {
       "id": "VPN-001",
@@ -314,6 +314,15 @@
       "file": "VPN-040.jpg",
       "bytes": 11811,
       "sha256": "f0efd70627feb482c495881bcb329e2edb928b2b70157d317ccd11d0a0d6ea3a",
+      "sourceHost": "cdn4.telesco.pe",
+      "finalHost": "cdn4.telesco.pe"
+    },
+    {
+      "id": "VPN-041",
+      "name": "EJX VPNAI",
+      "file": "VPN-041.jpg",
+      "bytes": 31632,
+      "sha256": "aa42917d0155a492bd0645ed6317f8ba1c47002c96040492196acbdca034d554",
       "sourceHost": "cdn4.telesco.pe",
       "finalHost": "cdn4.telesco.pe"
     }

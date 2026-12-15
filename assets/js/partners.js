@@ -59,7 +59,13 @@
     $("partner-entry-member").hidden = state !== "member";
     $("partner-entry-application").hidden = state !== "application";
     const cabinetButton = $("partner-dashboard-open");
-    if (cabinetButton && state !== "member") cabinetButton.removeAttribute("data-go");
+    const cabinetWrap = $("partner-header-cabinet");
+    if (cabinetWrap) cabinetWrap.hidden = false;
+    if (cabinetButton) {
+      cabinetButton.hidden = false;
+      cabinetButton.removeAttribute("aria-hidden");
+      if (state !== "member") cabinetButton.removeAttribute("data-go");
+    }
   }
   async function loadEntry() {
     if (entryLoading) return;
@@ -75,6 +81,8 @@
         const cabinetActive=(data.memberships||[]).some(group=>(group.links||[]).some(link=>link.status==="active"));
         const cabinetButton=$("partner-dashboard-open");
         if(cabinetButton){
+          cabinetButton.hidden=false;
+          $("partner-header-cabinet")?.removeAttribute("hidden");
           cabinetButton.disabled=false;
           if(cabinetActive)cabinetButton.dataset.go="partner-dashboard";
           else cabinetButton.removeAttribute("data-go");

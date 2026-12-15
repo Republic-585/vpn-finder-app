@@ -287,7 +287,11 @@
   min-width:0;flex:1;margin:0;
 }
 #screen-owners .partner-header-cabinet{flex:0 0 auto;padding-top:1px}
-#screen-owners .partner-header-cabinet[hidden]{display:none!important}
+#screen-owners .partner-header-cabinet{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  flex:0 0 auto;padding-top:1px;
+}
+#screen-owners .partner-header-cabinet[hidden]{display:flex!important;visibility:visible!important;opacity:1!important}
 #screen-owners .partner-cabinet-button{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
   min-height:36px;padding:0 11px;border:1px solid var(--line);

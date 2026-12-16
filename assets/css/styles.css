@@ -5398,3 +5398,8 @@ html.catalog-search-focus-lock .bottom-nav-dock{
 
 /* Preserve the catalogue's original spacing when search receives focus. */
 #screen-catalog .search-box:has(#search:focus){margin-bottom:22px!important;}
+
+
+/* Contact screen: remove the oversized avatar header and reclaim chat space. */
+#screen-contact .contact-name-glass{max-width:calc(100% - 32px)!important;min-width:0!important;}
+html.contact-screen-active #screen-contact .support-chat-messages{padding-top:calc(64px + env(safe-area-inset-top))!important;scroll-padding-top:calc(64px + env(safe-area-inset-top))!important;}

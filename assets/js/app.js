@@ -3576,7 +3576,21 @@ function updateSupportLatestButton(root) {
   const button = root?.parentElement?.querySelector(":scope > .support-latest-button");
   if (!root || !button) return;
   const distanceToLatest = root.scrollHeight - root.clientHeight - root.scrollTop;
-  button.hidden = root.scrollHeight <= root.clientHeight + 8 || distanceToLatest <= 80;
+  const shouldShow = root.scrollHeight > root.clientHeight + 8 && distanceToLatest > 80;
+  if (!shouldShow) {
+    if (button._showTimer) {
+      window.clearTimeout(button._showTimer);
+      button._showTimer = null;
+    }
+    button.hidden = true;
+    return;
+  }
+  if (!button.hidden || button._showTimer) return;
+  button._showTimer = window.setTimeout(() => {
+    button._showTimer = null;
+    const remaining = root.scrollHeight - root.clientHeight - root.scrollTop;
+    if (remaining > 80 && root.scrollHeight > root.clientHeight + 8) button.hidden = false;
+  }, 320);
 }
 function bindSupportLatestButton(root) {
   if (!root) return;

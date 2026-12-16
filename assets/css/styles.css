@@ -5585,3 +5585,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-userna
   color:var(--text);font:inherit;font-size:var(--type-control);
 }
 .support-edit-cancel[hidden]{display:none!important}
+
+.support-message-actions .support-message-reaction-picker button{
+  flex-basis:36px!important;width:36px!important;min-width:36px!important;
+}

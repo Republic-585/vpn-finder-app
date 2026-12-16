@@ -3539,19 +3539,22 @@ function renderSupportMessages(root, messages, viewerRole = "user", lastReadAt =
       ? '<span class="support-message-status" aria-label="' + (isRead ? 'Прочитано' : 'Отправлено') + '" title="' + (isRead ? 'Прочитано' : 'Отправлено') + '">' + checkIcon(isRead) + '</span>'
       : '';
     const reactions = message.reactions || {};
-    const up = Number(reactions.up || 0);
-    const down = Number(reactions.down || 0);
+    const reactionChoices = ["👍", "❤️", "🔥", "😂", "😍", "😢", "👎", "🎉"];
     const mine = message.my_reaction || "";
-    const reactionSummary = !deleted && (up || down)
+    const reactionSummary = !deleted
       ? '<span class="support-message-reaction-summary">' +
-        (up ? '<span>👍 ' + up + '</span>' : '') +
-        (down ? '<span>👎 ' + down + '</span>' : '') +
+        reactionChoices.filter(emoji => Number(reactions[emoji] || 0) > 0).map(emoji =>
+          '<span' + (mine === emoji ? ' class="is-mine"' : '') + '>' + emoji + ' ' + Number(reactions[emoji] || 0) + '</span>'
+        ).join("") +
         '</span>'
       : '';
     const actionMenu = !deleted
       ? '<span class="support-message-actions" hidden>' +
-        '<button type="button" data-support-message-action="react" data-reaction="up" aria-label="Палец вверх" aria-pressed="' + (mine === "up" ? "true" : "false") + '">👍 <span>' + up + '</span></button>' +
-        '<button type="button" data-support-message-action="react" data-reaction="down" aria-label="Палец вниз" aria-pressed="' + (mine === "down" ? "true" : "false") + '">👎 <span>' + down + '</span></button>' +
+        '<span class="support-message-reaction-picker">' +
+        reactionChoices.map(emoji =>
+          '<button type="button" data-support-message-action="react" data-reaction="' + emoji + '" aria-label="Реакция ' + emoji + '" aria-pressed="' + (mine === emoji ? "true" : "false") + '">' + emoji + '</button>'
+        ).join("") +
+        '</span>' +
         (canDelete ? '<button type="button" class="support-message-delete" data-support-message-action="delete">Удалить</button>' : '') +
         '</span>'
       : '';

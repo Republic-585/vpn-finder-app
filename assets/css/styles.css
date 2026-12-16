@@ -5423,3 +5423,28 @@ html.contact-screen-active #screen-contact .support-chat-compose textarea:focus-
   appearance:none!important;
   -webkit-tap-highlight-color:transparent!important;
 }
+
+
+/* Contact composer: remove the tight glass highlight around the input while keeping its dark rounded surface. */
+html.contact-screen-active #screen-contact .support-chat-compose,
+#screen-contact .support-chat-compose{
+  border:0!important;
+  background:#2b2d31!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+html.contact-screen-active #screen-contact .support-chat-compose textarea,
+#screen-contact .support-chat-compose textarea,
+#screen-contact .support-chat-compose textarea:focus,
+#screen-contact .support-chat-compose textarea:focus-visible{
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}

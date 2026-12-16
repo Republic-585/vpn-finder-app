@@ -5567,3 +5567,21 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-userna
     font-size:26px!important;
   }
 }
+
+
+/* Compact Telegram-style message action list inside the reaction bubble. */
+.support-message-actions .support-message-menu-item{
+  display:block;width:100%;min-height:34px;padding:5px 12px;
+  border:0;border-radius:9px;background:transparent;
+  color:var(--text);font:inherit;font-size:var(--type-control);
+  line-height:1.25;text-align:left;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+}
+.support-message-actions .support-message-menu-item:active{background:rgba(255,255,255,.1)}
+.support-message-actions .support-message-menu-item.is-destructive{color:#ff777b}
+.support-edit-cancel{
+  min-width:56px;height:40px;padding:0 10px;margin-right:4px;
+  border:0;border-radius:20px;background:rgba(255,255,255,.09);
+  color:var(--text);font:inherit;font-size:var(--type-control);
+}
+.support-edit-cancel[hidden]{display:none!important}

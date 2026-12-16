@@ -3541,7 +3541,8 @@ function renderSupportMessages(root, messages, viewerRole = "user", lastReadAt =
     const reactions = message.reactions || {};
     const reactionChoices = ["👍", "❤️", "🔥", "😂", "😍", "😢", "👎", "🎉"];
     const mine = message.my_reaction || "";
-    const reactionSummary = !deleted
+    const hasReactions = reactionChoices.some(emoji => Number(reactions[emoji] || 0) > 0);
+    const reactionSummary = !deleted && hasReactions
       ? '<span class="support-message-reaction-summary">' +
         reactionChoices.filter(emoji => Number(reactions[emoji] || 0) > 0).map(emoji =>
           '<span' + (mine === emoji ? ' class="is-mine"' : '') + '>' + emoji + ' ' + Number(reactions[emoji] || 0) + '</span>'

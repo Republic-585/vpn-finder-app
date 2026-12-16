@@ -3830,6 +3830,36 @@ function keepSupportChatInputFocused(formId) {
 }
 keepSupportChatInputFocused("contact-form");
 keepSupportChatInputFocused("support-reply-form");
+function bindSupportChatSwipeDismiss(formId, messagesId) {
+  const field = byId(formId)?.elements?.message;
+  const surface = byId(messagesId);
+  if (!field || !surface) return;
+  let start = null;
+  surface.addEventListener("touchstart", event => {
+    if (event.touches.length !== 1 || document.activeElement !== field) {
+      start = null;
+      return;
+    }
+    start = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+  }, { passive: true });
+  surface.addEventListener("touchend", event => {
+    if (!start || event.changedTouches.length !== 1) {
+      start = null;
+      return;
+    }
+    const touch = event.changedTouches[0];
+    const deltaY = touch.clientY - start.y;
+    const deltaX = Math.abs(touch.clientX - start.x);
+    start = null;
+    const keyboardVisible = window.innerHeight - Math.round(window.visualViewport?.height || window.innerHeight) > 80;
+    if (keyboardVisible && deltaY >= 85 && deltaY > deltaX * 1.25) {
+      field.blur();
+    }
+  }, { passive: true });
+}
+bindSupportChatSwipeDismiss("contact-form", "contact-messages");
+bindSupportChatSwipeDismiss("support-reply-form", "support-inbox-messages");
+
 window.visualViewport?.addEventListener("resize", () => syncContactKeyboardViewport(true));
 window.visualViewport?.addEventListener("scroll", () => syncContactKeyboardViewport());
 window.addEventListener("resize", () => syncContactKeyboardViewport());

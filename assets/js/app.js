@@ -4015,6 +4015,7 @@ byId("contact-form")?.addEventListener("submit", async event => {
       delete form.dataset.editingMessageId;
       form.classList.remove("is-editing-message");
       form.querySelector(".support-edit-cancel")?.setAttribute("hidden", "");
+      form.querySelector('button[type="submit"]')?.setAttribute("aria-label", t("Отправить"));
     } else {
       await supportRequest("send", { message });
     }
@@ -4208,6 +4209,7 @@ byId("support-reply-form")?.addEventListener("submit", async event => {
       delete form.dataset.editingMessageId;
       form.classList.remove("is-editing-message");
       form.querySelector(".support-edit-cancel")?.setAttribute("hidden", "");
+      form.querySelector('button[type="submit"]')?.setAttribute("aria-label", t("Отправить"));
     } else {
       await supportRequest("reply", { thread_id: threadId, message });
     }

@@ -3534,7 +3534,8 @@ function renderSupportMessages(root, messages, viewerRole = "user", lastReadAt =
     const isOutgoing = message.sender === viewerRole;
     const isRead = isOutgoing && Number.isFinite(readAt) && Date.parse(message.created_at) <= readAt;
     const deleted = Boolean(message.deleted_at);
-    const canDelete = viewerRole === "admin" || isOutgoing;
+    const canDeleteForAll = viewerRole === "admin" || isOutgoing;
+    const canEdit = isOutgoing;
     const status = isOutgoing
       ? '<span class="support-message-status" aria-label="' + (isRead ? 'Прочитано' : 'Отправлено') + '" title="' + (isRead ? 'Прочитано' : 'Отправлено') + '">' + checkIcon(isRead) + '</span>'
       : '';
@@ -3556,7 +3557,9 @@ function renderSupportMessages(root, messages, viewerRole = "user", lastReadAt =
           '<button type="button" data-support-message-action="react" data-reaction="' + emoji + '" aria-label="Реакция ' + emoji + '" aria-pressed="' + (mine === emoji ? "true" : "false") + '">' + emoji + '</button>'
         ).join("") +
         '</span>' +
-        (canDelete ? '<button type="button" class="support-message-delete" data-support-message-action="delete">Удалить</button>' : '') +
+        (canDeleteForAll ? '<button type="button" class="support-message-menu-item is-destructive" data-support-message-action="delete">Удалить у всех</button>' : '') +
+        '<button type="button" class="support-message-menu-item" data-support-message-action="delete-me">Удалить у меня</button>' +
+        (canEdit ? '<button type="button" class="support-message-menu-item" data-support-message-action="edit">Редактировать</button>' : '') +
         '</span>'
       : '';
     return '<div class="support-message-wrap">' +
@@ -3617,6 +3620,39 @@ function bindSupportLatestButton(root) {
   updateSupportLatestButton(root);
 }
 
+let supportMessageEditContext = null;
+function prepareSupportMessageEdit(messageId, body, viewerRole) {
+  const formId = viewerRole === "admin" ? "support-reply-form" : "contact-form";
+  const form = byId(formId);
+  const field = form?.elements?.message;
+  const submit = form?.querySelector('button[type="submit"]');
+  if (!form || !field || !submit) return;
+  let cancel = form.querySelector(".support-edit-cancel");
+  if (!cancel) {
+    cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "support-edit-cancel";
+    cancel.textContent = t("Отмена");
+    submit.parentElement?.insertBefore(cancel, submit);
+    cancel.addEventListener("click", () => {
+      supportMessageEditContext = null;
+      delete form.dataset.editingMessageId;
+      form.classList.remove("is-editing-message");
+      clearSupportChatField(field);
+      submit.setAttribute("aria-label", t("Отправить"));
+      cancel.hidden = true;
+    });
+  }
+  supportMessageEditContext = { messageId, viewerRole, threadId: viewerRole === "admin" ? activeSupportThreadId : null };
+  form.dataset.editingMessageId = messageId;
+  form.classList.add("is-editing-message");
+  cancel.hidden = false;
+  field.value = body;
+  resizeSupportChatField(field);
+  field.focus({ preventScroll: true });
+  field.setSelectionRange?.(field.value.length, field.value.length);
+  submit.setAttribute("aria-label", t("Сохранить изменения"));
+}
 function bindSupportMessageActions(root) {
   if (!root || root.dataset.supportActionsBound === "true") return;
   root.dataset.supportActionsBound = "true";
@@ -3689,6 +3725,7 @@ function bindSupportMessageActions(root) {
     const action = actionButton.dataset.supportMessageAction;
     if (!messageId || actionButton.disabled) return;
     const viewerRole = root.dataset.supportViewerRole || "user";
+    const messageBody = message?.querySelector(".support-message-body")?.textContent || "";
     actionButton.disabled = true;
     closeMenus();
     try {
@@ -3699,6 +3736,11 @@ function bindSupportMessageActions(root) {
         await supportRequest("react", values);
       } else if (action === "delete") {
         await supportRequest("delete", values);
+      } else if (action === "delete-me") {
+        await supportRequest("delete_for_me", values);
+      } else if (action === "edit") {
+        prepareSupportMessageEdit(messageId, messageBody, viewerRole);
+        return;
       } else return;
       if (tg?.HapticFeedback?.impactOccurred) tg.HapticFeedback.impactOccurred("light");
       const previousScrollTop = root.scrollTop;
@@ -3967,9 +4009,15 @@ byId("contact-form")?.addEventListener("submit", async event => {
   try {
     playChatSendSound();
     messageSentHaptic();
-    await supportRequest("send", { message });
-    // Clear explicitly instead of relying on form.reset(): iOS Safari can
-    // leave a stale, clipped textarea rendering after a height transition.
+    if (supportMessageEditContext?.viewerRole === "user" && form.dataset.editingMessageId) {
+      await supportRequest("edit", { message_id: supportMessageEditContext.messageId, message });
+      supportMessageEditContext = null;
+      delete form.dataset.editingMessageId;
+      form.classList.remove("is-editing-message");
+      form.querySelector(".support-edit-cancel")?.setAttribute("hidden", "");
+    } else {
+      await supportRequest("send", { message });
+    }
     clearSupportChatField(field);
     await loadContactConversation();
   } catch (_) {
@@ -4154,9 +4202,15 @@ byId("support-reply-form")?.addEventListener("submit", async event => {
     const threadId = activeSupportThreadId;
     playChatSendSound();
     messageSentHaptic();
-    await supportRequest("reply", { thread_id: threadId, message });
-    // Clear explicitly instead of relying on form.reset(): iOS Safari can
-    // leave a stale, clipped textarea rendering after a height transition.
+    if (supportMessageEditContext?.viewerRole === "admin" && form.dataset.editingMessageId) {
+      await supportRequest("edit", { thread_id: threadId, message_id: supportMessageEditContext.messageId, message });
+      supportMessageEditContext = null;
+      delete form.dataset.editingMessageId;
+      form.classList.remove("is-editing-message");
+      form.querySelector(".support-edit-cancel")?.setAttribute("hidden", "");
+    } else {
+      await supportRequest("reply", { thread_id: threadId, message });
+    }
     clearSupportChatField(field);
     if (activeSupportThreadId !== threadId) return;
     const requestId = ++supportThreadRequestId;

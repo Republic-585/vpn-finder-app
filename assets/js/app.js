@@ -2899,7 +2899,7 @@ function serviceMiniCard(service, index = 0) {
       }).format(updatedAt)
     : "";
   const priceMarkup = model.price == null
-    ? ""
+    ? `<span class="service-mini-price">${t("Тарифы в боте")}</span>`
     : `<span class="service-mini-price">${t("От ")}${esc(model.price)}</span>`;
   const updatedMarkup = updatedLabel
     ? `<span class="service-mini-updated">${t("Обновлено")} ${esc(updatedLabel)}</span>`

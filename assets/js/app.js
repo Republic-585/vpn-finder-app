@@ -3517,6 +3517,7 @@ function formatSupportMessageDateTime(value) {
 }
 function renderSupportMessages(root, messages, viewerRole = "user", lastReadAt = null) {
   if (!root) return;
+  const previousScrollTop = root.scrollTop;
   const items = messages || [];
   root.dataset.supportViewerRole = viewerRole;
   if (!items.length && viewerRole === "user") {
@@ -3564,7 +3565,38 @@ function renderSupportMessages(root, messages, viewerRole = "user", lastReadAt =
       '</div>';
   }).join("");
   bindSupportMessageActions(root);
-  root.scrollTop = root.scrollHeight;
+  bindSupportLatestButton(root);
+  window.requestAnimationFrame(() => {
+    root.scrollTop = previousScrollTop;
+    updateSupportLatestButton(root);
+  });
+}
+
+function updateSupportLatestButton(root) {
+  const button = root?.parentElement?.querySelector(":scope > .support-latest-button");
+  if (!root || !button) return;
+  const distanceToLatest = root.scrollHeight - root.clientHeight - root.scrollTop;
+  button.hidden = root.scrollHeight <= root.clientHeight + 8 || distanceToLatest <= 80;
+}
+function bindSupportLatestButton(root) {
+  if (!root) return;
+  const parent = root.parentElement;
+  if (!parent) return;
+  let button = parent.querySelector(":scope > .support-latest-button");
+  if (!button) {
+    button = document.createElement("button");
+    button.type = "button";
+    button.className = "support-latest-button";
+    button.setAttribute("aria-label", t("К последним сообщениям"));
+    button.title = t("К последним сообщениям");
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
+    parent.appendChild(button);
+    button.addEventListener("click", () => {
+      root.scrollTo({ top: root.scrollHeight, behavior: "smooth" });
+    });
+    root.addEventListener("scroll", () => updateSupportLatestButton(root), { passive: true });
+  }
+  updateSupportLatestButton(root);
 }
 
 function bindSupportMessageActions(root) {
@@ -3739,14 +3771,6 @@ function syncContactKeyboardViewport(scrollToLatest = false) {
   }
   page.classList.toggle("contact-keyboard-open", isContact && keyboardOpen);
   page.classList.toggle("support-inbox-keyboard-open", isAdminChat && keyboardOpen);
-  if (scrollToLatest || keyboardOpen) {
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        const messages = byId(isContact ? "contact-messages" : "support-inbox-messages");
-        if (messages) messages.scrollTop = messages.scrollHeight;
-      });
-    });
-  }
 }
 function resizeSupportChatField(field) {
   if (!field) return;

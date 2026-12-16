@@ -5403,3 +5403,9 @@ html.catalog-search-focus-lock .bottom-nav-dock{
 /* Contact screen: remove the oversized avatar header and reclaim chat space. */
 #screen-contact .contact-name-glass{max-width:calc(100% - 32px)!important;min-width:0!important;}
 html.contact-screen-active #screen-contact .support-chat-messages{padding-top:calc(64px + env(safe-area-inset-top))!important;scroll-padding-top:calc(64px + env(safe-area-inset-top))!important;}
+
+/* Align the contact title capsule with Telegram's native top controls. */
+#screen-contact .contact-name-glass{
+  top:calc(env(safe-area-inset-top) + 28px)!important;
+  transform:translate(-50%,-50%)!important;
+}

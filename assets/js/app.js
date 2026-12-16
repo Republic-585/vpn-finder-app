@@ -3729,7 +3729,14 @@ function syncContactKeyboardViewport(scrollToLatest = false) {
   page.style.setProperty(isContact ? "--contact-viewport-height" : "--support-inbox-viewport-height", height + "px");
   const field = byId(isContact ? "contact-form" : "support-reply-form")?.elements?.message;
   const keyboardOpen = Boolean(field && document.activeElement === field &&
-    (window.innerHeight - height > 80 || viewport));
+    window.innerHeight - height > 80);
+  if (field && !keyboardOpen) {
+    window.requestAnimationFrame(() => {
+      if (document.activeElement !== field || window.innerHeight - Math.round(window.visualViewport?.height || window.innerHeight) <= 80) {
+        collapseSupportChatField(field);
+      }
+    });
+  }
   page.classList.toggle("contact-keyboard-open", isContact && keyboardOpen);
   page.classList.toggle("support-inbox-keyboard-open", isAdminChat && keyboardOpen);
   if (scrollToLatest || keyboardOpen) {
@@ -3757,6 +3764,14 @@ function resizeSupportChatField(field) {
   field.form?.classList.toggle("is-collapsed", !isExpanded);
   field.style.setProperty("--composer-input-height", nextHeight + "px");
   field.style.overflowY = measuredHeight > maxHeight ? "auto" : "hidden";
+}
+function collapseSupportChatField(field) {
+  if (!field) return;
+  field.style.setProperty("--composer-input-height", "48px");
+  field.style.overflowY = "hidden";
+  field.form?.classList.remove("is-expanded");
+  field.form?.classList.add("is-collapsed");
+  field.scrollTop = 0;
 }
 function clearSupportChatField(field) {
   if (!field) return;
@@ -3791,10 +3806,11 @@ function bindSupportChatKeyboardField(field, viewportProperty) {
   field.addEventListener("blur", () => {
     window.setTimeout(() => {
       if (document.activeElement !== field) {
+        collapseSupportChatField(field);
         document.documentElement.classList.remove("contact-keyboard-open", "support-inbox-keyboard-open");
         document.documentElement.style.removeProperty(viewportProperty);
       }
-    }, 120);
+    }, 180);
   });
 }
 bindSupportChatKeyboardField(byId("contact-form")?.elements?.message, "--contact-viewport-height");

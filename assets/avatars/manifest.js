@@ -8,6 +8,7 @@ window.VPN_AVATAR_ASSETS = {
   "VPN-006": "./assets/avatars/VPN-006.jpg",
   "VPN-007": "./assets/avatars/VPN-007.jpg",
   "VPN-008": "./assets/avatars/VPN-008.jpg",
+  "VPN-009": "./assets/avatars/VPN-009.png",
   "VPN-010": "./assets/avatars/VPN-010.jpg",
   "VPN-011": "./assets/avatars/VPN-011.jpg",
   "VPN-012": "./assets/avatars/VPN-012.jpg",

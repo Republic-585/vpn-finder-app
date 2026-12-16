@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T13:37:40.851Z",
+  "generatedAt": "2026-12-16T13:42:00.292Z",
   "count": 36,
   "avatars": [
     {
@@ -78,8 +78,8 @@
       "id": "VPN-009",
       "name": "GotBot VPN",
       "file": "VPN-009.png",
-      "bytes": 8822,
-      "sha256": "6c67e684e3c2dee1ed6a2ae303f6d09252bcfde5b4a3c2297763480fe6537787",
+      "bytes": 6418,
+      "sha256": "83ba1763d24271fad845146bd4dd22a949807c3214f2350fb25643d83380c088",
       "sourceHost": "gotbot.cc",
       "finalHost": "gotbot.cc"
     },

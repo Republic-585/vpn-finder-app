@@ -5449,23 +5449,3 @@ html.contact-screen-active #screen-contact .support-chat-compose textarea,
   -webkit-tap-highlight-color:transparent!important;
 }
 
-
-/* Restore the glass treatment inside the contact message field only. */
-html.contact-screen-active #screen-contact .support-chat-compose textarea,
-html.contact-screen-active #screen-contact .support-chat-compose textarea:focus,
-html.contact-screen-active #screen-contact .support-chat-compose textarea:focus-visible{
-  box-sizing:border-box!important;
-  padding:12px 13px!important;
-  border:1px solid transparent!important;
-  border-radius:16px!important;
-  outline:0!important;
-  background:
-    linear-gradient(rgba(43,45,50,.78),rgba(43,45,50,.78)) padding-box,
-    linear-gradient(112deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.10) 24%,rgba(255,255,255,.045) 55%,rgba(255,255,255,.19) 100%) border-box!important;
-  box-shadow:0 12px 24px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.12)!important;
-  -webkit-backdrop-filter:blur(25px) saturate(180%)!important;
-  backdrop-filter:blur(25px) saturate(180%)!important;
-  -webkit-appearance:none!important;
-  appearance:none!important;
-  -webkit-tap-highlight-color:transparent!important;
-}

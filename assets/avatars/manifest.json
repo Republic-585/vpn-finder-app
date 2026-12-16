@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T20:19:29.584Z",
+  "generatedAt": "2026-12-16T13:37:40.851Z",
   "count": 36,
   "avatars": [
     {
@@ -249,8 +249,8 @@
       "id": "VPN-032",
       "name": "Ковёр VPN",
       "file": "VPN-032.jpg",
-      "bytes": 7100,
-      "sha256": "0e7dceddce4b7641358143a21e6235d32bb4dce79a1e2b35f000e595b2c04a6d",
+      "bytes": 13893,
+      "sha256": "a484bd84bbb8efb17e5751053bd487447fce68615beb1b256e7bcbe86b10740a",
       "sourceHost": "cdn4.telesco.pe",
       "finalHost": "cdn4.telesco.pe"
     },

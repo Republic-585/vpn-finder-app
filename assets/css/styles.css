@@ -5499,3 +5499,45 @@ html.contact-screen-active #screen-contact .support-chat-compose textarea,
   stroke-linecap:round!important;
   stroke-linejoin:round!important;
 }
+
+
+/* Support screens: use the shared Finder type scale throughout. */
+#screen-contact .contact-intro-copy h2{
+  font-size:var(--type-section)!important;line-height:1.25!important;
+}
+#screen-contact .contact-intro-copy p,
+#screen-contact .contact-intro-username{
+  font-size:var(--type-secondary)!important;line-height:1.4!important;
+}
+#screen-contact .support-message,
+#screen-contact .support-message-body{
+  font-size:var(--type-body)!important;line-height:1.5!important;
+}
+#screen-contact .support-message-time,
+html.support-inbox-chat-mode #screen-support-inbox .support-message-time{
+  font-size:var(--type-caption)!important;line-height:1.25!important;
+}
+.support-message-reaction-summary span{
+  font-size:var(--type-secondary)!important;line-height:1.2!important;
+}
+.support-message-actions .support-message-delete{
+  font-size:var(--type-control)!important;
+}
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-name{
+  font-size:var(--type-card-title)!important;line-height:1.25!important;
+}
+html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-username{
+  font-size:var(--type-secondary)!important;line-height:1.35!important;
+}
+#screen-support-inbox .support-thread-name{
+  font-size:var(--type-card-title)!important;line-height:1.25!important;
+}
+#screen-support-inbox .support-thread-preview{
+  font-size:var(--type-body)!important;line-height:1.4!important;
+}
+#screen-support-inbox .support-thread-time{
+  font-size:var(--type-caption)!important;line-height:1.25!important;
+}
+#screen-support-inbox .support-thread-unread{
+  font-size:var(--type-caption)!important;
+}

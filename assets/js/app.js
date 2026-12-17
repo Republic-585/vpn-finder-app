@@ -1948,32 +1948,34 @@ async function syncTelegramProfile(force = false) {
   }
 }
 
-// Switch between the two support payment methods.
-let supportTabSwitchInProgress = false;
+// Switch support methods without blurring the amount field on touch devices.
+let supportTabPointerHandled = false;
+function activateSupportTab(tab) {
+  const selected = tab.dataset.supportTab;
+  document.querySelectorAll("[data-support-tab]").forEach(item => {
+    const active = item === tab;
+    item.classList.toggle("is-active", active);
+    item.setAttribute("aria-selected", String(active));
+  });
+  document.querySelectorAll("#screen-support .support-panel").forEach(panel => {
+    panel.hidden = panel.id !== (selected === "crypto" ? "support-panel-crypto" : "support-panel-stars");
+  });
+  if (document.querySelector("#screen-support.active")) {
+    setNativeButton(selected === "crypto" ? "support-crypto" : "support-stars");
+  }
+}
 document.querySelectorAll("[data-support-tab]").forEach(tab => {
-  tab.addEventListener("pointerdown", () => {
-    if (byId("screen-support")?.classList.contains("support-amount-editing")) supportTabSwitchInProgress = true;
+  tab.addEventListener("pointerdown", event => {
+    const supportScreen = byId("screen-support");
+    if (!supportScreen?.classList.contains("support-amount-editing")) return;
+    event.preventDefault();
+    supportTabPointerHandled = true;
+    activateSupportTab(tab);
+    window.setTimeout(() => { supportTabPointerHandled = false; }, 500);
   });
   tab.addEventListener("click", () => {
-    const preserveCompactLayout = byId("screen-support")?.classList.contains("support-amount-editing");
-    if (preserveCompactLayout) supportTabSwitchInProgress = true;
-    const selected = tab.dataset.supportTab;
-    const supportScreen = byId("screen-support");
-    const keepCompactLayout = supportScreen?.classList.contains("support-amount-editing");
-    if (keepCompactLayout) supportScreen.classList.add("support-amount-editing");
-    document.querySelectorAll("[data-support-tab]").forEach(item => {
-      const active = item === tab;
-      item.classList.toggle("is-active", active);
-      item.setAttribute("aria-selected", String(active));
-    });
-    document.querySelectorAll(".support-panel").forEach(panel => {
-      panel.hidden = panel.id !== (selected === "crypto" ? "support-panel-crypto" : "support-panel-stars");
-    });
-    if (document.querySelector("#screen-support.active")) setNativeButton(selected === "crypto" ? "support-crypto" : "support-stars");
-    if (preserveCompactLayout) {
-      byId("screen-support")?.classList.add("support-amount-editing");
-      window.setTimeout(() => { supportTabSwitchInProgress = false; }, 250);
-    }
+    if (supportTabPointerHandled) return;
+    activateSupportTab(tab);
   });
 });
 
@@ -1994,9 +1996,10 @@ supportAmount?.addEventListener("focus", () => {
 });
 supportAmount?.addEventListener("blur", () => {
   window.setTimeout(() => {
-    if (supportTabSwitchInProgress) return;
+    const activeElement = document.activeElement;
+    if (activeElement?.closest?.("#screen-support .support-tabs")) return;
     byId("screen-support")?.classList.remove("support-amount-editing");
-  }, 80);
+  }, 120);
 });
 async function startStarsPayment() {
   const amount = Number(supportAmount?.value);

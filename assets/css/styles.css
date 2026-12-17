@@ -5683,3 +5683,68 @@ html.support-screen-active #screen-support.support-amount-editing .support-metho
   transition:none!important;
   animation:none!important;
 }
+
+
+/* Support screen: apply the shared Finder typography scale to every visible text element. */
+#screen-support .support-hero h1{
+  font-size:var(--type-display)!important;
+  line-height:1.12!important;
+}
+#screen-support .support-hero p,
+#screen-support .crypto-support-note{
+  font-size:var(--type-body)!important;
+  line-height:1.5!important;
+}
+#screen-support .support-tab{
+  font-size:var(--type-control)!important;
+  line-height:1.3!important;
+}
+#screen-support .support-section-title,
+#screen-support .support-form label{
+  font-size:var(--type-body)!important;
+  line-height:1.4!important;
+}
+#screen-support .support-preset strong{
+  font-size:var(--type-card-title)!important;
+  line-height:1.25!important;
+}
+#screen-support .support-preset span{
+  font-size:var(--type-secondary)!important;
+  line-height:1.35!important;
+}
+#screen-support .support-form input{
+  font-size:var(--type-body)!important;
+  line-height:1.4!important;
+}
+#screen-support .profile-form-status,
+#screen-support .crypto-support-kicker{
+  font-size:var(--type-secondary)!important;
+  line-height:1.4!important;
+}
+#screen-support .crypto-support-card h2{
+  font-size:var(--type-section)!important;
+  line-height:1.25!important;
+}
+#screen-support .crypto-support-address{
+  font-size:var(--type-secondary)!important;
+  line-height:1.45!important;
+  letter-spacing:0!important;
+}
+#screen-support .crypto-copy-symbol{
+  font-size:22px!important;
+}
+#screen-support #support-pay-button,
+#screen-support #crypto-copy-address{
+  font-size:var(--type-card-title)!important;
+  line-height:1.25!important;
+}
+html.support-screen-active #screen-support.support-amount-editing .support-hero h1{
+  font-size:var(--type-section)!important;
+}
+html.support-screen-active #screen-support.support-amount-editing .support-section-title,
+html.support-screen-active #screen-support.support-amount-editing .support-form label{
+  font-size:var(--type-body)!important;
+}
+html.support-screen-active #screen-support.support-amount-editing .support-form input{
+  font-size:18px!important;
+}

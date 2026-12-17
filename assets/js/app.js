@@ -2094,34 +2094,26 @@ supportAmount?.addEventListener("input", () => {
   document.querySelectorAll("[data-support-amount]").forEach(item => item.classList.toggle("is-selected", Number(item.dataset.supportAmount) === Number(supportAmount.value)));
 });
 let supportAmountFocusScrollY = null;
-let supportAmountViewportHeight = null;
 function keepSupportAmountPosition() {
   if (!byId("screen-support")?.classList.contains("support-amount-editing") || supportAmountFocusScrollY === null) return;
   if (Math.abs(window.scrollY - supportAmountFocusScrollY) > 1) window.scrollTo(0, supportAmountFocusScrollY);
 }
-function syncSupportAmountKeyboard() {
-  if (document.activeElement !== supportAmount) return;
-  const viewportHeight = window.visualViewport?.height || window.innerHeight;
-  const keyboardOpened = supportAmountViewportHeight !== null && supportAmountViewportHeight - viewportHeight > 80;
-  if (keyboardOpened && !byId("screen-support")?.classList.contains("support-amount-editing")) {
-    byId("screen-support")?.classList.add("support-amount-editing");
-  }
-  keepSupportAmountPosition();
-}
+// Switch to compact layout in the native focus event itself. This runs as soon
+// as iOS accepts the tap, before the keyboard's viewport animation completes.
 supportAmount?.addEventListener("focus", () => {
   if (supportAmountFocusScrollY === null) supportAmountFocusScrollY = window.scrollY;
-  supportAmountViewportHeight = window.visualViewport?.height || window.innerHeight;
+  byId("screen-support")?.classList.add("support-amount-editing");
+  keepSupportAmountPosition();
 });
-window.visualViewport?.addEventListener("resize", syncSupportAmountKeyboard);
+window.visualViewport?.addEventListener("resize", keepSupportAmountPosition);
 window.visualViewport?.addEventListener("scroll", keepSupportAmountPosition);
-window.addEventListener("resize", syncSupportAmountKeyboard);
+window.addEventListener("resize", keepSupportAmountPosition);
 supportAmount?.addEventListener("blur", () => {
   window.setTimeout(() => {
     const activeElement = document.activeElement;
     if (activeElement?.closest?.("#screen-support .support-tabs")) return;
     byId("screen-support")?.classList.remove("support-amount-editing");
     supportAmountFocusScrollY = null;
-    supportAmountViewportHeight = null;
   }, 120);
 });
 async function startStarsPayment() {

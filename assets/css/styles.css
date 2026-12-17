@@ -5598,11 +5598,14 @@ html.support-screen-active #screen-support.support-amount-editing .support-prese
   display:none!important;
 }
 html.support-screen-active #screen-support.support-amount-editing .support-method-container{
-  flex:1 1 auto!important;
+  flex:0 0 auto!important;
   min-height:0!important;
-  height:auto!important;
-  overflow-y:auto!important;
-  overscroll-behavior:contain!important;
+  height:max-content!important;
+  max-height:none!important;
+  overflow:visible!important;
+  overscroll-behavior:auto!important;
+  transition:none!important;
+  animation:none!important;
 }
 html.support-screen-active #screen-support.support-amount-editing .support-method-container .support-panel{
   height:auto!important;
@@ -5670,4 +5673,13 @@ html.support-screen-active #screen-support.support-amount-editing .profile-form-
   border:0!important;
   outline:0!important;
   box-shadow:none!important;
+}
+
+
+/* Keep the amount-entry panel at its natural content height during iOS viewport resize. */
+html.support-screen-active #screen-support.support-amount-editing .support-method-container,
+html.support-screen-active #screen-support.support-amount-editing .support-method-container .support-panel{
+  flex-grow:0!important;
+  transition:none!important;
+  animation:none!important;
 }

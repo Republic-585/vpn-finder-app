@@ -1977,18 +1977,16 @@ let supportTabBlob = null;
 let supportTabX = 0;
 let supportTabTargetX = 0;
 let supportTabVelocity = 0;
-let supportSpringX = 1;
-let supportSpringY = 1;
-let supportSpringVelocityX = 0;
-let supportSpringVelocityY = 0;
 if (supportTabs && supportTabItems.length) {
   supportTabBlob = document.createElement("span");
   supportTabBlob.className = "support-tab-blob";
   supportTabBlob.setAttribute("aria-hidden", "true");
   supportTabs.prepend(supportTabBlob);
   const selected = supportTabItems.find(item => item.classList.contains("is-active")) || supportTabItems[0];
-  const initialLeft = selected.offsetLeft - 4;
-  supportTabBlob.style.width = selected.offsetWidth + "px";
+  const tabsRect = supportTabs.getBoundingClientRect();
+  const selectedRect = selected.getBoundingClientRect();
+  const initialLeft = selectedRect.left - tabsRect.left - 4;
+  supportTabBlob.style.width = selectedRect.width + "px";
   supportTabX = supportTabTargetX = initialLeft;
   supportTabBlob.style.transform = `translateX(${supportTabX}px)`;
   const animateSupportTabBlob = () => {
@@ -2002,31 +2000,16 @@ if (supportTabs && supportTabItems.length) {
     const stretchX = 1 + Math.min(Math.abs(supportTabVelocity) * 0.03, 0.3);
     const stretchY = 1 - Math.min(Math.abs(supportTabVelocity) * 0.01, 0.1);
     supportTabBlob.style.transform = `translateX(${supportTabX}px) scale(${stretchX}, ${stretchY})`;
-    const energy = Math.min(Math.abs(supportTabVelocity) / 14, 1);
-    const targetX = 1 + energy * 0.024;
-    const targetY = 1 - energy * 0.014;
-    supportSpringVelocityX = (supportSpringVelocityX + (targetX - supportSpringX) * 0.14) * 0.72;
-    supportSpringVelocityY = (supportSpringVelocityY + (targetY - supportSpringY) * 0.14) * 0.72;
-    supportSpringX += supportSpringVelocityX;
-    supportSpringY += supportSpringVelocityY;
-    if (energy < 0.002 && Math.abs(supportSpringVelocityX) < 0.00008 &&
-        Math.abs(supportSpringVelocityY) < 0.00008 &&
-        Math.abs(supportSpringX - 1) < 0.0003 && Math.abs(supportSpringY - 1) < 0.0003) {
-      supportSpringX = supportSpringY = 1;
-      supportSpringVelocityX = supportSpringVelocityY = 0;
-    }
-    supportTabs.style.setProperty("--support-spring-x", supportSpringX.toFixed(4));
-    supportTabs.style.setProperty("--support-spring-y", supportSpringY.toFixed(4));
-    supportTabs.classList.toggle("is-liquid-moving", energy >= 0.002 ||
-      Math.abs(supportSpringVelocityX) >= 0.00008 || Math.abs(supportSpringVelocityY) >= 0.00008);
     requestAnimationFrame(animateSupportTabBlob);
   };
   requestAnimationFrame(animateSupportTabBlob);
 }
 function moveSupportTabBlob(tab) {
   if (!supportTabs || !supportTabBlob || !tab) return;
-  const target = tab.offsetLeft - 4;
-  supportTabBlob.style.width = tab.offsetWidth + "px";
+  const tabsRect = supportTabs.getBoundingClientRect();
+  const tabRect = tab.getBoundingClientRect();
+  const target = tabRect.left - tabsRect.left - 4;
+  supportTabBlob.style.width = tabRect.width + "px";
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
     supportTabX = supportTabTargetX = target;
     supportTabVelocity = 0;

@@ -5834,3 +5834,21 @@ html.support-screen-active #screen-support .support-hero h1,
 html.support-screen-active #screen-support .support-hero p{
   transform:translateY(-6px);
 }
+
+
+/* Keep the Stars payment surface anchored while iOS opens its native keyboard. */
+html.support-screen-active #screen-support.support-amount-editing{
+  align-items:stretch!important;
+}
+html.support-screen-active #screen-support.support-amount-editing .support-method-container{
+  position:relative!important;
+  flex:0 0 auto!important;
+  align-self:stretch!important;
+  margin-top:-4px!important;
+  transform:none!important;
+  transition:none!important;
+}
+html.support-screen-active #screen-support.support-amount-editing .support-panel{
+  transform:none!important;
+  transition:none!important;
+}

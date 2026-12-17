@@ -45,7 +45,8 @@ function setNativeButton(mode) {
     "owner-promo": t("Добавить сервис"),
     "provider-submit": t("Отправить заявку"),
     "support-stars": t("Поддержать Stars"),
-    "support-crypto": t("Скопировать адрес")
+    "support-crypto": t("Скопировать адрес"),
+    "support-payhot": t("Оплатить 10 USDT")
   };
   if (!labels[mode]) {
     ownerPromoNativeButton.hide?.();
@@ -74,6 +75,8 @@ function handleNativeButtonClick() {
     startStarsPayment();
   } else if (nativeButtonMode === "support-crypto") {
     copySupportValue(cryptoAddress, "Адрес скопирован.");
+  } else if (nativeButtonMode === "support-payhot") {
+    openPayHotSupport();
   }
 }
 if (ownerPromoNativeButton) {
@@ -1948,6 +1951,19 @@ async function syncTelegramProfile(force = false) {
   }
 }
 
+// PayHot hosted checkout for the fixed 10 USDT support contribution.
+const PAYHOT_SUPPORT_URL = "https://go.pay.hot/payment-links/hCrnFHB8Ri4auIMEwAFWs6qw5JnpkI1zrqNWY1Qy_gY";
+function openPayHotSupport() {
+  try {
+    if (tg?.openLink) tg.openLink(PAYHOT_SUPPORT_URL);
+    else window.open(PAYHOT_SUPPORT_URL, "_blank", "noopener,noreferrer");
+  } catch (error) {
+    console.error("[VPN Finder] PayHot checkout open error:", error);
+    window.open(PAYHOT_SUPPORT_URL, "_blank", "noopener,noreferrer");
+  }
+}
+byId("payhot-support-open")?.addEventListener("click", openPayHotSupport);
+
 // Switch support methods without blurring the amount field on touch devices.
 let supportTabPointerHandled = false;
 function activateSupportTab(tab) {
@@ -1957,11 +1973,12 @@ function activateSupportTab(tab) {
     item.classList.toggle("is-active", active);
     item.setAttribute("aria-selected", String(active));
   });
+  const panelId = selected === "crypto" ? "support-panel-crypto" : selected === "payhot" ? "support-panel-payhot" : "support-panel-stars";
   document.querySelectorAll("#screen-support .support-panel").forEach(panel => {
-    panel.hidden = panel.id !== (selected === "crypto" ? "support-panel-crypto" : "support-panel-stars");
+    panel.hidden = panel.id !== panelId;
   });
   if (document.querySelector("#screen-support.active")) {
-    setNativeButton(selected === "crypto" ? "support-crypto" : "support-stars");
+    setNativeButton(selected === "crypto" ? "support-crypto" : selected === "payhot" ? "support-payhot" : "support-stars");
   }
 }
 document.querySelectorAll("[data-support-tab]").forEach(tab => {

@@ -138,6 +138,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--bright);outline
 .news-tile{background:#24a1de}
 .contact-tile{background:#31b65c}
 .owners-tile{background:#8b70d6}
+.terms-tile{background:#d99035}
 
 /* Owner-only analytics dashboard: Apple Minimal × Plausible */
 .analytics-dashboard{display:grid;gap:14px;color:var(--text);font-size:12px}

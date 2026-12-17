@@ -1239,48 +1239,7 @@ updateNewsBadge();
 
 let supportLottieInstance = null;
 let supportLottieLoading = null;
-function bindSupportStarInteraction(container) {
-  const art = container?.closest(".support-art");
-  if (!art || art.dataset.starInteractionReady === "true") return;
-  art.dataset.starInteractionReady = "true";
-  let activePointer = null;
-  let pointerStart = null;
-  const burstHearts = (clientX, clientY) => {
-    const treats = ["💛", "💗", "💖", "💕", "🎂", "💞", "💓", "🍰", "💝", "❤️", "🧁"];
-    const rect = art.getBoundingClientRect();
-    const originX = Math.max(0, Math.min(rect.width, clientX - rect.left));
-    const originY = Math.max(0, Math.min(rect.height, clientY - rect.top));
-    treats.forEach((treat, index) => {
-      const particle = document.createElement("span");
-      const angle = (Math.PI * 2 * index / treats.length) - Math.PI / 2;
-      const isCake = treat === "🎂" || treat === "🍰" || treat === "🧁";
-      particle.className = "support-heart-particle" + (isCake ? " support-cake-particle" : "");
-      particle.textContent = treat;
-      particle.style.setProperty("--burst-x", `${originX}px`);
-      particle.style.setProperty("--burst-y", `${originY}px`);
-      particle.style.setProperty("--heart-x", `${Math.cos(angle) * 112}px`);
-      particle.style.setProperty("--heart-y", `${Math.sin(angle) * 104}px`);
-      particle.style.setProperty("--heart-delay", `${index * 28}ms`);
-      art.appendChild(particle);
-      particle.addEventListener("animationend", () => particle.remove(), { once: true });
-    });
-  };
-  art.addEventListener("pointerdown", event => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    activePointer = event.pointerId;
-    pointerStart = { x: event.clientX, y: event.clientY };
-  });
-  art.addEventListener("pointerup", event => {
-    if (activePointer !== event.pointerId) return;
-    const moved = pointerStart ? Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y) : 0;
-    activePointer = null;
-    pointerStart = null;
-    if (moved < 16) burstHearts(event.clientX, event.clientY);
-  });
-  const cancelPointer = () => { activePointer = null; pointerStart = null; };
-  art.addEventListener("pointercancel", cancelPointer);
-  art.addEventListener("lostpointercapture", cancelPointer);
-}
+
 async function loadTelegramStarAnimation() {
   const assetPath = "./assets/animations/utya-kiss.tgs.txt?v=20261202-utya-kiss-v2";
   let lastError;
@@ -1306,7 +1265,6 @@ async function loadTelegramStarAnimation() {
 function initSupportStarAnimation() {
   const container = byId("support-star-animation");
   if (!container || supportLottieInstance || supportLottieLoading) return;
-  bindSupportStarInteraction(container);
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   supportLottieLoading = (async () => {
     try {

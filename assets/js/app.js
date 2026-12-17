@@ -1458,6 +1458,12 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
       // Keep the completed animation class until the next screen change to avoid replaying screen-in.
     }
   }
+  if (name === "support") {
+    requestAnimationFrame(() => {
+      const activeSupportTab = document.querySelector("#screen-support [data-support-tab].is-active");
+      if (activeSupportTab) moveSupportTabBlob(activeSupportTab);
+    });
+  }
   nav.forEach(button => {
     const active = button.dataset.go === name || (name === "service-detail" && button.dataset.go === "catalog");
     button.classList.toggle("active", active);

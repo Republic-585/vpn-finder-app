@@ -74,7 +74,7 @@ function handleNativeButtonClick() {
   } else if (nativeButtonMode === "support-stars") {
     startStarsPayment();
   } else if (nativeButtonMode === "support-crypto") {
-    copySupportValue(cryptoAddress, "Адрес скопирован.");
+    copySupportValue(cryptoAddress, "Адрес скопирован");
   } else if (nativeButtonMode === "support-payhot") {
     openPayHotSupport();
   }
@@ -896,19 +896,19 @@ const translations = {
     "Или укажи другую сумму в Stars":"Or enter another amount in Stars","Ориентир вознаграждения владельцу по ставке Telegram $0,013 за 1 Star; рублёвый пересчёт по курсу ЦБ на 21.11.2026. Это не цена покупки Stars.":"Estimated owner reward at Telegram's rate of $0.013 per Star; RUB conversion uses the Central Bank rate on Nov 21, 2026. This is not the purchase price of Stars.",
     "Укажи любую сумму в Telegram Stars.":"Choose any amount in Telegram Stars.",
     "Спасибо за поддержку VPN Finder!":"Thank you for supporting VPN Finder!",
-    "Введите целое число от 1 до 100 000 Stars.":"Enter a whole number from 1 to 100,000 Stars.",
+    "Введите целое число от 1 до 100 000 Stars":"Enter a whole number from 1 to 100,000 Stars.",
     "Создаём счёт…":"Creating invoice…","Ожидаем подтверждение оплаты…":"Waiting for payment confirmation…",
     "Оплата прошла! Спасибо за поддержку VPN Finder.":"Payment complete! Thank you for supporting VPN Finder.",
-    "Оплата отменена.":"Payment cancelled.","Не удалось открыть оплату. Попробуйте ещё раз.":"Could not open payment. Please try again.",
-    "Откройте VPN Finder через Telegram, чтобы оплатить Stars.":"Open VPN Finder through Telegram to pay with Stars.",
+    "Оплата отменена":"Payment cancelled.","Не удалось открыть оплату Попробуйте ещё раз":"Could not open payment. Please try again.",
+    "Откройте VPN Finder через Telegram, чтобы оплатить Stars":"Open VPN Finder through Telegram to pay with Stars.",
     "Угостить чашкой кофе":"Buy the project a coffee",
     "Поддержи VPN Finder любой суммой в USDT. Минимум — 2,50 USDT (примерно от 200 ₽).":"Support VPN Finder with any amount of USDT. Minimum: 2.50 USDT (approximately 200 RUB or more).",
     "Сумма в USDT":"Amount in USDT","USDT · сеть TON":"USDT · TON network","Адрес для перевода":"Receiving address",
     "Скопировать сумму":"Copy amount","Скопировать адрес":"Copy address",
     "Перед отправкой проверь сеть: нужен именно USDT в TON. Криптоперевод не подтверждается автоматически и не выдаёт значок Stars-поддержки.":"Before sending, check the network: only USDT on TON is accepted. Crypto transfers are not verified automatically and do not grant the Stars supporter badge.",
-    "Не удалось скопировать. Выдели значение и скопируй вручную.":"Could not copy. Select the value and copy it manually.",
+    "Не удалось скопировать Выдели значение и скопируй вручную":"Could not copy. Select the value and copy it manually.",
     "Минимальная сумма — 2,50 USDT.":"Minimum amount is 2.50 USDT.",
-    "Сумма скопирована.":"Amount copied.","Адрес скопирован.":"Address copied.",
+    "Сумма скопирована.":"Amount copied.","Адрес скопирован":"Address copied.",
     "Каталог Finder":"Finder directory","Добавить в каталог":"Add to directory",
     "Сортировка:":"Sort by:","Сортировка сервисов":"Sort services","Рекомендуемые":"Recommended","По рейтингу":"By rating",
     "Сначала дешевле":"Lowest price first","Сначала дороже":"Highest price first","Сначала новые":"Newest first",
@@ -925,7 +925,7 @@ const translations = {
     "Задайте вопрос, поделитесь идеей или расскажите о проблеме. Мы прочитаем сообщение и ответим здесь же.":"Ask a question, share an idea, or tell us about a problem. We’ll read your message and reply right here.",
     "Новости. Есть новое обновление":"News. There is a new update",
     "Откройте приложение в Telegram, чтобы посмотреть статистику.":"Open the app in Telegram to view statistics.",
-    "Оплата прошла! Значок появится в профиле.":"Payment successful! Your badge will appear in your profile.",
+    "Оплата прошла! Значок появится в профиле":"Payment successful! Your badge will appear in your profile.",
     "Оценить сервис":"Rate this service","Изменить оценку":"Change rating","Оцените сервис":"Rate this service","Выберите оценку от 1 до 5":"Choose a rating from 1 to 5","Поставить оценку":"Submit rating",
     "Не удалось сохранить оценку. Попробуйте ещё раз.":"Could not save your rating. Please try again.",
     "Сообщения. Новых сообщений: ":"Messages. Unread messages: ","Вы: ":"You: ","Вчера":"Yesterday",
@@ -2106,11 +2106,11 @@ supportAmount?.addEventListener("blur", () => {
 async function startStarsPayment() {
   const amount = Number(supportAmount?.value);
   if (!Number.isSafeInteger(amount) || amount < 1 || amount > 100000) {
-    if (supportStatus) supportStatus.textContent = t("Введите целое число от 1 до 100 000 Stars.");
+    if (supportStatus) supportStatus.textContent = t("Введите целое число от 1 до 100 000 Stars");
     return;
   }
   if (!tg?.initData || typeof tg.openInvoice !== "function") {
-    if (supportStatus) supportStatus.textContent = t("Откройте VPN Finder через Telegram, чтобы оплатить Stars.");
+    if (supportStatus) supportStatus.textContent = t("Откройте VPN Finder через Telegram, чтобы оплатить Stars");
     return;
   }
   if (supportStatus) supportStatus.textContent = t("Создаём счёт…");
@@ -2126,19 +2126,19 @@ async function startStarsPayment() {
     if (!response.ok || !result?.ok || !result.invoice_url) throw new Error("Invoice creation failed");
     tg.openInvoice(result.invoice_url, status => {
       if (status === "paid") {
-        if (supportStatus) supportStatus.textContent = t("Оплата прошла! Значок появится в профиле.");
+        if (supportStatus) supportStatus.textContent = t("Оплата прошла! Значок появится в профиле");
         window.setTimeout(() => syncTelegramProfile(true), 1500);
       } else if (status === "cancelled") {
-        if (supportStatus) supportStatus.textContent = t("Оплата отменена.");
+        if (supportStatus) supportStatus.textContent = t("Оплата отменена");
       } else if (status === "failed") {
-        if (supportStatus) supportStatus.textContent = t("Не удалось открыть оплату. Попробуйте ещё раз.");
+        if (supportStatus) supportStatus.textContent = t("Не удалось открыть оплату Попробуйте ещё раз");
       } else if (status === "pending") {
         if (supportStatus) supportStatus.textContent = t("Ожидаем подтверждение оплаты…");
       }
     });
   } catch (error) {
     console.error("[VPN Finder] Stars payment error:", error);
-    if (supportStatus) supportStatus.textContent = t("Не удалось создать счёт Stars. Проверьте соединение и попробуйте ещё раз.");
+    if (supportStatus) supportStatus.textContent = t("Не удалось создать счёт Stars Проверьте соединение и попробуйте ещё раз");
   } finally {
   }
 }
@@ -2177,13 +2177,13 @@ function copySupportValue(value, successMessage) {
     navigator.clipboard.writeText(value).then(() => {
       if (cryptoStatus) cryptoStatus.textContent = t(successMessage);
     }).catch(() => {
-      if (cryptoStatus) cryptoStatus.textContent = t("Не удалось скопировать. Выдели значение и скопируй вручную.");
+      if (cryptoStatus) cryptoStatus.textContent = t("Не удалось скопировать Выдели значение и скопируй вручную");
     });
     return;
   }
-  if (cryptoStatus) cryptoStatus.textContent = t("Не удалось скопировать. Выдели значение и скопируй вручную.");
+  if (cryptoStatus) cryptoStatus.textContent = t("Не удалось скопировать Выдели значение и скопируй вручную");
 }
-byId("crypto-copy-address")?.addEventListener("click", () => copySupportValue(cryptoAddress, "Адрес скопирован."));
+byId("crypto-copy-address")?.addEventListener("click", () => copySupportValue(cryptoAddress, "Адрес скопирован"));
 
 // First launch creates or updates the user's account automatically.
 syncTelegramProfile();

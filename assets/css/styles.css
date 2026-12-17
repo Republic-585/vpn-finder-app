@@ -5852,3 +5852,21 @@ html.support-screen-active #screen-support.support-amount-editing .support-panel
   transform:none!important;
   transition:none!important;
 }
+
+/* Support screen: remove any active-tab outline and add balanced vertical breathing room. */
+html.support-screen-active #screen-support:not(.support-amount-editing) .support-method-container{
+  box-sizing:border-box!important;
+  padding-top:8px!important;
+  padding-bottom:8px!important;
+}
+html.support-screen-active #screen-support:not(.support-amount-editing) .support-hero{
+  margin-top:-28px!important;
+}
+html.support-screen-active #screen-support .support-method-container .support-tab.is-active,
+html.support-screen-active #screen-support .support-method-container .support-tab.is-active:focus,
+html.support-screen-active #screen-support .support-method-container .support-tab.is-active:focus-visible{
+  outline:0!important;
+  border:0!important;
+  box-shadow:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}

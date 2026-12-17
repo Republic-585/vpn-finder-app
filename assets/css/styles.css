@@ -4244,9 +4244,9 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   transition:background-color .18s ease,color .18s ease;
 }
 #screen-support .support-method-container .support-tab.is-active{
-  background:rgba(112,114,120,.58)!important;
-  color:#fff!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;
+  background:transparent!important;
+  color:var(--nav-glass-accent)!important;
+  box-shadow:none!important;
 }
 #screen-support .support-method-container .support-panel{
   border:0!important;
@@ -5791,3 +5791,24 @@ html.support-screen-active #screen-support.support-amount-editing .support-form 
   position:relative;z-index:2;border-radius:999px!important;
   background:transparent!important;box-shadow:none!important;
 }
+#screen-support .support-method-container .support-tab.is-active{
+  background:transparent!important;color:var(--nav-glass-accent)!important;box-shadow:none!important;
+}
+/* Center all text-bearing content within the Support screen. */
+#screen-support .support-method-container,
+#screen-support .support-method-container .support-panel,
+#screen-support .support-method-container .support-panel h2,
+#screen-support .support-method-container .support-panel p,
+#screen-support .support-method-container .support-panel label,
+#screen-support .support-method-container .support-panel .profile-form-status{
+  text-align:center!important;
+}
+#screen-support .support-method-container .support-panel input{
+  text-align:center!important;
+}
+#screen-support .support-method-container .crypto-address-wrap{
+  justify-content:center!important;text-align:center!important;
+}
+#screen-support .payhot-support-panel{align-items:center!important;}
+#screen-support .payhot-support-panel h2,
+#screen-support .payhot-support-panel p{width:100%;text-align:center!important;}

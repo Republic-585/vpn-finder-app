@@ -46,7 +46,7 @@ function setNativeButton(mode) {
     "provider-submit": t("Отправить заявку"),
     "support-stars": t("Поддержать Stars"),
     "support-crypto": t("Скопировать адрес"),
-    "support-payhot": t("Оплатить 10 USDT")
+    "support-payhot": t("Перейти к оплате")
   };
   if (!labels[mode]) {
     ownerPromoNativeButton.hide?.();
@@ -1962,7 +1962,6 @@ function openPayHotSupport() {
     window.open(PAYHOT_SUPPORT_URL, "_blank", "noopener,noreferrer");
   }
 }
-byId("payhot-support-open")?.addEventListener("click", openPayHotSupport);
 
 // Switch support methods without blurring the amount field on touch devices.
 let supportTabPointerHandled = false;

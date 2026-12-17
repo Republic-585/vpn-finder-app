@@ -1957,7 +1957,7 @@ async function syncTelegramProfile(force = false) {
   }
 }
 
-// PayHot hosted checkout for the fixed 10 USDT support contribution.
+// PayHot hosted checkout for a supporter-selected amount.
 const PAYHOT_SUPPORT_URL = "https://go.pay.hot/payment-links/kGnd-C-XoRBL4Zrddex6HKScnaBiavWu2ym8B522QWI";
 function openPayHotSupport() {
   try {

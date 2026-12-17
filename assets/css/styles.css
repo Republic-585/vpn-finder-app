@@ -313,7 +313,7 @@ body{font-size:var(--type-body);line-height:1.45}
 @media(max-width:360px){.support-presets{gap:5px}.support-preset{padding-inline:2px}.support-preset strong{font-size:12px}.support-preset span{font-size:10px}}
 
 /* Support method tabs and their payment panels. */
-.support-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 16px;padding:4px;border:1px solid var(--line);border-radius:15px;background:var(--raised)}
+.support-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 16px;padding:4px;border:1px solid var(--line);border-radius:15px;background:var(--raised)}
 .support-tab{min-height:42px;padding:9px 10px;border:0;border-radius:11px;background:transparent;color:var(--secondary);font:inherit;font-size:14px;font-weight:650;cursor:pointer}
 .support-tab.is-active{background:#D5D6D8;color:#202124;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .support-panel[hidden]{display:none}
@@ -1215,11 +1215,15 @@ button:not(.round-action):not(.clear-search):not(.catalog-promo-more-hit):not(.c
 #screen-support .support-hero h1{margin:0;color:#fff;font-size:27px;line-height:1.12;letter-spacing:-.055em;font-weight:700}
 #screen-support .support-hero p{max-width:290px;margin:9px auto 0;color:rgba(255,255,255,.68);font-size:13px;line-height:1.5}
 @keyframes support-orb-float{0%,100%{transform:translate3d(0,0,0) rotate(-1deg)}50%{transform:translate3d(0,-8px,0) rotate(1deg)}}
-#screen-support .support-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 18px;padding:4px;border:1px solid rgba(255,255,255,.1);border-radius:999px;background:rgba(255,255,255,.07)}
+#screen-support .support-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 18px;padding:4px;border:1px solid rgba(255,255,255,.1);border-radius:999px;background:rgba(255,255,255,.07)}
 #screen-support .support-tab{min-height:40px;border-radius:999px;background:transparent;color:rgba(255,255,255,.62);font:inherit;font-size:13px;font-weight:600}
 #screen-support .support-tab.is-active{background:#fff;color:#202124;box-shadow:0 1px 5px rgba(0,0,0,.15)}
 #screen-support .support-panel[hidden]{display:none}
-#screen-support .support-stars-panel,#screen-support .crypto-support{margin:0;padding:0;border:0;background:transparent}
+#screen-support .support-stars-panel,#screen-support .crypto-support,#screen-support .payhot-support-panel{margin:0;padding:0;border:0;background:transparent}
+#screen-support .payhot-support-card{display:flex;flex-direction:column;gap:12px;padding:18px 16px;border-radius:18px;background:rgba(255,255,255,.055)}
+#screen-support .payhot-support-card h2{margin:0;color:#fff;font-size:var(--type-section);line-height:1.25;font-weight:var(--weight-semibold)}
+#screen-support .payhot-support-card p{margin:0;color:rgba(255,255,255,.7);font-size:var(--type-body);line-height:1.45}
+#screen-support .payhot-support-button{width:100%;min-height:48px;margin-top:4px;border:0;border-radius:999px;font-size:var(--type-control);font-weight:var(--weight-semibold)}
 #screen-support .support-section-title{margin:0 0 12px;color:#fff;font-size:14px;font-weight:600}
 #screen-support .support-presets{gap:8px;margin:0 0 18px}
 #screen-support .support-preset{min-height:72px;border:1px solid rgba(255,255,255,.11);border-radius:17px;background:rgba(255,255,255,.055);color:#fff}
@@ -1419,6 +1423,7 @@ body.support-native-cta .bottom-nav-dock .profile-nav-button{display:none!import
   background:rgba(255,255,255,.055);
 }
 #screen-support .support-method-container .support-tabs{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
   margin:0!important;
   padding:8px 8px 0!important;
   gap:6px!important;

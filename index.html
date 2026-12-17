@@ -250,14 +250,12 @@
 
     <section class="support-panel crypto-support" id="support-panel-crypto" role="tabpanel" aria-labelledby="support-tab-crypto" hidden>
       <div class="crypto-support-card">
-        <span class="crypto-support-kicker">КРИПТОВАЛЮТА</span>
         <h2>USDT в сети TON</h2>
         <p class="crypto-support-note">Переведи любую удобную сумму на адрес ниже. Перед отправкой проверь сеть TON.</p>
-        <div class="crypto-address-wrap">
+        <button class="crypto-address-wrap" id="crypto-copy-address" type="button" aria-label="Скопировать адрес кошелька">
           <code class="crypto-support-address">UQBt5EVLJ5Q4lljC41RKTGMiXZBevXwRVXIES9Cgy_B9lLgo</code>
-          <span class="crypto-copy-symbol" aria-hidden="true">⧉</span>
-        </div>
-        <button class="connect-button" id="crypto-copy-address" type="button" hidden>Скопировать адрес</button>
+          <span class="crypto-copy-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg></span>
+        </button>
         <p class="profile-form-status" id="crypto-support-status" role="status" aria-live="polite"></p>
       </div>
     </div>

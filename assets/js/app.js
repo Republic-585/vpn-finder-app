@@ -2100,12 +2100,10 @@ function keepSupportAmountPosition() {
 }
 supportAmount?.addEventListener("pointerdown", event => {
   if (event.pointerType !== "touch" || document.activeElement === supportAmount) return;
-  event.preventDefault();
+  // Preserve the current layout state, but let the browser perform the native
+  // input focus so iOS can open its keyboard from the user's tap.
   supportAmountFocusScrollY = window.scrollY;
   byId("screen-support")?.classList.add("support-amount-editing");
-  supportAmount.focus({ preventScroll: true });
-  keepSupportAmountPosition();
-  window.requestAnimationFrame(keepSupportAmountPosition);
 }, { capture: true });
 supportAmount?.addEventListener("focus", () => {
   if (supportAmountFocusScrollY === null) supportAmountFocusScrollY = window.scrollY;

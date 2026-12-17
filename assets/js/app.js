@@ -1980,13 +1980,68 @@ if (supportTabs && supportTabItems.length) {
   supportTabBlob.setAttribute("aria-hidden", "true");
   supportTabs.prepend(supportTabBlob);
 }
-function moveSupportTabBlob(tab) {
+let supportTabCurrentX = 0;
+let supportTabTargetX = 0;
+let supportTabVelocity = 0;
+let supportTabSpringX = 1;
+let supportTabSpringY = 1;
+let supportTabSpringVelocityX = 0;
+let supportTabSpringVelocityY = 0;
+const supportTabStiffness = 0.15;
+const supportTabDamping = 0.75;
+function moveSupportTabBlob(tab, snap = false) {
   if (!supportTabs || !supportTabBlob || !tab) return;
   const tabsRect = supportTabs.getBoundingClientRect();
   const tabRect = tab.getBoundingClientRect();
-  const target = tabRect.left - tabsRect.left - 4;
+  if (!tabsRect.width || !tabRect.width) return;
   supportTabBlob.style.width = tabRect.width + "px";
-  supportTabBlob.style.transform = `translate3d(${target}px,0,0)`;
+  supportTabTargetX = tabRect.left - tabsRect.left - 4;
+  if (snap) {
+    supportTabCurrentX = supportTabTargetX;
+    supportTabVelocity = 0;
+    supportTabBlob.style.transform = `translate3d(${supportTabCurrentX}px,0,0)`;
+  }
+}
+function animateSupportTabBlob() {
+  if (supportTabs && supportTabBlob) {
+    const force = (supportTabTargetX - supportTabCurrentX) * supportTabStiffness;
+    supportTabVelocity = (supportTabVelocity + force) * supportTabDamping;
+    supportTabCurrentX += supportTabVelocity;
+    if (Math.abs(supportTabVelocity) < 0.1 && Math.abs(supportTabTargetX - supportTabCurrentX) < 0.1) {
+      supportTabCurrentX = supportTabTargetX;
+      supportTabVelocity = 0;
+    }
+    const stretchX = 1 + Math.min(Math.abs(supportTabVelocity) * 0.03, 0.3);
+    const stretchY = 1 - Math.min(Math.abs(supportTabVelocity) * 0.01, 0.1);
+    supportTabBlob.style.transform = `translate3d(${supportTabCurrentX}px,0,0) scale(${stretchX},${stretchY})`;
+
+    const movementEnergy = Math.min(Math.abs(supportTabVelocity) / 14, 1);
+    const panelTargetX = 1 + movementEnergy * 0.024;
+    const panelTargetY = 1 - movementEnergy * 0.014;
+    supportTabSpringVelocityX = (supportTabSpringVelocityX + (panelTargetX - supportTabSpringX) * 0.14) * 0.72;
+    supportTabSpringVelocityY = (supportTabSpringVelocityY + (panelTargetY - supportTabSpringY) * 0.14) * 0.72;
+    supportTabSpringX += supportTabSpringVelocityX;
+    supportTabSpringY += supportTabSpringVelocityY;
+    if (movementEnergy < 0.002 &&
+        Math.abs(supportTabSpringVelocityX) < 0.00008 &&
+        Math.abs(supportTabSpringVelocityY) < 0.00008 &&
+        Math.abs(supportTabSpringX - 1) < 0.0003 &&
+        Math.abs(supportTabSpringY - 1) < 0.0003) {
+      supportTabSpringX = 1;
+      supportTabSpringY = 1;
+      supportTabSpringVelocityX = 0;
+      supportTabSpringVelocityY = 0;
+    }
+    supportTabs.style.setProperty("--support-tabs-spring-x", supportTabSpringX.toFixed(4));
+    supportTabs.style.setProperty("--support-tabs-spring-y", supportTabSpringY.toFixed(4));
+    const panelMoving = movementEnergy >= 0.002 ||
+      Math.abs(supportTabSpringVelocityX) >= 0.00008 ||
+      Math.abs(supportTabSpringVelocityY) >= 0.00008 ||
+      Math.abs(supportTabSpringX - 1) >= 0.0003 ||
+      Math.abs(supportTabSpringY - 1) >= 0.0003;
+    supportTabs.classList.toggle("is-liquid-moving", panelMoving);
+  }
+  requestAnimationFrame(animateSupportTabBlob);
 }
 function activateSupportTab(tab) {
   const selected = tab.dataset.supportTab;
@@ -2004,6 +2059,13 @@ function activateSupportTab(tab) {
     setNativeButton(selected === "crypto" ? "support-crypto" : selected === "payhot" ? "support-payhot" : "support-stars");
   }
 }
+const initialSupportTab = supportTabItems.find(item => item.classList.contains("is-active")) || supportTabItems[0];
+if (initialSupportTab) moveSupportTabBlob(initialSupportTab, true);
+requestAnimationFrame(animateSupportTabBlob);
+window.addEventListener("resize", () => {
+  const activeTab = supportTabItems.find(item => item.classList.contains("is-active")) || supportTabItems[0];
+  if (activeTab) moveSupportTabBlob(activeTab, true);
+});
 document.querySelectorAll("[data-support-tab]").forEach(tab => {
   tab.addEventListener("pointerdown", event => {
     const supportScreen = byId("screen-support");

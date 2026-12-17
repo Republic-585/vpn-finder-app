@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T13:42:00.292Z",
+  "generatedAt": "2026-12-17T00:17:19.981Z",
   "count": 36,
   "avatars": [
     {
@@ -24,8 +24,8 @@
       "id": "VPN-003",
       "name": "VlessWB",
       "file": "VPN-003.jpg",
-      "bytes": 22329,
-      "sha256": "77b010105d400f0be2a025a80f0c7d0d21e3d0b1c570169dbfe1911ca8688c29",
+      "bytes": 43181,
+      "sha256": "0676fa0c3d1035441b1e6d6d7bb949d4215a6078ac2928e114b9496ef0cefa8d",
       "sourceHost": "cdn4.telesco.pe",
       "finalHost": "cdn4.telesco.pe"
     },

@@ -2018,6 +2018,12 @@ document.querySelectorAll("[data-support-amount]").forEach(option => {
 supportAmount?.addEventListener("input", () => {
   document.querySelectorAll("[data-support-amount]").forEach(item => item.classList.toggle("is-selected", Number(item.dataset.supportAmount) === Number(supportAmount.value)));
 });
+supportAmount?.addEventListener("focus", () => {
+  byId("screen-support")?.classList.add("support-amount-editing");
+});
+supportAmount?.addEventListener("blur", () => {
+  byId("screen-support")?.classList.remove("support-amount-editing");
+});
 async function startStarsPayment() {
   const amount = Number(supportAmount?.value);
   if (!Number.isSafeInteger(amount) || amount < 1 || amount > 100000) {

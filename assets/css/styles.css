@@ -5771,6 +5771,18 @@ html.support-screen-active #screen-support.support-amount-editing .support-form 
 #screen-support #crypto-copy-address{display:flex!important;align-items:center!important;}
 
 
+/* Lift the complete Support composition slightly while giving the payment surface more room above. */
+html.support-screen-active #screen-support .support-hero{
+  margin-top:-12px!important;
+}
+html.support-screen-active #screen-support .support-method-container{
+  margin-top:-8px!important;
+}
+@media(max-height:700px){
+  html.support-screen-active #screen-support .support-hero{margin-top:-8px!important}
+  html.support-screen-active #screen-support .support-method-container{margin-top:-5px!important}
+}
+
 /* Support method selector reuses the navigation dock's single elastic lens behavior. */
 #screen-support .support-tabs{
   transform:scale(var(--support-tabs-spring-x,1),var(--support-tabs-spring-y,1));

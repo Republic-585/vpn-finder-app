@@ -1425,7 +1425,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   document.body.classList.toggle("support-native-cta", useNativeSupportButton);
   if (useNativeOwnerPromoButton) setNativeButton("owner-promo");
   else if (useNativeProviderSubmitButton) setNativeButton("provider-submit");
-  else if (useNativeSupportButton) setNativeButton(supportMethod === "crypto" ? "support-crypto" : "support-stars");
+  else if (useNativeSupportButton) setNativeButton(supportMethod === "crypto" ? "support-crypto" : supportMethod === "payhot" ? "support-payhot" : "support-stars");
   else setNativeButton("hidden");
   if (name === "owners") {
     const currentScreen = document.querySelector(".screen.active")?.dataset.screen;

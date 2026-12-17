@@ -5591,66 +5591,71 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-userna
 }
 
 
-/* Support Stars amount entry: compact the hero instead of letting the keyboard
-   squeeze the fixed-height payment layout. Keep the duck visible at a smaller size. */
-#screen-support.support-amount-editing .support-hero{
+/* Support Stars amount entry: stable compact layout while the iOS keyboard is open. */
+html.support-screen-active #screen-support.support-amount-editing .support-hero{
   flex:0 0 auto!important;
-  padding:0 12px 4px!important;
+  padding:8px 12px 12px!important;
+  margin:0!important;
 }
-#screen-support.support-amount-editing .support-art{
-  width:100%!important;
-  height:76px!important;
-  min-height:76px!important;
-  margin:0 auto 2px!important;
-  flex:0 0 76px!important;
-}
-#screen-support.support-amount-editing .support-lottie{
-  width:100%!important;
-  height:100%!important;
-  transform:scale(.58)!important;
-  transform-origin:50% 50%!important;
-}
-#screen-support.support-amount-editing .support-lottie svg{
-  transform:scale(.9)!important;
-}
-#screen-support.support-amount-editing .support-hero h1{
-  font-size:19px!important;
-  line-height:1.2!important;
-  letter-spacing:-.025em!important;
-}
-#screen-support.support-amount-editing .support-hero p,
-#screen-support.support-amount-editing .support-presets{
+html.support-screen-active #screen-support.support-amount-editing .support-art{
   display:none!important;
 }
-#screen-support.support-amount-editing .support-method-container{
+html.support-screen-active #screen-support.support-amount-editing .support-hero h1{
+  margin:0!important;
+  font-size:22px!important;
+  line-height:1.2!important;
+  letter-spacing:-.03em!important;
+}
+html.support-screen-active #screen-support.support-amount-editing .support-hero p,
+html.support-screen-active #screen-support.support-amount-editing .support-presets{
+  display:none!important;
+}
+html.support-screen-active #screen-support.support-amount-editing .support-method-container{
   flex:1 1 auto!important;
   min-height:0!important;
+  height:auto!important;
   overflow-y:auto!important;
-  overscroll-behavior:contain;
+  overscroll-behavior:contain!important;
 }
-#screen-support.support-amount-editing .support-method-container .support-panel{
+html.support-screen-active #screen-support.support-amount-editing .support-method-container .support-panel{
   height:auto!important;
   min-height:0!important;
   max-height:none!important;
+  padding:8px 14px 18px!important;
   overflow:visible!important;
-  padding:8px 12px 16px!important;
+  box-sizing:border-box!important;
 }
-#screen-support.support-amount-editing .support-method-container .support-stars-panel .support-form{
+html.support-screen-active #screen-support.support-amount-editing .support-method-container .support-stars-panel .support-form{
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-start!important;
   height:auto!important;
   min-height:0!important;
-  gap:8px!important;
-  padding:4px 0 8px!important;
-}
-#screen-support.support-amount-editing .support-section-title{
+  gap:10px!important;
   margin:0!important;
+  padding:6px 0 12px!important;
 }
-#screen-support.support-amount-editing .support-form label{
+html.support-screen-active #screen-support.support-amount-editing .support-section-title{
+  margin:0 0 2px!important;
+  font-size:15px!important;
+  line-height:1.35!important;
+}
+html.support-screen-active #screen-support.support-amount-editing .support-form label{
   display:block!important;
   margin:0!important;
-  font-size:var(--type-secondary)!important;
+  font-size:15px!important;
+  line-height:1.4!important;
 }
-#screen-support.support-amount-editing .support-form input{
-  min-height:48px!important;
-  margin-top:6px!important;
+html.support-screen-active #screen-support.support-amount-editing .support-form input{
+  display:block!important;
+  width:100%!important;
+  min-height:50px!important;
+  margin-top:7px!important;
+  padding:0 15px!important;
+  border-radius:16px!important;
   font-size:18px!important;
+  box-sizing:border-box!important;
+}
+html.support-screen-active #screen-support.support-amount-editing .profile-form-status{
+  margin-top:0!important;
 }

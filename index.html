@@ -10,7 +10,7 @@
 <script>
 (()=>{try{const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";document.documentElement.dataset.theme=s==="light"?"light":"dark";document.documentElement.style.colorScheme=document.documentElement.dataset.theme;}catch(_){document.documentElement.dataset.theme="dark";}})();
 </script>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261218-info-payment-v3">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261218-info-tariffs-v4">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261201-profile-jelly-spring-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261210-catalog-row-flat-v2">
@@ -206,19 +206,32 @@
     <div class="terms-content">
       <section class="terms-card">
         <h2>О VPN Finder</h2>
-        <p>VPN Finder — независимый каталог для знакомства со сторонними VPN-сервисами и сравнения доступной информации о них.</p>
-        <p>VPN Finder не является VPN-провайдером, не управляет инфраструктурой сторонних сервисов и не продаёт их подписки.</p>
+        <p>VPN Finder — независимый каталог сторонних VPN-сервисов. Он помогает пользователям знакомиться с сервисами и сравнивать опубликованные сведения о них.</p>
+        <p>VPN Finder не предоставляет VPN-доступ, не управляет инфраструктурой сторонних сервисов и не продаёт их подписки. Каждый сервис самостоятельно отвечает за свою работу, условия и поддержку пользователей.</p>
       </section>
       <section class="terms-card">
         <h2>Размещение VPN-сервиса</h2>
-        <p>Владелец может подать заявку на добавление сервиса в каталог. Перед публикацией заявка проходит проверку и модерацию.</p>
-        <div class="terms-price"><strong>199 ₽</strong><span>за 30 дней размещения одного сервиса</span></div>
-        <p>Продление размещения на следующие 30 дней — 199 ₽.</p>
+        <p>Владелец оплачивает размещение одного VPN-сервиса в каталоге на выбранный срок. До публикации сведения о сервисе проходят проверку. При необходимости мы можем запросить уточнения.</p>
+        <div class="terms-tariffs" aria-label="Стоимость размещения">
+          <div class="terms-tariff"><span>30 дней</span><strong>199 ₽</strong></div>
+          <div class="terms-tariff"><span>6 месяцев</span><strong>999 ₽</strong></div>
+          <div class="terms-tariff"><span>1 год</span><strong>1 799 ₽</strong></div>
+        </div>
+        <p>Продление на следующий срок оплачивается по той же стоимости, что и выбранный тариф. Срок размещения начинается с даты публикации сервиса в каталоге, а не с даты оплаты.</p>
         <button class="terms-action" type="button" data-go="owners" data-back-screen="terms">Добавить сервис</button>
       </section>
       <section class="terms-card">
+        <h2>Порядок размещения</h2>
+        <ol class="terms-steps">
+          <li>Владелец отправляет информацию о VPN-сервисе и контакт для связи.</li>
+          <li>Выбирается срок размещения и производится оплата.</li>
+          <li>Сведения о сервисе проходят проверку и модерацию.</li>
+          <li>После одобрения сервис публикуется в каталоге, и начинается срок размещения.</li>
+        </ol>
+      </section>
+      <section class="terms-card">
         <h2>Связаться с нами</h2>
-        <p>Если у вас есть вопросы о работе VPN Finder или размещении сервиса, напишите в поддержку.</p>
+        <p>По вопросам размещения, оплаты и работы каталога можно обратиться в поддержку VPN Finder.</p>
         <button class="terms-action terms-action-secondary" type="button" data-go="contact" data-back-screen="terms">Связаться с поддержкой</button>
       </section>
     </div>

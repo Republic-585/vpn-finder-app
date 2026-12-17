@@ -2108,14 +2108,29 @@ supportAmount?.addEventListener("focus", () => {
 window.visualViewport?.addEventListener("resize", keepSupportAmountPosition);
 window.visualViewport?.addEventListener("scroll", keepSupportAmountPosition);
 window.addEventListener("resize", keepSupportAmountPosition);
+function restoreSupportAmountEditing() {
+  const supportScreen = byId("screen-support");
+  if (!supportScreen?.classList.contains("active") || document.activeElement !== supportAmount) return;
+  if (supportAmountFocusScrollY === null) supportAmountFocusScrollY = window.scrollY;
+  supportScreen.classList.add("support-amount-editing");
+  window.requestAnimationFrame(keepSupportAmountPosition);
+}
 supportAmount?.addEventListener("blur", () => {
   window.setTimeout(() => {
+    if (document.visibilityState === "hidden" || document.activeElement === supportAmount) return;
     const activeElement = document.activeElement;
     if (activeElement?.closest?.("#screen-support .support-tabs")) return;
     byId("screen-support")?.classList.remove("support-amount-editing");
     supportAmountFocusScrollY = null;
   }, 120);
 });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  restoreSupportAmountEditing();
+  window.requestAnimationFrame(() => window.requestAnimationFrame(restoreSupportAmountEditing));
+});
+window.addEventListener("pageshow", restoreSupportAmountEditing);
+window.addEventListener("focus", restoreSupportAmountEditing);
 async function startStarsPayment() {
   const amount = Number(supportAmount?.value);
   if (!Number.isSafeInteger(amount) || amount < 1 || amount > 100000) {

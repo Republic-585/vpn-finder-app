@@ -5646,3 +5646,28 @@ html.support-screen-active #screen-support.support-amount-editing .support-form 
 html.support-screen-active #screen-support.support-amount-editing .profile-form-status{
   margin-top:0!important;
 }
+
+
+/* Support screen: remove outlines from the main surface and every inner capsule. */
+#screen-support .support-method-container,
+#screen-support .support-method-container .support-tabs,
+#screen-support .support-method-container .support-tab,
+#screen-support .support-method-container .support-preset,
+#screen-support .support-method-container .support-form input,
+#screen-support .support-method-container .crypto-address-wrap{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+#screen-support .support-method-container .support-preset.is-selected{
+  background:rgba(255,203,75,.13)!important;
+}
+#screen-support .support-method-container .support-tab.is-active{
+  box-shadow:none!important;
+}
+#screen-support .support-method-container .support-form input:focus,
+#screen-support .support-method-container .support-form input:focus-visible{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}

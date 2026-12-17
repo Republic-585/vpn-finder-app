@@ -5770,3 +5770,9 @@ html.support-screen-active #screen-support.support-amount-editing .support-form 
 /* The crypto wallet address is a visible copy button; keep it distinct from the hidden Stars CTA. */
 #screen-support #crypto-copy-address{display:flex!important;align-items:center!important;}
 
+
+/* Support method selector: a single moving pill, with no second active layer. */
+#screen-support .support-tabs{transform:none!important;transition:none!important}
+#screen-support .support-tabs.is-liquid-moving{transition:none!important}
+#screen-support .support-tab-blob{border-radius:999px!important;background:rgba(255,255,255,.15)!important;box-shadow:none!important}
+#screen-support .support-tab,#screen-support .support-tab.is-active{border-radius:999px!important;background:transparent!important;box-shadow:none!important}

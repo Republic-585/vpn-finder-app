@@ -5885,8 +5885,12 @@ html.support-screen-active #screen-support .support-method-container .support-ta
 #screen-terms .terms-card{padding:18px;border:0;border-radius:22px;background:var(--panel)}
 #screen-terms .terms-card h2{margin:0;color:var(--text);font-size:var(--type-card-title);line-height:1.3;font-weight:var(--weight-semibold)}
 #screen-terms .terms-card p{margin:10px 0 0;color:var(--secondary);font-size:var(--type-body);line-height:1.5}
-#screen-terms .terms-price{display:flex;flex-direction:column;gap:3px;margin-top:16px}
-#screen-terms .terms-price strong{color:var(--text);font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.04em}
-#screen-terms .terms-price span{color:var(--secondary);font-size:var(--type-body);line-height:1.4}
+#screen-terms .terms-tariffs{display:grid;gap:0;margin-top:16px;border-radius:16px;background:var(--raised);overflow:hidden}
+#screen-terms .terms-tariff{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:0 15px}
+#screen-terms .terms-tariff+.terms-tariff{border-top:1px solid var(--line)}
+#screen-terms .terms-tariff span{color:var(--secondary);font-size:var(--type-body);line-height:1.4}
+#screen-terms .terms-tariff strong{color:var(--text);font-size:var(--type-card-title);line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
+#screen-terms .terms-steps{display:grid;gap:10px;margin:12px 0 0;padding-left:22px;color:var(--secondary);font-size:var(--type-body);line-height:1.5}
+#screen-terms .terms-steps li{padding-left:2px}
 #screen-terms .terms-action{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:16px;padding:0 16px;border:0;border-radius:999px;background:var(--bright);color:#fff;font:inherit;font-size:var(--type-control);font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #screen-terms .terms-action-secondary{background:var(--raised);color:var(--text)}

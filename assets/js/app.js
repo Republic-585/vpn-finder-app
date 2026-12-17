@@ -1952,6 +1952,9 @@ async function syncTelegramProfile(force = false) {
 document.querySelectorAll("[data-support-tab]").forEach(tab => {
   tab.addEventListener("click", () => {
     const selected = tab.dataset.supportTab;
+    const supportScreen = byId("screen-support");
+    const keepCompactLayout = supportScreen?.classList.contains("support-amount-editing");
+    if (keepCompactLayout) supportScreen.classList.add("support-amount-editing");
     document.querySelectorAll("[data-support-tab]").forEach(item => {
       const active = item === tab;
       item.classList.toggle("is-active", active);
@@ -1980,7 +1983,11 @@ supportAmount?.addEventListener("focus", () => {
   byId("screen-support")?.classList.add("support-amount-editing");
 });
 supportAmount?.addEventListener("blur", () => {
-  byId("screen-support")?.classList.remove("support-amount-editing");
+  window.setTimeout(() => {
+    const activeElement = document.activeElement;
+    if (activeElement?.closest?.("[data-support-tab]")) return;
+    byId("screen-support")?.classList.remove("support-amount-editing");
+  }, 80);
 });
 async function startStarsPayment() {
   const amount = Number(supportAmount?.value);

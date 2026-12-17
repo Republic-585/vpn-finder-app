@@ -2094,27 +2094,30 @@ supportAmount?.addEventListener("input", () => {
   document.querySelectorAll("[data-support-amount]").forEach(item => item.classList.toggle("is-selected", Number(item.dataset.supportAmount) === Number(supportAmount.value)));
 });
 let supportAmountFocusScrollY = null;
+let supportAmountEditingTimer = null;
 function keepSupportAmountPosition() {
   if (!byId("screen-support")?.classList.contains("support-amount-editing") || supportAmountFocusScrollY === null) return;
   if (Math.abs(window.scrollY - supportAmountFocusScrollY) > 1) window.scrollTo(0, supportAmountFocusScrollY);
 }
-supportAmount?.addEventListener("pointerdown", event => {
-  if (event.pointerType !== "touch" || document.activeElement === supportAmount) return;
-  // Preserve the current layout state, but let the browser perform the native
-  // input focus so iOS can open its keyboard from the user's tap.
-  supportAmountFocusScrollY = window.scrollY;
-  byId("screen-support")?.classList.add("support-amount-editing");
-}, { capture: true });
+// Do not change the layout on pointerdown: iOS must complete its native tap-to-focus
+// sequence before any support-screen elements are hidden or repositioned.
 supportAmount?.addEventListener("focus", () => {
   if (supportAmountFocusScrollY === null) supportAmountFocusScrollY = window.scrollY;
-  byId("screen-support")?.classList.add("support-amount-editing");
-  keepSupportAmountPosition();
-  window.requestAnimationFrame(keepSupportAmountPosition);
+  if (supportAmountEditingTimer) window.clearTimeout(supportAmountEditingTimer);
+  supportAmountEditingTimer = window.setTimeout(() => {
+    if (document.activeElement !== supportAmount) return;
+    byId("screen-support")?.classList.add("support-amount-editing");
+    keepSupportAmountPosition();
+    window.requestAnimationFrame(keepSupportAmountPosition);
+    supportAmountEditingTimer = null;
+  }, 450);
 });
 window.visualViewport?.addEventListener("resize", keepSupportAmountPosition);
 window.visualViewport?.addEventListener("scroll", keepSupportAmountPosition);
 window.addEventListener("resize", keepSupportAmountPosition);
 supportAmount?.addEventListener("blur", () => {
+  if (supportAmountEditingTimer) window.clearTimeout(supportAmountEditingTimer);
+  supportAmountEditingTimer = null;
   window.setTimeout(() => {
     const activeElement = document.activeElement;
     if (activeElement?.closest?.("#screen-support .support-tabs")) return;

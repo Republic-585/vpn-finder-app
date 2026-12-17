@@ -5759,3 +5759,7 @@ html.support-screen-active #screen-support.support-amount-editing .support-form 
 #screen-support .crypto-address-wrap:active{background:rgba(255,255,255,.09);transform:scale(.99)}
 #screen-support .crypto-copy-symbol{display:flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px;color:var(--secondary)}
 #screen-support .crypto-copy-symbol svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+
+/* The crypto wallet address is a visible copy button; keep it distinct from the hidden Stars CTA. */
+#screen-support #crypto-copy-address{display:flex!important;align-items:center!important;}

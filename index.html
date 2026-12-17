@@ -10,14 +10,14 @@
 <script>
 (()=>{try{const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";document.documentElement.dataset.theme=s==="light"?"light":"dark";document.documentElement.style.colorScheme=document.documentElement.dataset.theme;}catch(_){document.documentElement.dataset.theme="dark";}})();
 </script>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261217-payhot-support-tab-v1">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261217-payhot-flex-amount-v1">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261201-profile-jelly-spring-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261210-catalog-row-flat-v2">
 <link rel="stylesheet" href="./assets/css/partners.css?v=20261215-application-spacing">
 <script src="./assets/avatars/manifest.js?v=20261216-gotbot-logo-v1"></script>
 
-<script defer src="./assets/js/app.js?v=20261217-payhot-support-tab-v2"></script>
+<script defer src="./assets/js/app.js?v=20261217-payhot-flex-amount-v1"></script>
 
 </head>
 <body>
@@ -264,7 +264,7 @@
     <section class="support-panel payhot-support-panel" id="support-panel-payhot" role="tabpanel" aria-labelledby="support-tab-payhot" hidden>
       <div class="payhot-support-card">
         <h2>Поддержать в USDT</h2>
-        <p>Фиксированная сумма — 10 USDT. Оплата проходит на защищённой странице PayHot.</p>
+        <p>Выберите удобную сумму на защищённой странице PayHot.</p>
         <button class="primary-button payhot-support-button" id="payhot-support-open" type="button">Перейти к оплате</button>
       </div>
     </section>

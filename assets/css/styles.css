@@ -5776,11 +5776,11 @@ html.support-screen-active #screen-support .support-hero{
   margin-top:-12px!important;
 }
 html.support-screen-active #screen-support .support-method-container{
-  margin-top:-8px!important;
+  margin-top:-4px!important;
 }
 @media(max-height:700px){
   html.support-screen-active #screen-support .support-hero{margin-top:-8px!important}
-  html.support-screen-active #screen-support .support-method-container{margin-top:-5px!important}
+  html.support-screen-active #screen-support .support-method-container{margin-top:-1px!important}
 }
 
 /* Support method selector reuses the navigation dock's single elastic lens behavior. */
@@ -5824,3 +5824,13 @@ html.support-screen-active #screen-support .support-method-container{
 #screen-support .payhot-support-panel{align-items:center!important;}
 #screen-support .payhot-support-panel h2,
 #screen-support .payhot-support-panel p{width:100%;text-align:center!important;}
+
+
+/* Fine-tune Support hero spacing: lift Utya and keep the heading farther from payment tabs. */
+html.support-screen-active #screen-support .support-art{
+  transform:translateY(-8px);
+}
+html.support-screen-active #screen-support .support-hero h1,
+html.support-screen-active #screen-support .support-hero p{
+  transform:translateY(-6px);
+}

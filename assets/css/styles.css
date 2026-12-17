@@ -5764,7 +5764,3 @@ html.support-screen-active #screen-support.support-amount-editing .support-form 
 /* The crypto wallet address is a visible copy button; keep it distinct from the hidden Stars CTA. */
 #screen-support #crypto-copy-address{display:flex!important;align-items:center!important;}
 
-
-/* While entering a custom Stars amount, keep only the bold input prompt. */
-html.support-screen-active #screen-support.support-amount-editing .support-section-title{display:none!important;}
-html.support-screen-active #screen-support.support-amount-editing .support-form label strong{font-weight:700!important;}

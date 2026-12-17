@@ -2093,14 +2093,35 @@ document.querySelectorAll("[data-support-amount]").forEach(option => {
 supportAmount?.addEventListener("input", () => {
   document.querySelectorAll("[data-support-amount]").forEach(item => item.classList.toggle("is-selected", Number(item.dataset.supportAmount) === Number(supportAmount.value)));
 });
-supportAmount?.addEventListener("focus", () => {
+let supportAmountFocusScrollY = null;
+function keepSupportAmountPosition() {
+  if (!byId("screen-support")?.classList.contains("support-amount-editing") || supportAmountFocusScrollY === null) return;
+  if (Math.abs(window.scrollY - supportAmountFocusScrollY) > 1) window.scrollTo(0, supportAmountFocusScrollY);
+}
+supportAmount?.addEventListener("pointerdown", event => {
+  if (event.pointerType !== "touch" || document.activeElement === supportAmount) return;
+  event.preventDefault();
+  supportAmountFocusScrollY = window.scrollY;
   byId("screen-support")?.classList.add("support-amount-editing");
+  supportAmount.focus({ preventScroll: true });
+  keepSupportAmountPosition();
+  window.requestAnimationFrame(keepSupportAmountPosition);
+}, { capture: true });
+supportAmount?.addEventListener("focus", () => {
+  if (supportAmountFocusScrollY === null) supportAmountFocusScrollY = window.scrollY;
+  byId("screen-support")?.classList.add("support-amount-editing");
+  keepSupportAmountPosition();
+  window.requestAnimationFrame(keepSupportAmountPosition);
 });
+window.visualViewport?.addEventListener("resize", keepSupportAmountPosition);
+window.visualViewport?.addEventListener("scroll", keepSupportAmountPosition);
+window.addEventListener("resize", keepSupportAmountPosition);
 supportAmount?.addEventListener("blur", () => {
   window.setTimeout(() => {
     const activeElement = document.activeElement;
     if (activeElement?.closest?.("#screen-support .support-tabs")) return;
     byId("screen-support")?.classList.remove("support-amount-editing");
+    supportAmountFocusScrollY = null;
   }, 120);
 });
 async function startStarsPayment() {

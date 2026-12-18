@@ -2636,23 +2636,42 @@ const serviceAvatars = {
   "VPN-020": "https://cdn4.telesco.pe/file/JxblHdDBlS-Dv21ulf55VuATw7aenF7MiZM1_ZHZhWCw7isj_NHd-TGoMvMZAAj5kCnExFbc6EzhAfmAKH5QAdPePAVsyTYq0plt72tLtkDCQMA9Y737MzE9nUIRBeIdTSmIa8x6URtc1u7FPqfD4wB95uZLUpmrPoeN_JjrbZpYZ88lyAUzEnQkLKyVKlQcdJkB4zKaFEsTl-kb_io9q3niSpqolcvEeuqD3AgXdQxb2sOXbioSQN7VHnxAQPC4pY09lddMtM4SPdCCRui0jW8hmxGUEgXa2Xk6KtQAH1hy-8-Vlyj8A0LwrUtv9d3Z-YYeoD33kYpJiIG92ldNYw.jpg",
   "VPN-014": "https://cdn4.telesco.pe/file/Mq3__E3IpYaBtp30auVdicluM52X1iGGkwaK5KVQL2xS-UWAr1sSZTtfHz9WgF9qNRtCuv9NTQLmQHyk4RhpAzZ8LuYOmiU6hmBganVkH1ey4pwG0YALk6CaS5J5XeJ--yPgvVXDaPkzhKfiJgvA-XTHdsZ5MVelzHdJzJwoOkoInVmk5YPZqfOcnr7E1Np06zE25tXok3_6zxrfD2Bkj-sFStCJ_FNKqUt488ONL7mynTTHQrcvKPrncp6PwvR5x5oL8GUjV-o4D7zVubnh1TWZnaft25E-y0i3CBL3WfghpLML8HUT5ogGN2U1oON_51HlE_-1_LtfToEcdKNkug.jpg",
 };
+let avatarPreloadPromise = null;
+function preloadAvatarAssets() {
+  if (avatarPreloadPromise) return avatarPreloadPromise;
+  const assets = window.VPN_AVATAR_ASSETS && typeof window.VPN_AVATAR_ASSETS === "object"
+    ? Object.entries(window.VPN_AVATAR_ASSETS)
+    : [];
+  const sources = [...assets, ["__default__", "./assets/avatars/default.svg"]];
+  avatarPreloadPromise = Promise.all(sources.map(([id, url]) => new Promise(resolve => {
+    const image = new Image();
+    image.decoding = "async";
+    image.fetchPriority = "low";
+    image.onload = () => {
+      const decoded = typeof image.decode === "function" ? image.decode().catch(() => {}) : Promise.resolve();
+      decoded.then(() => resolve({ id, ok: true }));
+    };
+    image.onerror = () => resolve({ id, ok: false });
+    image.src = url;
+  }))).then(results => {
+    window.VPN_AVATAR_FAILED = new Set(results.filter(result => !result.ok).map(result => result.id));
+    return results.filter(result => result.ok).length;
+  }).catch(() => {
+    window.VPN_AVATAR_FAILED = new Set(["__default__"]);
+    return 0;
+  });
+  return avatarPreloadPromise;
+}
+
 function serviceAvatar(service, className = "service-avatar", prioritize = false) {
-  const fallbackUrl = serviceAvatars[service.id] || "";
-  const databaseUrl = typeof service.logo_url === "string" && /^https:\/\//i.test(service.logo_url.trim())
-    ? service.logo_url.trim()
-    : "";
-  // Prefer the verified image mirrored to our own GitHub Pages origin.
   const localUrl = window.VPN_AVATAR_ASSETS?.[service.id] || "";
   const defaultUrl = "./assets/avatars/default.svg";
-  const url = localUrl || databaseUrl || fallbackUrl || defaultUrl;
-  const initial = esc((displayServiceName(service) || "V").slice(0, 1).toUpperCase());
-  const fallback = [databaseUrl, fallbackUrl, defaultUrl].find(candidate => candidate && candidate !== url) || "";
+  const url = localUrl && !window.VPN_AVATAR_FAILED?.has(service.id) ? localUrl : defaultUrl;
   return `<span class="${className} avatar-frame" aria-hidden="true">
-    <span class="avatar-fallback">${initial}</span>
-    <img class="avatar-image" src="${esc(url)}" data-fallback="${esc(fallback)}" alt="" width="64" height="64"
+    <img class="avatar-image" src="${esc(url)}" alt="" width="64" height="64"
       loading="eager" fetchpriority="${prioritize ? "high" : "low"}" decoding="async"
       onload="this.classList.add('is-loaded')"
-      onerror="if(this.dataset.fallback&&!this.dataset.fallbackUsed){this.dataset.fallbackUsed='1';this.src=this.dataset.fallback}else{this.remove()}">
+      onerror="this.onerror=null;this.src='./assets/avatars/default.svg';this.classList.add('is-loaded')">
   </span>`;
 }
 
@@ -3568,6 +3587,7 @@ async function loadCatalogPopularity(services) {
 async function loadServices() {
   const list = byId("provider-list");
   list.innerHTML = `<div class="loading-state" aria-hidden="true"></div>`;
+  const avatarAssetsReady = preloadAvatarAssets();
   try {
     const url = SUPABASE_URL + "/rest/v1/vpn_services?select=id,slug,name,referral_url,logo_url,description,min_price_rub,min_price,price_currency,devices_limit,countries_count,trial_days,traffic_limit,platforms,plans,features,whitelist_support,status,sort_order,data_checked_at,updated_at,created_at&status=eq.active&order=sort_order.asc";
     let response = await fetch(url, { headers: { apikey: SUPABASE_KEY } });
@@ -3577,6 +3597,7 @@ async function loadServices() {
     }
     if (!response.ok) throw new Error("Catalog request failed");
     state.services = await response.json();
+    await avatarAssetsReady;
     state.featuredIds = state.services.slice(0, 4).map(service => service.id);
     renderCatalog();
     updateCounts();

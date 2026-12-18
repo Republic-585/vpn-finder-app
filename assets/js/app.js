@@ -3271,7 +3271,11 @@ document.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-    window.openFinderWallet?.();
+    if (window.finderTonWalletConnected) {
+      window.showFinderScreen = showScreen;
+      showScreen("wallet");
+      window.dispatchEvent(new Event("finder:wallet-screen-open"));
+    } else { window.openFinderWallet?.(); }
     return;
   }
   if (button.dataset.go) {

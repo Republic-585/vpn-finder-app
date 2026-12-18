@@ -1447,10 +1447,18 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   const animateFromProfileMenu = previousScreenName === "profile" && BACK_SCREENS.has(name) && previousScreenName !== name;
   const animateServiceDetail = name === "service-detail" && previousScreenName !== "service-detail";
   const alreadyActive = screens.some(screen => screen.dataset.screen === name && screen.classList.contains("active"));
-  screens.forEach(screen => {
-    screen.classList.remove("profile-menu-slide-in", "service-detail-slide-in");
-    screen.classList.toggle("active", screen.dataset.screen === name);
-  });
+  const updateActiveScreen = () => {
+    screens.forEach(screen => {
+      screen.classList.remove("profile-menu-slide-in", "service-detail-slide-in");
+      screen.classList.toggle("active", screen.dataset.screen === name);
+    });
+  };
+  const reduceScreenMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (typeof document.startViewTransition === "function" && !reduceScreenMotion && previousScreenName && previousScreenName !== name) {
+    document.startViewTransition(updateActiveScreen);
+  } else {
+    updateActiveScreen();
+  }
   if (animateFromProfileMenu || animateServiceDetail) {
     const destinationScreen = screens.find(screen => screen.dataset.screen === name);
     if (destinationScreen) {

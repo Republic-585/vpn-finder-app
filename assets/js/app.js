@@ -2283,7 +2283,8 @@ toggleCatalog?.addEventListener("click", () => {
     const expanded = toggle.getAttribute("aria-expanded") !== "true";
     toggle.setAttribute("aria-expanded", String(expanded));
     toggle.textContent = t(expanded ? "Свернуть" : "Раскрыть");
-    content.hidden = !expanded;
+    const sortRow = content.querySelector(".catalog-secondary-sort");
+    if (sortRow) sortRow.hidden = !expanded;
     haptic();
   });
   select?.addEventListener("change", () => {

@@ -82,8 +82,14 @@
       modalObserver.observe(document.body, { childList: true, subtree: true });
       let opened = false;
       try {
-        await ui.openModal();
+        // openModal resolves after the user dismisses the modal. Do not await it:
+        // the diamond canvas is mounted immediately while the returned promise
+        // remains pending until close/selection.
+        const opening = ui.openModal();
         opened = true;
+        if (opening && typeof opening.catch === "function") {
+          opening.catch(error => console.warn("[VPN Finder] TON Connect modal open failed:", error));
+        }
         hideSdkPortal();
         const original = await waitForCanvas();
         if (original) {
@@ -97,15 +103,24 @@
         console.warn("[VPN Finder] Could not mount the official TON Connect diamond:", error);
       } finally {
         if (opened) {
-          try { ui.closeModal(); }
+          try { await ui.closeModal(); }
           catch (error) { console.warn("[VPN Finder] TON Connect modal close failed:", error); }
+        }
+        // Keep the portal suppressed until the SDK has unmounted its modal.
+        const closeStarted = performance.now();
+        while (document.querySelector(MODAL) && performance.now() - closeStarted < 1800) {
+          await new Promise(resolve => requestAnimationFrame(resolve));
         }
         modalObserver?.disconnect();
         modalObserver = null;
-        document.querySelectorAll('[data-finder-diamond-hidden="true"]').forEach(node => {
-          node.style.removeProperty("display");
-          node.removeAttribute("data-finder-diamond-hidden");
-        });
+        if (!document.querySelector(MODAL)) {
+          document.querySelectorAll('[data-finder-diamond-hidden="true"]').forEach(node => {
+            node.style.removeProperty("display");
+            node.removeAttribute("data-finder-diamond-hidden");
+          });
+        } else {
+          console.warn("[VPN Finder] TON Connect modal portal remained mounted; keeping it hidden.");
+        }
         document.body.classList.remove("finder-diamond-capture");
         pending = null;
       }

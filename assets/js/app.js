@@ -1828,7 +1828,9 @@ const tabSwipeExcluded = [
   ".news-post", ".analytics-dashboard", ".catalog-promo-wrap",
   ".owner-promo-content", ".owner-promo-footer", ".page-heading",
   ".catalog-topline", ".catalog-section-heading", "[data-no-tab-swipe]",
-  "[contenteditable='true']"
+  "[contenteditable='true']",
+  '[data-tc-wallets-modal-container="true"]', '[data-tc-modal="true"]',
+  '[data-tc-root="true"]'
 ].join(",");
 let tabSwipeStart = null;
 document.addEventListener("touchstart", event => {

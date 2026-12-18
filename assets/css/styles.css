@@ -5894,3 +5894,23 @@ html.support-screen-active #screen-support .support-method-container .support-ta
 #screen-terms .terms-steps li{padding-left:2px}
 #screen-terms .terms-action{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:16px;padding:0 16px;border:0;border-radius:999px;background:var(--bright);color:#fff;font:inherit;font-size:var(--type-control);font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #screen-terms .terms-action-secondary{background:var(--raised);color:var(--text)}
+
+
+/* TON Connect wallet screen */
+.wallet-screen-content{display:grid;gap:14px;padding:0 2px}
+.wallet-status-card{display:flex;align-items:center;gap:14px;padding:17px 15px;border-radius:18px;background:var(--panel)}
+.wallet-status-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:rgba(82,136,193,.16);color:var(--bright)}
+.wallet-status-mark svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wallet-status-copy{min-width:0}
+.wallet-status-copy h2{margin:0;color:var(--text);font-size:16px;line-height:1.25;font-weight:600}
+.wallet-status-copy p{margin:5px 0 0;color:var(--secondary);font-size:14px;line-height:1.4}
+.wallet-address-card{display:grid;gap:8px;padding:15px;border-radius:16px;background:var(--panel)}
+.wallet-address-card[hidden],.wallet-disconnect-button[hidden]{display:none}
+.wallet-address-card>span{color:var(--muted);font-size:12px}
+.wallet-address-card>strong{overflow-wrap:anywhere;color:var(--text);font-size:14px;font-weight:600}
+.wallet-address-card>button{justify-self:start;padding:5px 0;border:0;background:transparent;color:var(--bright);font-size:14px;font-weight:500}
+.wallet-connect-button,.wallet-disconnect-button{width:100%;min-height:50px;padding:0 18px;border:0;border-radius:15px;background:var(--blue);color:#fff;font-size:15px;font-weight:600}
+.wallet-disconnect-button{background:var(--panel);color:var(--secondary)}
+.wallet-connect-button:disabled{opacity:.55}
+.wallet-tile svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.profile-wallet-state{color:var(--muted);font-size:12px}

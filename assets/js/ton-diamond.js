@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const MODAL='[data-tc-wallets-modal-container="true"]';
-  let canvas=null, pending=null, attempted=false;
+  let canvas=null, pending=null, attempted=false;\n  const parking=document.createDocumentFragment();
   function stage(){return document.querySelector("#screen-compare.active #rating-diamond-stage")||document.querySelector("#screen-compare.active .rating-diamond-stage")}
   function attach(target){
     if(!canvas||!target)return false;

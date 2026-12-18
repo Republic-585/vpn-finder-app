@@ -1,69 +1,24 @@
 (() => {
-  const MANIFEST_URL = "https://republic-585.github.io/vpn-finder-app/tonconnect-manifest.json";
-  const TELEGRAM_RETURN_URL = "https://t.me/vpn_view_bot?startapp";
-  const byId = id => document.getElementById(id);
-  const connectButton = byId("ton-wallet-connect");
-  if (!connectButton) return;
-  const title = byId("ton-wallet-status-title");
-  const description = byId("ton-wallet-status-description");
-  const addressWrap = byId("ton-wallet-address-wrap");
-  const addressField = byId("ton-wallet-address");
-  const disconnectButton = byId("ton-wallet-disconnect");
-  const profileState = byId("profile-wallet-state");
-  let tonConnectUI = null;
-  let connectedAddress = "";
-  function friendlyAddress(wallet) {
-    const raw = wallet?.account?.address || "";
-    const convert = window.TON_CONNECT_UI?.toUserFriendlyAddress;
-    if (typeof convert === "function") { try { return convert(raw, wallet.account.chain === "-3"); } catch (_) {} }
-    return raw;
-  }
-  function renderWallet(wallet) {
-    connectedAddress = wallet ? friendlyAddress(wallet) : "";
-    const connected = Boolean(wallet && connectedAddress);
-    if (title) title.textContent = connected ? "Кошелёк подключён" : "Кошелёк не подключён";
-    if (description) description.textContent = connected ? "Кошелёк готов к использованию в Finder." : "Подключите TON-кошелёк, чтобы использовать его в Finder.";
-    if (addressWrap) addressWrap.hidden = !connected;
-    if (addressField) addressField.textContent = connected ? connectedAddress : "";
-    connectButton.hidden = connected;
-    connectButton.disabled = !tonConnectUI;
-    if (disconnectButton) disconnectButton.hidden = !connected;
-    if (profileState) profileState.textContent = connected ? "Подключён" : "Не подключён";
-  }
-  function applyTheme() {
-    if (!tonConnectUI) return;
-    const dark = document.documentElement.dataset.theme !== "light";
-    const themes = window.TON_CONNECT_UI?.THEME || {};
-    tonConnectUI.uiOptions = { language: "ru", uiPreferences: { theme: dark ? (themes.DARK || "DARK") : (themes.LIGHT || "LIGHT") }, actionsConfiguration: { twaReturnUrl: TELEGRAM_RETURN_URL, returnStrategy: "back" } };
-  }
-  function showUnavailable() {
-    if (title) title.textContent = "Подключение временно недоступно";
-    if (description) description.textContent = "Не удалось загрузить модуль TON Connect. Попробуйте открыть Finder позже.";
-    connectButton.disabled = true;
-    if (profileState) profileState.textContent = "Недоступен";
-  }
-  try {
-    const TonConnectUI = window.TON_CONNECT_UI?.TonConnectUI;
-    if (typeof TonConnectUI !== "function") { showUnavailable(); return; }
-    tonConnectUI = new TonConnectUI({ manifestUrl: MANIFEST_URL, actionsConfiguration: { twaReturnUrl: TELEGRAM_RETURN_URL, returnStrategy: "back" } });
-    applyTheme();
-    tonConnectUI.onStatusChange(wallet => renderWallet(wallet));
-    renderWallet(tonConnectUI.wallet);
-    new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  } catch (error) { console.error("[VPN Finder] TON Connect initialization failed:", error); showUnavailable(); }
-  window.openFinderWallet = async () => {
-    if (!tonConnectUI) return;
-    try { await tonConnectUI.openModal(); }
-    catch (error) { console.error("[VPN Finder] TON Connect modal failed:", error); }
-  };
-  connectButton.addEventListener("click", async () => { if (!tonConnectUI) return; connectButton.disabled = true; try { await tonConnectUI.openModal(); } catch (error) { console.error("[VPN Finder] TON Connect modal failed:", error); } finally { connectButton.disabled = false; } });
-  disconnectButton?.addEventListener("click", async () => { if (!tonConnectUI) return; disconnectButton.disabled = true; try { await tonConnectUI.disconnect(); } catch (error) { console.error("[VPN Finder] TON Connect disconnect failed:", error); } finally { disconnectButton.disabled = false; } });
-  byId("ton-wallet-copy")?.addEventListener("click", async () => {
-    if (!connectedAddress) return;
-    try {
-      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(connectedAddress);
-      else { const input = document.createElement("textarea"); input.value = connectedAddress; input.style.position = "fixed"; input.style.opacity = "0"; document.body.appendChild(input); input.select(); document.execCommand("copy"); input.remove(); }
-      window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("success");
-    } catch (error) { console.error("[VPN Finder] Wallet address copy failed:", error); }
-  });
+const MANIFEST_URL="https://republic-585.github.io/vpn-finder-app/tonconnect-manifest.json",RETURN_URL="https://t.me/vpn_view_bot?startapp",API="https://tonapi.io/v2";
+const $=id=>document.getElementById(id),connect=$("ton-wallet-connect"),content=$("wallet-screen-content"),disconnect=$("ton-wallet-disconnect"),profile=$("profile-wallet-state");
+if(!connect||!content)return;
+let ui=null,wallet=null,address="",busy=false;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(v,n=4)=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:n}).format(v);
+const friendly=w=>{const a=w?.account?.address||"",f=window.TON_CONNECT_UI?.toUserFriendlyAddress;try{return f?f(a,w.account.chain==="-3"):a}catch(_){return a}};
+const fiat=v=>typeof v==="number"&&Number.isFinite(v)?new Intl.NumberFormat("ru-RU",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(v):"";
+function theme(){if(!ui)return;const dark=document.documentElement.dataset.theme!=="light",t=window.TON_CONNECT_UI?.THEME||{};ui.uiOptions={language:"ru",uiPreferences:{theme:dark?(t.DARK||"DARK"):(t.LIGHT||"LIGHT")},actionsConfiguration:{twaReturnUrl:RETURN_URL,returnStrategy:"back"}}}
+async function api(path){const r=await fetch(API+path,{headers:{accept:"application/json"}});if(!r.ok)throw Error(r.status===429?"Слишком много запросов. Попробуйте позже.":"Сервис данных временно недоступен.");return r.json()}
+function disconnected(){window.finderTonWalletConnected=false;if(profile)profile.textContent="Не подключён";content.innerHTML='<div class="wallet-overview-card"><div class="wallet-overview-label">Кошелёк не подключён</div><div class="wallet-muted-state">Подключите TON-кошелёк, чтобы увидеть баланс и операции.</div><button class="wallet-empty-action" id="wallet-connect-inline">Подключить кошелёк</button></div>';$("wallet-connect-inline")?.addEventListener("click",()=>window.openFinderWallet?.())}
+function errorView(msg){content.innerHTML='<div class="wallet-overview-card"><div class="wallet-overview-label">Не удалось загрузить данные</div><div class="wallet-muted-state">'+esc(msg)+'</div><button class="wallet-empty-action" id="wallet-retry">Повторить</button></div>';$("wallet-retry")?.addEventListener("click",load)}
+function asset(a){const logo=a.image?'<img src="'+esc(a.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc((a.symbol||"?").slice(0,2).toUpperCase());return '<div class="wallet-asset-row"><div class="wallet-asset-icon">'+logo+'</div><div class="wallet-asset-info"><div class="wallet-asset-name">'+esc(a.name||a.symbol||"Токен")+'</div><div class="wallet-asset-symbol">'+esc(a.symbol||"")+(a.verified?"":" · не проверен")+'</div></div><div class="wallet-asset-balance"><span>'+esc(fmt(a.amount,6))+' '+esc(a.symbol||"")+'</span>'+(a.fiat!==null?'<span class="wallet-asset-fiat">'+esc(fiat(a.fiat))+'</span>':"")+'</div></div>'}
+function eventItem(e){const a=(e.actions||[]).find(x=>x.type==="TonTransfer"||x.type==="JettonTransfer")||(e.actions||[])[0];if(!a)return"";const t=a.TonTransfer||a.JettonTransfer||{},recipient=t.recipient?.address||"",incoming=recipient===wallet.account.address||recipient===address,dec=a.type==="TonTransfer"?9:(t.jetton?.decimals??0),amount=t.amount!==undefined?Number(t.amount)/10**dec:null,sym=a.type==="TonTransfer"?"TON":(t.jetton?.symbol||""),date=e.timestamp?new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(e.timestamp*1000)):"",title=a.simple_preview?.name||(incoming?"Получение":"Операция");return '<div class="wallet-activity-row"><div class="wallet-activity-mark">'+(incoming?"↓":"↗")+'</div><div class="wallet-activity-info"><div class="wallet-activity-name">'+esc(title)+'</div><div class="wallet-activity-date">'+esc(date)+'</div></div><div class="wallet-activity-amount '+(incoming?"incoming":"")+'">'+esc(amount!==null?(incoming?"+":"−")+fmt(amount,5)+" "+sym:"")+'</div></div>'}
+async function load(){if(!wallet||busy)return;busy=true;const refresh=$("wallet-refresh");if(refresh)refresh.disabled=true;content.innerHTML='<div class="wallet-loading"><span class="loader"></span></div>';try{const id=encodeURIComponent(wallet.account.address),[acc,jets,events,rates]=await Promise.all([api("/accounts/"+id+"?currency=usd"),api("/accounts/"+id+"/jettons?currencies=usd&limit=100"),api("/accounts/"+id+"/events?limit=8&subject_only=true"),api("/rates?tokens=ton&currencies=usd")]);if(!wallet)return;const ton=Number(acc.balance||0)/1e9,rate=rates?.rates?.TON?.prices?.USD,tonValue=typeof rate==="number"?ton*rate:null,tokens=(jets.balances||[]).filter(x=>Number(x.balance)>0).map(x=>{const amount=Number(x.balance)/10**(x.jetton?.decimals||0),p=x.price?.prices?.USD;return{name:x.jetton?.name,symbol:x.jetton?.symbol,amount,fiat:typeof p==="number"?amount*p:null,image:x.jetton?.image,verified:x.jetton?.verification==="whitelist"}}).sort((a,b)=>(b.fiat??-1)-(a.fiat??-1)),values=[tonValue,...tokens.map(x=>x.fiat)].filter(x=>typeof x==="number"),sum=values.reduce((a,b)=>a+b,0),assets=asset({name:"Toncoin",symbol:"TON",amount:ton,fiat:tonValue,image:"https://ton.org/download/ton_symbol.png",verified:true})+tokens.map(asset).join(""),history=(events.events||[]).filter(e=>e.actions?.length).map(eventItem).join(""),time=new Intl.DateTimeFormat("ru-RU",{hour:"2-digit",minute:"2-digit"}).format(new Date());content.innerHTML='<div class="wallet-overview-card"><div class="wallet-overview-label">Общая стоимость активов</div><div class="wallet-overview-value">'+(values.length?esc(fiat(sum)):"—")+'</div><div class="wallet-overview-fiat">'+esc(fmt(ton,4))+' TON</div></div><h2 class="wallet-section-title">Активы</h2><div class="wallet-assets-list">'+assets+'</div><h2 class="wallet-section-title">Последние операции</h2><div class="wallet-activity-list">'+(history||'<div class="wallet-muted-state">Операций пока нет</div>')+'</div><div class="wallet-address-panel"><div class="wallet-address-label">Адрес кошелька</div><div class="wallet-address-value">'+esc(address)+'</div><div class="wallet-address-actions"><button id="wallet-copy-address">Скопировать</button><button id="wallet-explorer">Открыть в обозревателе</button></div></div><div class="wallet-updated-label">Обновлено в '+esc(time)+'</div><button class="wallet-disconnect-link" id="wallet-disconnect-inline">Отключить кошелёк</button>';$("wallet-copy-address")?.addEventListener("click",copy);$("wallet-explorer")?.addEventListener("click",()=>window.open("https://tonviewer.com/"+encodeURIComponent(address),"_blank","noopener"));$("wallet-disconnect-inline")?.addEventListener("click",disconnectWallet)}catch(e){console.error("[VPN Finder] Wallet data load failed:",e);errorView(e.message||"Не удалось получить данные блокчейна.")}finally{busy=false;if(refresh)refresh.disabled=false}}
+async function copy(){if(!address)return;try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(address);else{const el=document.createElement("textarea");el.value=address;el.style.position="fixed";el.style.opacity="0";document.body.appendChild(el);el.select();document.execCommand("copy");el.remove()}window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("success")}catch(e){console.error("[VPN Finder] Copy address failed:",e)}}
+async function disconnectWallet(){try{await ui?.disconnect()}catch(e){console.error("[VPN Finder] Disconnect failed:",e)}}
+function status(w){wallet=w||null;address=w?friendly(w):"";const yes=Boolean(w&&address);window.finderTonWalletConnected=yes;if(profile)profile.textContent=yes?"Подключён":"Не подключён";if(disconnect)disconnect.hidden=!yes;if(yes){if($("screen-wallet")?.classList.contains("active"))load()}else if($("screen-wallet")?.classList.contains("active"))disconnected()}
+try{const SDK=window.TON_CONNECT_UI?.TonConnectUI;if(typeof SDK!=="function")throw Error("TON Connect UI SDK не загружен");ui=new SDK({manifestUrl:MANIFEST_URL,actionsConfiguration:{twaReturnUrl:RETURN_URL,returnStrategy:"back"}});theme();ui.onStatusChange(status);status(ui.wallet);new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})}catch(e){console.error("[VPN Finder] TON Connect init failed:",e);if(profile)profile.textContent="Недоступен";errorView("Подключение TON Connect временно недоступно.")}
+window.openFinderWallet=async()=>{if(wallet){window.showFinderScreen?.("wallet");window.dispatchEvent(new Event("finder:wallet-screen-open"));return}try{await ui?.openModal()}catch(e){console.error("[VPN Finder] TON Connect modal failed:",e)}};
+window.addEventListener("finder:wallet-screen-open",()=>wallet?load():disconnected());
+$("wallet-refresh")?.addEventListener("click",load);connect.addEventListener("click",()=>window.openFinderWallet?.());disconnect?.addEventListener("click",disconnectWallet);
 })();

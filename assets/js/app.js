@@ -3184,6 +3184,7 @@ function renderCompare() {
       '</div>';
   }
   updateCounts();
+  if (root?.closest(".screen.active")) window.mountFinderTonDiamond?.();
 }
 
 function updateCounts() {

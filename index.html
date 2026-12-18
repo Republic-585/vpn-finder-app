@@ -10,7 +10,7 @@
 <script>
 (()=>{try{const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";document.documentElement.dataset.theme=s==="light"?"light":"dark";document.documentElement.style.colorScheme=document.documentElement.dataset.theme;}catch(_){document.documentElement.dataset.theme="dark";}})();
 </script>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261218-ton-connect-v3">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261218-ton-wallet-v1">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261201-profile-jelly-spring-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261210-catalog-row-flat-v2">
@@ -18,8 +18,8 @@
 <script src="./assets/avatars/manifest.js?v=20261216-gotbot-logo-v1"></script>
 
 <script defer src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-<script defer src="./assets/js/ton-connect.js?v=20261218-ton-connect-v2"></script>
-<script defer src="./assets/js/app.js?v=20261218-ton-connect-v2"></script>
+<script defer src="./assets/js/ton-connect.js?v=20261218-ton-wallet-v1"></script>
+<script defer src="./assets/js/app.js?v=20261218-ton-wallet-v1"></script>
 
 </head>
 <body>
@@ -150,17 +150,8 @@
   </section>
 
   <section class="screen" id="screen-wallet" data-screen="wallet">
-    <div class="page-heading"><h1>Кошелёк</h1></div>
-    <div class="wallet-screen-content">
-      <div class="wallet-status-card" aria-live="polite">
-        <div class="wallet-status-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8 20 7v5.1c0 4.7-3.1 7.6-8 9.1-4.9-1.5-8-4.4-8-9.1V7z"></path><path d="m8.3 12.2 2.4 2.4 5-5"></path></svg></div>
-        <div class="wallet-status-copy"><h2 id="ton-wallet-status-title">Кошелёк не подключён</h2><p id="ton-wallet-status-description">Подключите TON-кошелёк, чтобы использовать его в Finder.</p></div>
-      </div>
-      <div class="wallet-address-card" id="ton-wallet-address-wrap" hidden><span>Адрес кошелька</span><strong id="ton-wallet-address"></strong><button type="button" id="ton-wallet-copy">Скопировать адрес</button></div>
-      <button class="wallet-connect-button" type="button" id="ton-wallet-connect">Подключить кошелёк</button>
-      <button class="wallet-disconnect-button" type="button" id="ton-wallet-disconnect" hidden>Отключить кошелёк</button>
-    </div>
-  </section>
+<div class="page-heading wallet-page-heading"><h1>Кошелёк</h1><button class="wallet-refresh-button" id="wallet-refresh" type="button" aria-label="Обновить баланс"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"></path><path d="M5.5 9a7 7 0 0 1 11.8-2L20 12M4 12l2.7 5a7 7 0 0 0 11.8-2"></path></svg></button></div>
+<div class="wallet-screen-content" id="wallet-screen-content" aria-live="polite"><div class="wallet-loading"><span class="loader"></span></div></div></section>
 
   <section class="screen" id="screen-review-moderation" data-screen="review-moderation">
     <div class="page-heading"><h1>Отзывы</h1></div>

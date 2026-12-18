@@ -92,13 +92,14 @@ for (const service of services) {
   if (!downloaded) throw new Error(`Cannot mirror avatar for ${service.id} (${service.name}): ${errors.slice(0, 8).join(" | ")}`);
   const filename = `${service.id}.${downloaded.extension}`;
   await fs.writeFile(path.join(outDir, filename), downloaded.buffer);
-  manifest[service.id] = `./assets/avatars/${filename}`;
+  const sha256 = crypto.createHash("sha256").update(downloaded.buffer).digest("hex");
+  manifest[service.id] = `./assets/avatars/${filename}?v=${sha256.slice(0, 12)}`;
   report.push({
     id: service.id,
     name: service.name,
     file: filename,
     bytes: downloaded.buffer.length,
-    sha256: crypto.createHash("sha256").update(downloaded.buffer).digest("hex"),
+    sha256,
     sourceHost: new URL(usedUrl).host,
     finalHost: new URL(downloaded.source).host
   });

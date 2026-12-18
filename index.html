@@ -10,7 +10,7 @@
 <script>
 (()=>{try{const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";document.documentElement.dataset.theme=s==="light"?"light":"dark";document.documentElement.style.colorScheme=document.documentElement.dataset.theme;}catch(_){document.documentElement.dataset.theme="dark";}})();
 </script>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261218-ton-connect-v1">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261218-ton-connect-v2">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261201-profile-jelly-spring-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261210-catalog-row-flat-v2">
@@ -121,7 +121,7 @@
           <span class="profile-menu-leading"><span class="profile-icon-tile notifications-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-2.5 7.5-2.5 9h17C20.5 16.5 18 16 18 9Z"></path><path d="M10 21h4"></path></svg></span><span>Уведомления и звуки</span></span>
           <span class="profile-menu-chevron" aria-hidden="true">›</span>
         </button>
-        <button class="profile-menu-row" type="button" data-go="wallet"><span class="profile-menu-leading"><span class="profile-icon-tile wallet-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H19a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20H6.5A2.5 2.5 0 0 1 4 17.5z"></path><path d="M4 7h14.5A2.5 2.5 0 0 1 21 9.5V15h-5a3 3 0 0 1 0-6h5"></path><path d="M16 12h.01"></path></svg></span><span>TON-кошелёк</span></span><span class="profile-menu-trailing"><span class="profile-wallet-state" id="profile-wallet-state">Не подключён</span><span class="profile-menu-chevron" aria-hidden="true">›</span></span></button>
+        <button class="profile-menu-row" type="button" data-action="open-ton-wallet"><span class="profile-menu-leading"><span class="profile-icon-tile wallet-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7.5h13A2.5 2.5 0 0 1 20 10v7a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17V7a3 3 0 0 1 3-3h10"></path><path d="M4.5 9H18a2 2 0 0 1 2 2v4h-5a3 3 0 0 1 0-6h5"></path><path d="M15.5 12h.01"></path></svg></span><span>Кошелёк</span></span><span class="profile-menu-trailing"><span class="profile-wallet-state" id="profile-wallet-state">Не подключён</span><span class="profile-menu-chevron" aria-hidden="true">›</span></span></button>
         </nav>
       </section>
       <section class="profile-menu-group profile-about-group" aria-labelledby="profile-about-title">

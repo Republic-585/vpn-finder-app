@@ -3179,8 +3179,7 @@ function renderCompare() {
   const root = byId("compare-list");
   if (root) {
     window.parkFinderTonDiamond?.();
-    root.innerHTML = '<div class="page-heading rating-page-heading"><h1>' + t("Топ") + '</h1></div>' +
-      '<div class="rating-diamond-stage" aria-label="Анимированный алмаз TON Connect">' +
+    root.innerHTML = '<div class="rating-diamond-stage" aria-label="Анимированный алмаз TON Connect">' +
         '<img class="rating-diamond" src="https://raw.githubusercontent.com/ton-connect/sdk/85fd33190cc372df59a29f26495fb5d1f614d369/packages/ui/src/app/components/diamond/diamond.webp" alt="" draggable="false" fetchpriority="high">' +
       '</div>';
   }

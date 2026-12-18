@@ -51,6 +51,11 @@
     renderWallet(tonConnectUI.wallet);
     new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   } catch (error) { console.error("[VPN Finder] TON Connect initialization failed:", error); showUnavailable(); }
+  window.openFinderWallet = async () => {
+    if (!tonConnectUI) return;
+    try { await tonConnectUI.openModal(); }
+    catch (error) { console.error("[VPN Finder] TON Connect modal failed:", error); }
+  };
   connectButton.addEventListener("click", async () => { if (!tonConnectUI) return; connectButton.disabled = true; try { await tonConnectUI.openModal(); } catch (error) { console.error("[VPN Finder] TON Connect modal failed:", error); } finally { connectButton.disabled = false; } });
   disconnectButton?.addEventListener("click", async () => { if (!tonConnectUI) return; disconnectButton.disabled = true; try { await tonConnectUI.disconnect(); } catch (error) { console.error("[VPN Finder] TON Connect disconnect failed:", error); } finally { disconnectButton.disabled = false; } });
   byId("ton-wallet-copy")?.addEventListener("click", async () => {

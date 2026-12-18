@@ -1453,12 +1453,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
       screen.classList.toggle("active", screen.dataset.screen === name);
     });
   };
-  const reduceScreenMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  if (typeof document.startViewTransition === "function" && !reduceScreenMotion && previousScreenName && previousScreenName !== name) {
-    document.startViewTransition(updateActiveScreen);
-  } else {
-    updateActiveScreen();
-  }
+  updateActiveScreen();
   if (animateFromProfileMenu || animateServiceDetail) {
     const destinationScreen = screens.find(screen => screen.dataset.screen === name);
     if (destinationScreen) {

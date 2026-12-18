@@ -6024,7 +6024,7 @@ html.support-screen-active #screen-support .support-method-container .support-ta
 }
 #screen-compare .rating-diamond{
   display:block;
-  width:min(48vw,190px);
+  width:min(58vw,230px);
   height:auto;
   object-fit:contain;
   user-select:none;
@@ -6055,10 +6055,10 @@ body.finder-diamond-capture [data-tc-wallets-modal-container="true"]{
 }
 #screen-compare .rating-diamond-stage canvas.rating-diamond-canvas{
   display:block!important;
-  width:min(56vw,190px)!important;
-  height:min(56vw,190px)!important;
-  max-width:190px;
-  max-height:190px;
+  width:min(66vw,230px)!important;
+  height:min(66vw,230px)!important;
+  max-width:230px;
+  max-height:230px;
   margin:auto;
   object-fit:contain;
   touch-action:none;

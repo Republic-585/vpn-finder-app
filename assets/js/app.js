@@ -2269,6 +2269,29 @@ toggleCatalog?.addEventListener("click", () => {
   renderCatalog();
   animateCatalogTransition(list, previousHeight);
 });
+["channels", "bots"].forEach(type => {
+  const toggle = byId(`toggle-catalog-${type}`);
+  const content = byId(`catalog-${type}-content`);
+  const select = byId(`catalog-${type}-sort`);
+  const storageKey = `vpn-finder-${type}-sort`;
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (CATALOG_SORT_OPTIONS.has(saved) && select) select.value = saved;
+  } catch (_) {}
+  toggle?.addEventListener("click", () => {
+    if (!content) return;
+    const expanded = toggle.getAttribute("aria-expanded") !== "true";
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.textContent = t(expanded ? "Свернуть" : "Раскрыть");
+    content.hidden = !expanded;
+    haptic();
+  });
+  select?.addEventListener("change", () => {
+    if (!CATALOG_SORT_OPTIONS.has(select.value)) return;
+    try { localStorage.setItem(storageKey, select.value); } catch (_) {}
+    haptic();
+  });
+});
 byId("catalog-sort-select")?.addEventListener("change", event => {
   const nextSort = event.currentTarget.value;
   if (!CATALOG_SORT_OPTIONS.has(nextSort)) return;
@@ -3161,6 +3184,11 @@ function renderCatalog() {
   const hasQuery = Boolean(state.query);
   const isFiltered = state.filter !== "all";
   const showCompactResults = hasQuery || isFiltered;
+  const showSecondaryBlocks = !showCompactResults && !state.catalogExpanded;
+  ["catalog-channels", "catalog-bots"].forEach(id => {
+    const section = byId(id);
+    if (section) section.hidden = !showSecondaryBlocks;
+  });
   const filterStrip = document.querySelector("#screen-catalog .filter-strip");
   if (filterStrip) filterStrip.hidden = !state.catalogExpanded || hasQuery;
   if (toggleCatalog) {

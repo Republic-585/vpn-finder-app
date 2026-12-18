@@ -6077,7 +6077,7 @@ body.finder-diamond-capture [data-tc-wallets-modal-container="true"]{
 #screen-catalog .catalog-secondary-toggle{flex:0 0 auto;padding:5px 0;border:0;background:transparent;color:var(--bright);font-size:13px;font-weight:500;cursor:pointer}
 #screen-catalog .catalog-secondary-content[hidden],#screen-catalog .catalog-channel-block[hidden]{display:none!important}
 #screen-catalog .catalog-secondary-sort{margin:0 2px 10px}
-#screen-catalog .catalog-secondary-card{padding:18px 14px 14px}
-#screen-catalog .catalog-secondary-card .catalog-empty-avatar{margin:3px 0 7px}
+#screen-catalog .catalog-secondary-card{padding:18px 14px 14px;background:var(--raised);border:1px solid rgba(255,255,255,.055);border-radius:20px}
+#screen-catalog .catalog-secondary-card .popular-grid{min-height:100px;align-items:start}
 #screen-catalog .catalog-empty-avatar{width:64px;height:64px;display:block;justify-self:center;border-radius:50%;background:var(--panel);opacity:.72}
-@media(max-width:360px){#screen-catalog .catalog-empty-avatar{width:56px;height:56px}}
+@media(max-width:360px){#screen-catalog .catalog-secondary-card .popular-grid{min-height:90px}#screen-catalog .catalog-empty-avatar{width:56px;height:56px}}

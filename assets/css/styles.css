@@ -6081,3 +6081,39 @@ body.finder-diamond-capture [data-tc-wallets-modal-container="true"]{
 #screen-catalog .catalog-secondary-card .popular-grid{min-height:100px;align-items:start}
 #screen-catalog .catalog-empty-avatar{width:64px;height:64px;display:block;justify-self:center;border-radius:50%;background:var(--panel);opacity:.72}
 @media(max-width:360px){#screen-catalog .catalog-secondary-card .popular-grid{min-height:90px}#screen-catalog .catalog-empty-avatar{width:56px;height:56px}}
+
+/* Wallet: Finder-native layout with Telegram Wallet-style hierarchy. */
+#screen-wallet .page-heading.wallet-page-heading{padding:18px 2px 14px}
+#screen-wallet .wallet-screen-content{gap:26px;padding:0 2px calc(30px + env(safe-area-inset-bottom))}
+#screen-wallet .wallet-portfolio{gap:5px;padding:10px 0 0;background:transparent;border:0;border-radius:0}
+#screen-wallet .wallet-balance-caption{font-size:var(--type-secondary);line-height:1.35}
+#screen-wallet .wallet-balance-total{font-size:clamp(36px,10vw,44px);line-height:1.12;letter-spacing:-.045em;font-weight:700}
+#screen-wallet .wallet-balance-native{font-size:var(--type-body);line-height:1.4}
+#screen-wallet .wallet-portfolio-actions{grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+#screen-wallet .wallet-portfolio-actions button{min-height:48px;border-radius:14px;font-size:var(--type-control);font-weight:600;transition:opacity .15s ease,background-color .15s ease}
+#screen-wallet .wallet-portfolio-actions button:active{opacity:.78}
+#screen-wallet .wallet-native-section{gap:8px}
+#screen-wallet .wallet-native-section-heading{min-height:25px;align-items:center}
+#screen-wallet .wallet-native-section-heading h2{font-size:var(--type-card-title);font-weight:650;letter-spacing:-.02em}
+#screen-wallet .wallet-native-list{display:grid;gap:0;overflow:visible;background:transparent;border:0;border-radius:0}
+#screen-wallet .wallet-asset-row,#screen-wallet .wallet-activity-row{min-height:70px;padding:11px 0;gap:12px}
+#screen-wallet .wallet-asset-row+.wallet-asset-row,#screen-wallet .wallet-activity-row+.wallet-activity-row{border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+#screen-wallet .wallet-asset-icon{width:42px;height:42px;flex-basis:42px;border-radius:50%;background:var(--panel);font-size:14px}
+#screen-wallet .wallet-asset-icon img{display:block}
+#screen-wallet .wallet-asset-info,#screen-wallet .wallet-activity-info{gap:3px}
+#screen-wallet .wallet-asset-name,#screen-wallet .wallet-activity-name{font-size:var(--type-body);font-weight:600;line-height:1.3}
+#screen-wallet .wallet-asset-symbol,#screen-wallet .wallet-activity-date{font-size:var(--type-secondary);line-height:1.35}
+#screen-wallet .wallet-asset-balance,#screen-wallet .wallet-activity-amount{font-size:var(--type-body);font-weight:600;line-height:1.3}
+#screen-wallet .wallet-asset-fiat{font-size:var(--type-secondary)}
+#screen-wallet .wallet-activity-mark{width:38px;height:38px;flex-basis:38px;background:var(--panel);font-size:18px}
+#screen-wallet .wallet-address-inline{min-height:52px;padding:13px 0;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+#screen-wallet .wallet-disconnect-native{min-height:48px;margin-top:0;border-radius:14px;background:var(--panel);font-size:var(--type-control);font-weight:600;transition:background-color .15s ease}
+#screen-wallet .wallet-disconnect-native:active{background:var(--raised)}
+#screen-wallet .wallet-overview-card{padding:8px 0!important}
+#screen-wallet .wallet-muted-state{padding:12px 0}
+@media(max-width:360px){
+  #screen-wallet .wallet-screen-content{gap:22px}
+  #screen-wallet .wallet-balance-total{font-size:36px}
+  #screen-wallet .wallet-asset-row,#screen-wallet .wallet-activity-row{min-height:66px}
+}
+

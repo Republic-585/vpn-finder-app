@@ -3267,6 +3267,13 @@ document.addEventListener("click", event => {
     haptic();
     return;
   }
+  if (button.dataset.action === "open-ton-wallet") {
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    window.openFinderWallet?.();
+    return;
+  }
   if (button.dataset.go) {
     showScreen(button.dataset.go, button.dataset.backScreen || null);
     return;

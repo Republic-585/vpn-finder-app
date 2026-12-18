@@ -6048,9 +6048,9 @@ html.support-screen-active #screen-support .support-method-container .support-ta
 /* Hide the complete SDK overlay (backdrop + sheet), not just its inner wallet panel. */
 body.finder-diamond-capture [data-tc-modal="true"],
 body.finder-diamond-capture [data-tc-wallets-modal-container="true"]{
+  display:none!important;
   visibility:hidden!important;
   opacity:0!important;
-  background:transparent!important;
   pointer-events:none!important;
 }
 #screen-compare .rating-diamond-stage canvas.rating-diamond-canvas{

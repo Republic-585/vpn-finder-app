@@ -1499,6 +1499,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
     else tg?.BackButton?.hide();
   } catch (_) {}
 }
+window.showFinderScreen = showScreen;
 const navBar = document.querySelector(".bottom-nav");
 if (navBar) {
   const blob = document.createElement("span");

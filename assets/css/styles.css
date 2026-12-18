@@ -6042,3 +6042,27 @@ html.support-screen-active #screen-support .support-method-container .support-ta
 @media(prefers-reduced-motion:reduce){
   #screen-compare .rating-diamond{animation:none}
 }
+
+
+/* Original TON Connect WebGL diamond mounted in the Top tab */
+body.finder-diamond-capture [data-tc-wallets-modal-container="true"]{
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+#screen-compare .rating-diamond-stage canvas.rating-diamond-canvas{
+  display:block!important;
+  width:min(56vw,190px)!important;
+  height:min(56vw,190px)!important;
+  max-width:190px;
+  max-height:190px;
+  margin:auto;
+  object-fit:contain;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+#screen-compare .rating-diamond-stage:has(canvas.rating-diamond-canvas) .rating-diamond{
+  display:none!important;
+}

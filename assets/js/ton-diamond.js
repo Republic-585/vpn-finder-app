@@ -63,6 +63,57 @@
     });
   }
 
+  async function replayOpeningSpin() {
+    const target = stage();
+    const ui = window.__finderTonConnectUI;
+    if (!canvas || !target || pending || !ui || typeof ui.openModal !== "function") return;
+    pending = (async () => {
+      document.body.classList.add("finder-diamond-capture");
+      modalObserver = new MutationObserver(hideSdkPortal);
+      modalObserver.observe(document.body, { childList: true, subtree: true });
+      let opened = false;
+      try {
+        // Reattach through TON Connect's own renderer. Its attach() method applies
+        // the same opening spin whenever the native diamond is shown again.
+        const opening = ui.openModal();
+        opened = true;
+        if (opening && typeof opening.catch === "function") {
+          opening.catch(error => console.warn("[VPN Finder] TON Connect diamond replay failed:", error));
+        }
+        hideSdkPortal();
+        const original = await waitForCanvas();
+        if (original) {
+          canvas = original;
+          attach(stage() || target);
+          await new Promise(resolve => requestAnimationFrame(resolve));
+        }
+      } catch (error) {
+        console.warn("[VPN Finder] Could not replay the TON Connect diamond opening:", error);
+        if (canvas && target.isConnected) attach(target);
+      } finally {
+        if (opened) {
+          try { await ui.closeModal(); }
+          catch (error) { console.warn("[VPN Finder] TON Connect modal close failed:", error); }
+        }
+        const closeStarted = performance.now();
+        while (document.querySelector(MODAL) && performance.now() - closeStarted < 1800) {
+          await new Promise(resolve => requestAnimationFrame(resolve));
+        }
+        modalObserver?.disconnect();
+        modalObserver = null;
+        if (!document.querySelector(MODAL)) {
+          document.querySelectorAll('[data-finder-diamond-hidden="true"]').forEach(node => {
+            node.style.removeProperty("display");
+            node.removeAttribute("data-finder-diamond-hidden");
+          });
+        }
+        document.body.classList.remove("finder-diamond-capture");
+        pending = null;
+      }
+    })();
+    return pending;
+  }
+
   async function mount() {
     const target = stage();
     if (!target) return;
@@ -136,7 +187,7 @@
     new MutationObserver(() => {
       if (screen.classList.contains("active")) {
         const target = stage();
-        if (canvas && target) attach(target);
+        if (canvas && target) replayOpeningSpin();
         else if (!attempted) mount();
       } else {
         park();

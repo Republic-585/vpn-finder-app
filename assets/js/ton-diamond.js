@@ -5,9 +5,28 @@
   let canvas = null;
   let pending = null;
   let attempted = false;
+  let modalObserver = null;
 
   function stage() {
     return document.querySelector("#screen-compare.active .rating-diamond-stage");
+  }
+
+  function hideSdkPortal() {
+    const modal = document.querySelector(MODAL);
+    if (!modal) return false;
+    // TON Connect mounts its modal in a portal. Hide the portal itself before
+    // the browser paints it; the live WebGL canvas is moved out afterwards.
+    let portal = modal;
+    while (portal.parentElement && portal.parentElement !== document.body) {
+      portal = portal.parentElement;
+    }
+    if (portal.parentElement === document.body) {
+      portal.style.setProperty("display", "none", "important");
+      portal.setAttribute("data-finder-diamond-hidden", "true");
+      return true;
+    }
+    modal.style.setProperty("display", "none", "important");
+    return true;
   }
 
   function attach(target) {
@@ -16,7 +35,6 @@
     canvas.classList.add("rating-diamond-canvas");
     const fallback = target.querySelector(".rating-diamond");
     if (fallback) fallback.remove();
-    // The upstream renderer resumes on visibilitychange after its canvas is reattached.
     document.dispatchEvent(new Event("visibilitychange"));
     return true;
   }
@@ -29,6 +47,7 @@
     return new Promise(resolve => {
       const started = performance.now();
       const check = () => {
+        hideSdkPortal();
         const candidate = document.querySelector(MODAL + " canvas");
         if (candidate && candidate.width > 0 && candidate.height > 0) {
           resolve(candidate);
@@ -59,11 +78,13 @@
     attempted = true;
     pending = (async () => {
       document.body.classList.add("finder-diamond-capture");
+      modalObserver = new MutationObserver(hideSdkPortal);
+      modalObserver.observe(document.body, { childList: true, subtree: true });
       let opened = false;
       try {
-        // Mount the official SDK diamond in its own hidden modal, then move its live canvas.
         await ui.openModal();
         opened = true;
+        hideSdkPortal();
         const original = await waitForCanvas();
         if (original) {
           canvas = original;
@@ -79,6 +100,12 @@
           try { ui.closeModal(); }
           catch (error) { console.warn("[VPN Finder] TON Connect modal close failed:", error); }
         }
+        modalObserver?.disconnect();
+        modalObserver = null;
+        document.querySelectorAll('[data-finder-diamond-hidden="true"]').forEach(node => {
+          node.style.removeProperty("display");
+          node.removeAttribute("data-finder-diamond-hidden");
+        });
         document.body.classList.remove("finder-diamond-capture");
         pending = null;
       }
@@ -95,6 +122,7 @@
       if (screen.classList.contains("active")) {
         const target = stage();
         if (canvas && target) attach(target);
+        else if (!attempted) mount();
       } else {
         park();
       }

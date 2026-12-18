@@ -6146,3 +6146,42 @@ body.finder-diamond-capture [data-tc-wallets-modal-container="true"]{
 #screen-wallet .wallet-address-inline{margin-top:1px}
 #screen-wallet .wallet-disconnect-native{background:transparent;color:var(--muted);font-weight:500}
 @media(max-width:360px){#screen-wallet .wallet-empty-state{min-height:370px;padding:28px 17px 32px}#screen-wallet .wallet-empty-title{font-size:21px}#screen-wallet .wallet-portfolio{padding:16px 14px}}
+
+
+/* Native wallet-inspired layout: flat balance, circular actions, native asset rows. */
+#screen-wallet .wallet-page-heading{padding:18px 2px 12px!important}
+#screen-wallet .wallet-screen-content{gap:26px!important;padding:0 0 calc(30px + env(safe-area-inset-bottom))!important}
+#screen-wallet .wallet-portfolio{display:flex!important;flex-direction:column;align-items:center;gap:5px!important;padding:18px 0 4px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:center}
+#screen-wallet .wallet-balance-caption{color:var(--secondary);font-size:var(--type-secondary);line-height:1.35}
+#screen-wallet .wallet-balance-total{margin-top:5px;color:var(--text);font-size:clamp(38px,10vw,46px)!important;font-weight:700;line-height:1.08;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#screen-wallet .wallet-balance-native{margin-top:3px;color:var(--muted);font-size:var(--type-body);font-variant-numeric:tabular-nums}
+#screen-wallet .wallet-portfolio-actions{display:flex!important;justify-content:center;gap:30px!important;width:100%;margin-top:23px!important}
+#screen-wallet .wallet-native-action{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:76px;padding:0;border:0!important;background:transparent!important;color:var(--text);font:inherit;font-size:var(--type-secondary);font-weight:550}
+#screen-wallet .wallet-native-action-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:var(--raised);color:var(--text)}
+#screen-wallet .wallet-native-action:first-child .wallet-native-action-icon{background:var(--blue);color:#fff}
+#screen-wallet .wallet-native-action svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#screen-wallet .wallet-native-action:active .wallet-native-action-icon{transform:scale(.94);opacity:.85}
+#screen-wallet .wallet-native-section{gap:8px!important}
+#screen-wallet .wallet-native-section-heading{padding:0 2px!important}
+#screen-wallet .wallet-native-section-heading h2{font-size:19px!important;font-weight:650!important;letter-spacing:-.025em}
+#screen-wallet .wallet-native-list{background:transparent!important;border:0!important;border-radius:0!important}
+#screen-wallet .wallet-asset-row,#screen-wallet .wallet-activity-row{min-height:72px!important;padding:12px 1px!important;gap:12px}
+#screen-wallet .wallet-asset-row+.wallet-asset-row,#screen-wallet .wallet-activity-row+.wallet-activity-row{border-top:1px solid color-mix(in srgb,var(--line) 72%,transparent)!important}
+#screen-wallet .wallet-asset-icon{width:43px!important;height:43px!important;flex-basis:43px!important;border-radius:50%!important;background:transparent!important;overflow:hidden}
+#screen-wallet .wallet-asset-icon img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#screen-wallet .wallet-asset-name,#screen-wallet .wallet-activity-name{font-size:var(--type-body);font-weight:600}
+#screen-wallet .wallet-asset-symbol,#screen-wallet .wallet-activity-date{margin-top:3px;color:var(--muted);font-size:var(--type-secondary)}
+#screen-wallet .wallet-asset-balance{text-align:right;font-size:var(--type-body);font-weight:600;font-variant-numeric:tabular-nums}
+#screen-wallet .wallet-asset-fiat{display:block;margin-top:3px;color:var(--muted);font-size:var(--type-secondary);font-weight:400}
+#screen-wallet .wallet-activity-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--raised);font-size:20px}
+#screen-wallet .wallet-activity-amount{font-size:var(--type-body);font-weight:600;font-variant-numeric:tabular-nums}
+#screen-wallet .wallet-address-inline{margin-top:0;padding:13px 14px;border-radius:14px;background:var(--panel)}
+#screen-wallet .wallet-disconnect-native{align-self:center;margin-top:-8px}
+#screen-wallet .wallet-empty-state{min-height:clamp(390px,58vh,520px);border-radius:0;background:transparent;padding:28px 20px}
+#screen-wallet .wallet-empty-emblem{width:76px;height:76px;margin-bottom:22px;border-radius:50%;background:var(--raised);box-shadow:none}
+#screen-wallet .wallet-empty-emblem svg{width:46px;height:46px}
+#screen-wallet .wallet-empty-title{font-size:22px;letter-spacing:-.03em}
+#screen-wallet .wallet-empty-description{max-width:285px;font-size:var(--type-body)}
+#screen-wallet .wallet-empty-action{max-width:290px;min-height:50px;border-radius:25px;box-shadow:none}
+#screen-wallet .wallet-empty-note{margin-top:16px}
+@media(max-width:360px){#screen-wallet .wallet-portfolio-actions{gap:22px!important}#screen-wallet .wallet-native-action-icon{width:50px;height:50px}}

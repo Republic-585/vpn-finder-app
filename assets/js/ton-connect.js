@@ -1,7 +1,7 @@
 (() => {
 const MANIFEST_URL="https://republic-585.github.io/vpn-finder-app/tonconnect-manifest.json",RETURN_URL="https://t.me/vpn_view_bot?startapp",API="https://tonapi.io/v2";
 const $=id=>document.getElementById(id),connect=$("ton-wallet-connect"),content=$("wallet-screen-content"),disconnect=$("ton-wallet-disconnect"),profile=$("profile-wallet-state");
-if(!connect||!content)return;
+if(!content)return;
 let ui=null,wallet=null,address="",busy=false;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=(v,n=4)=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:n}).format(v);
@@ -20,5 +20,5 @@ function status(w){wallet=w||null;address=w?friendly(w):"";const yes=Boolean(w&&
 try{const SDK=window.TON_CONNECT_UI?.TonConnectUI;if(typeof SDK!=="function")throw Error("TON Connect UI SDK не загружен");ui=new SDK({manifestUrl:MANIFEST_URL,actionsConfiguration:{twaReturnUrl:RETURN_URL,returnStrategy:"back"}});theme();ui.onStatusChange(status);status(ui.wallet);new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})}catch(e){console.error("[VPN Finder] TON Connect init failed:",e);if(profile)profile.textContent="Недоступен";errorView("Подключение TON Connect временно недоступно.")}
 window.openFinderWallet=async()=>{if(wallet){window.showFinderScreen?.("wallet");window.dispatchEvent(new Event("finder:wallet-screen-open"));return}try{await ui?.openModal()}catch(e){console.error("[VPN Finder] TON Connect modal failed:",e)}};
 window.addEventListener("finder:wallet-screen-open",()=>wallet?load():disconnected());
-$("wallet-refresh")?.addEventListener("click",load);connect.addEventListener("click",()=>window.openFinderWallet?.());disconnect?.addEventListener("click",disconnectWallet);
+$("wallet-refresh")?.addEventListener("click",load);connect?.addEventListener("click",()=>window.openFinderWallet?.());disconnect?.addEventListener("click",disconnectWallet);
 })();

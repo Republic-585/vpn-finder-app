@@ -10,7 +10,7 @@
 <script>
 (()=>{try{const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";document.documentElement.dataset.theme=s==="light"?"light":"dark";document.documentElement.style.colorScheme=document.documentElement.dataset.theme;}catch(_){document.documentElement.dataset.theme="dark";}})();
 </script>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261219-category-capsule-v1">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261220-category-heading-v1">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261201-profile-jelly-spring-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261210-catalog-row-flat-v2">
@@ -21,7 +21,7 @@
 <script defer src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script defer src="./assets/js/ton-connect.js?v=20261219-i18n-v3"></script>
 <script defer src="./assets/js/ton-diamond.js?v=20261218-native-diamond-replay-v1"></script>
-<script defer src="./assets/js/app.js?v=20261219-category-capsule-v1"></script>
+<script defer src="./assets/js/app.js?v=20261220-category-heading-v1"></script>
 
 </head>
 <body>
@@ -61,6 +61,7 @@
       <button class="catalog-promo-more-hit" type="button" data-go="owner-promo" data-back-screen="catalog" aria-label="Подробнее о размещении VPN-сервиса"></button>
       <button class="catalog-promo-dismiss" type="button" data-action="dismiss-catalog-promo" aria-label="Закрыть баннер"></button>
     </div>
+    <div class="catalog-category-heading">Категории</div>
     <nav class="catalog-category-rail" id="catalog-category-rail" aria-label="Категории каталога">
       <button class="catalog-category-chip is-active" type="button" data-catalog-category="all" aria-pressed="true">
         <img class="catalog-category-icon" src="./assets/images/category-icons/sparkles.png" alt="" aria-hidden="true" decoding="async"><span>Все</span>

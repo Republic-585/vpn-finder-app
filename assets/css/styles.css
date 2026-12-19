@@ -6551,3 +6551,36 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   box-shadow:none!important;
   filter:none!important;
 }
+
+/* Support-style tactile response: content pops on press, then settles into a compact active label. */
+#screen-catalog .catalog-category-chip .catalog-category-icon,
+#screen-catalog .catalog-category-chip > span{
+  transform:scale(1);
+  transform-origin:center;
+  transition:transform .28s cubic-bezier(.22,1,.36,1),font-size .28s cubic-bezier(.22,1,.36,1);
+  will-change:transform;
+}
+#screen-catalog .catalog-category-chip.is-pressed .catalog-category-icon{
+  transform:scale(1.16);
+}
+#screen-catalog .catalog-category-chip.is-pressed > span{
+  transform:scale(1.09);
+}
+#screen-catalog .catalog-category-chip.is-active > span{
+  font-size:12px;
+  font-weight:650;
+  letter-spacing:-.015em;
+}
+#screen-catalog .catalog-category-chip.is-active .catalog-category-icon{
+  transform:scale(1.06);
+}
+#screen-catalog .catalog-category-chip.is-active.is-pressed .catalog-category-icon{
+  transform:scale(1.18);
+}
+#screen-catalog .catalog-category-chip.is-active.is-pressed > span{
+  transform:scale(1.09);
+}
+@media(prefers-reduced-motion:reduce){
+  #screen-catalog .catalog-category-chip .catalog-category-icon,
+  #screen-catalog .catalog-category-chip > span{transition:none!important}
+}

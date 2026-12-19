@@ -6856,3 +6856,68 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   width:100%!important;
   object-fit:fill!important;
 }
+
+
+/* Catalog promo carousel: compact layout, graphite second slide, inset pagination. */
+#screen-catalog .catalog-promo-carousel{
+  padding:0!important;
+  margin:0 0 20px!important;
+  overflow:visible!important;
+}
+#screen-catalog .catalog-promo-track{align-items:flex-start!important}
+#screen-catalog .catalog-promo-carousel .catalog-promo-wrap.popular-card{
+  position:relative!important;
+  overflow:hidden!important;
+  border-radius:20px!important;
+}
+#screen-catalog .catalog-project-art{
+  display:block!important;
+  width:100%!important;
+  aspect-ratio:1774/887!important;
+  min-height:0!important;
+  height:auto!important;
+  border:0!important;
+  border-radius:20px!important;
+  background:#292b30!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+#screen-catalog .catalog-project-art:before,
+#screen-catalog .catalog-project-art:after{content:none!important;display:none!important}
+#screen-catalog .catalog-project-copy,
+#screen-catalog .catalog-project-object,
+#screen-catalog .catalog-project-orbit,
+#screen-catalog .catalog-project-more-hit{display:none!important}
+#screen-catalog .catalog-promo-pagination{
+  position:absolute!important;
+  z-index:40!important;
+  left:0!important;
+  right:0!important;
+  bottom:10px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  padding:0!important;
+  pointer-events:none!important;
+}
+#screen-catalog .catalog-promo-pagination button{
+  pointer-events:auto!important;
+  width:6px!important;
+  height:6px!important;
+  min-width:6px!important;
+  min-height:6px!important;
+  border:0!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.38)!important;
+  box-shadow:none!important;
+}
+#screen-catalog .catalog-promo-pagination button.is-active{
+  width:18px!important;
+  background:rgba(255,255,255,.92)!important;
+}
+#screen-catalog .catalog-promo-pagination button[hidden],
+#screen-catalog .catalog-promo-pagination[hidden]{display:none!important}
+#screen-catalog .catalog-promo-dismiss:before,
+#screen-catalog .catalog-promo-dismiss:after{content:none!important;display:none!important}
+#screen-catalog .catalog-promo-dismiss svg{display:block!important}

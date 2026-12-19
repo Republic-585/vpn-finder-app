@@ -40,10 +40,11 @@
       texcoords[i * 2 + 1] = ti + 1 >= 0 && ti + 1 < uvs.length ? 1 - uvs[ti + 1] : 0;
       vertexNormals.set(normals.subarray(ni, ni + 3), i * 3);
     }
-    const geometry = new (await loadThree()).BufferGeometry();
-    geometry.setAttribute("position", new (await loadThree()).Float32BufferAttribute(positions, 3));
-    geometry.setAttribute("uv", new (await loadThree()).Float32BufferAttribute(texcoords, 2));
-    geometry.setAttribute("normal", new (await loadThree()).Float32BufferAttribute(vertexNormals, 3));
+    const THREE = await loadThree();
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute("uv", new THREE.Float32BufferAttribute(texcoords, 2));
+    geometry.setAttribute("normal", new THREE.Float32BufferAttribute(vertexNormals, 3));
     geometry.computeBoundingSphere();
     return geometry;
   }

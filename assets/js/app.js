@@ -2569,12 +2569,6 @@ function activateCategoryTab(tab) {
   renderCatalog();
 }
 if (categoryRail) {
-  categoryTabs.forEach(tab => {
-    tab.addEventListener("pointerdown", () => tab.classList.add("is-pressed"));
-    ["pointerup", "pointercancel", "pointerleave", "lostpointercapture"].forEach(type => {
-      tab.addEventListener(type, () => tab.classList.remove("is-pressed"));
-    });
-  });
   categoryRail.addEventListener("click", event => {
     const tab = event.target.closest("[data-catalog-category]");
     if (tab) activateCategoryTab(tab);

@@ -1067,6 +1067,44 @@ Object.assign(translations.en, {
 });
 
 const t = value => translations[appLanguage]?.[value] || value;
+
+Object.assign(translations.en, {
+  "Для быстрого доступа добавьте":"Add Finder to your Home Screen",
+  "на экран «Домой».":"for quick access.",
+  "О VPN Finder":"About VPN Finder",
+  "VPN Finder — независимый каталог сторонних VPN-сервисов. Он помогает пользователям знакомиться с сервисами и сравнивать опубликованные сведения о них.":"VPN Finder is an independent directory of third-party VPN services. It helps users discover services and compare the information published about them.",
+  "VPN Finder не предоставляет VPN-доступ, не управляет инфраструктурой сторонних сервисов и не продаёт их подписки. Каждый сервис самостоятельно отвечает за свою работу, условия и поддержку пользователей.":"VPN Finder does not provide VPN access, operate third-party infrastructure, or sell their subscriptions. Each service is solely responsible for its operation, terms and user support.",
+  "Размещение VPN-сервиса":"VPN service listing",
+  "Владелец оплачивает размещение одного VPN-сервиса в каталоге на выбранный срок. До публикации сведения о сервисе проходят проверку. При необходимости мы можем запросить уточнения.":"The owner pays to list one VPN service in the directory for the selected period. Service details are reviewed before publication. We may request additional information if needed.",
+  "30 дней":"30 days","6 месяцев":"6 months","1 год":"1 year",
+  "Продление на следующий срок оплачивается по той же стоимости, что и выбранный тариф. Срок размещения начинается с даты публикации сервиса в каталоге, а не с даты оплаты.":"Renewal for the next period is charged at the same rate as the selected plan. The listing period starts on the date the service is published in the directory, not on the payment date.",
+  "Порядок размещения":"Listing process",
+  "Владелец отправляет информацию о VPN-сервисе и контакт для связи.":"The owner submits information about the VPN service and contact details.",
+  "Мы проверяем сведения и при необходимости запрашиваем уточнения.":"We review the information and request clarification if necessary.",
+  "До публикации согласовываются срок размещения и оплата.":"The listing period and payment are agreed before publication.",
+  "После одобрения и подтверждения оплаты сервис публикуется в каталоге. С этого дня начинается срок размещения.":"Once approved and payment is confirmed, the service is published in the directory. The listing period starts on that date.",
+  "Связаться с нами":"Contact us",
+  "По вопросам размещения, оплаты и работы каталога можно обратиться в поддержку VPN Finder.":"For questions about listings, payments and the directory, contact VPN Finder support.",
+  "Связаться с поддержкой":"Contact support",
+  "Поддержи VPN Finder":"Support VPN Finder",
+  "Помоги проекту развиваться и делать поиск VPN удобнее":"Help the project grow and make finding a VPN easier",
+  "Переведи любую удобную сумму на адрес ниже Перед отправкой проверь сеть TON":"Send any amount to the address below. Make sure to select the TON network before sending.",
+  "USDT в сети TRON":"USDT on the TRON network",
+  "Выберите удобную сумму и оплатите USDT в сети TRON на защищённой странице PayHot":"Choose an amount and pay in USDT on the TRON network via the secure PayHot page.",
+  "Поддержка":"Support",
+  "Добавить VPN-сервис в каталог Finder":"Add a VPN service to the Finder directory",
+  "Кабинет":"Dashboard","Размещение в каталоге":"Directory listing","Аналитика переходов":"Click analytics",
+  "Партнёрские выплаты":"Affiliate payouts","Уже есть приглашение?":"Already have an invitation?","Принять":"Accept",
+  "Telegram-бот или канал":"Telegram bot or channel","Или загрузить изображение":"Or upload an image",
+  "PNG, JPG или WebP · до 2 МБ":"PNG, JPG or WebP · up to 2 MB","Импорт отчёта":"Report import",
+  "Заявки":"Applications","Сортировка каналов":"Sort channels","Сортировка ботов":"Sort bots",
+  "Добавить другой кошелёк":"Add another wallet","Обновить баланс":"Refresh balance",
+  "Стоимость размещения":"Listing price","Скопировать адрес кошелька":"Copy wallet address",
+  "Открыть кабинет":"Open dashboard","Возможности платформы":"Platform features",
+  "VPN Finder — продвижение VPN-сервиса":"VPN Finder — promote your VPN service",
+  "Предпросмотр логотипа":"Logo preview"
+});
+
 window.finderTranslate = t;
 window.finderGetLanguage = () => appLanguage;
 

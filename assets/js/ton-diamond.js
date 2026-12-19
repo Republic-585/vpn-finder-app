@@ -8,7 +8,7 @@
   let modalObserver = null;
 
   function stage() {
-    return document.querySelector("#screen-compare.active .rating-diamond-stage, #screen-wallet.active .wallet-coin-stage");
+    return document.querySelector("#screen-compare.active .rating-diamond-stage");
   }
 
   function hideSdkPortal() {
@@ -33,7 +33,6 @@
     if (!canvas || !target) return false;
     target.appendChild(canvas);
     canvas.classList.add("rating-diamond-canvas");
-    target.querySelectorAll("canvas:not(.rating-diamond-canvas)").forEach(node => node.remove());
     const fallback = target.querySelector(".rating-diamond");
     if (fallback) fallback.remove();
     document.dispatchEvent(new Event("visibilitychange"));
@@ -183,39 +182,16 @@
   window.mountFinderTonDiamond = mount;
   window.parkFinderTonDiamond = park;
 
-  function syncActiveStage() {
-    const compareActive = document.querySelector("#screen-compare.active");
-    const walletActive = document.querySelector("#screen-wallet.active");
-    const target = stage();
-
-    if (walletActive) {
-      // Never open TON Connect's modal just to render the wallet decoration.
-      // Reuse the already-captured canvas only; otherwise keep the wallet usable.
-      if (canvas && target) attach(target);
-      return;
-    }
-
-    if (compareActive && target) {
-      if (canvas) replayOpeningSpin();
-      else if (!attempted) mount();
-    } else {
-      park();
-    }
-  }
-
-  const compareScreen = document.getElementById("screen-compare");
-  if (compareScreen) {
-    new MutationObserver(syncActiveStage).observe(compareScreen, {
-      attributes: true,
-      attributeFilter: ["class"]
-    });
-  }
-
-  const walletScreen = document.getElementById("screen-wallet");
-  if (walletScreen) {
-    new MutationObserver(syncActiveStage).observe(walletScreen, {
-      attributes: true,
-      attributeFilter: ["class"]
-    });
+  const screen = document.getElementById("screen-compare");
+  if (screen) {
+    new MutationObserver(() => {
+      if (screen.classList.contains("active")) {
+        const target = stage();
+        if (canvas && target) replayOpeningSpin();
+        else if (!attempted) mount();
+      } else {
+        park();
+      }
+    }).observe(screen, { attributes: true, attributeFilter: ["class"] });
   }
 })();

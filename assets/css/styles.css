@@ -6592,3 +6592,10 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 /* Use the exact Finder blue used by the catalog Open action. */
 #screen-catalog .catalog-add-button{color:var(--blue)!important}
 #screen-catalog .catalog-add-button .catalog-add-icon{background:var(--blue)!important}
+
+
+/* Keep catalog expand/collapse actions on the same Finder blue as Open. */
+#screen-catalog #toggle-catalog,
+#screen-catalog .catalog-secondary-toggle{
+  color:var(--blue)!important;
+}

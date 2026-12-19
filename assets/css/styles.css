@@ -6302,7 +6302,6 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 #screen-wallet .wallet-receive-qr canvas,#screen-wallet .wallet-receive-qr img{display:block;width:240px!important;height:240px!important;max-width:100%;image-rendering:pixelated}
 @media(max-width:360px){#screen-wallet .wallet-receive-qr canvas,#screen-wallet .wallet-receive-qr img{width:220px!important;height:220px!important}}
 
-/* QRCode.js creates an image element; remove the empty placeholder canvas to avoid a blank white square. */
-#screen-wallet .wallet-receive-qr canvas{display:none!important}
-#screen-wallet .wallet-receive-qr img{display:block;width:240px!important;height:240px!important;max-width:100%;object-fit:contain;image-rendering:pixelated}
-@media(max-width:360px){#screen-wallet .wallet-receive-qr img{width:220px!important;height:220px!important}}
+/* QRCode.js renders a canvas in modern browsers and an image as fallback. */
+#screen-wallet .wallet-receive-qr canvas,#screen-wallet .wallet-receive-qr img{display:block;width:240px!important;height:240px!important;max-width:100%;object-fit:contain;image-rendering:pixelated}
+@media(max-width:360px){#screen-wallet .wallet-receive-qr canvas,#screen-wallet .wallet-receive-qr img{width:220px!important;height:220px!important}}

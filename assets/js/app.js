@@ -1781,6 +1781,7 @@ if (tg?.BackButton) {
       return;
     }
     const activeScreen = document.querySelector(".screen.active");
+    if (activeScreen?.dataset.screen === "wallet" && window.finderWalletExplorerOpen) { window.finderWalletExplorerBack?.(); return; }
     if (activeScreen?.dataset.screen === "support-inbox" && activeSupportThreadId !== null) {
       loadSupportInbox();
       return;
@@ -1801,7 +1802,8 @@ document.addEventListener("touchstart", event => {
     return;
   }
   const activeScreen = document.querySelector(".screen.active");
-  if (!BACK_SCREENS.has(activeScreen?.dataset.screen)) {
+  const walletExplorerBack = activeScreen?.dataset.screen === "wallet" && window.finderWalletExplorerOpen;
+  if (!BACK_SCREENS.has(activeScreen?.dataset.screen) && !walletExplorerBack) {
     backSwipeStart = null;
     return;
   }
@@ -1823,7 +1825,8 @@ document.addEventListener("touchend", event => {
   backSwipeStart = null;
   if (deltaX >= 90 && deltaY <= 70 && deltaX > deltaY * 1.25) {
     const activeScreen = document.querySelector(".screen.active");
-    if (activeScreen?.dataset.screen === "service-detail") goBackFromServiceDetail();
+    if (activeScreen?.dataset.screen === "wallet" && window.finderWalletExplorerOpen) window.finderWalletExplorerBack?.();
+    else if (activeScreen?.dataset.screen === "service-detail") goBackFromServiceDetail();
     else if (activeScreen?.dataset.screen === "owner-promo") showScreen("catalog");
     else if (activeScreen?.dataset.screen === "support-inbox" && activeSupportThreadId !== null) loadSupportInbox();
     else if (BACK_SCREENS.has(activeScreen?.dataset.screen)) { const currentName = activeScreen?.dataset.screen; const partnerBack = { "partner-apply": "owners", "partner-dashboard": "owners", "partner-admin": "profile" }; showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || "profile"); }

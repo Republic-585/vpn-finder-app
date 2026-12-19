@@ -6457,7 +6457,7 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 
 /* Left-aligned title above Finder category tabs. */
 #screen-catalog .catalog-category-heading{
-  margin:0 2px 8px;
+  margin:0 2px 14px;
   color:#A7A9AE;
   font-size:20px;
   line-height:1.25;

@@ -2495,16 +2495,95 @@ function animateCatalogTransition(list, previousHeight) {
   });
 }
 
-byId("catalog-category-rail")?.addEventListener("click", event => {
-  const button = event.target.closest("[data-catalog-category]");
-  if (!button) return;
-  const next = button.dataset.catalogCategory;
+// Category rail uses the same spring indicator mechanics as Support tabs.
+const categoryRail = byId("catalog-category-rail");
+const categoryTabs = [...(categoryRail?.querySelectorAll("[data-catalog-category]") || [])];
+let categoryBlob = null;
+if (categoryRail && categoryTabs.length) {
+  categoryBlob = document.createElement("span");
+  categoryBlob.className = "catalog-category-blob";
+  categoryBlob.setAttribute("aria-hidden", "true");
+  categoryRail.prepend(categoryBlob);
+}
+let categoryCurrentX = 0;
+let categoryTargetX = 0;
+let categoryVelocity = 0;
+let categorySpringX = 1;
+let categorySpringY = 1;
+let categorySpringVelocityX = 0;
+let categorySpringVelocityY = 0;
+function moveCategoryBlob(tab, snap = false) {
+  if (!categoryRail || !categoryBlob || !tab) return;
+  const railRect = categoryRail.getBoundingClientRect();
+  const tabRect = tab.getBoundingClientRect();
+  if (!railRect.width || !tabRect.width) return;
+  categoryBlob.style.width = tabRect.width + "px";
+  categoryTargetX = tabRect.left - railRect.left + categoryRail.scrollLeft;
+  if (snap) {
+    categoryCurrentX = categoryTargetX;
+    categoryVelocity = 0;
+    categoryBlob.style.transform = `translate3d(${categoryCurrentX}px,0,0)`;
+  }
+}
+function animateCategoryBlob() {
+  if (categoryRail && categoryBlob) {
+    const force = (categoryTargetX - categoryCurrentX) * 0.15;
+    categoryVelocity = (categoryVelocity + force) * 0.75;
+    categoryCurrentX += categoryVelocity;
+    if (Math.abs(categoryVelocity) < 0.1 && Math.abs(categoryTargetX - categoryCurrentX) < 0.1) {
+      categoryCurrentX = categoryTargetX;
+      categoryVelocity = 0;
+    }
+    const stretchX = 1 + Math.min(Math.abs(categoryVelocity) * 0.03, 0.3);
+    const stretchY = 1 - Math.min(Math.abs(categoryVelocity) * 0.01, 0.1);
+    categoryBlob.style.transform = `translate3d(${categoryCurrentX}px,0,0) scale(${stretchX},${stretchY})`;
+    const energy = Math.min(Math.abs(categoryVelocity) / 14, 1);
+    const targetX = 1 + energy * 0.024;
+    const targetY = 1 - energy * 0.014;
+    categorySpringVelocityX = (categorySpringVelocityX + (targetX - categorySpringX) * 0.14) * 0.72;
+    categorySpringVelocityY = (categorySpringVelocityY + (targetY - categorySpringY) * 0.14) * 0.72;
+    categorySpringX += categorySpringVelocityX;
+    categorySpringY += categorySpringVelocityY;
+    if (energy < 0.002 && Math.abs(categorySpringVelocityX) < 0.00008 &&
+        Math.abs(categorySpringVelocityY) < 0.00008 &&
+        Math.abs(categorySpringX - 1) < 0.0003 && Math.abs(categorySpringY - 1) < 0.0003) {
+      categorySpringX = 1; categorySpringY = 1;
+      categorySpringVelocityX = 0; categorySpringVelocityY = 0;
+    }
+    categoryRail.style.setProperty("--category-spring-x", categorySpringX.toFixed(4));
+    categoryRail.style.setProperty("--category-spring-y", categorySpringY.toFixed(4));
+    categoryRail.classList.toggle("is-liquid-moving", energy >= 0.002 ||
+      Math.abs(categorySpringVelocityX) >= 0.00008 ||
+      Math.abs(categorySpringVelocityY) >= 0.00008);
+  }
+  requestAnimationFrame(animateCategoryBlob);
+}
+function activateCategoryTab(tab) {
+  const next = tab?.dataset.catalogCategory;
   if (!next || next === state.catalogCategory) return;
+  moveCategoryBlob(tab);
   state.catalogCategory = next;
   state.catalogExpanded = true;
   haptic();
   trackEvent("filter_change", { filter: "category", category: next });
   renderCatalog();
+}
+if (categoryRail) {
+  categoryRail.addEventListener("click", event => {
+    const tab = event.target.closest("[data-catalog-category]");
+    if (tab) activateCategoryTab(tab);
+  });
+  categoryRail.addEventListener("scroll", () => {
+    const active = categoryTabs.find(tab => tab.dataset.catalogCategory === state.catalogCategory);
+    if (active && categoryBlob) moveCategoryBlob(active, true);
+  }, { passive: true });
+}
+const initialCategoryTab = categoryTabs.find(tab => tab.classList.contains("is-active")) || categoryTabs[0];
+if (initialCategoryTab) moveCategoryBlob(initialCategoryTab, true);
+requestAnimationFrame(animateCategoryBlob);
+window.addEventListener("resize", () => {
+  const active = categoryTabs.find(tab => tab.dataset.catalogCategory === state.catalogCategory) || categoryTabs[0];
+  if (active) moveCategoryBlob(active, true);
 });
 toggleCatalog?.addEventListener("click", () => {
   const list = byId("provider-list");
@@ -3448,6 +3527,10 @@ function renderCatalog() {
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-pressed", String(active));
   });
+  if (categoryRail && categoryBlob) {
+    const activeCategoryTab = categoryTabs.find(tab => tab.dataset.catalogCategory === state.catalogCategory);
+    if (activeCategoryTab) requestAnimationFrame(() => moveCategoryBlob(activeCategoryTab, true));
+  }
   const showCompactResults = hasQuery || isFiltered;
   const showSecondaryBlocks = !showCompactResults && !state.catalogExpanded;
   ["catalog-channels", "catalog-bots"].forEach(id => {

@@ -6459,9 +6459,9 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 #screen-catalog .catalog-category-heading{
   margin:0 2px 8px;
   color:#A7A9AE;
-  font-size:17px;
-  line-height:1.2;
+  font-size:20px;
+  line-height:1.25;
   font-weight:600;
-  letter-spacing:-.035em;
+  letter-spacing:-.025em;
   text-align:left;
 }

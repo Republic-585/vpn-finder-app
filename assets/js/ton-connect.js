@@ -28,11 +28,10 @@ async function load(){if(!wallet||busy)return;busy=true;const refresh=$("wallet-
 </div></div>
 <section class="wallet-native-section"><div class="wallet-native-section-heading"><h2>Активы</h2><span>${String(tokens.length+1)}</span></div><div class="wallet-native-list">${assets}</div></section>
 <section class="wallet-native-section"><div class="wallet-native-section-heading"><h2>Последние операции</h2></div><div class="wallet-native-list wallet-native-activity">${history||'<div class="wallet-muted-state">Операций пока нет</div>'}</div></section>
-<div class="wallet-address-inline"><span>Адрес</span><strong>${esc(address.slice(0,8)+"…"+address.slice(-6))}</strong></div>
-<button class="wallet-disconnect-native" id="wallet-disconnect-bottom" type="button">Отключить кошелёк</button>`;
+<div class="wallet-address-inline"><span>Адрес</span><strong>${esc(address.slice(0,8)+"…"+address.slice(-6))}</strong></div>`;
 $("wallet-copy-address")?.addEventListener("click",copy);
 $("wallet-explorer")?.addEventListener("click",()=>window.open("https://tonviewer.com/"+encodeURIComponent(address),"_blank","noopener"));
-$("wallet-disconnect-bottom")?.addEventListener("click",disconnectWallet)}catch(e){console.error("[VPN Finder] Wallet data load failed:",e);errorView(e.message||"Не удалось получить данные блокчейна.")}finally{busy=false;if(refresh)refresh.disabled=false}}
+}catch(e){console.error("[VPN Finder] Wallet data load failed:",e);errorView(e.message||"Не удалось получить данные блокчейна.")}finally{busy=false;if(refresh)refresh.disabled=false}}
 async function copy(){if(!address)return;try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(address);else{const el=document.createElement("textarea");el.value=address;el.style.position="fixed";el.style.opacity="0";document.body.appendChild(el);el.select();document.execCommand("copy");el.remove()}window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("success")}catch(e){console.error("[VPN Finder] Copy address failed:",e)}}
 async function disconnectWallet(){try{await ui?.disconnect()}catch(e){console.error("[VPN Finder] Disconnect failed:",e)}}
 window.finderDisconnectWallet=disconnectWallet;

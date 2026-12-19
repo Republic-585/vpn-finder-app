@@ -72,7 +72,7 @@ if(typeof tg?.showPopup==="function"){
 tg.showPopup({title:"Отключить кошелёк?",message:"Вы сможете подключить его снова.",buttons:[{id:"cancel",type:"cancel",text:"Отмена"},{id:"disconnect",type:"destructive",text:"Отключить"}]},id=>{if(id==="disconnect")perform()});
 return;
 }
-if(typeof tg?.showConfirm==="function"){tg.showConfirm("Вы уверены, что хотите отключить кошелёк?",ok=>{if(ok)perform()});return}
+if(typeof tg?.showConfirm==="function"){tg.showConfirm("Отключить кошелёк?",ok=>{if(ok)perform()});return}
 if(window.confirm("Вы уверены, что хотите отключить кошелёк?"))await perform();
 }
 window.finderDisconnectWallet=disconnectWallet;

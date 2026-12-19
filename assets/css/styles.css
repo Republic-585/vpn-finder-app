@@ -6686,3 +6686,82 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 }
 
 #screen-catalog .catalog-project-object{object-fit:cover!important;object-position:center!important}
+
+
+/* Final Futuristic Neon banner artwork and typography refinement. */
+#screen-catalog .catalog-project-art{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:visible!important;
+  background:#080A3A!important;
+  aspect-ratio:2.28/1!important;
+}
+#screen-catalog .catalog-project-object{
+  position:absolute!important;
+  z-index:1!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  border-radius:inherit!important;
+  filter:none!important;
+  pointer-events:none!important;
+}
+#screen-catalog .catalog-project-art:before{
+  z-index:2!important;
+  background:linear-gradient(90deg,rgba(3,5,39,.2) 0%,rgba(3,5,39,.08) 43%,transparent 65%)!important;
+}
+#screen-catalog .catalog-project-art:after{z-index:2!important}
+#screen-catalog .catalog-project-copy{
+  z-index:4!important;
+  left:5%!important;
+  top:50%!important;
+  width:49%!important;
+  gap:0!important;
+  transform:translateY(-50%)!important;
+}
+#screen-catalog .catalog-project-title{
+  color:#fff!important;
+  font-family:inherit!important;
+  font-size:clamp(19px,5.2vw,24px)!important;
+  line-height:1.22!important;
+  font-weight:750!important;
+  letter-spacing:-.035em!important;
+  text-shadow:0 2px 12px rgba(0,0,0,.42)!important;
+}
+#screen-catalog .catalog-project-more{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:7px!important;
+  margin-top:19px!important;
+  color:#fff!important;
+  font-family:inherit!important;
+  font-size:13px!important;
+  line-height:1!important;
+  font-weight:700!important;
+  letter-spacing:0!important;
+  text-shadow:0 1px 5px rgba(0,0,0,.5)!important;
+}
+#screen-catalog .catalog-project-more-hit{
+  z-index:5!important;
+  left:5%!important;
+  bottom:8%!important;
+  top:auto!important;
+  right:auto!important;
+  width:35%!important;
+  height:20%!important;
+  inset:auto auto 8% 5%!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#screen-catalog .catalog-project-orbit{display:none!important}
+#screen-catalog .catalog-project-banner .catalog-promo-dismiss{z-index:30!important}
+@media(max-width:380px){
+  #screen-catalog .catalog-project-copy{left:5%!important;width:50%!important}
+  #screen-catalog .catalog-project-title{font-size:clamp(18px,5.3vw,20px)!important;line-height:1.2!important}
+  #screen-catalog .catalog-project-more{margin-top:16px!important;font-size:12px!important}
+}

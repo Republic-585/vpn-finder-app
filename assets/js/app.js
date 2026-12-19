@@ -46,7 +46,8 @@ function setNativeButton(mode) {
     "provider-submit": t("Отправить заявку"),
     "support-stars": t("Поддержать Stars"),
     "support-crypto": t("Скопировать адрес"),
-    "support-payhot": t("Перейти к оплате")
+    "support-payhot": t("Перейти к оплате"),
+    "wallet-disconnect": t("Отключить кошелёк")
   };
   if (!labels[mode]) {
     ownerPromoNativeButton.hide?.();
@@ -55,7 +56,7 @@ function setNativeButton(mode) {
   try {
     applyNativeButtonParams({
       text: labels[mode],
-      color: tg?.themeParams?.button_color || "#3390EC",
+      color: mode === "wallet-disconnect" ? "#E53935" : (tg?.themeParams?.button_color || "#3390EC"),
       text_color: tg?.themeParams?.button_text_color || "#FFFFFF",
       has_shine_effect: true,
       is_active: true,
@@ -77,6 +78,8 @@ function handleNativeButtonClick() {
     copySupportValue(cryptoAddress, "Адрес скопирован");
   } else if (nativeButtonMode === "support-payhot") {
     openPayHotSupport();
+  } else if (nativeButtonMode === "wallet-disconnect") {
+    window.finderDisconnectWallet?.();
   }
 }
 if (ownerPromoNativeButton) {
@@ -1423,7 +1426,8 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   document.body.classList.toggle("owners-native-cta", useNativeProviderSubmitButton);
   document.body.classList.toggle("owners-no-bottom-navigation", ["owners", "partner-apply", "partner-dashboard", "partner-admin"].includes(name));
   document.body.classList.toggle("support-native-cta", useNativeSupportButton);
-  if (useNativeOwnerPromoButton) setNativeButton("owner-promo");
+  if (name === "wallet" && window.finderTonWalletConnected) setNativeButton("wallet-disconnect");
+  else if (useNativeOwnerPromoButton) setNativeButton("owner-promo");
   else if (useNativeProviderSubmitButton) setNativeButton("provider-submit");
   else if (useNativeSupportButton) setNativeButton(supportMethod === "crypto" ? "support-crypto" : supportMethod === "payhot" ? "support-payhot" : "support-stars");
   else setNativeButton("hidden");

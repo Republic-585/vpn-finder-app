@@ -6521,3 +6521,10 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   #screen-catalog .catalog-category-chip{transition:none}
 }
 
+
+
+/* Finder category selection: graphite support-style capsule without press deformation. */
+#screen-catalog .catalog-category-blob{border-radius:999px!important;background:rgba(91,93,99,.72)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 2px 7px rgba(0,0,0,.12)!important;}
+#screen-catalog .catalog-category-chip,#screen-catalog .catalog-category-chip:active,#screen-catalog .catalog-category-chip:focus,#screen-catalog .catalog-category-chip:focus-visible{border-radius:999px!important;transform:none!important;filter:none!important;-webkit-tap-highlight-color:transparent;}
+#screen-catalog .catalog-category-chip.is-active{color:#fff!important;}
+#screen-catalog .catalog-category-rail,#screen-catalog .catalog-category-rail.is-liquid-moving{transform:none!important;transition:none!important;}

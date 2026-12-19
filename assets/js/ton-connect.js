@@ -4,8 +4,8 @@ const $=id=>document.getElementById(id),connect=$("ton-wallet-connect"),content=
 if(!content)return;
 let ui=null,wallet=null,address="",busy=false;
 const PENDING_WALLET_OPEN_KEY="finder-wallet-open-after-ton-connect";
-function hasPendingWalletOpen(){try{const stamp=Number(sessionStorage.getItem(PENDING_WALLET_OPEN_KEY)||0);return stamp>0&&Date.now()-stamp<180000}catch(_){return false}}
-function clearPendingWalletOpen(){try{sessionStorage.removeItem(PENDING_WALLET_OPEN_KEY)}catch(_){}}
+function hasPendingWalletOpen(){try{const stamp=Number(localStorage.getItem(PENDING_WALLET_OPEN_KEY)||0);return stamp>0&&Date.now()-stamp<180000}catch(_){return false}}
+function clearPendingWalletOpen(){try{localStorage.removeItem(PENDING_WALLET_OPEN_KEY)}catch(_){}}
 function openWalletScreen(){clearPendingWalletOpen();if(typeof window.showFinderScreen==="function"){window.showFinderScreen("wallet");window.dispatchEvent(new Event("finder:wallet-screen-open"))}else{window.finderTonWalletPendingOpen=true}}
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=(v,n=4)=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:n}).format(v);
@@ -37,7 +37,7 @@ async function copy(){if(!address)return;try{if(navigator.clipboard?.writeText)a
 async function disconnectWallet(){try{await ui?.disconnect()}catch(e){console.error("[VPN Finder] Disconnect failed:",e)}}
 function status(w){wallet=w||null;address=w?friendly(w):"";const yes=Boolean(w&&address);window.finderTonWalletConnected=yes;if(profile)profile.textContent=yes?"Подключён":"Не подключён";if(disconnect)disconnect.hidden=!yes;if(yes){if($("screen-wallet")?.classList.contains("active"))load()}else if($("screen-wallet")?.classList.contains("active"))disconnected()}
 try{const SDK=window.TON_CONNECT_UI?.TonConnectUI;if(typeof SDK!=="function")throw Error("TON Connect UI SDK не загружен");ui=new SDK({manifestUrl:MANIFEST_URL,actionsConfiguration:{twaReturnUrl:RETURN_URL,returnStrategy:"back"}});window.__finderTonConnectUI=ui;theme();status(ui.wallet);let initialWalletStatus=true;ui.onStatusChange(w=>{if(initialWalletStatus){initialWalletStatus=false;status(w);if(w&&hasPendingWalletOpen())openWalletScreen();return}const wasConnected=Boolean(wallet);status(w);if(w&&!wasConnected)openWalletScreen()});new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})}catch(e){console.error("[VPN Finder] TON Connect init failed:",e);if(profile)profile.textContent="Недоступен";errorView("Подключение TON Connect временно недоступно.")}
-window.openFinderWallet=async()=>{if(wallet){openWalletScreen();return}try{sessionStorage.setItem(PENDING_WALLET_OPEN_KEY,String(Date.now()))}catch(_){}try{await ui?.openModal()}catch(e){clearPendingWalletOpen();console.error("[VPN Finder] TON Connect modal failed:",e)}};
+window.openFinderWallet=async()=>{if(wallet){openWalletScreen();return}try{localStorage.setItem(PENDING_WALLET_OPEN_KEY,String(Date.now()))}catch(_){}try{await ui?.openModal()}catch(e){clearPendingWalletOpen();console.error("[VPN Finder] TON Connect modal failed:",e)}};
 window.addEventListener("finder:wallet-screen-open",()=>wallet?load():disconnected());
 $("wallet-refresh")?.addEventListener("click",load);$("wallet-add-wallet")?.addEventListener("click",async()=>{try{await ui?.openModal()}catch(e){console.error("[VPN Finder] Add wallet modal failed:",e)}});connect?.addEventListener("click",()=>window.openFinderWallet?.());disconnect?.addEventListener("click",disconnectWallet);
 })();

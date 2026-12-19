@@ -6350,121 +6350,31 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 }
 
 
-/* Compact, horizontally scrollable Finder category rail. */
+
+/* Finder category rail: static capsule content + springing active indicator only. */
 #screen-catalog .catalog-category-rail{
+  position:relative;
+  isolation:isolate;
   display:flex;
   align-items:center;
   gap:8px;
-  width:calc(100% + 2px);
-  margin:0 -1px 17px;
-  padding:1px 1px 4px;
+  width:calc(100% + 36px);
+  margin:0 -18px 17px;
+  padding:2px 18px 5px;
   overflow-x:auto;
   overflow-y:hidden;
   white-space:nowrap;
   scrollbar-width:none;
   -webkit-overflow-scrolling:touch;
   overscroll-behavior-x:contain;
-  touch-action:pan-x pan-y;
-}
-#screen-catalog .catalog-category-rail::-webkit-scrollbar{display:none}
-#screen-catalog .catalog-category-chip{
-  --category-color:var(--blue);
-  flex:0 0 auto;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:7px;
-  min-height:35px;
-  padding:0 12px;
-  border:1px solid var(--line);
-  border-radius:999px;
-  background:var(--surface,transparent);
-  color:var(--text);
-  font:inherit;
-  font-size:12px;
-  font-weight:650;
-  line-height:1;
-  white-space:nowrap;
-  -webkit-tap-highlight-color:transparent;
-  transition:background-color .16s ease,border-color .16s ease,transform .16s ease;
-}
-#screen-catalog .catalog-category-chip svg{
-  width:16px;
-  height:16px;
-  flex:0 0 16px;
-  fill:none;
-  stroke:var(--category-color);
-  stroke-width:1.8;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
-#screen-catalog .catalog-category-chip.is-active{
-  background:var(--raised);
-  border-color:color-mix(in srgb,var(--category-color) 42%,var(--line));
-}
-#screen-catalog .catalog-category-chip:active{transform:scale(.97)}
-#screen-catalog .catalog-category-chip.category-ai{--category-color:#B58BFF}
-#screen-catalog .catalog-category-chip.category-tools{--category-color:#35C99A}
-#screen-catalog .catalog-category-chip.category-media{--category-color:#FF9B55}
-#screen-catalog .catalog-category-chip.category-finance{--category-color:#E7B84D}
-#screen-catalog .catalog-category-chip.category-learning{--category-color:#54B9D2}
-#screen-catalog .catalog-category-chip.category-shopping{--category-color:#F078A8}
-#screen-catalog .catalog-category-chip.category-games{--category-color:#A18BFF}
-@media(prefers-reduced-motion:reduce){
-  #screen-catalog .catalog-category-chip{transition:none}
-}
-
-
-/* Category rail: larger touch targets, borderless pills and friendly rounded icons. */
-#screen-catalog .catalog-category-rail{
-  gap:9px;
-  margin-bottom:17px;
-  padding:2px 1px 5px;
-  scroll-padding-inline:12px;
-}
-#screen-catalog .catalog-category-chip{
-  min-height:44px;
-  padding:0 15px;
-  gap:8px;
-  border:0!important;
-  border-radius:999px;
-  background:var(--raised);
-  color:var(--text);
-  font-size:13px;
-  font-weight:600;
-  box-shadow:none!important;
-  transition:background-color .16s ease,transform .16s ease,opacity .16s ease;
-}
-#screen-catalog .catalog-category-chip svg{
-  width:19px;
-  height:19px;
-  flex-basis:19px;
-  stroke-width:1.9;
-}
-#screen-catalog .catalog-category-chip.is-active{
-  background:color-mix(in srgb,var(--category-color) 17%,var(--raised));
-  border:0!important;
-}
-#screen-catalog .catalog-category-chip:active{
-  transform:scale(.96);
-  opacity:.88;
-}
-
-
-/* Full-bleed category rail with the same springing active indicator as Finder Support tabs. */
-#screen-catalog .catalog-category-rail{
-  position:relative;
-  isolation:isolate;
-  width:calc(100% + 36px);
-  margin:0 -18px 17px;
-  padding:2px 18px 5px;
-  gap:8px;
-  overflow-x:auto;
-  overflow-y:hidden;
-  overscroll-behavior-x:contain;
   scroll-padding-inline:18px;
   touch-action:pan-x pan-y;
+  transform:scale(var(--category-spring-x,1),var(--category-spring-y,1));
+  transform-origin:center;
+  transition:transform 1.3s cubic-bezier(.22,1,.36,1);
 }
+#screen-catalog .catalog-category-rail::-webkit-scrollbar{display:none}
+#screen-catalog .catalog-category-rail.is-liquid-moving{will-change:transform;transition:transform .12s linear}
 #screen-catalog .catalog-category-blob{
   position:absolute;
   z-index:0;
@@ -6473,9 +6383,10 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   height:calc(100% - 5px);
   width:0;
   border:0;
+  outline:0;
   border-radius:999px;
-  background:#D5D6D8;
-  box-shadow:0 2px 10px rgba(0,0,0,.12);
+  background:rgba(91,93,99,.72);
+  box-shadow:none;
   pointer-events:none;
   will-change:transform,width;
   transform:translateZ(0);
@@ -6484,18 +6395,39 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 #screen-catalog .catalog-category-chip{
   position:relative;
   z-index:1;
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
   min-height:46px;
   padding:0 14px;
-  gap:8px;
-  border:0!important;
-  background:transparent!important;
+  border:0;
+  border-radius:999px;
+  outline:0;
+  background:transparent;
   color:var(--text);
-  transition:color .3s ease,transform .16s ease;
+  font:inherit;
+  font-size:13px;
+  font-weight:600;
+  line-height:1;
+  white-space:nowrap;
+  box-shadow:none;
+  filter:none;
+  transform:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:color .3s ease;
 }
-#screen-catalog .catalog-category-chip.is-active{
-  background:transparent!important;
-  color:#202124;
+#screen-catalog .catalog-category-chip:active,
+#screen-catalog .catalog-category-chip:focus,
+#screen-catalog .catalog-category-chip:focus-visible{
+  opacity:1;
+  outline:0;
+  box-shadow:none;
+  filter:none;
+  transform:none;
 }
+#screen-catalog .catalog-category-chip.is-active{color:#fff}
 #screen-catalog .catalog-category-chip .catalog-category-icon{
   display:block;
   width:27px;
@@ -6505,116 +6437,20 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   align-self:center;
   margin:0;
   border:0;
+  opacity:1;
   filter:none;
+  transform:none;
 }
-#screen-catalog .catalog-category-rail{
-  transform:scale(var(--category-spring-x,1),var(--category-spring-y,1));
-  transform-origin:center;
-  transition:transform 1.3s cubic-bezier(.22,1,.36,1);
-}
-#screen-catalog .catalog-category-rail.is-liquid-moving{will-change:transform;transition:transform .12s linear}
+#screen-catalog .catalog-category-chip.category-ai{--category-color:#B58BFF}
+#screen-catalog .catalog-category-chip.category-tools{--category-color:#35C99A}
+#screen-catalog .catalog-category-chip.category-media{--category-color:#FF9B55}
+#screen-catalog .catalog-category-chip.category-finance{--category-color:#E7B84D}
+#screen-catalog .catalog-category-chip.category-learning{--category-color:#54B9D2}
+#screen-catalog .catalog-category-chip.category-shopping{--category-color:#F078A8}
+#screen-catalog .catalog-category-chip.category-games{--category-color:#A18BFF}
 @media(max-width:360px){
   #screen-catalog .catalog-category-chip .catalog-category-icon{width:25px;height:25px;flex-basis:25px}
 }
 @media(prefers-reduced-motion:reduce){
-  #screen-catalog .catalog-category-blob{transition:none}
-  #screen-catalog .catalog-category-chip{transition:none}
-}
-
-
-
-/* Finder category selection: graphite support-style capsule without press deformation. */
-#screen-catalog .catalog-category-blob{border-radius:999px!important;background:rgba(91,93,99,.72)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 2px 7px rgba(0,0,0,.12)!important;}
-#screen-catalog .catalog-category-chip,#screen-catalog .catalog-category-chip:active,#screen-catalog .catalog-category-chip:focus,#screen-catalog .catalog-category-chip:focus-visible{border-radius:999px!important;transform:none!important;filter:none!important;-webkit-tap-highlight-color:transparent;}
-#screen-catalog .catalog-category-chip.is-active{color:#fff!important;}
-
-
-/* Press feedback is disabled on category capsules; keep the Finder Support spring motion. */
-#screen-catalog .catalog-category-chip:active{opacity:1!important;transform:none!important;}
-#screen-catalog .catalog-category-chip .catalog-category-icon{opacity:1!important;}
-#screen-catalog .catalog-category-chip.is-active{border-radius:999px!important;}
-
-
-/* Active category: flat graphite fill only, without border, shadow or glow. */
-#screen-catalog .catalog-category-blob{
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  filter:none!important;
-}
-#screen-catalog .catalog-category-chip.is-active,
-#screen-catalog .catalog-category-chip.is-active:focus,
-#screen-catalog .catalog-category-chip.is-active:focus-visible,
-#screen-catalog .catalog-category-chip.is-active:active{
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  filter:none!important;
-}
-
-/* Support-style tactile response: content pops on press, then settles into a compact active label. */
-#screen-catalog .catalog-category-chip .catalog-category-icon,
-#screen-catalog .catalog-category-chip > span{
-  transform:scale(1);
-  transform-origin:center;
-  transition:transform .28s cubic-bezier(.22,1,.36,1),font-size .28s cubic-bezier(.22,1,.36,1);
-  will-change:transform;
-}
-#screen-catalog .catalog-category-chip.is-pressed .catalog-category-icon{
-  transform:scale(1.16);
-}
-#screen-catalog .catalog-category-chip.is-pressed > span{
-  transform:scale(1.09);
-}
-#screen-catalog .catalog-category-chip.is-active > span{
-  font-size:12px;
-  font-weight:650;
-  letter-spacing:-.015em;
-}
-#screen-catalog .catalog-category-chip.is-active .catalog-category-icon{
-  transform:scale(1.06);
-}
-#screen-catalog .catalog-category-chip.is-active.is-pressed .catalog-category-icon{
-  transform:scale(1.18);
-}
-#screen-catalog .catalog-category-chip.is-active.is-pressed > span{
-  transform:scale(1.09);
-}
-@media(prefers-reduced-motion:reduce){
-  #screen-catalog .catalog-category-chip .catalog-category-icon,
-  #screen-catalog .catalog-category-chip > span{transition:none!important}
-}
-
-/* Unified category capsule press motion: one transform curve, no font-size/layout changes. */
-#screen-catalog .catalog-category-chip,
-#screen-catalog .catalog-category-chip:active,
-#screen-catalog .catalog-category-chip:focus,
-#screen-catalog .catalog-category-chip:focus-visible{
-  transform:none!important;
-  transition:color .28s cubic-bezier(.22,1,.36,1)!important;
-  opacity:1!important;
-}
-#screen-catalog .catalog-category-chip .catalog-category-icon,
-#screen-catalog .catalog-category-chip > span{
-  transform:scale(1);
-  transform-origin:center;
-  transition:transform .24s cubic-bezier(.22,1,.36,1)!important;
-  will-change:transform;
-}
-#screen-catalog .catalog-category-chip.is-pressed .catalog-category-icon,
-#screen-catalog .catalog-category-chip.is-pressed > span{
-  transform:scale(1.10);
-}
-#screen-catalog .catalog-category-chip.is-active > span{
-  font-size:13px!important;
-  font-weight:600!important;
-  letter-spacing:normal!important;
-  transform:scale(1);
-}
-#screen-catalog .catalog-category-chip.is-active .catalog-category-icon{
-  transform:scale(1);
-}
-@media(prefers-reduced-motion:reduce){
-  #screen-catalog .catalog-category-chip .catalog-category-icon,
-  #screen-catalog .catalog-category-chip > span{transition:none!important}
+  #screen-catalog .catalog-category-rail{transition:none}
 }

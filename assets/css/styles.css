@@ -6843,3 +6843,16 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   #screen-catalog .catalog-project-title{font-size:clamp(18px,5.3vw,20px)!important;line-height:1.2!important}
   #screen-catalog .catalog-project-more{margin-top:14px!important;font-size:12px!important}
 }
+
+
+/* Match the old banner's total visible height, including the glass artwork overhang. */
+#screen-catalog .catalog-project-art{
+  aspect-ratio:2.16/1!important;
+  min-height:0!important;
+}
+#screen-catalog .catalog-project-object{
+  top:-4%!important;
+  height:108%!important;
+  width:100%!important;
+  object-fit:fill!important;
+}

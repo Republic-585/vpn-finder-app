@@ -6533,3 +6533,21 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 #screen-catalog .catalog-category-chip:active{opacity:1!important;transform:none!important;}
 #screen-catalog .catalog-category-chip .catalog-category-icon{opacity:1!important;}
 #screen-catalog .catalog-category-chip.is-active{border-radius:999px!important;}
+
+
+/* Active category: flat graphite fill only, without border, shadow or glow. */
+#screen-catalog .catalog-category-blob{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+#screen-catalog .catalog-category-chip.is-active,
+#screen-catalog .catalog-category-chip.is-active:focus,
+#screen-catalog .catalog-category-chip.is-active:focus-visible,
+#screen-catalog .catalog-category-chip.is-active:active{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}

@@ -6330,3 +6330,21 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   transform:scale(.96)!important;
   filter:none!important;
 }
+
+
+/* Precisely center the catalog Open label on both axes. */
+#screen-catalog .service-mini-open-pill{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  vertical-align:middle!important;
+  line-height:1!important;
+  padding:0 14px!important;
+  box-sizing:border-box!important;
+}
+#screen-catalog .service-mini-open-pill::before,
+#screen-catalog .service-mini-open-pill::after{
+  content:none!important;
+  display:none!important;
+}

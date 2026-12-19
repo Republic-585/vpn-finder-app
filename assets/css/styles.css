@@ -6458,10 +6458,10 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 /* Left-aligned title above Finder category tabs. */
 #screen-catalog .catalog-category-heading{
   margin:0 2px 8px;
-  color:var(--text);
-  font-size:17px;
-  line-height:1.2;
-  font-weight:600;
-  letter-spacing:-.035em;
+  color:#A7A9AE;
+  font-size:var(--type-section);
+  line-height:1.25;
+  font-weight:var(--weight-semibold);
+  letter-spacing:-.025em;
   text-align:left;
 }

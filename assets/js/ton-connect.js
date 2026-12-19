@@ -60,7 +60,18 @@ content.innerHTML='<div class="wallet-explorer-view"><div class="wallet-explorer
 $("wallet-explorer-back")?.addEventListener("click",renderExplorer);
 }
 async function copy(){if(!address)return;try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(address);else{const el=document.createElement("textarea");el.value=address;el.style.position="fixed";el.style.opacity="0";document.body.appendChild(el);el.select();document.execCommand("copy");el.remove()}const status=$("wallet-address-copy-status");if(status)status.textContent="Адрес скопирован";const button=$("wallet-address-copy");if(button)button.textContent="Скопировано";window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("success")}catch(e){console.error("[VPN Finder] Copy address failed:",e);const status=$("wallet-address-copy-status");if(status)status.textContent="Не удалось скопировать адрес"}}
-async function disconnectWallet(){try{await ui?.disconnect()}catch(e){console.error("[VPN Finder] Disconnect failed:",e)}}
+let disconnectPending=false;
+async function disconnectWallet(){
+if(disconnectPending||!wallet)return;
+const perform=async()=>{disconnectPending=true;try{await ui?.disconnect()}catch(e){console.error("[VPN Finder] Disconnect failed:",e)}finally{disconnectPending=false}};
+const tg=window.Telegram?.WebApp;
+if(typeof tg?.showPopup==="function"){
+tg.showPopup({title:"ВЫ УВЕРЕНЫ?",message:"Отключить подключённый кошелёк?",buttons:[{id:"cancel",type:"cancel",text:"Отмена"},{id:"disconnect",type:"destructive",text:"Отключить"}]},id=>{if(id==="disconnect")perform()});
+return;
+}
+if(typeof tg?.showConfirm==="function"){tg.showConfirm("Вы уверены, что хотите отключить кошелёк?",ok=>{if(ok)perform()});return}
+if(window.confirm("Вы уверены, что хотите отключить кошелёк?"))await perform();
+}
 window.finderDisconnectWallet=disconnectWallet;
 function status(w){wallet=w||null;address=w?friendly(w):"";const yes=Boolean(w&&address);window.finderTonWalletConnected=yes;window.dispatchEvent(new Event("finder:wallet-status"));if(profile)profile.textContent=yes?"Подключён":"Не подключён";if(disconnect)disconnect.hidden=!yes;if(yes){if($("screen-wallet")?.classList.contains("active"))load()}else if($("screen-wallet")?.classList.contains("active"))disconnected()}
 try{const SDK=window.TON_CONNECT_UI?.TonConnectUI;if(typeof SDK!=="function")throw Error("TON Connect UI SDK не загружен");ui=new SDK({manifestUrl:MANIFEST_URL,actionsConfiguration:{twaReturnUrl:RETURN_URL,returnStrategy:"back"}});window.__finderTonConnectUI=ui;theme();status(ui.wallet);let initialWalletStatus=true;ui.onStatusChange(w=>{if(initialWalletStatus){initialWalletStatus=false;status(w);if(w&&hasPendingWalletOpen())openWalletScreen();return}const wasConnected=Boolean(wallet);status(w);if(w&&!wasConnected)openWalletScreen()});new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})}catch(e){console.error("[VPN Finder] TON Connect init failed:",e);if(profile)profile.textContent="Недоступен";errorView("Подключение TON Connect временно недоступно.")}

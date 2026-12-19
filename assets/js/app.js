@@ -1500,6 +1500,11 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   } catch (_) {}
 }
 window.showFinderScreen = showScreen;
+if (window.finderTonWalletPendingOpen) {
+  window.finderTonWalletPendingOpen = false;
+  showScreen("wallet");
+  window.dispatchEvent(new Event("finder:wallet-screen-open"));
+}
 const navBar = document.querySelector(".bottom-nav");
 if (navBar) {
   const blob = document.createElement("span");

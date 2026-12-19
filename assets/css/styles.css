@@ -6520,3 +6520,36 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   #screen-catalog .catalog-category-blob{transition:none}
   #screen-catalog .catalog-category-chip{transition:none}
 }
+
+
+/* Final category rail polish: match the active navigation accent and catalog Open pill typography. */
+#screen-catalog .catalog-category-blob{
+  background:var(--nav-glass-accent,#3390EC)!important;
+  box-shadow:none!important;
+}
+#screen-catalog .catalog-category-chip{
+  font-size:12px!important;
+  line-height:1!important;
+  font-weight:600!important;
+  letter-spacing:normal!important;
+  transition:color .3s ease!important;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+#screen-catalog .catalog-category-chip.is-active{
+  color:#FFFFFF!important;
+}
+#screen-catalog .catalog-category-chip:active,
+#screen-catalog .catalog-category-chip:focus,
+#screen-catalog .catalog-category-chip:focus-visible{
+  transform:none!important;
+  opacity:1!important;
+  filter:none!important;
+  outline:none!important;
+  box-shadow:none!important;
+}
+#screen-catalog .catalog-category-chip:active{
+  transition:none!important;
+}

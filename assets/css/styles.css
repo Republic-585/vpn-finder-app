@@ -6222,9 +6222,6 @@ body.finder-diamond-capture [data-tc-wallets-modal-container="true"]{
 
 /* Embedded TON explorer */
 #screen-wallet .wallet-explorer-view{width:100%;text-align:left}
-#screen-wallet .wallet-explorer-top{display:flex;align-items:center;gap:14px;margin:2px 0 18px}
-#screen-wallet .wallet-explorer-top h2{margin:0;color:var(--text);font-size:var(--type-card-title);font-weight:var(--weight-semibold);line-height:1.3}
-#screen-wallet .wallet-explorer-back{padding:7px 0;border:0;background:transparent;color:var(--bright);font:inherit;font-size:var(--type-control);font-weight:var(--weight-medium);white-space:nowrap}
 #screen-wallet .wallet-explorer-address,#screen-wallet .wallet-explorer-summary,#screen-wallet .wallet-explorer-detail-card{padding:13px 14px;border-radius:14px;background:var(--panel);margin-bottom:10px}
 #screen-wallet .wallet-explorer-address span,#screen-wallet .wallet-explorer-summary span{display:block;color:var(--secondary);font-size:var(--type-secondary);margin-bottom:6px}
 #screen-wallet .wallet-explorer-address strong{display:block;overflow-wrap:anywhere;color:var(--text);font-size:var(--type-secondary);line-height:1.5;font-weight:var(--weight-medium)}
@@ -6244,11 +6241,9 @@ body.finder-diamond-capture [data-tc-wallets-modal-container="true"]{
 
 /* Wallet header controls: larger tap targets and icons */
 #screen-wallet .wallet-page-heading{min-height:66px;display:flex;align-items:center;justify-content:flex-end;padding-top:12px!important;padding-bottom:10px!important}
-#screen-wallet .wallet-page-heading h1{display:none!important}
 #screen-wallet .wallet-heading-actions{display:flex;align-items:center;gap:12px}
 #screen-wallet .wallet-refresh-button{width:46px!important;height:46px!important;min-width:46px;min-height:46px;display:grid;place-items:center;border-radius:50%!important;background:var(--raised)!important}
 #screen-wallet .wallet-refresh-button svg{width:27px!important;height:27px!important;stroke-width:2.1!important}
-#screen-wallet #wallet-add-wallet{background:var(--blue)!important;color:#fff!important}
 #screen-wallet #wallet-refresh{color:var(--text)!important}
 
 /* Wallet header and explorer: consistent Finder typography with Telegram-native back navigation. */

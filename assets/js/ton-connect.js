@@ -55,18 +55,36 @@ async function load(){if(!wallet||busy)return;setWalletPage("Кошелёк");bu
 <div class="wallet-balance-total">${values.length?esc(fiat(sum)):"—"}</div>
 <div class="wallet-balance-native">${esc(fmt(ton,4))} TON</div>
 <div class="wallet-portfolio-actions">
-<button class="wallet-native-action" id="wallet-copy-address" type="button"><span class="wallet-native-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M4 19h16"></path></svg></span><span>Получить</span></button>
+<button class="wallet-native-action" id="wallet-receive" type="button"><span class="wallet-native-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"></path></svg></span><span>Получить</span></button>
 <button class="wallet-native-action" id="wallet-explorer" type="button"><span class="wallet-native-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"></path><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"></path></svg></span><span>Обозреватель</span></button>
 </div></div>
 <section class="wallet-native-section"><div class="wallet-native-section-heading"><h2>Активы</h2><span>${String(tokens.length+1)}</span></div><div class="wallet-native-list">${assets}</div></section>
 <section class="wallet-native-section"><div class="wallet-native-section-heading"><h2>Последние операции</h2></div><div class="wallet-native-list wallet-native-activity">${history||'<div class="wallet-muted-state">Операций пока нет</div>'}</div></section>
 <div class="wallet-address-inline"><div class="wallet-address-heading"><span>Адрес кошелька</span><button id="wallet-address-copy" type="button">Копировать</button></div><strong class="wallet-address-full">${esc(address)}</strong><span class="wallet-address-copy-status" id="wallet-address-copy-status" role="status" aria-live="polite"></span></div>
 <div class="wallet-disconnect-wrap"><button class="wallet-disconnect-inline" id="wallet-disconnect-inline" type="button">Отключить кошелёк</button></div>`;
-$("wallet-copy-address")?.addEventListener("click",copy);
+$("wallet-receive")?.addEventListener("click",renderReceive);
 $("wallet-address-copy")?.addEventListener("click",copy);
 $("wallet-explorer")?.addEventListener("click",renderExplorer);
 $("wallet-disconnect-inline")?.addEventListener("click",disconnectWallet);
 }catch(e){console.error("[VPN Finder] Wallet data load failed:",e);errorView(e.message||"Не удалось получить данные блокчейна.")}finally{busy=false;if(refresh)refresh.disabled=false}}
+function renderReceive(){
+if(!wallet||!address)return;
+setWalletPage("Получить",true);
+content.innerHTML='<div class="wallet-receive-view"><div class="wallet-receive-intro"><div class="wallet-receive-title">Пополнить кошелёк</div><div class="wallet-receive-subtitle">Покажите QR-код отправителю или поделитесь адресом кошелька.</div></div><div class="wallet-receive-qr-card"><div class="wallet-receive-qr" id="wallet-receive-qr"><canvas id="wallet-receive-qr-canvas" width="240" height="240" aria-label="QR-код адреса TON-кошелька"></canvas></div><div class="wallet-receive-qr-caption">Ваш адрес TON</div></div><div class="wallet-receive-address-card"><div class="wallet-receive-address-label">Адрес кошелька</div><div class="wallet-receive-address" id="wallet-receive-address">'+esc(address)+'</div><div class="wallet-receive-actions"><button class="wallet-receive-primary" id="wallet-receive-copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Копировать адрес</span></button><button class="wallet-receive-share" id="wallet-receive-share" type="button" aria-label="Поделиться адресом"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 10.6 6.6-4.2m-6.6 7 6.6 4.2"></path></svg></button></div><div class="wallet-receive-copy-status" id="wallet-address-copy-status" role="status" aria-live="polite"></div></div><div class="wallet-receive-warning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 21 19H3l9-15.8Z"></path><path d="M12 9v4.5m0 3h.01"></path></svg><p>Отправляйте только TON и токены в сети TON. Перевод из другой сети может быть потерян.</p></div></div>';
+const canvas=$("wallet-receive-qr-canvas"),qrBox=$("wallet-receive-qr");
+if(canvas&&window.QRCode?.toCanvas){
+window.QRCode.toCanvas(canvas,address,{width:240,margin:2,errorCorrectionLevel:"M",color:{dark:"#111111",light:"#ffffff"}},error=>{if(error){console.warn("[VPN Finder] Receive QR generation failed:",error);if(qrBox)qrBox.innerHTML='<div class="wallet-receive-qr-fallback">QR-код временно недоступен</div>'}});
+}else if(qrBox){qrBox.innerHTML='<div class="wallet-receive-qr-fallback">QR-код временно недоступен</div>'}
+$("wallet-receive-copy")?.addEventListener("click",copy);
+$("wallet-receive-share")?.addEventListener("click",shareAddress);
+}
+async function shareAddress(){
+if(!address)return;
+try{
+if(typeof navigator.share==="function"){await navigator.share({title:"Адрес TON-кошелька",text:address});return}
+await copy();
+}catch(error){if(error?.name!=="AbortError"){console.warn("[VPN Finder] Share address failed:",error);await copy()}}
+}
 function renderExplorer(){
 if(!wallet)return;
 const rows=walletEvents.map((e,i)=>{
@@ -92,7 +110,7 @@ const rows=(e.actions||[]).map(a=>{const t=a.TonTransfer||a.JettonTransfer||{};c
 content.innerHTML='<div class="wallet-explorer-view"><div class="wallet-explorer-status">'+status+'</div><div class="wallet-explorer-detail-card"><div class="wallet-explorer-detail-row"><span>Дата</span><strong>'+esc(date)+'</strong></div>'+rows+'<div class="wallet-explorer-detail-row"><span>Комиссия сети</span><strong>'+esc(e.fee!==undefined?fmt(Number(e.fee)/1e9,6)+" TON":"—")+'</strong></div><div class="wallet-explorer-detail-row"><span>ID события</span><strong class="wallet-explorer-hash">'+esc(e.event_id||e.id||"Не предоставлен")+'</strong></div></div></div>';
 window.Telegram?.WebApp?.BackButton?.show?.();
 }
-async function copy(){if(!address)return;try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(address);else{const el=document.createElement("textarea");el.value=address;el.style.position="fixed";el.style.opacity="0";document.body.appendChild(el);el.select();document.execCommand("copy");el.remove()}const status=$("wallet-address-copy-status");if(status)status.textContent="Адрес скопирован";const button=$("wallet-address-copy");if(button)button.textContent="Скопировано";window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("success")}catch(e){console.error("[VPN Finder] Copy address failed:",e);const status=$("wallet-address-copy-status");if(status)status.textContent="Не удалось скопировать адрес"}}
+async function copy(){if(!address)return;try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(address);else{const el=document.createElement("textarea");el.value=address;el.style.position="fixed";el.style.opacity="0";document.body.appendChild(el);el.select();document.execCommand("copy");el.remove()}const status=$("wallet-address-copy-status");if(status)status.textContent="Адрес скопирован";const button=$("wallet-address-copy")||$("wallet-receive-copy");if(button){if(button.id==="wallet-receive-copy")button.querySelector("span").textContent="Адрес скопирован";else button.textContent="Скопировано"}window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred?.("success")}catch(e){console.error("[VPN Finder] Copy address failed:",e);const status=$("wallet-address-copy-status");if(status)status.textContent="Не удалось скопировать адрес"}}
 let disconnectPending=false;
 async function disconnectWallet(){
 if(disconnectPending||!wallet)return;

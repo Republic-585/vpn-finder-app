@@ -1194,7 +1194,7 @@ function translateElementAttributes(root) {
       if (!value) return;
       let originals = originalAttributes.get(el);
       if (!originals) { originals = {}; originalAttributes.set(el, originals); }
-      if (!(attr in originals)) originals[attr] = value;
+      if (!(attr in originals) || (value !== originals[attr] && value !== t(originals[attr]))) originals[attr] = value;
       const translated = t(originals[attr]);
       if (el.getAttribute(attr) !== translated) el.setAttribute(attr, translated);
     });
@@ -1220,10 +1220,11 @@ const languageMutationObserver = new MutationObserver(records => {
   for (const record of records) {
     if (record.type === "childList") record.addedNodes.forEach(translateSubtree);
     else if (record.type === "attributes") translateElementAttributes(record.target);
+    else if (record.type === "characterData") translateTextNode(record.target);
   }
 });
 languageMutationObserver.observe(document.body, {
-  childList: true, subtree: true, attributes: true,
+  childList: true, subtree: true, attributes: true, characterData: true,
   attributeFilter: ["placeholder","aria-label","title","alt"]
 });
 function updateLanguageLabel() {
@@ -1582,7 +1583,7 @@ function ensurePartnersModule() {
   if (partnersModulePromise) return partnersModulePromise;
   partnersModulePromise = new Promise(resolve => {
     const script = document.createElement("script");
-    script.src = "./assets/js/partners.js?v=20261219-i18n-v2";
+    script.src = "./assets/js/partners.js?v=20261219-i18n-v3";
     script.onload = () => resolve(true);
     script.onerror = () => {
       partnersModulePromise = null;

@@ -1015,7 +1015,7 @@ Object.assign(translations.en, {
   "Не удалось подтвердить Telegram.":"Could not verify your Telegram account.",
   "Не удалось выполнить запрос.":"Could not complete the request.",
   "Нужно внести изменения.":"Changes are required.","Мы проверяем заявку. Статус обновится здесь.":"Your application is being reviewed. Its status will be updated here.",
-  "Просмотры":"Views","Переходы":"Clicks","Уникальные":"Unique","Подтверждённые":"Verified",
+  "Просмотры":"Views","Переходы":"Clicks","Уникальные":"Unique","Подтверждённые":"Verified","просмотров ·":"views ·","переходов ·":"clicks ·","уникальных":"unique",
   "Hybrid · условия согласуются":"Hybrid · terms to be agreed","По договорённости":"By agreement","Импорт":"Import",
   "Вручную":"Manually","Ожидает решения команды":"Awaiting the team's decision","Ваши партнёрства":"Your partnerships",
   "устройств":"devices","стран":"countries","Обход белых списков":"Whitelist bypass","Без обхода белых списков":"No whitelist bypass",

@@ -6530,3 +6530,38 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 #screen-catalog .catalog-add-button:active{
   background:#3B526B!important;
 }
+
+
+/* Match the supplied Finder add-button reference. */
+#screen-catalog .catalog-add-button{
+  min-height:54px!important;
+  padding:0 18px 0 15px!important;
+  gap:10px!important;
+  border-radius:999px!important;
+  background:#2E3440!important;
+  color:#5286EE!important;
+  font-size:22px!important;
+  line-height:1!important;
+  font-weight:700!important;
+  letter-spacing:-.025em!important;
+}
+#screen-catalog .catalog-add-button .catalog-add-icon{
+  width:28px!important;
+  height:28px!important;
+  flex:0 0 28px!important;
+  border-radius:50%!important;
+  background:#5286EE!important;
+  color:#202124!important;
+}
+#screen-catalog .catalog-add-button .catalog-add-icon svg{
+  width:19px!important;
+  height:19px!important;
+  flex:0 0 19px!important;
+  stroke-width:2.5!important;
+}
+#screen-catalog .catalog-add-button:active{
+  background:#343D4C!important;
+}
+@media(max-width:380px){
+  #screen-catalog .catalog-add-button{font-size:19px!important;padding-right:14px!important;gap:8px!important}
+}

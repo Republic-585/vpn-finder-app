@@ -6607,7 +6607,7 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 
 
 /* Finder promo carousel: two swipeable offers with a restrained pagination control. */
-#screen-catalog .catalog-promo-carousel{position:relative;width:100%;margin:0 0 20px;padding:15px 0 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+#screen-catalog .catalog-promo-carousel{position:relative;width:100%;margin:0 0 20px;padding:23px 0 0;overflow:hidden;scrollbar-width:none;touch-action:pan-y;overscroll-behavior-x:contain}
 #screen-catalog .catalog-promo-carousel::-webkit-scrollbar{display:none}
 #screen-catalog .catalog-promo-track{display:flex;align-items:flex-start;width:100%;gap:0}
 #screen-catalog .catalog-promo-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start}

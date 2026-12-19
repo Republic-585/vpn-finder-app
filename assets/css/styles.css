@@ -6298,3 +6298,6 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 #screen-wallet .wallet-receive-warning svg{width:19px;height:19px;flex:0 0 19px;margin-top:1px;fill:none;stroke:var(--secondary);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #screen-wallet .wallet-receive-warning p{margin:0;color:var(--secondary);font-size:var(--type-secondary);line-height:1.45}
 @media(max-width:360px){#screen-wallet .wallet-receive-qr-card{padding:16px 12px 13px}#screen-wallet .wallet-receive-qr,#screen-wallet .wallet-receive-qr canvas{width:220px!important;height:220px!important}}
+
+#screen-wallet .wallet-receive-qr canvas,#screen-wallet .wallet-receive-qr img{display:block;width:240px!important;height:240px!important;max-width:100%;image-rendering:pixelated}
+@media(max-width:360px){#screen-wallet .wallet-receive-qr canvas,#screen-wallet .wallet-receive-qr img{width:220px!important;height:220px!important}}

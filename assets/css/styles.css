@@ -6241,3 +6241,12 @@ body.finder-diamond-capture [data-tc-wallets-modal-container="true"]{
 #screen-wallet .wallet-explorer-detail-row span{color:var(--secondary);font-size:var(--type-secondary)}
 #screen-wallet .wallet-explorer-detail-row strong{color:var(--text);font-size:var(--type-body);font-weight:var(--weight-medium);overflow-wrap:anywhere}
 #screen-wallet .wallet-explorer-hash{font-size:var(--type-caption)!important;font-variant-numeric:tabular-nums}
+
+/* Wallet header controls: larger tap targets and icons */
+#screen-wallet .wallet-page-heading{min-height:66px;display:flex;align-items:center;justify-content:flex-end;padding-top:12px!important;padding-bottom:10px!important}
+#screen-wallet .wallet-page-heading h1{display:none!important}
+#screen-wallet .wallet-heading-actions{display:flex;align-items:center;gap:12px}
+#screen-wallet .wallet-refresh-button{width:46px!important;height:46px!important;min-width:46px;min-height:46px;display:grid;place-items:center;border-radius:50%!important;background:var(--raised)!important}
+#screen-wallet .wallet-refresh-button svg{width:27px!important;height:27px!important;stroke-width:2.1!important}
+#screen-wallet #wallet-add-wallet{background:var(--blue)!important;color:#fff!important}
+#screen-wallet #wallet-refresh{color:var(--text)!important}

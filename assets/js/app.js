@@ -915,6 +915,8 @@ const translations = {
     "Минимальная сумма — 2,50 USDT.":"Minimum amount is 2.50 USDT.",
     "Сумма скопирована.":"Amount copied.","Адрес скопирован":"Address copied.",
     "Каталог Finder":"Finder directory","Добавить в каталог":"Add to directory",
+    "Все":"All","Инструменты":"Tools","Медиа":"Media","Финансы":"Finance","Обучение":"Learning","Покупки":"Shopping","Игры":"Games",
+    "В этой категории пока нет сервисов":"No services in this category yet",
     "Сортировка:":"Sort by:","Сортировка сервисов":"Sort services","Рекомендуемые":"Recommended","По рейтингу":"By rating",
     "Сначала дешевле":"Lowest price first","Сначала дороже":"Highest price first","Сначала новые":"Newest first",
     "Поддержать VPN Finder":"Support VPN Finder","Помоги проекту развиваться и делать поиск VPN удобнее.":"Help the project grow and make finding a VPN easier.",
@@ -1365,6 +1367,7 @@ const state = {
   myReviews: new Map(),
   ratingPending: new Set(),
   filter: "all",
+  catalogCategory: "all",
   query: "",
   catalogExpanded: false,
   catalogSort: "recommended",
@@ -2492,6 +2495,17 @@ function animateCatalogTransition(list, previousHeight) {
   });
 }
 
+byId("catalog-category-rail")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-catalog-category]");
+  if (!button) return;
+  const next = button.dataset.catalogCategory;
+  if (!next || next === state.catalogCategory) return;
+  state.catalogCategory = next;
+  state.catalogExpanded = true;
+  haptic();
+  trackEvent("filter_change", { filter: "category", category: next });
+  renderCatalog();
+});
 toggleCatalog?.addEventListener("click", () => {
   const list = byId("provider-list");
   const previousHeight = list?.getBoundingClientRect().height || 0;
@@ -2819,10 +2833,26 @@ function queryMatchesService(query, service) {
     return alternatives.some(value => haystack.includes(normalizeSearchText(value)));
   });
 }
+function serviceCatalogCategory(service) {
+  const explicit = normalizeSearchText(service.category_slug || service.category || service.catalog_category || "");
+  if (explicit) {
+    if (/vpn|безопасност|приватност/.test(explicit)) return "vpn";
+    if (/ai|ии|нейросет/.test(explicit)) return "ai";
+    if (/tool|инструмент|автоматизац/.test(explicit)) return "tools";
+    if (/media|медиа|видео|фото|контент/.test(explicit)) return "media";
+    if (/finance|финанс|крипто/.test(explicit)) return "finance";
+    if (/education|обуч|образован/.test(explicit)) return "learning";
+    if (/shop|покуп|скидк/.test(explicit)) return "shopping";
+    if (/game|игр|развлеч/.test(explicit)) return "games";
+  }
+  // Existing published records in vpn_services are VPN products.
+  return "vpn";
+}
 function visibleServices() {
   return state.services.filter(service => {
     if (!queryMatchesService(state.query, service)) return false;
     if (state.filter === "free") return false;
+    if (state.catalogCategory !== "all" && serviceCatalogCategory(service) !== state.catalogCategory) return false;
     return true;
   });
 }
@@ -3411,7 +3441,13 @@ function goBackFromServiceDetail() {
 function renderCatalog() {
   const items = visibleServices();
   const hasQuery = Boolean(state.query);
-  const isFiltered = state.filter !== "all";
+  const isFiltered = state.filter !== "all" || state.catalogCategory !== "all";
+  const categoryRail = byId("catalog-category-rail");
+  if (categoryRail) categoryRail.querySelectorAll("[data-catalog-category]").forEach(button => {
+    const active = button.dataset.catalogCategory === state.catalogCategory;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
   const showCompactResults = hasQuery || isFiltered;
   const showSecondaryBlocks = !showCompactResults && !state.catalogExpanded;
   ["catalog-channels", "catalog-bots"].forEach(id => {
@@ -3431,7 +3467,10 @@ function renderCatalog() {
   if (sortSelect && sortSelect.value !== state.catalogSort) sortSelect.value = state.catalogSort;
   const list = byId("provider-list");
   if (!items.length) {
-    list.innerHTML = `<div class="empty-state"><h3>${t("Ничего не найдено")}</h3></div>`;
+    const emptyTitle = state.catalogCategory !== "all" && !hasQuery
+      ? t("В этой категории пока нет сервисов")
+      : t("Ничего не найдено");
+    list.innerHTML = `<div class="empty-state"><h3>${emptyTitle}</h3></div>`;
     return;
   }
   if (showCompactResults) {

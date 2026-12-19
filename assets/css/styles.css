@@ -6413,3 +6413,39 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 @media(prefers-reduced-motion:reduce){
   #screen-catalog .catalog-category-chip{transition:none}
 }
+
+
+/* Category rail: larger touch targets, borderless pills and friendly rounded icons. */
+#screen-catalog .catalog-category-rail{
+  gap:9px;
+  margin-bottom:17px;
+  padding:2px 1px 5px;
+  scroll-padding-inline:12px;
+}
+#screen-catalog .catalog-category-chip{
+  min-height:44px;
+  padding:0 15px;
+  gap:8px;
+  border:0!important;
+  border-radius:999px;
+  background:var(--raised);
+  color:var(--text);
+  font-size:13px;
+  font-weight:600;
+  box-shadow:none!important;
+  transition:background-color .16s ease,transform .16s ease,opacity .16s ease;
+}
+#screen-catalog .catalog-category-chip svg{
+  width:19px;
+  height:19px;
+  flex-basis:19px;
+  stroke-width:1.9;
+}
+#screen-catalog .catalog-category-chip.is-active{
+  background:color-mix(in srgb,var(--category-color) 17%,var(--raised));
+  border:0!important;
+}
+#screen-catalog .catalog-category-chip:active{
+  transform:scale(.96);
+  opacity:.88;
+}

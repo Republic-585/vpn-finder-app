@@ -6587,3 +6587,8 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   height:14px!important;
   flex:0 0 14px!important;
 }
+
+
+/* Use the exact Finder blue used by the catalog Open action. */
+#screen-catalog .catalog-add-button{color:var(--blue)!important}
+#screen-catalog .catalog-add-button .catalog-add-icon{background:var(--blue)!important}

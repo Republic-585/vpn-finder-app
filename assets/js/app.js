@@ -1582,7 +1582,7 @@ function ensurePartnersModule() {
   if (partnersModulePromise) return partnersModulePromise;
   partnersModulePromise = new Promise(resolve => {
     const script = document.createElement("script");
-    script.src = "./assets/js/partners.js?v=20261219-i18n-v1";
+    script.src = "./assets/js/partners.js?v=20261219-i18n-v2";
     script.onload = () => resolve(true);
     script.onerror = () => {
       partnersModulePromise = null;

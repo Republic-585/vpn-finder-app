@@ -3527,10 +3527,6 @@ function renderCatalog() {
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-pressed", String(active));
   });
-  if (categoryRail && categoryBlob) {
-    const activeCategoryTab = categoryTabs.find(tab => tab.dataset.catalogCategory === state.catalogCategory);
-    if (activeCategoryTab) requestAnimationFrame(() => moveCategoryBlob(activeCategoryTab, true));
-  }
   const showCompactResults = hasQuery || isFiltered;
   const showSecondaryBlocks = !showCompactResults && !state.catalogExpanded;
   ["catalog-channels", "catalog-bots"].forEach(id => {

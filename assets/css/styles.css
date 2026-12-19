@@ -6188,8 +6188,8 @@ body.finder-diamond-capture [data-tc-wallets-modal-container="true"]{
 @media(max-width:360px){#screen-wallet .wallet-portfolio-actions{gap:22px!important}#screen-wallet .wallet-native-action-icon{width:50px;height:50px}}
 
 
-/* Wallet disconnect: explicit Telegram-style destructive action */
-#screen-wallet button.wallet-disconnect-native,
-#screen-wallet #wallet-disconnect-bottom{background:#E53935!important;background-color:#E53935!important;color:#FFFFFF!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:14px!important;font-weight:600!important;}
-#screen-wallet button.wallet-disconnect-native:active,
-#screen-wallet #wallet-disconnect-bottom:active{background:#C62828!important;background-color:#C62828!important;opacity:1!important;}
+/* Compact, fully rounded wallet disconnect action */
+#screen-wallet .wallet-disconnect-wrap{display:flex;justify-content:center;padding:2px 0 8px}
+#screen-wallet .wallet-disconnect-inline{min-height:36px;padding:0 17px;border:0;border-radius:999px;background:#E53935;color:#fff;font:inherit;font-size:var(--type-secondary);font-weight:600;line-height:1;-webkit-tap-highlight-color:transparent;transition:background-color .15s ease,transform .15s ease}
+#screen-wallet .wallet-disconnect-inline:active{background:#C62828;transform:scale(.98)}
+#screen-wallet .wallet-disconnect-inline:disabled{opacity:.55}

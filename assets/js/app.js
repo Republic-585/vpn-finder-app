@@ -66,6 +66,9 @@ function setNativeButton(mode) {
     console.error("[VPN Finder] Native button setup error:", error);
   }
 }
+window.addEventListener("finder:wallet-status", () => {
+  if (document.querySelector("#screen-wallet.active")) setNativeButton(window.finderTonWalletConnected ? "wallet-disconnect" : "hidden");
+});
 function handleNativeButtonClick() {
   if (nativeButtonMode === "owner-promo") showScreen("owners", "owner-promo");
   else if (nativeButtonMode === "provider-submit") {

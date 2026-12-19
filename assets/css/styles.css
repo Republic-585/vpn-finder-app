@@ -6921,3 +6921,13 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 #screen-catalog .catalog-promo-dismiss:before,
 #screen-catalog .catalog-promo-dismiss:after{content:none!important;display:none!important}
 #screen-catalog .catalog-promo-dismiss svg{display:block!important}
+
+
+/* Match the neutral second promo block to the Popular card surface. */
+#screen-catalog .catalog-project-art{
+  background:var(--raised)!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+/* Promo slides intentionally have no close controls. */
+#screen-catalog .catalog-promo-carousel .catalog-promo-dismiss{display:none!important}

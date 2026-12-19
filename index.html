@@ -10,7 +10,7 @@
 <script>
 (()=>{try{const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";document.documentElement.dataset.theme=s==="light"?"light":"dark";document.documentElement.style.colorScheme=document.documentElement.dataset.theme;}catch(_){document.documentElement.dataset.theme="dark";}})();
 </script>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261219-category-rail-v1">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261219-category-rail-v2">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261201-profile-jelly-spring-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261210-catalog-row-flat-v2">
@@ -49,31 +49,31 @@
     </div>
     <nav class="catalog-category-rail" id="catalog-category-rail" aria-label="Категории каталога">
       <button class="catalog-category-chip is-active" type="button" data-catalog-category="all" aria-pressed="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6v6H4zM14 5.5h6v6h-6zM4 15.5h6v6H4zM14 15.5h6v6h-6z"/></svg><span>Все</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg><span>Все</span>
       </button>
       <button class="catalog-category-chip" type="button" data-catalog-category="vpn" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5.2c0 4.6-2.9 7.8-7 9.8-4.1-2-7-5.2-7-9.8V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span>VPN</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-2.8 7.7-7 10-4.2-2.3-7-5.5-7-10V6l7-3Z"/><path d="m8.8 12.2 2.1 2.1 4.4-4.5"/></svg><span>VPN</span>
       </button>
       <button class="catalog-category-chip category-ai" type="button" data-catalog-category="ai" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5a3 3 0 0 0-5.5 1.7A3.5 3.5 0 0 0 3 12a3.5 3.5 0 0 0 2.5 5.8A3 3 0 0 0 11 19V5a2 2 0 0 0-2-2"/><path d="M15 4.5a3 3 0 0 1 5.5 1.7A3.5 3.5 0 0 1 21 12a3.5 3.5 0 0 1-2.5 5.8A3 3 0 0 1 13 19V5a2 2 0 0 1 2-2"/><path d="M8 9h3m2 0h3M8 14h3m2 0h3"/></svg><span>ИИ</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 14 8l5.2 2-5.2 2-2 5.2L10 12l-5.2-2L10 8l2-5.2Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg><span>ИИ</span>
       </button>
       <button class="catalog-category-chip category-tools" type="button" data-catalog-category="tools" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.1 1.9-2 3.4-2.2-.5a8 8 0 0 1-1.6.9l-.8 2.2h-4l-.8-2.2a8 8 0 0 1-1.6-.9l-2.2.5-2-3.4 1.1-1.9a8 8 0 0 1 0-1.9l-1.1-1.9 2-3.4 2.2.5a8 8 0 0 1 1.6-.9L10 5.2h4l.8 2.2a8 8 0 0 1 1.6.9l2.2-.5 2 3.4-1.1 1.9a8 8 0 0 1-.1 1.9Z" transform="translate(0 -2) scale(.92)"/></svg><span>Инструменты</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.2 3.3-3.3a5 5 0 0 1-6.4 6.4L6 14.7a2.3 2.3 0 1 0 3.3 3.3l5.4-5.4a5 5 0 0 1 6.4-6.4l-3.3 3.3-3.3-3.3Z"/></svg><span>Инструменты</span>
       </button>
       <button class="catalog-category-chip category-media" type="button" data-catalog-category="media" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg><span>Медиа</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="8.5" cy="9" r="1.5"/><path d="m5 17 5-5 3 3 2-2 4 4"/></svg><span>Медиа</span>
       </button>
       <button class="catalog-category-chip category-finance" type="button" data-catalog-category="finance" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 9h18M16 14h2"/></svg><span>Финансы</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="7.5" ry="3.5"/><path d="M4.5 7v5c0 1.9 3.4 3.5 7.5 3.5s7.5-1.6 7.5-3.5V7M4.5 12v5c0 1.9 3.4 3.5 7.5 3.5 1.5 0 2.9-.2 4-.7"/></svg><span>Финансы</span>
       </button>
       <button class="catalog-category-chip category-learning" type="button" data-catalog-category="learning" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H12v17H5.5A2.5 2.5 0 0 0 3 22zM21 5.5A2.5 2.5 0 0 0 18.5 3H12v17h6.5a2.5 2.5 0 0 1 2.5 2z"/></svg><span>Обучение</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2.5 9 9.5-5 9.5 5-9.5 5-9.5-5Z"/><path d="M6.5 11.2v4.3c3.4 2.8 7.6 2.8 11 0v-4.3M21.5 9v6"/></svg><span>Обучение</span>
       </button>
       <button class="catalog-category-chip category-shopping" type="button" data-catalog-category="shopping" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span>Покупки</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1 11H5L4 9Z"/><path d="M8 9V7a4 4 0 0 1 8 0v2M9 13h.01M15 13h.01"/></svg><span>Покупки</span>
       </button>
       <button class="catalog-category-chip category-games" type="button" data-catalog-category="games" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 3.8 5.2l-1.1 3.6a2 2 0 0 1-3.2 1l-2.2-1.7h-4.6l-2.2 1.7a2 2 0 0 1-3.2-1l-1.1-3.6A4 4 0 0 1 7 8Z"/><path d="M8 11v4m-2-2h4m6-1h.01M18 14h.01"/></svg><span>Игры</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="5"/><path d="M8 10v5m-2.5-2.5h5M16 11h.01M18.5 14h.01"/></svg><span>Игры</span>
       </button>
     </nav>
     <label class="search-box">

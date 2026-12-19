@@ -3293,16 +3293,13 @@ function serviceMiniCard(service, index = 0) {
   const priceMarkup = model.price == null
     ? `<span class="service-mini-price">${t("Тарифы в боте")}</span>`
     : `<span class="service-mini-price">${t("От ")}${esc(model.price)}</span>`;
-  const updatedMarkup = updatedLabel
-    ? `<span class="service-mini-updated">${t("Обновлено")} ${esc(updatedLabel)}</span>`
-    : "";
   return `<article class="service-list-card ${expanded ? "expanded" : ""}" data-service-id="${id}">
     <div class="service-mini-card" role="button" tabindex="0" data-action="open-service" data-id="${id}">
       ${serviceAvatar(service, "service-avatar", index < 4)}
       <span class="service-mini-copy">
         <span class="service-mini-title-row"><span class="service-mini-name">${esc(model.name)}</span></span>
         ${model.description ? `<span class="service-mini-subtitle">${esc(model.description)}</span>` : ""}
-        ${priceMarkup || updatedMarkup ? `<span class="service-mini-meta">${priceMarkup}${updatedMarkup}</span>` : ""}
+        ${priceMarkup ? `<span class="service-mini-meta">${priceMarkup}</span>` : ""}
       </span>
     </div>
     <div class="service-mini-actions">

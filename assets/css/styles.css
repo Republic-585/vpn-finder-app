@@ -6584,3 +6584,37 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   #screen-catalog .catalog-category-chip .catalog-category-icon,
   #screen-catalog .catalog-category-chip > span{transition:none!important}
 }
+
+/* Unified category capsule press motion: one transform curve, no font-size/layout changes. */
+#screen-catalog .catalog-category-chip,
+#screen-catalog .catalog-category-chip:active,
+#screen-catalog .catalog-category-chip:focus,
+#screen-catalog .catalog-category-chip:focus-visible{
+  transform:none!important;
+  transition:color .28s cubic-bezier(.22,1,.36,1)!important;
+  opacity:1!important;
+}
+#screen-catalog .catalog-category-chip .catalog-category-icon,
+#screen-catalog .catalog-category-chip > span{
+  transform:scale(1);
+  transform-origin:center;
+  transition:transform .24s cubic-bezier(.22,1,.36,1)!important;
+  will-change:transform;
+}
+#screen-catalog .catalog-category-chip.is-pressed .catalog-category-icon,
+#screen-catalog .catalog-category-chip.is-pressed > span{
+  transform:scale(1.10);
+}
+#screen-catalog .catalog-category-chip.is-active > span{
+  font-size:13px!important;
+  font-weight:600!important;
+  letter-spacing:normal!important;
+  transform:scale(1);
+}
+#screen-catalog .catalog-category-chip.is-active .catalog-category-icon{
+  transform:scale(1);
+}
+@media(prefers-reduced-motion:reduce){
+  #screen-catalog .catalog-category-chip .catalog-category-icon,
+  #screen-catalog .catalog-category-chip > span{transition:none!important}
+}

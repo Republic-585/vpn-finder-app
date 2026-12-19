@@ -983,33 +983,148 @@ Object.assign(translations.en, {
   "Не удалось загрузить мониторинг. Попробуйте обновить экран.":"Could not load monitoring. Try refreshing the screen.",
   "Нет доступа к мониторингу.":"Monitoring access denied.","Откройте приложение в Telegram, чтобы посмотреть мониторинг.":"Open the app in Telegram to view monitoring."
 });
+
+Object.assign(translations.en, {
+  "Популярное":"Popular",
+  "Каналы":"Channels","Боты":"Bots","Раскрыть":"Expand","Свернуть":"Collapse","Посмотреть все":"View all",
+  "Настройки":"Settings","О проекте":"About","Управление":"Management","Информация":"Information",
+  "Кошелёк":"Wallet","Не подключён":"Not connected","Подключён":"Connected","Недоступен":"Unavailable",
+  "Пополнить кошелёк":"Receive funds","Покажите QR-код отправителю или поделитесь адресом кошелька.":"Show this QR code to the sender or share your wallet address.",
+  "Ваш адрес TON":"Your TON address","Адрес кошелька":"Wallet address","Копировать адрес":"Copy address",
+  "Поделиться адресом":"Share address","QR-код временно недоступен":"QR code temporarily unavailable",
+  "Отправляйте только TON и токены в сети TON. Перевод из другой сети может быть потерян.":"Only send TON and tokens on the TON network. Transfers from other networks may be lost.",
+  "Общая стоимость активов":"Total asset value","Получить":"Receive","Обозреватель":"Explorer","Активы":"Assets",
+  "Последние операции":"Recent transactions","Операций пока нет":"No transactions yet","Отключить кошелёк":"Disconnect wallet",
+  "Подключите TON-кошелёк, чтобы видеть баланс, токены и историю операций.":"Connect a TON wallet to view your balance, tokens and transaction history.",
+  "Подключение защищено TON Connect":"Connection secured by TON Connect","Не удалось загрузить данные":"Could not load data",
+  "Повторить":"Try again","Слишком много запросов. Попробуйте позже.":"Too many requests. Please try again later.",
+  "Сервис данных временно недоступен.":"The data service is temporarily unavailable.","Токен":"Token",
+  "QR-код адреса TON-кошелька":"TON wallet address QR code","Мой адрес TON-кошелька":"My TON wallet address",
+  "Адрес TON-кошелька":"TON wallet address","Получение":"Received","Операция":"Transaction",
+  "Детали операции":"Transaction details","В обработке":"Processing","Неуспешно":"Failed","Успешно":"Successful",
+  "Действие":"Action","Не предоставлен":"Not provided","Адрес скопирован":"Address copied",
+  "Скопировано":"Copied","Не удалось скопировать адрес":"Could not copy address",
+  "Отключить кошелёк?":"Disconnect wallet?","Вы сможете подключить его снова.":"You can reconnect it at any time.",
+  "Отмена":"Cancel","Отключить":"Disconnect","Вы уверены, что хотите отключить кошелёк?":"Are you sure you want to disconnect your wallet?",
+  "Подключение TON Connect временно недоступно.":"TON Connect is temporarily unavailable.",
+  "Сервис":"Service","Характеристики":"Specifications","Партнёрство":"Partnership","Контакт":"Contact",
+  "Черновик":"Draft","Отправлена":"Submitted","На проверке":"Under review","Нужны изменения":"Changes required",
+  "Одобрена":"Approved","Опубликована":"Published","Отклонена":"Rejected","На модерации":"Pending moderation",
+  "Активен":"Active","Приостановлен":"Paused","Приглашение":"Invitation","Отозвано":"Revoked","В обработке":"Processing",
+  "Откройте Mini App через Telegram.":"Open the Mini App through Telegram.",
+  "Не удалось подтвердить Telegram.":"Could not verify your Telegram account.",
+  "Не удалось выполнить запрос.":"Could not complete the request.",
+  "Нужно внести изменения.":"Changes are required.","Мы проверяем заявку. Статус обновится здесь.":"Your application is being reviewed. Its status will be updated here.",
+  "Просмотры":"Views","Переходы":"Clicks","Уникальные":"Unique","Подтверждённые":"Verified",
+  "Hybrid · условия согласуются":"Hybrid · terms to be agreed","По договорённости":"By agreement","Импорт":"Import",
+  "Вручную":"Manually","Ожидает решения команды":"Awaiting the team's decision","Ваши партнёрства":"Your partnerships",
+  "устройств":"devices","стран":"countries","Обход белых списков":"Whitelist bypass","Без обхода белых списков":"No whitelist bypass",
+  "не указан":"not specified","Описание не указано":"No description provided","Тарифы:":"Plans:",
+  "Комиссия:":"Commission:","Подтверждение:":"Confirmation:","Скопировать ссылку":"Copy link",
+  "Предложить изменения":"Suggest changes","Сервис ещё не добавлен.":"No service has been added yet.",
+  "Добавить VPN-сервис":"Add VPN service","Изменение №":"Update #","История изменений":"Change history",
+  "Изменений пока нет.":"No changes yet.","Мой VPN":"My VPN","Кабинет пока недоступен.":"Partner dashboard is not available yet.",
+  "Исправить заявку":"Edit application","Заявка":"Application","Сайт:":"Website:","Контакт:":"Contact:",
+  "Возможности:":"Features:","Партнёрство:":"Partnership:","Комментарий:":"Comment:",
+  "Одобрить":"Approve","Запросить изменения":"Request changes","Отклонить":"Reject",
+  "Партнёрская ссылка для каталога":"Affiliate link for the directory","Опубликовать":"Publish",
+  "Новых заявок нет.":"No new applications.","Изменения":"Changes","Новых изменений нет.":"No new changes.",
+  "Пригласить владельца":"Invite an owner","Создать приглашение":"Create invitation","Код приглашения · 7 дней":"Invitation code · 7 days",
+  "Скопировать код":"Copy code","Заявки и модерация":"Applications and moderation","Партнёры":"Partners",
+  "Логотип":"Logo","Убрать логотип":"Remove logo","Минимальная цена":"Minimum price","Валюта":"Currency",
+  "Количество устройств":"Number of devices","Количество стран":"Number of countries","Пробный период, дней":"Free trial, days",
+  "Лимит трафика":"Data limit","Платформы · через запятую":"Platforms · comma-separated",
+  "Тарифы · название — цена — срок":"Plans · name — price — duration","Возможности · по одной на строку":"Features · one per line",
+  "Обход белых списков":"Whitelist bypass","Поддерживается":"Supported","Не поддерживается":"Not supported",
+  "Условия возврата":"Refund policy","Модель вознаграждения":"Commission model","Предлагаемый размер комиссии":"Proposed commission",
+  "Валюта комиссии":"Commission currency","Способ подтверждения":"Verification method","Telegram для связи":"Telegram contact",
+  "Отправить на модерацию":"Submit for moderation","Отмена":"Cancel","Название партнёра":"Partner name",
+  "Telegram ID владельца":"Owner Telegram ID","Введите код приглашения.":"Enter the invitation code.",
+  "Приглашение принято.":"Invitation accepted.","Приглашение создано.":"Invitation created.",
+  "Код приглашения скопирован.":"Invitation code copied.","Ссылка скопирована.":"Link copied.",
+  "Сначала добавьте VPN-сервис, чтобы открыть кабинет.":"Add a VPN service first to open the dashboard.",
+  "Не удалось открыть изображение. Выберите PNG, JPG или WebP.":"Could not open the image. Choose a PNG, JPG or WebP file.",
+  "Размер изображения слишком большой.":"The image file is too large.","Не удалось обработать изображение.":"Could not process the image.",
+  "Не удалось подготовить логотип в допустимом размере.":"Could not resize the logo to an accepted size.",
+  "Не удалось загрузить логотип.":"Could not upload the logo.","Отправляем на модерацию…":"Submitting for moderation…",
+  "Изменения отправлены на модерацию.":"Changes submitted for moderation.",
+  "Создаём приглашение…":"Creating invitation…","Одобрить изменения?":"Approve these changes?",
+  "Отклонить?":"Reject?","Опубликовать VPN в каталоге?":"Publish this VPN in the directory?",
+  "Запросить изменения?":"Request changes?","Добавьте комментарий для владельца.":"Add a comment for the owner.",
+  "Укажите партнёрскую ссылку для каталога.":"Enter the affiliate link for the directory.",
+  "Готово":"Done","Логотип выбран":"Logo selected",
+  "Владельцам VPN":"For VPN providers","Добавить VPN сервис в каталог finder":"Add a VPN service to the Finder directory",
+  "Партнерам VPN Finder":"VPN Finder partners","Подключить сервис":"Connect service",
+  "Кабинет партнёра":"Partner dashboard","Изменить данные":"Edit details",
+  "Название":"Name","Официальный сайт":"Official website","Описание":"Description",
+  "Логотип · ссылка":"Logo · URL","Тарифы":"Plans","Условия возврата":"Refund policy",
+  "Проверка":"Review","Владелец":"Owner","Отправляем…":"Sending…","Ошибка":"Error",
+  "Подключите кошелёк":"Connect wallet","Не удалось получить данные блокчейна.":"Could not retrieve blockchain data.",
+  "Данные получены из TON-блокчейна":"Data retrieved from the TON blockchain",
+  "Тип операции":"Transaction type","Сумма":"Amount","Отправитель":"Sender","Получатель":"Recipient",
+  "Дата":"Date","Комиссия сети":"Network fee","ID события":"Event ID","Пополнение кошелька":"Wallet deposit",
+  "Токен не проверен":"Unverified token","не проверен":"unverified"
+});
+
 const t = value => translations[appLanguage]?.[value] || value;
+window.finderTranslate = t;
+window.finderGetLanguage = () => appLanguage;
+
 updateSupportSoundToggle();
 const originalTextNodes = new WeakMap();
 const originalAttributes = new WeakMap();
-function translateStaticContent() {
-  document.documentElement.lang = appLanguage;
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  let node;
-  while ((node = walker.nextNode())) {
-    if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
-    const original = originalTextNodes.get(node);
-    const trimmed = original.trim();
-    if (translations.en[trimmed]) node.nodeValue = original.replace(trimmed, t(trimmed));
-  }
-  document.querySelectorAll("[placeholder],[aria-label],[title],[alt]").forEach(el => {
+function translateTextNode(node) {
+  if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+  const original = originalTextNodes.get(node);
+  const trimmed = original.trim();
+  if (!trimmed) return;
+  const translated = t(trimmed);
+  const next = translated !== trimmed ? original.replace(trimmed, translated) : original;
+  if (node.nodeValue !== next) node.nodeValue = next;
+}
+function translateElementAttributes(root) {
+  const selector = "[placeholder],[aria-label],[title],[alt]";
+  const elements = [];
+  if (root.nodeType === Node.ELEMENT_NODE && root.matches?.(selector)) elements.push(root);
+  if (root.querySelectorAll) elements.push(...root.querySelectorAll(selector));
+  for (const el of elements) {
     ["placeholder","aria-label","title","alt"].forEach(attr => {
       const value = el.getAttribute(attr);
       if (!value) return;
       let originals = originalAttributes.get(el);
       if (!originals) { originals = {}; originalAttributes.set(el, originals); }
       if (!(attr in originals)) originals[attr] = value;
-      if (translations.en[originals[attr]]) el.setAttribute(attr, t(originals[attr]));
+      const translated = t(originals[attr]);
+      if (el.getAttribute(attr) !== translated) el.setAttribute(attr, translated);
     });
-  });
+  }
+}
+function translateSubtree(root) {
+  if (root.nodeType === Node.TEXT_NODE) translateTextNode(root);
+  else if (root.nodeType === Node.ELEMENT_NODE || root.nodeType === Node.DOCUMENT_FRAGMENT_NODE) {
+    translateElementAttributes(root);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) translateTextNode(node);
+  }
+}
+function translateStaticContent() {
+  document.documentElement.lang = appLanguage;
+  translateSubtree(document.body);
   updateLanguageLabel();
   updateThemeLabel();
+  window.dispatchEvent(new CustomEvent("finder:language-change", { detail: { language: appLanguage } }));
 }
+const languageMutationObserver = new MutationObserver(records => {
+  for (const record of records) {
+    if (record.type === "childList") record.addedNodes.forEach(translateSubtree);
+    else if (record.type === "attributes") translateElementAttributes(record.target);
+  }
+});
+languageMutationObserver.observe(document.body, {
+  childList: true, subtree: true, attributes: true,
+  attributeFilter: ["placeholder","aria-label","title","alt"]
+});
 function updateLanguageLabel() {
   const value = byId("profile-language-value");
   if (value) value.textContent = appLanguage === "en" ? "English" : "Русский";
@@ -1366,7 +1481,7 @@ function ensurePartnersModule() {
   if (partnersModulePromise) return partnersModulePromise;
   partnersModulePromise = new Promise(resolve => {
     const script = document.createElement("script");
-    script.src = "./assets/js/partners.js?v=20261215-single-form-v1";
+    script.src = "./assets/js/partners.js?v=20261219-i18n-v1";
     script.onload = () => resolve(true);
     script.onerror = () => {
       partnersModulePromise = null;

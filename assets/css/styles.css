@@ -6351,24 +6351,28 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 
 
 
-/* Finder category rail: static capsule content + springing active indicator only. */
+/* Finder categories: one continuous dark capsule with a lighter springing active tab. */
 #screen-catalog .catalog-category-rail{
   position:relative;
   isolation:isolate;
   display:flex;
   align-items:center;
-  gap:8px;
+  gap:2px;
   width:calc(100% + 36px);
+  height:32px;
+  box-sizing:border-box;
   margin:0 -18px 17px;
-  padding:2px 18px 5px;
+  padding:2px 4px;
   overflow-x:auto;
   overflow-y:hidden;
   white-space:nowrap;
   scrollbar-width:none;
   -webkit-overflow-scrolling:touch;
   overscroll-behavior-x:contain;
-  scroll-padding-inline:18px;
+  scroll-padding-inline:4px;
   touch-action:pan-x pan-y;
+  border-radius:999px;
+  background:color-mix(in srgb,var(--panel) 78%,#000 22%);
   transform:scale(var(--category-spring-x,1),var(--category-spring-y,1));
   transform-origin:center;
   transition:transform 1.3s cubic-bezier(.22,1,.36,1);
@@ -6380,12 +6384,12 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   z-index:0;
   top:2px;
   left:0;
-  height:calc(100% - 5px);
+  height:28px;
   width:0;
   border:0;
   outline:0;
   border-radius:999px;
-  background:rgba(91,93,99,.72);
+  background:color-mix(in srgb,var(--panel) 48%,#fff 52%);
   box-shadow:none;
   pointer-events:none;
   will-change:transform,width;
@@ -6399,16 +6403,18 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   flex:0 0 auto;
   align-items:center;
   justify-content:center;
-  gap:8px;
-  min-height:46px;
-  padding:0 14px;
+  gap:5px;
+  height:28px;
+  min-height:28px;
+  box-sizing:border-box;
+  padding:0 10px;
   border:0;
   border-radius:999px;
   outline:0;
   background:transparent;
   color:var(--text);
   font:inherit;
-  font-size:13px;
+  font-size:12px;
   font-weight:600;
   line-height:1;
   white-space:nowrap;
@@ -6430,9 +6436,9 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 #screen-catalog .catalog-category-chip.is-active{color:#fff}
 #screen-catalog .catalog-category-chip .catalog-category-icon{
   display:block;
-  width:27px;
-  height:27px;
-  flex:0 0 27px;
+  width:18px;
+  height:18px;
+  flex:0 0 18px;
   object-fit:contain;
   align-self:center;
   margin:0;
@@ -6448,9 +6454,6 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 #screen-catalog .catalog-category-chip.category-learning{--category-color:#54B9D2}
 #screen-catalog .catalog-category-chip.category-shopping{--category-color:#F078A8}
 #screen-catalog .catalog-category-chip.category-games{--category-color:#A18BFF}
-@media(max-width:360px){
-  #screen-catalog .catalog-category-chip .catalog-category-icon{width:25px;height:25px;flex-basis:25px}
-}
 @media(prefers-reduced-motion:reduce){
   #screen-catalog .catalog-category-rail{transition:none}
 }

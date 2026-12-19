@@ -18,7 +18,7 @@
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[ch]);
-  const fmt = value => new Intl.NumberFormat("ru-RU").format(Number(value || 0));
+  const fmt = value => new Intl.NumberFormat(window.finderGetLanguage?.() === "en" ? "en-US" : "ru-RU").format(Number(value || 0));
   const statusText = value => ({
     draft:"Черновик",submitted:"Отправлена",reviewing:"На проверке",
     changes_requested:"Нужны изменения",approved:"Одобрена",published:"Опубликована",

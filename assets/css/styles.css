@@ -6565,3 +6565,25 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 @media(max-width:380px){
   #screen-catalog .catalog-add-button{font-size:19px!important;padding-right:14px!important;gap:8px!important}
 }
+
+
+/* Keep the reference styling while restoring the original compact button size. */
+#screen-catalog .catalog-add-button{
+  min-height:36px!important;
+  max-width:100%!important;
+  padding:0 13px 0 9px!important;
+  gap:8px!important;
+  font-size:13px!important;
+  letter-spacing:0!important;
+  white-space:nowrap!important;
+}
+#screen-catalog .catalog-add-button .catalog-add-icon{
+  width:22px!important;
+  height:22px!important;
+  flex:0 0 22px!important;
+}
+#screen-catalog .catalog-add-button .catalog-add-icon svg{
+  width:14px!important;
+  height:14px!important;
+  flex:0 0 14px!important;
+}

@@ -3660,6 +3660,50 @@ document.addEventListener("focusout", event => {
   }
 }, true);
 
+
+function refreshCatalogPromoCarousel(carousel, activeIndex = 0) {
+  if (!carousel) return;
+  const track = carousel.querySelector(".catalog-promo-track");
+  const slides = [...carousel.querySelectorAll(".catalog-promo-slide")];
+  const pagination = carousel.querySelector(".catalog-promo-pagination");
+  const dots = [...(pagination?.querySelectorAll("[data-promo-slide]") || [])];
+  if (!slides.length) { carousel.remove(); return; }
+  const active = Math.max(0, Math.min(activeIndex, slides.length - 1));
+  if (track) {
+    track.style.width = `${slides.length * 100}%`;
+    track.style.transform = `translate3d(-${active * 100 / slides.length}%,0,0)`;
+  }
+  slides.forEach(slide => { slide.style.flex = `0 0 ${100 / slides.length}%`; });
+  dots.forEach((dot, index) => {
+    const visible = index < slides.length;
+    dot.hidden = !visible;
+    dot.classList.toggle("is-active", visible && index === active);
+    dot.setAttribute("aria-current", visible && index === active ? "true" : "false");
+    dot.dataset.promoSlide = String(index);
+  });
+  if (pagination) pagination.hidden = slides.length < 2;
+  carousel.dataset.activeSlide = String(active);
+}
+document.querySelectorAll(".catalog-promo-carousel").forEach(carousel => {
+  refreshCatalogPromoCarousel(carousel, 0);
+});
+document.addEventListener("click", event => {
+  const dot = event.target.closest("[data-promo-slide]");
+  if (!dot) return;
+  const carousel = dot.closest(".catalog-promo-carousel");
+  if (carousel) refreshCatalogPromoCarousel(carousel, Number(dot.dataset.promoSlide || 0));
+});
+document.querySelectorAll(".catalog-promo-carousel").forEach(carousel => {
+  let touchStartX = 0;
+  carousel.addEventListener("touchstart", event => { touchStartX = event.changedTouches?.[0]?.clientX || 0; }, {passive:true});
+  carousel.addEventListener("touchend", event => {
+    const endX = event.changedTouches?.[0]?.clientX || 0;
+    const delta = endX - touchStartX;
+    if (Math.abs(delta) < 42) return;
+    const current = Number(carousel.dataset.activeSlide || 0);
+    refreshCatalogPromoCarousel(carousel, current + (delta < 0 ? 1 : -1));
+  }, {passive:true});
+});
 document.addEventListener("click", event => {
   const button = event.target.closest("[data-action], [data-go]");
   if (!button) return;
@@ -3667,8 +3711,16 @@ document.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-    const banner = button.closest(".catalog-promo-wrap");
-    if (banner) banner.remove();
+    const slide = button.closest(".catalog-promo-slide");
+    const carousel = button.closest(".catalog-promo-carousel");
+    const activeIndex = Number(carousel?.dataset.activeSlide || 0);
+    if (slide) {
+      slide.remove();
+      refreshCatalogPromoCarousel(carousel, Math.min(activeIndex, (carousel?.querySelectorAll(".catalog-promo-slide").length || 1) - 1));
+    } else {
+      const banner = button.closest(".catalog-promo-wrap");
+      if (banner) banner.remove();
+    }
     haptic();
     return;
   }

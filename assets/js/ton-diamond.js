@@ -184,8 +184,18 @@
   window.parkFinderTonDiamond = park;
 
   function syncActiveStage() {
+    const compareActive = document.querySelector("#screen-compare.active");
+    const walletActive = document.querySelector("#screen-wallet.active");
     const target = stage();
-    if (target) {
+
+    if (walletActive) {
+      // Never open TON Connect's modal just to render the wallet decoration.
+      // Reuse the already-captured canvas only; otherwise keep the wallet usable.
+      if (canvas && target) attach(target);
+      return;
+    }
+
+    if (compareActive && target) {
       if (canvas) replayOpeningSpin();
       else if (!attempted) mount();
     } else {
@@ -193,32 +203,19 @@
     }
   }
 
-  ["screen-compare", "screen-wallet"].forEach(id => {
-    const screen = document.getElementById(id);
-    if (screen) {
-      new MutationObserver(syncActiveStage).observe(screen, {
-        attributes: true,
-        attributeFilter: ["class"]
-      });
-    }
-  });
-
-  const walletContent = document.getElementById("wallet-screen-content");
-  if (walletContent) {
-    new MutationObserver(() => {
-      if (!document.querySelector("#screen-wallet.active")) return;
-      const target = stage();
-      if (target && canvas) attach(target);
-      else if (target && !attempted) mount();
-    }).observe(walletContent, { childList: true, subtree: true });
+  const compareScreen = document.getElementById("screen-compare");
+  if (compareScreen) {
+    new MutationObserver(syncActiveStage).observe(compareScreen, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
   }
 
-  window.addEventListener("finder:wallet-screen-open", () => {
-    requestAnimationFrame(() => {
-      const target = stage();
-      if (!target) return;
-      if (canvas) replayOpeningSpin();
-      else if (!attempted) mount();
+  const walletScreen = document.getElementById("screen-wallet");
+  if (walletScreen) {
+    new MutationObserver(syncActiveStage).observe(walletScreen, {
+      attributes: true,
+      attributeFilter: ["class"]
     });
-  });
+  }
 })();

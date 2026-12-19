@@ -128,6 +128,7 @@
       };
       new ResizeObserver(resize).observe(stage);
       resize();
+      renderer.render(scene, camera);
       const canvas = renderer.domElement;
       canvas.addEventListener("pointerdown", e => {
         state.dragging = true; state.lastX = e.clientX; state.lastY = e.clientY;
@@ -149,7 +150,7 @@
       const animate = now => {
         if (!stage.isConnected) { renderer.dispose(); cancelAnimationFrame(state.raf); stages.delete(stage); return; }
         state.raf = requestAnimationFrame(animate);
-        if (document.hidden || !stage.closest("#screen-wallet")?.classList.contains("active")) return;
+        if (document.hidden) return;
         const dt = state.lastTime ? Math.min(0.05, (now - state.lastTime) / 1000) : 0.016;
         if (!state.dragging) {
           group.rotation.y += state.vx || 0.0035;
@@ -173,5 +174,7 @@
     document.querySelectorAll("#wallet-screen-content .wallet-coin-stage").forEach(mount);
   }
   new MutationObserver(scan).observe(document.getElementById("wallet-screen-content") || document.body, { childList: true, subtree: true });
+  window.addEventListener("finder:wallet-screen-open", scan);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) scan(); });
   scan();
 })();

@@ -6599,3 +6599,8 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 #screen-catalog .catalog-secondary-toggle{
   color:var(--blue)!important;
 }
+
+
+/* Equalize the visual breathing room above and below the category rail. */
+#screen-catalog .catalog-promo-wrap.popular-card{margin-bottom:20px!important}
+#screen-catalog .catalog-category-rail{margin-bottom:17px!important}

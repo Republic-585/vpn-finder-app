@@ -6250,3 +6250,18 @@ body.finder-diamond-capture [data-tc-wallets-modal-container="true"]{
 #screen-wallet .wallet-refresh-button svg{width:27px!important;height:27px!important;stroke-width:2.1!important}
 #screen-wallet #wallet-add-wallet{background:var(--blue)!important;color:#fff!important}
 #screen-wallet #wallet-refresh{color:var(--text)!important}
+
+/* Wallet header and explorer: consistent Finder typography with Telegram-native back navigation. */
+#screen-wallet .wallet-page-heading{min-height:66px;display:flex;align-items:center;justify-content:space-between!important;padding-top:12px!important;padding-bottom:10px!important}
+#screen-wallet .wallet-page-heading h1{display:block!important;margin:0;font-size:29px;line-height:1.08;letter-spacing:-.055em;font-weight:700;color:var(--text)}
+#screen-wallet .wallet-heading-actions{display:flex;align-items:center;gap:12px}
+#screen-wallet .wallet-heading-actions[hidden]{display:none!important}
+#screen-wallet .wallet-refresh-button{width:46px!important;height:46px!important;min-width:46px;min-height:46px;display:grid;place-items:center;border:0;border-radius:50%!important;background:var(--raised)!important;color:var(--text)!important}
+#screen-wallet .wallet-refresh-button svg{width:27px!important;height:27px!important;stroke-width:2.1!important}
+#screen-wallet #wallet-add-wallet,#screen-wallet #wallet-refresh{background:var(--raised)!important;color:var(--text)!important}
+#screen-wallet .wallet-explorer-view{font-family:inherit;text-align:left}
+#screen-wallet .wallet-explorer-address span,#screen-wallet .wallet-explorer-summary span,#screen-wallet .wallet-explorer-detail-row span{font-size:var(--type-secondary)!important;line-height:1.35!important;font-weight:var(--weight-medium)!important}
+#screen-wallet .wallet-explorer-address strong{font-size:var(--type-secondary)!important;line-height:1.5!important;font-weight:var(--weight-medium)!important}
+#screen-wallet .wallet-explorer-summary strong,#screen-wallet .wallet-explorer-detail-row strong{font-size:var(--type-body)!important;line-height:1.4!important;font-weight:var(--weight-semibold)!important}
+#screen-wallet .wallet-explorer-status{font-size:var(--type-secondary)!important;line-height:1.35!important;font-weight:var(--weight-medium)!important}
+#screen-wallet .wallet-explorer-footnote{font-size:var(--type-caption)!important;line-height:1.4!important}

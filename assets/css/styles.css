@@ -6941,7 +6941,7 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   aspect-ratio:2.28/1!important;
   min-height:0!important;
   height:auto!important;
-  background:#35373C!important;
+  background:linear-gradient(to bottom,transparent 4%,#35373C 4%)!important;
   border:0!important;
   border-radius:20px!important;
   box-shadow:none!important;

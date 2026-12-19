@@ -60,10 +60,8 @@ async function load(){if(!wallet||busy)return;setWalletPage("Кошелёк");bu
 </div></div>
 <section class="wallet-native-section"><div class="wallet-native-section-heading"><h2>Активы</h2><span>${String(tokens.length+1)}</span></div><div class="wallet-native-list">${assets}</div></section>
 <section class="wallet-native-section"><div class="wallet-native-section-heading"><h2>Последние операции</h2></div><div class="wallet-native-list wallet-native-activity">${history||'<div class="wallet-muted-state">Операций пока нет</div>'}</div></section>
-<div class="wallet-address-inline"><div class="wallet-address-heading"><span>Адрес кошелька</span><button id="wallet-address-copy" type="button">Копировать</button></div><strong class="wallet-address-full">${esc(address)}</strong><span class="wallet-address-copy-status" id="wallet-address-copy-status" role="status" aria-live="polite"></span></div>
 <div class="wallet-disconnect-wrap"><button class="wallet-disconnect-inline" id="wallet-disconnect-inline" type="button">Отключить кошелёк</button></div>`;
 $("wallet-receive")?.addEventListener("click",renderReceive);
-$("wallet-address-copy")?.addEventListener("click",copy);
 $("wallet-explorer")?.addEventListener("click",renderExplorer);
 $("wallet-disconnect-inline")?.addEventListener("click",disconnectWallet);
 }catch(e){console.error("[VPN Finder] Wallet data load failed:",e);errorView(e.message||"Не удалось получить данные блокчейна.")}finally{busy=false;if(refresh)refresh.disabled=false}}
@@ -71,9 +69,10 @@ function renderReceive(){
 if(!wallet||!address)return;
 setWalletPage("Получить",true);
 content.innerHTML='<div class="wallet-receive-view"><div class="wallet-receive-intro"><div class="wallet-receive-title">Пополнить кошелёк</div><div class="wallet-receive-subtitle">Покажите QR-код отправителю или поделитесь адресом кошелька.</div></div><div class="wallet-receive-qr-card"><div class="wallet-receive-qr" id="wallet-receive-qr"><canvas id="wallet-receive-qr-canvas" width="240" height="240" aria-label="QR-код адреса TON-кошелька"></canvas></div><div class="wallet-receive-qr-caption">Ваш адрес TON</div></div><div class="wallet-receive-address-card"><div class="wallet-receive-address-label">Адрес кошелька</div><div class="wallet-receive-address" id="wallet-receive-address">'+esc(address)+'</div><div class="wallet-receive-actions"><button class="wallet-receive-primary" id="wallet-receive-copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg><span>Копировать адрес</span></button><button class="wallet-receive-share" id="wallet-receive-share" type="button" aria-label="Поделиться адресом"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 10.6 6.6-4.2m-6.6 7 6.6 4.2"></path></svg></button></div><div class="wallet-receive-copy-status" id="wallet-address-copy-status" role="status" aria-live="polite"></div></div><div class="wallet-receive-warning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 21 19H3l9-15.8Z"></path><path d="M12 9v4.5m0 3h.01"></path></svg><p>Отправляйте только TON и токены в сети TON. Перевод из другой сети может быть потерян.</p></div></div>';
-const canvas=$("wallet-receive-qr-canvas"),qrBox=$("wallet-receive-qr");
+const qrBox=$("wallet-receive-qr");
 if(qrBox&&typeof window.QRCode==="function"){
-try{new window.QRCode(qrBox,{text:address,width:240,height:240,colorDark:"#111111",colorLight:"#ffffff",correctLevel:window.QRCode.CorrectLevel.M})}catch(error){console.warn("[VPN Finder] Receive QR generation failed:",error);qrBox.innerHTML='<div class="wallet-receive-qr-fallback">QR-код временно недоступен</div>'}
+try{qrBox.replaceChildren();new window.QRCode(qrBox,{text:address,width:240,height:240,colorDark:"#111111",colorLight:"#ffffff",correctLevel:window.QRCode.CorrectLevel.M});const qrImage=qrBox.querySelector("img");if(qrImage){qrImage.alt="QR-код адреса TON-кошелька";qrImage.setAttribute("role","img")} }
+catch(error){console.warn("[VPN Finder] Receive QR generation failed:",error);qrBox.innerHTML='<div class="wallet-receive-qr-fallback">QR-код временно недоступен</div>'}
 }else if(qrBox){qrBox.innerHTML='<div class="wallet-receive-qr-fallback">QR-код временно недоступен</div>'}
 $("wallet-receive-copy")?.addEventListener("click",copy);
 $("wallet-receive-share")?.addEventListener("click",shareAddress);
@@ -81,6 +80,8 @@ $("wallet-receive-share")?.addEventListener("click",shareAddress);
 async function shareAddress(){
 if(!address)return;
 try{
+const tg=window.Telegram?.WebApp;
+if(tg?.openTelegramLink){tg.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(address)+"&text="+encodeURIComponent("Мой адрес TON-кошелька"));return}
 if(typeof navigator.share==="function"){await navigator.share({title:"Адрес TON-кошелька",text:address});return}
 await copy();
 }catch(error){if(error?.name!=="AbortError"){console.warn("[VPN Finder] Share address failed:",error);await copy()}}

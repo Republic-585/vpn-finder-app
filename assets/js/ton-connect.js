@@ -1,5 +1,6 @@
 (() => {
 const MANIFEST_URL="https://republic-585.github.io/vpn-finder-app/tonconnect-manifest.json",RETURN_URL="https://t.me/vpn_view_bot?startapp",API="https://tonapi.io/v2";
+const tr=value=>window.finderTranslate?.(value)||value;
 const $=id=>document.getElementById(id),connect=$("ton-wallet-connect"),content=$("wallet-screen-content"),disconnect=$("ton-wallet-disconnect"),profile=$("profile-wallet-state");
 if(!content)return;
 let ui=null,wallet=null,address="",busy=false,walletEvents=[];
@@ -118,11 +119,11 @@ if(disconnectPending||!wallet)return;
 const perform=async()=>{disconnectPending=true;try{await ui?.disconnect()}catch(e){console.error("[VPN Finder] Disconnect failed:",e)}finally{disconnectPending=false}};
 const tg=window.Telegram?.WebApp;
 if(typeof tg?.showPopup==="function"){
-tg.showPopup({title:"Отключить кошелёк?",message:"Вы сможете подключить его снова.",buttons:[{id:"cancel",type:"cancel",text:"Отмена"},{id:"disconnect",type:"destructive",text:"Отключить"}]},id=>{if(id==="disconnect")perform()});
+tg.showPopup({title:tr("Отключить кошелёк?"),message:tr("Вы сможете подключить его снова."),buttons:[{id:"cancel",type:"cancel",text:tr("Отмена")},{id:"disconnect",type:"destructive",text:tr("Отключить")}]},id=>{if(id==="disconnect")perform()});
 return;
 }
-if(typeof tg?.showConfirm==="function"){tg.showConfirm("Отключить кошелёк?",ok=>{if(ok)perform()});return}
-if(window.confirm("Вы уверены, что хотите отключить кошелёк?"))await perform();
+if(typeof tg?.showConfirm==="function"){tg.showConfirm(tr("Отключить кошелёк?"),ok=>{if(ok)perform()});return}
+if(window.confirm(tr("Вы уверены, что хотите отключить кошелёк?")))await perform();
 }
 window.finderDisconnectWallet=disconnectWallet;
 function status(w){wallet=w||null;address=w?friendly(w):"";const yes=Boolean(w&&address);window.finderTonWalletConnected=yes;window.dispatchEvent(new Event("finder:wallet-status"));if(profile)profile.textContent=yes?"Подключён":"Не подключён";if(disconnect)disconnect.hidden=!yes;if(yes){if($("screen-wallet")?.classList.contains("active"))load()}else if($("screen-wallet")?.classList.contains("active"))disconnected()}

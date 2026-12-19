@@ -6504,3 +6504,29 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   filter:none!important;
   opacity:1!important;
 }
+
+
+/* Refined Finder-blue add-to-catalog pill and exact plus centering. */
+#screen-catalog .catalog-add-button{
+  background:#354B63!important;
+  color:#EAF1F8!important;
+}
+#screen-catalog .catalog-add-button .catalog-add-icon{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0!important;
+  line-height:0!important;
+  background:#49627D!important;
+}
+#screen-catalog .catalog-add-button .catalog-add-icon svg{
+  display:block!important;
+  width:13px!important;
+  height:13px!important;
+  margin:0!important;
+  flex:0 0 13px!important;
+  transform:none!important;
+}
+#screen-catalog .catalog-add-button:active{
+  background:#3B526B!important;
+}

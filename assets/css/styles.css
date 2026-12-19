@@ -6931,3 +6931,19 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 }
 /* Promo slides intentionally have no close controls. */
 #screen-catalog .catalog-promo-carousel .catalog-promo-dismiss{display:none!important}
+
+
+/* Ensure the empty second promo slide has the same visible surface as Popular.
+   This selector intentionally outranks the generic transparent promo-banner rule. */
+#screen-catalog .catalog-promo-carousel .catalog-promo-slide .catalog-promo-wrap.popular-card .catalog-promo-banner.catalog-project-art{
+  display:block!important;
+  width:100%!important;
+  aspect-ratio:1774/887!important;
+  min-height:0!important;
+  height:auto!important;
+  background:#35373C!important;
+  border:0!important;
+  border-radius:20px!important;
+  box-shadow:none!important;
+  line-height:normal!important;
+}

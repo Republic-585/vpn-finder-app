@@ -6348,3 +6348,68 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   content:none!important;
   display:none!important;
 }
+
+
+/* Compact, horizontally scrollable Finder category rail. */
+#screen-catalog .catalog-category-rail{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:calc(100% + 2px);
+  margin:0 -1px 17px;
+  padding:1px 1px 4px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  white-space:nowrap;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  touch-action:pan-x pan-y;
+}
+#screen-catalog .catalog-category-rail::-webkit-scrollbar{display:none}
+#screen-catalog .catalog-category-chip{
+  --category-color:var(--blue);
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:35px;
+  padding:0 12px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--surface,transparent);
+  color:var(--text);
+  font:inherit;
+  font-size:12px;
+  font-weight:650;
+  line-height:1;
+  white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+  transition:background-color .16s ease,border-color .16s ease,transform .16s ease;
+}
+#screen-catalog .catalog-category-chip svg{
+  width:16px;
+  height:16px;
+  flex:0 0 16px;
+  fill:none;
+  stroke:var(--category-color);
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#screen-catalog .catalog-category-chip.is-active{
+  background:var(--raised);
+  border-color:color-mix(in srgb,var(--category-color) 42%,var(--line));
+}
+#screen-catalog .catalog-category-chip:active{transform:scale(.97)}
+#screen-catalog .catalog-category-chip.category-ai{--category-color:#B58BFF}
+#screen-catalog .catalog-category-chip.category-tools{--category-color:#35C99A}
+#screen-catalog .catalog-category-chip.category-media{--category-color:#FF9B55}
+#screen-catalog .catalog-category-chip.category-finance{--category-color:#E7B84D}
+#screen-catalog .catalog-category-chip.category-learning{--category-color:#54B9D2}
+#screen-catalog .catalog-category-chip.category-shopping{--category-color:#F078A8}
+#screen-catalog .catalog-category-chip.category-games{--category-color:#A18BFF}
+@media(prefers-reduced-motion:reduce){
+  #screen-catalog .catalog-category-chip{transition:none}
+}

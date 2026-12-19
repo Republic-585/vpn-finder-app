@@ -6684,3 +6684,5 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   #screen-catalog .catalog-project-more{margin-top:12px!important;font-size:12px!important}
   #screen-catalog .catalog-project-object{top:-17px!important;right:-10px!important;width:65%!important;height:136%!important}
 }
+
+#screen-catalog .catalog-project-object{object-fit:cover!important;object-position:center!important}

@@ -6260,3 +6260,6 @@ body.finder-diamond-capture [data-tc-wallets-modal-container="true"]{
 #screen-wallet .wallet-explorer-summary strong,#screen-wallet .wallet-explorer-detail-row strong{font-size:var(--type-body)!important;line-height:1.4!important;font-weight:var(--weight-semibold)!important}
 #screen-wallet .wallet-explorer-status{font-size:var(--type-secondary)!important;line-height:1.35!important;font-weight:var(--weight-medium)!important}
 #screen-wallet .wallet-explorer-footnote{font-size:var(--type-caption)!important;line-height:1.4!important}
+
+/* The wallet is a focused full-screen section without the main navigation dock. */
+body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}

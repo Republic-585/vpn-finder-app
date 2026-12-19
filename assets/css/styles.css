@@ -6469,7 +6469,7 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   position:absolute;
   z-index:0;
   top:2px;
-  left:18px;
+  left:0;
   height:calc(100% - 5px);
   width:0;
   border:0;
@@ -6502,10 +6502,17 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   height:27px;
   flex:0 0 27px;
   object-fit:contain;
+  align-self:center;
+  margin:0;
   border:0;
   filter:none;
 }
-#screen-catalog .catalog-category-rail.is-liquid-moving{will-change:transform}
+#screen-catalog .catalog-category-rail{
+  transform:scale(var(--category-spring-x,1),var(--category-spring-y,1));
+  transform-origin:center;
+  transition:transform 1.3s cubic-bezier(.22,1,.36,1);
+}
+#screen-catalog .catalog-category-rail.is-liquid-moving{will-change:transform;transition:transform .12s linear}
 @media(max-width:360px){
   #screen-catalog .catalog-category-chip .catalog-category-icon{width:25px;height:25px;flex-basis:25px}
 }

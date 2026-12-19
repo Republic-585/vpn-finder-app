@@ -8,7 +8,7 @@
   let modalObserver = null;
 
   function stage() {
-    return document.querySelector("#screen-compare.active .rating-diamond-stage");
+    return document.querySelector("#screen-compare.active .rating-diamond-stage, #screen-wallet.active .wallet-coin-stage");
   }
 
   function hideSdkPortal() {
@@ -33,6 +33,7 @@
     if (!canvas || !target) return false;
     target.appendChild(canvas);
     canvas.classList.add("rating-diamond-canvas");
+    target.querySelectorAll("canvas:not(.rating-diamond-canvas)").forEach(node => node.remove());
     const fallback = target.querySelector(".rating-diamond");
     if (fallback) fallback.remove();
     document.dispatchEvent(new Event("visibilitychange"));
@@ -182,16 +183,42 @@
   window.mountFinderTonDiamond = mount;
   window.parkFinderTonDiamond = park;
 
-  const screen = document.getElementById("screen-compare");
-  if (screen) {
-    new MutationObserver(() => {
-      if (screen.classList.contains("active")) {
-        const target = stage();
-        if (canvas && target) replayOpeningSpin();
-        else if (!attempted) mount();
-      } else {
-        park();
-      }
-    }).observe(screen, { attributes: true, attributeFilter: ["class"] });
+  function syncActiveStage() {
+    const target = stage();
+    if (target) {
+      if (canvas) replayOpeningSpin();
+      else if (!attempted) mount();
+    } else {
+      park();
+    }
   }
+
+  ["screen-compare", "screen-wallet"].forEach(id => {
+    const screen = document.getElementById(id);
+    if (screen) {
+      new MutationObserver(syncActiveStage).observe(screen, {
+        attributes: true,
+        attributeFilter: ["class"]
+      });
+    }
+  });
+
+  const walletContent = document.getElementById("wallet-screen-content");
+  if (walletContent) {
+    new MutationObserver(() => {
+      if (!document.querySelector("#screen-wallet.active")) return;
+      const target = stage();
+      if (target && canvas) attach(target);
+      else if (target && !attempted) mount();
+    }).observe(walletContent, { childList: true, subtree: true });
+  }
+
+  window.addEventListener("finder:wallet-screen-open", () => {
+    requestAnimationFrame(() => {
+      const target = stage();
+      if (!target) return;
+      if (canvas) replayOpeningSpin();
+      else if (!attempted) mount();
+    });
+  });
 })();

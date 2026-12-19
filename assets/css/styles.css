@@ -5919,6 +5919,7 @@ html.support-screen-active #screen-support .support-method-container .support-ta
 
 /* Connected TON wallet: compact Finder-native asset and activity view. */
 .wallet-page-heading{display:flex;align-items:center;justify-content:space-between}
+.wallet-heading-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .wallet-refresh-button{width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--panel);color:var(--text)}
 .wallet-refresh-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wallet-refresh-button:disabled{opacity:.5}

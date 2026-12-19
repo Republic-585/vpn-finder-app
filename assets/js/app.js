@@ -2507,6 +2507,11 @@ if (categoryRail && categoryTabs.length) {
 }
 let categoryCurrentX = 0;
 let categoryTargetX = 0;
+let categoryVelocity = 0;
+let categorySpringX = 1;
+let categorySpringY = 1;
+let categorySpringVelocityX = 0;
+let categorySpringVelocityY = 0;
 function moveCategoryBlob(tab, snap = false) {
   if (!categoryRail || !categoryBlob || !tab) return;
   const railRect = categoryRail.getBoundingClientRect();
@@ -2516,14 +2521,40 @@ function moveCategoryBlob(tab, snap = false) {
   categoryTargetX = tabRect.left - railRect.left + categoryRail.scrollLeft;
   if (snap) {
     categoryCurrentX = categoryTargetX;
+    categoryVelocity = 0;
     categoryBlob.style.transform = `translate3d(${categoryCurrentX}px,0,0)`;
   }
 }
 function animateCategoryBlob() {
   if (categoryRail && categoryBlob) {
-    categoryCurrentX += (categoryTargetX - categoryCurrentX) * 0.22;
-    if (Math.abs(categoryTargetX - categoryCurrentX) < 0.15) categoryCurrentX = categoryTargetX;
-    categoryBlob.style.transform = `translate3d(${categoryCurrentX}px,0,0)`;
+    const force = (categoryTargetX - categoryCurrentX) * 0.15;
+    categoryVelocity = (categoryVelocity + force) * 0.75;
+    categoryCurrentX += categoryVelocity;
+    if (Math.abs(categoryVelocity) < 0.1 && Math.abs(categoryTargetX - categoryCurrentX) < 0.1) {
+      categoryCurrentX = categoryTargetX;
+      categoryVelocity = 0;
+    }
+    const stretchX = 1 + Math.min(Math.abs(categoryVelocity) * 0.03, 0.3);
+    const stretchY = 1 - Math.min(Math.abs(categoryVelocity) * 0.01, 0.1);
+    categoryBlob.style.transform = `translate3d(${categoryCurrentX}px,0,0) scale(${stretchX},${stretchY})`;
+    const energy = Math.min(Math.abs(categoryVelocity) / 14, 1);
+    const targetX = 1 + energy * 0.024;
+    const targetY = 1 - energy * 0.014;
+    categorySpringVelocityX = (categorySpringVelocityX + (targetX - categorySpringX) * 0.14) * 0.72;
+    categorySpringVelocityY = (categorySpringVelocityY + (targetY - categorySpringY) * 0.14) * 0.72;
+    categorySpringX += categorySpringVelocityX;
+    categorySpringY += categorySpringVelocityY;
+    if (energy < 0.002 && Math.abs(categorySpringVelocityX) < 0.00008 &&
+        Math.abs(categorySpringVelocityY) < 0.00008 &&
+        Math.abs(categorySpringX - 1) < 0.0003 && Math.abs(categorySpringY - 1) < 0.0003) {
+      categorySpringX = 1; categorySpringY = 1;
+      categorySpringVelocityX = 0; categorySpringVelocityY = 0;
+    }
+    categoryRail.style.setProperty("--category-spring-x", categorySpringX.toFixed(4));
+    categoryRail.style.setProperty("--category-spring-y", categorySpringY.toFixed(4));
+    categoryRail.classList.toggle("is-liquid-moving", energy >= 0.002 ||
+      Math.abs(categorySpringVelocityX) >= 0.00008 ||
+      Math.abs(categorySpringVelocityY) >= 0.00008);
   }
   requestAnimationFrame(animateCategoryBlob);
 }

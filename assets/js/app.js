@@ -46,8 +46,7 @@ function setNativeButton(mode) {
     "provider-submit": t("Отправить заявку"),
     "support-stars": t("Поддержать Stars"),
     "support-crypto": t("Скопировать адрес"),
-    "support-payhot": t("Перейти к оплате"),
-    "wallet-disconnect": t("Отключить кошелёк")
+    "support-payhot": t("Перейти к оплате")
   };
   if (!labels[mode]) {
     ownerPromoNativeButton.hide?.();
@@ -67,7 +66,7 @@ function setNativeButton(mode) {
   }
 }
 window.addEventListener("finder:wallet-status", () => {
-  if (document.querySelector("#screen-wallet.active")) setNativeButton(window.finderTonWalletConnected ? "wallet-disconnect" : "hidden");
+  if (document.querySelector("#screen-wallet.active")) setNativeButton("hidden");
 });
 function handleNativeButtonClick() {
   if (nativeButtonMode === "owner-promo") showScreen("owners", "owner-promo");
@@ -1429,8 +1428,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   document.body.classList.toggle("owners-native-cta", useNativeProviderSubmitButton);
   document.body.classList.toggle("owners-no-bottom-navigation", ["owners", "partner-apply", "partner-dashboard", "partner-admin"].includes(name));
   document.body.classList.toggle("support-native-cta", useNativeSupportButton);
-  if (name === "wallet" && window.finderTonWalletConnected) setNativeButton("wallet-disconnect");
-  else if (useNativeOwnerPromoButton) setNativeButton("owner-promo");
+  if (useNativeOwnerPromoButton) setNativeButton("owner-promo");
   else if (useNativeProviderSubmitButton) setNativeButton("provider-submit");
   else if (useNativeSupportButton) setNativeButton(supportMethod === "crypto" ? "support-crypto" : supportMethod === "payhot" ? "support-payhot" : "support-stars");
   else setNativeButton("hidden");

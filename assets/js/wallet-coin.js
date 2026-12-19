@@ -59,7 +59,7 @@
           vNormal=normalize(normalMatrix*normal);
           vView=-mv.xyz;
           vLocal=position;
-          vSurface=surface;
+          if(surface.z>2.5) vSurface=vec3(surface.xy,1.0-surface.x-surface.y);\n          else vSurface=vec3(1.0-step(0.5,abs(surface.z)),1.0-step(0.5,abs(surface.z-1.0)),1.0-step(0.5,abs(surface.z-2.0)));
           gl_Position=projectionMatrix*mv;
         }`,
       fragmentShader: `

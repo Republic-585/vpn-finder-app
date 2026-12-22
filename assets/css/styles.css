@@ -6949,16 +6949,24 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 }
 
 
-/* Telegram-style catalogue search: collapse on downward scroll, restore upward. */
+/* Telegram-style catalogue search: animate a real, fixed height to avoid iOS jumps. */
 #screen-catalog .search-box{
-  overflow:hidden;
-  transform-origin:top center;
-  transition:min-height .22s ease, height .22s ease, margin .22s ease, padding .22s ease,
-    border-width .22s ease, opacity .18s ease, transform .22s ease, visibility .22s ease;
-}
-#screen-catalog .search-box.is-scroll-collapsed{
+  height:48px!important;
   min-height:0!important;
+  margin-bottom:22px;
+  padding-top:0;
+  padding-bottom:0;
+  overflow:hidden;
+  overflow-anchor:none;
+  transition:height .28s cubic-bezier(.22,1,.36,1), margin-bottom .28s cubic-bezier(.22,1,.36,1),
+    padding-top .28s ease, padding-bottom .28s ease, border-width .28s ease,
+    opacity .2s ease, visibility .28s ease;
+  will-change:height,margin-bottom;
+}
+#screen-catalog .search-box > *{flex-shrink:0}
+#screen-catalog .search-box.is-scroll-collapsed{
   height:0!important;
+  min-height:0!important;
   margin-top:0!important;
   margin-bottom:0!important;
   padding-top:0!important;
@@ -6966,10 +6974,9 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   border-top-width:0!important;
   border-bottom-width:0!important;
   opacity:0;
-  transform:translateY(-8px) scaleY(.55);
   visibility:hidden;
   pointer-events:none;
 }
 @media(prefers-reduced-motion:reduce){
-  #screen-catalog .search-box{transition:none!important}
+  #screen-catalog .search-box{transition:none!important;will-change:auto}
 }

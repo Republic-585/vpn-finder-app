@@ -2047,6 +2047,7 @@ if (tg?.BackButton) {
 // iOS-style edge swipe: start at the left edge and move right to go back.
 let backSwipeStart = null;
 document.addEventListener("touchstart", event => {
+  if (document.body.classList.contains("owner-benefit-sheet-open")) { backSwipeStart = null; return; }
   if (event.touches.length !== 1 || !document.querySelector(".screen.active")) {
     backSwipeStart = null;
     return;
@@ -2065,6 +2066,7 @@ document.addEventListener("touchstart", event => {
   backSwipeStart = { x: touch.clientX, y: touch.clientY };
 }, { passive: true });
 document.addEventListener("touchend", event => {
+  if (document.body.classList.contains("owner-benefit-sheet-open")) { backSwipeStart = null; return; }
   if (!backSwipeStart || event.changedTouches.length !== 1) {
     backSwipeStart = null;
     return;
@@ -5117,6 +5119,7 @@ loadServices();
  function open(key){
   setPage(key);backdrop.hidden=false;sheet.setAttribute("aria-hidden","false");
   requestAnimationFrame(()=>{backdrop.classList.add("is-visible");sheet.classList.add("is-open");document.body.classList.add("owner-benefit-sheet-open");});
+  try{tg?.BackButton?.hide();}catch(_){}
   if(!history.state?.ownerBenefitSheet){history.pushState({...(history.state||{}),ownerBenefitSheet:true},"","#benefit");}
   sheet.querySelector(".owner-benefit-close").focus({preventScroll:true});
  }
@@ -5145,9 +5148,7 @@ loadServices();
  handle.addEventListener("touchend",()=>{if(!dragging)return;dragging=false;sheet.style.transition="";const delta=lastY-startY;if(delta < -28)expand(true);else if(delta>28){if(sheet.classList.contains("is-expanded"))expand(false);else close();}},{passive:true});
  sheet.addEventListener("touchstart",e=>{if(scroll.scrollTop===0){startY=e.touches[0].clientY;dragging=true;}},{passive:true});
  sheet.addEventListener("touchend",e=>{if(!dragging)return;dragging=false;const delta=e.changedTouches[0].clientY-startY;if(delta < -90)expand(true);else if(delta>110&&scroll.scrollTop===0){if(sheet.classList.contains("is-expanded"))expand(false);else close();}},{passive:true});
- let x0=0;
- scroll.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;},{passive:true});
- scroll.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)<65)return;const keys=pages.map(p=>p.dataset.benefitPage);const i=keys.indexOf(activePage);setPage(keys[Math.max(0,Math.min(keys.length-1,i+(dx<0?1:-1)))]);},{passive:true});
+ // Horizontal page swipes are intentionally disabled; use pagination dots.
 })();
 
 // Owner promo plan selector: keep the selected term and CTA label in sync.

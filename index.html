@@ -11,7 +11,7 @@
 (()=>{try{const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";const theme=s==="light"?"light":"dark";const bg=theme==="light"?"#F2F3F5":"#202124";document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;document.documentElement.style.backgroundColor=bg;document.body&&(document.body.style.backgroundColor=bg);const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",bg);t?.setHeaderColor?.(bg);t?.setBackgroundColor?.(bg);t?.setBottomBarColor?.(bg);}catch(_){document.documentElement.dataset.theme="dark";document.documentElement.style.backgroundColor="#202124";}})();
 </script>
 <style id="startup-critical">body:not(.app-ready) .app-shell{visibility:hidden!important;opacity:0!important;pointer-events:none!important}body.app-ready .app-shell{visibility:visible!important;opacity:1!important;transition:opacity .24s ease}</style>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261223-benefit-sheet-v1">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261223-benefit-sheet-v2">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261201-profile-jelly-spring-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261210-catalog-row-flat-v2">
@@ -426,7 +426,7 @@
       <div class="owner-benefit-backdrop" id="owner-benefit-backdrop" hidden></div>
       <section class="owner-benefit-sheet" id="owner-benefit-sheet" role="dialog" aria-modal="true" aria-labelledby="owner-benefit-title" aria-hidden="true">
         <div class="owner-benefit-sheet-grabber" aria-hidden="true"><span></span></div>
-        <button class="owner-benefit-close" type="button" aria-label="Закрыть">×</button>
+        <button class="owner-benefit-close" type="button" aria-label="Закрыть"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 7L25 25M25 7L7 25"/></svg></button>
         <div class="owner-benefit-sheet-scroll" id="owner-benefit-sheet-scroll">
           <div class="owner-benefit-hero" aria-hidden="true"><div class="owner-benefit-orbit orbit-one"></div><div class="owner-benefit-orbit orbit-two"></div><div class="owner-benefit-hero-mark">F</div><span class="owner-benefit-spark spark-one">✦</span><span class="owner-benefit-spark spark-two">✧</span></div>
           <div class="owner-benefit-pages">

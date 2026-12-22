@@ -147,6 +147,13 @@ if (tg) {
     if (telegramReadySent) return;
     telegramReadySent = true;
     try { tg.ready(); } catch (_) {}
+    // Telegram can restore its default blue bottom bar when a WebView is reloaded.
+    // Reapply the selected app color after the ready handshake and after the first native repaint.
+    applyTelegramColors();
+    window.requestAnimationFrame(() => {
+      applyTelegramColors();
+      window.setTimeout(applyTelegramColors, 120);
+    });
   };
   const supportsFullscreen = typeof tg.requestFullscreen === "function" &&
     (typeof tg.isVersionAtLeast !== "function" || tg.isVersionAtLeast("8.0"));

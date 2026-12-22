@@ -6979,7 +6979,7 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   position:relative;
   z-index:1;
   flex-shrink:0;
-  transform:none!important;
+  transform:translateY(var(--search-content-offset,0px))!important;
   transition:none!important;
-  will-change:opacity;
+  will-change:opacity,transform;
 }

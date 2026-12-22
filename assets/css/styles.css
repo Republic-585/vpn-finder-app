@@ -7122,3 +7122,26 @@ body.startup-reveal #screen-catalog.active{
   animation:none!important;
   will-change:auto!important;
 }
+
+
+/* Clear control follows the search contents and exists only for a non-empty query. */
+#screen-catalog .search-box #clear-search,
+#screen-catalog .search-box #clear-search[hidden]{
+  display:none!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  color:var(--muted)!important;
+  transform:translateY(var(--search-content-offset,0px))!important;
+}
+#screen-catalog .search-box #clear-search.is-visible{
+  display:grid!important;
+  opacity:1;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  color:var(--muted)!important;
+  transform:translateY(var(--search-content-offset,0px))!important;
+}
+#screen-catalog .search-box #clear-search span{
+  color:var(--muted)!important;
+}

@@ -197,14 +197,20 @@ const revealStartupApp = () => {
   if (startupSplashFinished) return;
   startupSplashFinished = true;
   const splash = document.getElementById("startup-splash");
-  document.body.classList.add("app-ready");
-  if (!splash) return;
+  if (!splash) {
+    document.body.classList.add("app-ready");
+    return;
+  }
+  document.body.classList.add("startup-reveal", "app-ready");
   const entranceRemaining = Math.max(0, 560 - (performance.now() - startupSplashStartedAt));
   window.setTimeout(() => {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         splash.classList.add("is-leaving");
-        window.setTimeout(() => splash.remove(), 380);
+        window.setTimeout(() => {
+          splash.remove();
+          document.body.classList.remove("startup-reveal");
+        }, 380);
       });
     });
   }, entranceRemaining);

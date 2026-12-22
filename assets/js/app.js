@@ -3660,6 +3660,10 @@ function renderSecondaryCatalogBlocks(visible = true) {
       service.type_slug === config.type &&
       (category === "all" || serviceCatalogCategory(service) === category)
     );
+    if (!allOfType.length) {
+      section.hidden = true;
+      return;
+    }
     const categoryKey = category === "all" ? null : category;
     const ids = categoryKey
       ? (state.catalogPopularity.featured_by_category_type?.[`${categoryKey}:${config.type}`] || [])
@@ -3667,10 +3671,13 @@ function renderSecondaryCatalogBlocks(visible = true) {
     const popular = ids.map(id => allOfType.find(service => service.id === id)).filter(Boolean);
     const expanded = content.dataset.expanded === "true";
     const sortKey = select && CATALOG_SORT_OPTIONS.has(select.value) ? select.value : "recommended";
-    const displayed = expanded ? sortCatalogServices(allOfType, sortKey) : popular;
+    const recommended = [...popular, ...allOfType.filter(service => !ids.includes(service.id))];
+    const displayed = expanded
+      ? (sortKey === "recommended" ? recommended : sortCatalogServices(allOfType, sortKey))
+      : popular;
     results.innerHTML = displayed.length
       ? `<div class="popular-card catalog-secondary-card"><div class="popular-grid">${displayed.map(serviceFeaturedItem).join("")}</div></div>`
-      : "";
+      : `<div class="catalog-secondary-empty">${t("Популярность формируется")}</div>`;
     if (toggle) {
       toggle.hidden = allOfType.length === 0;
       toggle.textContent = t(expanded ? "Свернуть" : "Раскрыть");
@@ -3716,16 +3723,18 @@ function renderCatalog() {
     list.innerHTML = `<div class="catalog-compact-list">${items.map((service, index) => serviceMiniCard(service, index)).join("")}</div>`;
     return;
   }
-  if (state.catalogExpanded) {
-    const orderedItems = sortCatalogServices(items);
-    list.innerHTML = `<div class="catalog-compact-list catalog-rest-list">${orderedItems.map((service, index) => serviceMiniCard(service, index)).join("")}</div>`;
-    return;
-  }
   const popularity = state.catalogPopularity || {};
   const ids = state.catalogCategory === "all"
     ? (popularity.featured_ids || [])
     : (popularity.featured_by_category?.[state.catalogCategory] || []);
   const featured = ids.map(id => items.find(service => service.id === id)).filter(Boolean);
+  if (state.catalogExpanded) {
+    const orderedItems = state.catalogSort === "recommended"
+      ? [...featured, ...items.filter(service => !ids.includes(service.id))]
+      : sortCatalogServices(items);
+    list.innerHTML = `<div class="catalog-compact-list catalog-rest-list">${orderedItems.map((service, index) => serviceMiniCard(service, index)).join("")}</div>`;
+    return;
+  }
   list.innerHTML = featured.length
     ? `<section class="popular-card"><div class="popular-grid">${featured.map(serviceFeaturedItem).join("")}</div></section>`
     : `<div class="empty-state catalog-popularity-empty"><h3>${t("Популярность формируется")}</h3></div>`;

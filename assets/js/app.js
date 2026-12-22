@@ -3059,7 +3059,7 @@ function visibleServices() {
     return true;
   });
 }
-function sortCatalogServices(services, sortKey = sortKey) {
+function sortCatalogServices(services, sortKey = state.catalogSort) {
   if (sortKey === "recommended") return services;
   const indexed = services.map((service, index) => ({ service, index }));
   if (sortKey === "price-asc" || sortKey === "price-desc") {

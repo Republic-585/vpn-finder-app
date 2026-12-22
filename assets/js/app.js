@@ -2797,22 +2797,40 @@ window.addEventListener("resize", () => {
   stabilizeCatalogSearchViewport();
 });
 let catalogSearchLastScrollY = window.scrollY;
+let catalogSearchDirection = 0;
+let catalogSearchDirectionStartY = window.scrollY;
 let catalogSearchHidden = false;
 function updateCatalogSearchOnScroll() {
   const currentY = Math.max(0, window.scrollY);
   const delta = currentY - catalogSearchLastScrollY;
   catalogSearchLastScrollY = currentY;
-  if (!searchBox || document.activeElement === search) return;
-  if (currentY <= 48) {
-    catalogSearchHidden = false;
-  } else if (delta >= 5) {
-    catalogSearchHidden = true;
-  } else if (delta <= -5) {
-    catalogSearchHidden = false;
-  } else {
+  if (!searchBox) return;
+  if (document.activeElement === search) {
+    catalogSearchDirection = 0;
+    catalogSearchDirectionStartY = currentY;
     return;
   }
-  searchBox.classList.toggle("is-scroll-collapsed", catalogSearchHidden);
+  if (currentY <= 32) {
+    catalogSearchHidden = false;
+    catalogSearchDirection = 0;
+    catalogSearchDirectionStartY = currentY;
+    searchBox.classList.remove("is-scroll-collapsed");
+    return;
+  }
+  if (Math.abs(delta) < 0.5) return;
+  const nextDirection = delta > 0 ? 1 : -1;
+  if (nextDirection !== catalogSearchDirection) {
+    catalogSearchDirection = nextDirection;
+    catalogSearchDirectionStartY = currentY - delta;
+  }
+  const directedDistance = Math.abs(currentY - catalogSearchDirectionStartY);
+  if (directedDistance < 10) return;
+  const shouldHide = catalogSearchDirection > 0;
+  if (shouldHide !== catalogSearchHidden) {
+    catalogSearchHidden = shouldHide;
+    searchBox.classList.toggle("is-scroll-collapsed", catalogSearchHidden);
+    catalogSearchDirectionStartY = currentY;
+  }
 }
 window.addEventListener("scroll", () => {
   keepCatalogSearchPosition();

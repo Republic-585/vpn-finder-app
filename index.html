@@ -22,7 +22,8 @@
 <script defer src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script defer src="./assets/js/ton-connect.js?v=20261219-i18n-v3"></script>
 <script defer src="./assets/js/ton-diamond.js?v=20261218-native-diamond-replay-v1"></script>
-<script defer src="./assets/js/app.js?v=20261222-black-hole-promo-v1"></script>
+<script defer src="./assets/js/black-hole-renderer.js?v=20261222-webgl-black-hole-v1"></script>
+<script defer src="./assets/js/app.js?v=20261222-native-black-hole-v1"></script>
 
 </head>
 <body>
@@ -406,13 +407,7 @@
     <div class="owner-promo-content">
       <div class="owner-promo-art" aria-hidden="true">
         <div class="owner-promo-black-hole" id="owner-promo-black-hole">
-          <iframe
-            title="Интерактивная 3D-модель чёрной дыры"
-            data-src="https://sketchfab.com/models/0e8583e9f5b34f43a37a0ad2c3deb784/embed?autostart=1&autospin=0.25&preload=1&ui_infos=0&ui_controls=0&ui_general_controls=0&ui_loading=0&ui_start=0&ui_settings=0&ui_help=0&ui_hint=0&ui_fullscreen=0&ui_vr=0&ui_ar=0&ui_annotations=0&ui_animations=0&ui_snapshots=0&ui_theatre=0&ui_inspector=0&ui_stop=0&ui_watermark=0&ui_watermark_link=0"
-            loading="eager"
-            allow="autoplay; fullscreen; xr-spatial-tracking"
-            allowfullscreen
-            referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <canvas id="owner-promo-canvas" class="owner-promo-canvas" aria-label="Анимированная модель чёрной дыры"></canvas>
         </div>
       </div>
       <p class="owner-promo-model-credit">3D-модель: <a href="https://sketchfab.com/3d-models/0e8583e9f5b34f43a37a0ad2c3deb784" target="_blank" rel="noopener noreferrer">tamminen · Sketchfab</a> · CC BY 4.0</p>

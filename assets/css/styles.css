@@ -7145,3 +7145,10 @@ body.startup-reveal #screen-catalog.active{
 #screen-catalog .search-box #clear-search span{
   color:var(--muted)!important;
 }
+
+
+/* Keep the clear glyph closer to the capsule edge without changing its hit area. */
+#screen-catalog .search-box #clear-search span{
+  display:block!important;
+  transform:translateX(8px)!important;
+}

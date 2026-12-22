@@ -2597,9 +2597,13 @@ window.addEventListener("resize", () => {
 toggleCatalog?.addEventListener("click", () => {
   const list = byId("provider-list");
   const previousHeight = list?.getBoundingClientRect().height || 0;
+  const preservedScrollY = window.scrollY;
   state.catalogExpanded = !state.catalogExpanded;
   haptic();
   renderCatalog();
+  // Expanding/collapsing changes content above the viewport. Keep the
+  // reader's exact position instead of letting browser scroll anchoring jump.
+  scrollWindowInstantly(preservedScrollY);
   animateCatalogTransition(list, previousHeight);
 });
 ["channels", "bots"].forEach(type => {

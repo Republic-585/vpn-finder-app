@@ -1670,7 +1670,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   setSupportStarAnimationActive(name === "support");
   setOwnerPromoAnimationActive(name === "owner-promo");
   const supportMethod = document.querySelector("[data-support-tab].is-active")?.dataset.supportTab || "stars";
-  const useNativeOwnerPromoButton = name === "owner-promo" && !!ownerPromoNativeButton;
+  const useNativeOwnerPromoButton = false;
   const useNativeProviderSubmitButton = false;
   const useNativeSupportButton = name === "support" && !!ownerPromoNativeButton;
   document.body.classList.toggle("owner-promo-native-cta", useNativeOwnerPromoButton);

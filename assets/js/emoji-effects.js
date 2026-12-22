@@ -75,7 +75,7 @@
   successObserver.observe(document.documentElement, { subtree: true, childList: true, characterData: true });
 
   function mountPreview() {
-    if (new URLSearchParams(location.search).get("effects-preview") !== "1") return;
+    if (new URLSearchParams(location.search).get("effects-preview") !== "1" && window.Telegram?.WebApp?.initDataUnsafe?.start_param !== "effects-preview") return;
     const overlay = document.createElement("section");
     overlay.className = "finder-effects-preview";
     overlay.setAttribute("role", "dialog");

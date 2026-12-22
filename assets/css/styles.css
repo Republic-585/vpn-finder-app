@@ -6967,16 +6967,19 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   content:"";
   position:absolute;
   z-index:0;
-  inset:0;
+  top:0;
+  left:0;
+  right:0;
+  height:calc(48px * var(--search-capsule-scale,1));
+  box-sizing:border-box;
   border:1px solid var(--line);
   border-radius:999px;
   background:var(--panel);
   pointer-events:none;
   opacity:var(--search-capsule-opacity,1);
-  transform:scaleY(var(--search-capsule-scale,1));
-  transform-origin:top center;
-  transition:transform .18s cubic-bezier(.2,.7,.2,1),opacity .14s ease;
-  will-change:transform,opacity;
+  transform:none;
+  transition:height .18s cubic-bezier(.2,.7,.2,1),opacity .14s ease;
+  will-change:height,opacity;
 }
 #screen-catalog .search-box > *{
   position:relative;

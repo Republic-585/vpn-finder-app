@@ -2806,9 +2806,12 @@ const searchBoxContents = searchBox ? Array.from(searchBox.children) : [];
 let catalogSearchScrollFrame = null;
 function updateCatalogSearchOnScroll() {
   if (!searchBox || document.activeElement === search) return;
-  const progress = Math.max(0, Math.min(1,
+  const rawProgress = Math.max(0, Math.min(1,
     (window.scrollY - catalogSearchCollapseStart) / catalogSearchCollapseDistance
   ));
+  // Smoothstep gives the motion a soft take-off and landing: no abrupt
+  // acceleration at the first pixel and no hard stop at the end.
+  const progress = rawProgress * rawProgress * (3 - 2 * rawProgress);
   const remaining = 1 - progress;
   const currentHeight = catalogSearchExpandedHeight * remaining;
   // The capsule follows the scroll position directly: no time-based easing,

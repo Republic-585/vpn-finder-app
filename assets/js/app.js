@@ -5199,12 +5199,11 @@ document.addEventListener("click", event => {
     item.classList.toggle("is-selected", selected);
     item.setAttribute("aria-checked", selected ? "true" : "false");
   });
-  const ctaLabel = screen.querySelector("#owner-promo-cta span");
-  if (ctaLabel) {
-    ctaLabel.textContent = "Подключить за " +
-      plan.dataset.price.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1 ") +
-      " ₽ на " + plan.dataset.period;
-  }
+  const ctaText = "Подключить за " +
+    plan.dataset.price.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1 ") +
+    " ₽ на " + plan.dataset.period;
+  screen.querySelectorAll("#owner-promo-cta span, .owner-benefit-sheet-cta span")
+    .forEach(label => { label.textContent = ctaText; });
 });
 
 

@@ -22,7 +22,7 @@
 <script defer src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script defer src="./assets/js/ton-connect.js?v=20261219-i18n-v3"></script>
 <script defer src="./assets/js/ton-diamond.js?v=20261218-native-diamond-replay-v1"></script>
-<script defer src="./assets/js/app.js?v=20261223-benefit-native-back-v4"></script>
+<script defer src="./assets/js/app.js?v=20261223-benefit-fixed-pagination-v5"></script>
 
 </head>
 <body>
@@ -458,13 +458,16 @@
               </div>
             </article>
           </div>
+
+        </div>
+        <div class="owner-benefit-sheet-footer">
           <div class="owner-benefit-pagination" aria-label="Преимущества">
             <button type="button" data-benefit-page-to="catalog" aria-label="Каталог сервисов" class="is-active"></button>
             <button type="button" data-benefit-page-to="traffic" aria-label="Прямые переходы"></button>
             <button type="button" data-benefit-page-to="stats" aria-label="Статистика"></button>
           </div>
+          <button type="button" class="owner-benefit-sheet-cta" data-go="owners" data-back-screen="owner-promo">Подключить сервис</button>
         </div>
-        <div class="owner-benefit-sheet-footer"><button type="button" class="owner-benefit-sheet-cta" data-go="owners" data-back-screen="owner-promo">Подключить сервис</button></div>
       </section>
       <section class="owner-promo-about" aria-label="О Finder">
         <h2>О FINDER</h2>

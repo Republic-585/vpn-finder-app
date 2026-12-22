@@ -2023,6 +2023,11 @@ if (navBar) {
 }
 if (tg?.BackButton) {
   tg.BackButton.onClick(() => {
+    const benefitSheet = byId("owner-benefit-sheet");
+    if (benefitSheet?.classList.contains("is-open")) {
+      benefitSheet.dispatchEvent(new CustomEvent("finder-benefit-back"));
+      return;
+    }
     const promo = byId("catalog-promo-screen");
     if (promo && !promo.hidden) {
       promo.hidden = true;
@@ -5121,22 +5126,23 @@ loadServices();
  function open(key){
   setPage(key);backdrop.hidden=false;sheet.setAttribute("aria-hidden","false");
   requestAnimationFrame(()=>{backdrop.classList.add("is-visible");sheet.classList.add("is-open");document.body.classList.add("owner-benefit-sheet-open");});
-  try{tg?.BackButton?.hide();}catch(_){}
+  try{tg?.BackButton?.show();}catch(_){}
   if(!history.state?.ownerBenefitSheet){history.pushState({...(history.state||{}),ownerBenefitSheet:true},"","#benefit");}
-  sheet.querySelector(".owner-benefit-back").focus({preventScroll:true});
  }
  function close(fromPop=false){
   if(!sheet.classList.contains("is-open"))return;
   sheet.classList.remove("is-open","is-expanded");backdrop.classList.remove("is-visible");
   sheet.setAttribute("aria-hidden","true");document.body.classList.remove("owner-benefit-sheet-open");
   window.setTimeout(()=>{if(!sheet.classList.contains("is-open"))backdrop.hidden=true;},390);
+  try{tg?.BackButton?.hide();}catch(_){}
   if(!fromPop&&history.state?.ownerBenefitSheet){ignoreNextPop=true;history.back();}
  }
  function expand(value){sheet.classList.toggle("is-expanded",value);}
+ sheet.addEventListener("finder-benefit-back",()=>close());
  document.addEventListener("click",e=>{
   const trigger=e.target.closest("[data-owner-benefit]");
   if(trigger){e.preventDefault();open(trigger.dataset.ownerBenefit);return;}
-  if(e.target.closest(".owner-benefit-back")||e.target===backdrop){e.preventDefault();close();return;}
+  if(e.target===backdrop){e.preventDefault();close();return;}
   const dot=e.target.closest("[data-benefit-page-to]");
   if(dot){setPage(dot.dataset.benefitPageTo);}
  });

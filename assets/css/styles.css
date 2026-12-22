@@ -5378,14 +5378,13 @@ html.catalog-search-focus-lock .bottom-nav-dock{
 }
 
 
-/* Catalog search keeps its original fixed shape during touch and focus. */
+/* Search dimensions follow scroll progress; do not lock the capsule to 48px. */
 #screen-catalog .search-box,
 #screen-catalog .search-box:active,
 #screen-catalog .search-box:focus-within{
-  height:48px!important;
-  min-height:48px!important;
-  max-height:48px!important;
-  flex:0 0 48px!important;
+  min-height:0!important;
+  max-height:none!important;
+  flex:0 1 auto!important;
   align-self:flex-start!important;
   transform:none!important;
   transition:none!important;

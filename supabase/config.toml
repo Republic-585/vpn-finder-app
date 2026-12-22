@@ -3,3 +3,12 @@ verify_jwt = false
 
 [functions.service-ratings]
 verify_jwt = false
+
+[functions.catalog-popularity]
+verify_jwt = false
+
+[functions.analytics-ingest]
+verify_jwt = false
+
+[functions.affiliate-redirect]
+verify_jwt = false

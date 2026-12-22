@@ -2800,7 +2800,7 @@ const catalogSearchExpandedHeight = 48;
 const catalogSearchExpandedMargin = searchBox
   ? parseFloat(getComputedStyle(searchBox).marginBottom) || 22
   : 22;
-const catalogSearchCollapseDistance = 88;
+const catalogSearchCollapseDistance = 176;
 const catalogSearchCollapseStart = window.scrollY;
 const searchBoxContents = searchBox ? Array.from(searchBox.children) : [];
 let catalogSearchScrollFrame = null;
@@ -2809,10 +2809,8 @@ function updateCatalogSearchOnScroll() {
   const rawProgress = Math.max(0, Math.min(1,
     (window.scrollY - catalogSearchCollapseStart) / catalogSearchCollapseDistance
   ));
-  // Smoothstep gives the motion a soft take-off and landing: no abrupt
-  // acceleration at the first pixel and no hard stop at the end.
-  const progress = rawProgress * rawProgress * (3 - 2 * rawProgress);
-  const remaining = 1 - progress;
+  // Linear progress keeps the compression rate identical from start to finish.
+  const remaining = 1 - rawProgress;
   const currentHeight = catalogSearchExpandedHeight * remaining;
   // The capsule follows the scroll position directly: no time-based easing,
   // so slow and fast scrolling reach the same geometry without visual lag.

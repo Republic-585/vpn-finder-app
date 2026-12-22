@@ -170,9 +170,10 @@ if (tg) {
       // Request fullscreen before telling Telegram to reveal the Mini App.
       // This keeps the initial Telegram loading surface visible during the mode switch.
       tg.requestFullscreen();
+      // Keep Telegram's native loading surface in place until fullscreen is
+      // actually active. Revealing the WebView on a timer causes the splash
+      // to appear in the old viewport and jump when fullscreen finishes.
       if (tg.isFullscreen) finishFullscreenStartup();
-      // Avoid leaving the Telegram loader visible indefinitely on clients that omit the event.
-      window.setTimeout(finishFullscreenStartup, 900);
     } catch (_) {
       try { tg.expand(); } catch (_) {}
       finishFullscreenStartup();

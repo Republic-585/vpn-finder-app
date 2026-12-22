@@ -11,7 +11,7 @@
 (()=>{try{const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";const theme=s==="light"?"light":"dark";const bg=theme==="light"?"#F2F3F5":"#202124";document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;document.documentElement.style.backgroundColor=bg;document.body&&(document.body.style.backgroundColor=bg);const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",bg);t?.setHeaderColor?.(bg);t?.setBackgroundColor?.(bg);t?.setBottomBarColor?.(bg);}catch(_){document.documentElement.dataset.theme="dark";document.documentElement.style.backgroundColor="#202124";}})();
 </script>
 <style id="startup-critical">body:not(.app-ready) .app-shell{visibility:hidden!important;opacity:0!important;pointer-events:none!important}body.app-ready .app-shell{visibility:visible!important;opacity:1!important;transition:opacity .24s ease}</style>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261223-utya-size-match-v1">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261223-premium-promo-v1">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261201-profile-jelly-spring-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261210-catalog-row-flat-v2">
@@ -22,7 +22,7 @@
 <script defer src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script defer src="./assets/js/ton-connect.js?v=20261219-i18n-v3"></script>
 <script defer src="./assets/js/ton-diamond.js?v=20261218-native-diamond-replay-v1"></script>
-<script defer src="./assets/js/app.js?v=20261222-restore-utya-promo-v1"></script>
+<script defer src="./assets/js/app.js?v=20261223-premium-promo-v1"></script>
 
 </head>
 <body>
@@ -404,13 +404,26 @@
 
   <section class="screen owner-promo-screen" id="screen-owner-promo" data-screen="owner-promo" aria-label="Для владельцев VPN">
     <div class="owner-promo-content">
+      <div class="owner-promo-copy">
+        <h1>Привлекайте новых пользователей</h1>
+        <p>Разместите сервис в Finder и станьте заметнее для новой аудитории.</p>
+      </div>
       <div class="owner-promo-art" aria-hidden="true">
         <div class="owner-promo-duck-lottie" id="owner-promo-duck-lottie"></div>
       </div>
-      <div class="owner-promo-copy">
-        <h1>Привлекайте новых пользователей</h1>
-        <p>Добавьте свой сервис в Finder, чтобы пользователи могли найти его и перейти к вам.</p>
-      </div>
+      <section class="owner-promo-pricing" aria-label="Стоимость размещения">
+        <h2>Выберите срок размещения</h2>
+        <div class="owner-promo-price-list">
+          <div class="owner-promo-price-row"><span>30 дней</span><strong>199 ₽</strong></div>
+          <div class="owner-promo-price-row"><span>6 месяцев</span><strong>999 ₽</strong></div>
+          <div class="owner-promo-price-row"><span>1 год</span><strong>1 799 ₽</strong></div>
+        </div>
+      </section>
+      <section class="owner-promo-benefits" aria-label="Преимущества размещения">
+        <div class="owner-promo-benefit"><span class="owner-promo-benefit-icon" aria-hidden="true">✓</span><span>Размещение в каталоге Finder</span></div>
+        <div class="owner-promo-benefit"><span class="owner-promo-benefit-icon" aria-hidden="true">↗</span><span>Прямые переходы к вашему сервису</span></div>
+        <div class="owner-promo-benefit"><span class="owner-promo-benefit-icon" aria-hidden="true">⌁</span><span>Статистика в кабинете владельца</span></div>
+      </section>
     </div>
     <div class="owner-promo-footer">
       <button class="owner-promo-cta" type="button" data-go="owners" data-back-screen="owner-promo">

@@ -6983,3 +6983,33 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   transition:none!important;
   will-change:opacity,transform;
 }
+
+
+/* Final search clear control sizing: override legacy compact rules. */
+#screen-catalog .search-box #clear-search{
+  display:grid!important;
+  width:44px!important;
+  height:44px!important;
+  min-width:44px!important;
+  min-height:44px!important;
+  flex:0 0 44px!important;
+  padding:0!important;
+  margin:0!important;
+  place-items:center!important;
+  opacity:1!important;
+  visibility:visible!important;
+  color:var(--text)!important;
+}
+#screen-catalog .search-box #clear-search[hidden]{display:none!important}
+#screen-catalog .search-box #clear-search svg{
+  display:block!important;
+  width:24px!important;
+  height:24px!important;
+  min-width:24px!important;
+  min-height:24px!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:2.5!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}

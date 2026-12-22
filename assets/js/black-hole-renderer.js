@@ -67,7 +67,7 @@
       float lensRing=exp(-pow((r-(coreRadius*1.16))/0.012,2.0))*0.95;
       float horizon=1.0-smoothstep(coreRadius*0.92,coreRadius*1.02,r);
       float halo=exp(-pow((r-coreRadius*1.28)/0.10,2.0))*glow*0.36;
-      float stars=step(1.0-starDensity*4200.0,hash(floor(vUv*resolution*0.65)));
+      float stars=step(1.0-starDensity,hash(floor(vUv*resolution*0.65)));
       float twinkle=0.65+0.35*sin(time*1.4+hash(floor(vUv*resolution))*30.0);
       vec3 col=vec3(0.0015,0.002,0.006);
       col+=vec3(0.13,0.20,0.42)*halo;

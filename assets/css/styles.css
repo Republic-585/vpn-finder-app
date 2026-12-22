@@ -7982,3 +7982,24 @@ body.owner-benefit-sheet-open .main-content{
     left:52px!important;
   }
 }
+
+
+/* Owner promo benefit icons: warm-to-violet progression matching the CTA palette. */
+#screen-owner-promo .owner-promo-benefit:nth-child(1) .owner-promo-benefit-icon{
+  background:linear-gradient(145deg,#ff9a4c 0%,#f0523b 100%)!important;
+}
+#screen-owner-promo .owner-promo-benefit:nth-child(2) .owner-promo-benefit-icon{
+  background:linear-gradient(145deg,#ff8753 0%,#ed5b68 100%)!important;
+}
+#screen-owner-promo .owner-promo-benefit:nth-child(3) .owner-promo-benefit-icon{
+  background:linear-gradient(145deg,#ef7180 0%,#dc5eaa 100%)!important;
+}
+#screen-owner-promo .owner-promo-benefit:nth-child(4) .owner-promo-benefit-icon{
+  background:linear-gradient(145deg,#d66ab9 0%,#b15fe0 100%)!important;
+}
+#screen-owner-promo .owner-promo-benefit:nth-child(5) .owner-promo-benefit-icon{
+  background:linear-gradient(145deg,#ae68e7 0%,#9270f5 100%)!important;
+}
+#screen-owner-promo .owner-promo-benefit:nth-child(6) .owner-promo-benefit-icon{
+  background:linear-gradient(145deg,#9270f5 0%,#745fe8 100%)!important;
+}

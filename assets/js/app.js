@@ -2796,41 +2796,25 @@ window.addEventListener("resize", () => {
   keepCatalogSearchPosition();
   stabilizeCatalogSearchViewport();
 });
-let catalogSearchLastScrollY = window.scrollY;
-let catalogSearchDirection = 0;
-let catalogSearchDirectionStartY = window.scrollY;
-let catalogSearchHidden = false;
+const catalogSearchExpandedHeight = searchBox ? searchBox.getBoundingClientRect().height : 48;
+const catalogSearchExpandedMargin = searchBox
+  ? parseFloat(getComputedStyle(searchBox).marginBottom) || 0
+  : 22;
+const catalogSearchCollapseDistance = catalogSearchExpandedHeight + catalogSearchExpandedMargin;
 function updateCatalogSearchOnScroll() {
-  const currentY = Math.max(0, window.scrollY);
-  const delta = currentY - catalogSearchLastScrollY;
-  catalogSearchLastScrollY = currentY;
-  if (!searchBox) return;
-  if (document.activeElement === search) {
-    catalogSearchDirection = 0;
-    catalogSearchDirectionStartY = currentY;
-    return;
-  }
-  if (currentY <= 32) {
-    catalogSearchHidden = false;
-    catalogSearchDirection = 0;
-    catalogSearchDirectionStartY = currentY;
-    searchBox.classList.remove("is-scroll-collapsed");
-    return;
-  }
-  if (Math.abs(delta) < 0.5) return;
-  const nextDirection = delta > 0 ? 1 : -1;
-  if (nextDirection !== catalogSearchDirection) {
-    catalogSearchDirection = nextDirection;
-    catalogSearchDirectionStartY = currentY - delta;
-  }
-  const directedDistance = Math.abs(currentY - catalogSearchDirectionStartY);
-  if (directedDistance < 10) return;
-  const shouldHide = catalogSearchDirection > 0;
-  if (shouldHide !== catalogSearchHidden) {
-    catalogSearchHidden = shouldHide;
-    searchBox.classList.toggle("is-scroll-collapsed", catalogSearchHidden);
-    catalogSearchDirectionStartY = currentY;
-  }
+  if (!searchBox || document.activeElement === search) return;
+  const scrollProgress = Math.max(0, Math.min(1,
+    window.scrollY / Math.max(1, catalogSearchCollapseDistance)
+  ));
+  const remaining = 1 - scrollProgress;
+  searchBox.style.height = (catalogSearchExpandedHeight * remaining).toFixed(2) + "px";
+  searchBox.style.marginBottom = (catalogSearchExpandedMargin * remaining).toFixed(2) + "px";
+  const borderWidth = remaining < 0.015 ? "0px" : "1px";
+  searchBox.style.borderTopWidth = borderWidth;
+  searchBox.style.borderBottomWidth = borderWidth;
+  searchBox.style.opacity = remaining < 0.025 ? "0" : "1";
+  searchBox.style.visibility = remaining < 0.005 ? "hidden" : "visible";
+  searchBox.style.pointerEvents = remaining < 0.005 ? "none" : "auto";
 }
 window.addEventListener("scroll", () => {
   keepCatalogSearchPosition();

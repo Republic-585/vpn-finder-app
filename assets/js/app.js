@@ -2800,19 +2800,18 @@ const catalogSearchExpandedHeight = searchBox ? searchBox.getBoundingClientRect(
 const catalogSearchExpandedMargin = searchBox
   ? parseFloat(getComputedStyle(searchBox).marginBottom) || 0
   : 22;
-const catalogSearchCollapseDistance = catalogSearchExpandedHeight + catalogSearchExpandedMargin;
+const catalogSearchCollapseDistance = 88;
 function updateCatalogSearchOnScroll() {
   if (!searchBox || document.activeElement === search) return;
-  const scrollProgress = Math.max(0, Math.min(1,
-    window.scrollY / Math.max(1, catalogSearchCollapseDistance)
-  ));
-  const remaining = 1 - scrollProgress;
-  searchBox.style.height = (catalogSearchExpandedHeight * remaining).toFixed(2) + "px";
+  const progress = Math.max(0, Math.min(1, window.scrollY / catalogSearchCollapseDistance));
+  const remaining = 1 - progress;
+  const currentHeight = catalogSearchExpandedHeight * remaining;
+  searchBox.style.setProperty("--search-collapse-progress", remaining.toFixed(4));
+  searchBox.style.height = currentHeight.toFixed(2) + "px";
   searchBox.style.marginBottom = (catalogSearchExpandedMargin * remaining).toFixed(2) + "px";
-  const borderWidth = remaining < 0.015 ? "0px" : "1px";
-  searchBox.style.borderTopWidth = borderWidth;
-  searchBox.style.borderBottomWidth = borderWidth;
-  searchBox.style.opacity = remaining < 0.025 ? "0" : "1";
+  searchBox.style.borderTopWidth = (remaining * 1).toFixed(2) + "px";
+  searchBox.style.borderBottomWidth = (remaining * 1).toFixed(2) + "px";
+  searchBox.style.opacity = remaining < 0.015 ? "0" : "1";
   searchBox.style.visibility = remaining < 0.005 ? "hidden" : "visible";
   searchBox.style.pointerEvents = remaining < 0.005 ? "none" : "auto";
 }

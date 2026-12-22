@@ -1398,6 +1398,7 @@ const state = {
   catalogSort: "recommended",
   expandedServiceId: null,
   featuredIds: [],
+  catalogPopularity: { featured_ids: [], featured_by_category: {}, featured_by_type: {}, featured_by_category_type: {} },
   favorites: new Set(readSet("vpn-finder-favorites")),
   compare: new Set(readSet("vpn-finder-compare"))
 };
@@ -2574,7 +2575,7 @@ function activateCategoryTab(tab) {
   if (!next || next === state.catalogCategory) return;
   moveCategoryBlob(tab);
   state.catalogCategory = next;
-  state.catalogExpanded = true;
+  state.catalogExpanded = false;
   haptic();
   trackEvent("filter_change", { filter: "category", category: next });
   renderCatalog();
@@ -2638,16 +2639,17 @@ toggleCatalog?.addEventListener("click", () => {
   } catch (_) {}
   toggle?.addEventListener("click", () => {
     if (!content) return;
-    const expanded = toggle.getAttribute("aria-expanded") !== "true";
+    const expanded = content.dataset.expanded !== "true";
+    content.dataset.expanded = String(expanded);
     toggle.setAttribute("aria-expanded", String(expanded));
     toggle.textContent = t(expanded ? "Свернуть" : "Раскрыть");
-    const sortRow = content.querySelector(".catalog-secondary-sort");
-    if (sortRow) sortRow.hidden = !expanded;
+    renderSecondaryCatalogBlocks(true);
     haptic();
   });
   select?.addEventListener("change", () => {
     if (!CATALOG_SORT_OPTIONS.has(select.value)) return;
     try { localStorage.setItem(storageKey, select.value); } catch (_) {}
+    renderSecondaryCatalogBlocks(true);
     haptic();
   });
 });
@@ -3057,11 +3059,11 @@ function visibleServices() {
     return true;
   });
 }
-function sortCatalogServices(services) {
-  if (state.catalogSort === "recommended") return services;
+function sortCatalogServices(services, sortKey = sortKey) {
+  if (sortKey === "recommended") return services;
   const indexed = services.map((service, index) => ({ service, index }));
-  if (state.catalogSort === "price-asc" || state.catalogSort === "price-desc") {
-    const direction = state.catalogSort === "price-asc" ? 1 : -1;
+  if (sortKey === "price-asc" || sortKey === "price-desc") {
+    const direction = sortKey === "price-asc" ? 1 : -1;
     const priceOf = service => {
       const rubles = Number(service.min_price_rub);
       if (service.min_price_rub != null && Number.isFinite(rubles)) return rubles;
@@ -3077,13 +3079,13 @@ function sortCatalogServices(services) {
       if (right == null) return -1;
       return (left - right) * direction || a.index - b.index;
     });
-  } else if (state.catalogSort === "newest") {
+  } else if (sortKey === "newest") {
     const timestampOf = service => {
       const value = Date.parse(service.created_at || service.updated_at || service.data_checked_at || "");
       return Number.isFinite(value) ? value : 0;
     };
     indexed.sort((a, b) => timestampOf(b.service) - timestampOf(a.service) || a.index - b.index);
-  } else if (state.catalogSort === "rating") {
+  } else if (sortKey === "rating") {
     const rated = indexed.map(item => {
       const rating = state.ratings.get(item.service.id) || {};
       return { ...item, count: Math.max(0, Number(rating.count) || 0), average: Math.max(0, Number(rating.average) || 0) };
@@ -3639,6 +3641,45 @@ function goBackFromServiceDetail() {
   scrollWindowInstantly(serviceDetailReturnScrollTop);
   showScreen(target, null, true);
 }
+function renderSecondaryCatalogBlocks(visible = true) {
+  const category = state.catalogCategory;
+  [
+    { type: "channel", section: "catalog-channels", content: "catalog-channels-content", results: "catalog-channels-results", toggle: "toggle-catalog-channels", sort: "catalog-channels-sort" },
+    { type: "bot", section: "catalog-bots", content: "catalog-bots-content", results: "catalog-bots-results", toggle: "toggle-catalog-bots", sort: "catalog-bots-sort" }
+  ].forEach(config => {
+    const section = byId(config.section);
+    const content = byId(config.content);
+    const results = byId(config.results);
+    const toggle = byId(config.toggle);
+    const select = byId(config.sort);
+    if (!section || !content || !results) return;
+    section.hidden = !visible;
+    if (!visible) return;
+
+    const allOfType = state.services.filter(service =>
+      service.type_slug === config.type &&
+      (category === "all" || serviceCatalogCategory(service) === category)
+    );
+    const categoryKey = category === "all" ? null : category;
+    const ids = categoryKey
+      ? (state.catalogPopularity.featured_by_category_type?.[`${categoryKey}:${config.type}`] || [])
+      : (state.catalogPopularity.featured_by_type?.[config.type] || []);
+    const popular = ids.map(id => allOfType.find(service => service.id === id)).filter(Boolean);
+    const expanded = content.dataset.expanded === "true";
+    const sortKey = select && CATALOG_SORT_OPTIONS.has(select.value) ? select.value : "recommended";
+    const displayed = expanded ? sortCatalogServices(allOfType, sortKey) : popular;
+    results.innerHTML = displayed.length
+      ? `<div class="popular-card catalog-secondary-card"><div class="popular-grid">${displayed.map(serviceFeaturedItem).join("")}</div></div>`
+      : "";
+    if (toggle) {
+      toggle.hidden = allOfType.length === 0;
+      toggle.textContent = t(expanded ? "Свернуть" : "Раскрыть");
+      toggle.setAttribute("aria-expanded", String(expanded));
+    }
+    const sortRow = content.querySelector(".catalog-secondary-sort");
+    if (sortRow) sortRow.hidden = !expanded;
+  });
+}
 function renderCatalog() {
   const items = visibleServices();
   const hasQuery = Boolean(state.query);
@@ -3649,12 +3690,9 @@ function renderCatalog() {
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-pressed", String(active));
   });
-  const showCompactResults = hasQuery || isFiltered;
-  const showSecondaryBlocks = !showCompactResults && !state.catalogExpanded;
-  ["catalog-channels", "catalog-bots"].forEach(id => {
-    const section = byId(id);
-    if (section) section.hidden = !showSecondaryBlocks;
-  });
+  const showCompactResults = hasQuery || state.filter !== "all";
+  const showSecondaryBlocks = !hasQuery && state.filter === "all" && !state.catalogExpanded;
+  renderSecondaryCatalogBlocks(showSecondaryBlocks);
   const filterStrip = document.querySelector("#screen-catalog .filter-strip");
   if (filterStrip) filterStrip.hidden = !state.catalogExpanded || hasQuery;
   if (toggleCatalog) {
@@ -3664,7 +3702,7 @@ function renderCatalog() {
   }
   const sortRow = byId("catalog-sort-row");
   const sortSelect = byId("catalog-sort-select");
-  if (sortRow) sortRow.hidden = !(state.catalogExpanded && !hasQuery && !isFiltered && items.length > 0);
+  if (sortRow) sortRow.hidden = !(state.catalogExpanded && !hasQuery && items.length > 0);
   if (sortSelect && sortSelect.value !== state.catalogSort) sortSelect.value = state.catalogSort;
   const list = byId("provider-list");
   if (!items.length) {
@@ -3678,16 +3716,19 @@ function renderCatalog() {
     list.innerHTML = `<div class="catalog-compact-list">${items.map((service, index) => serviceMiniCard(service, index)).join("")}</div>`;
     return;
   }
-  if (!state.featuredIds.length) state.featuredIds = state.services.slice(0, 4).map(service => service.id);
-  const featured = state.featuredIds.map(id => state.services.find(service => service.id === id)).filter(Boolean);
   if (state.catalogExpanded) {
     const orderedItems = sortCatalogServices(items);
     list.innerHTML = `<div class="catalog-compact-list catalog-rest-list">${orderedItems.map((service, index) => serviceMiniCard(service, index)).join("")}</div>`;
     return;
   }
-  list.innerHTML = `<section class="popular-card">
-    <div class="popular-grid">${featured.map(serviceFeaturedItem).join("")}</div>
-  </section>`;
+  const popularity = state.catalogPopularity || {};
+  const ids = state.catalogCategory === "all"
+    ? (popularity.featured_ids || [])
+    : (popularity.featured_by_category?.[state.catalogCategory] || []);
+  const featured = ids.map(id => items.find(service => service.id === id)).filter(Boolean);
+  list.innerHTML = featured.length
+    ? `<section class="popular-card"><div class="popular-grid">${featured.map(serviceFeaturedItem).join("")}</div></section>`
+    : `<div class="empty-state catalog-popularity-empty"><h3>${t("Популярность формируется")}</h3></div>`;
 }
 function renderFavorites() {
   const items = state.services.filter(service => state.favorites.has(service.id));
@@ -4082,7 +4123,9 @@ document.addEventListener("click", event => {
     return;
   }
   if (action === "favorite-detail") {
+    const removing = state.favorites.has(service.id);
     toggleSet(state.favorites, "vpn-finder-favorites", service.id);
+    trackEvent(removing ? "favorite_remove" : "favorite_add", {}, service.id);
     const favorite = state.favorites.has(service.id);
     button.classList.toggle("is-favorite", favorite);
     button.setAttribute("aria-pressed", String(favorite));
@@ -4123,16 +4166,25 @@ async function loadCatalogPopularity(services) {
     const result = await response.json().catch(() => null);
     if (!response.ok || !result?.ok || !Array.isArray(result.featured_ids)) return;
     const available = new Set(services.map(service => service.id));
-    const ranked = result.featured_ids.filter(id => available.has(id));
-    if (!ranked.length) return;
-    const fallback = services.map(service => service.id).filter(id => !ranked.includes(id));
-    state.featuredIds = [...ranked, ...fallback].slice(0, 4);
-    if (!state.query && state.filter === "all" && !state.catalogExpanded) renderCatalog();
+    const filterIds = value => Array.isArray(value) ? value.filter(id => available.has(id)) : [];
+    const byCategory = {};
+    const byType = {};
+    const byCategoryType = {};
+    Object.entries(result.featured_by_category || {}).forEach(([key, ids]) => { byCategory[key] = filterIds(ids); });
+    Object.entries(result.featured_by_type || {}).forEach(([key, ids]) => { byType[key] = filterIds(ids); });
+    Object.entries(result.featured_by_category_type || {}).forEach(([key, ids]) => { byCategoryType[key] = filterIds(ids); });
+    state.catalogPopularity = {
+      featured_ids: filterIds(result.featured_ids),
+      featured_by_category: byCategory,
+      featured_by_type: byType,
+      featured_by_category_type: byCategoryType
+    };
+    state.featuredIds = state.catalogPopularity.featured_ids;
+    if (!state.query && state.filter === "all") renderCatalog();
   } catch (_) {
     // Popularity is an enhancement; the catalog remains usable if statistics are unavailable.
   }
 }
-
 async function loadServices() {
   const list = byId("provider-list");
   list.innerHTML = `<div class="loading-state" aria-hidden="true"></div>`;
@@ -4147,7 +4199,8 @@ async function loadServices() {
     if (!response.ok) throw new Error("Catalog request failed");
     state.services = await response.json();
     await avatarAssetsReady;
-    state.featuredIds = state.services.slice(0, 4).map(service => service.id);
+    state.featuredIds = [];
+    state.catalogPopularity = { featured_ids: [], featured_by_category: {}, featured_by_type: {}, featured_by_category_type: {} };
     renderCatalog();
     updateCounts();
     loadServiceRatings();

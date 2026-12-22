@@ -2639,12 +2639,35 @@ toggleCatalog?.addEventListener("click", () => {
   } catch (_) {}
   toggle?.addEventListener("click", () => {
     if (!content) return;
+    // Keep the pressed control in the same viewport position when a long
+    // bot list is expanded or collapsed (especially important on iOS).
+    const anchorTop = toggle.getBoundingClientRect().top;
     const expanded = content.dataset.expanded !== "true";
     content.dataset.expanded = String(expanded);
-    toggle.setAttribute("aria-expanded", String(expanded));
-    toggle.textContent = t(expanded ? "Свернуть" : "Раскрыть");
-    renderSecondaryCatalogBlocks(true);
     haptic();
+    renderSecondaryCatalogBlocks(true);
+    animateCatalogTransition(byId(`catalog-${type}-results`));
+
+    const restoreTogglePosition = () => {
+      if (!toggle.isConnected) return;
+      const delta = toggle.getBoundingClientRect().top - anchorTop;
+      if (Math.abs(delta) < 1) return;
+      const root = document.documentElement;
+      const body = document.body;
+      const previousRootBehavior = root.style.scrollBehavior;
+      const previousBodyBehavior = body.style.scrollBehavior;
+      root.style.scrollBehavior = "auto";
+      body.style.scrollBehavior = "auto";
+      window.scrollTo({ left: 0, top: window.scrollY + delta, behavior: "instant" });
+      requestAnimationFrame(() => {
+        root.style.scrollBehavior = previousRootBehavior;
+        body.style.scrollBehavior = previousBodyBehavior;
+      });
+    };
+    requestAnimationFrame(() => {
+      restoreTogglePosition();
+      requestAnimationFrame(restoreTogglePosition);
+    });
   });
   select?.addEventListener("change", () => {
     if (!CATALOG_SORT_OPTIONS.has(select.value)) return;

@@ -7611,3 +7611,19 @@ body:has(#screen-owner-promo.active)::before{
  #screen-owner-promo .owner-promo-plan-price{font-size:16px!important}
  #screen-owner-promo .owner-promo-price-row+.owner-promo-price-row::before{left:61px}
 }
+
+
+/* Owner promo final spacing and selection polish. */
+#screen-owner-promo .owner-promo-price-row,
+#screen-owner-promo .owner-promo-price-row.is-selected,
+#screen-owner-promo .owner-promo-price-row:active{
+  background:transparent!important;
+}
+#screen-owner-promo .owner-promo-price-row{min-height:72px!important;padding-top:8px!important;padding-bottom:8px!important}
+#screen-owner-promo .owner-promo-duck-lottie{
+  top:50%!important;
+  transform:translate(-50%,-68%)!important;
+}
+@media(max-width:390px){
+  #screen-owner-promo .owner-promo-price-row{min-height:68px!important;padding-top:7px!important;padding-bottom:7px!important}
+}

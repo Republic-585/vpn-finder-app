@@ -7898,3 +7898,40 @@ body.owner-benefit-sheet-open .main-content{
 }
 .owner-benefit-back svg{width:24px!important;height:24px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;flex:none!important}
 :root[data-theme="light"] .owner-benefit-back{color:#171719!important;background:rgba(210,210,216,.72)!important}
+
+
+/* Keep benefit pagination in a fixed footer row, independent of slide height. */
+.owner-benefit-sheet-footer{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-end!important;
+  gap:24px!important;
+  padding-top:18px!important;
+}
+.owner-benefit-sheet-footer .owner-benefit-pagination{
+  position:relative!important;
+  inset:auto!important;
+  order:0!important;
+  display:flex!important;
+  flex:0 0 12px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:12px!important;
+  width:100%!important;
+  min-height:12px!important;
+  margin:0!important;
+  padding:0!important;
+  transform:none!important;
+}
+.owner-benefit-sheet-footer .owner-benefit-pagination button{
+  flex:0 0 10px!important;
+}
+.owner-benefit-sheet-footer .owner-benefit-sheet-cta{
+  order:1!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+}
+.owner-benefit-sheet-scroll{
+  padding-bottom:calc(154px + env(safe-area-inset-bottom))!important;
+}

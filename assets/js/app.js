@@ -2802,6 +2802,8 @@ const catalogSearchExpandedMargin = searchBox
   : 22;
 const catalogSearchCollapseDistance = 88;
 const catalogSearchCollapseStart = window.scrollY;
+const searchBoxContents = searchBox ? Array.from(searchBox.children) : [];
+let catalogSearchScrollFrame = null;
 function updateCatalogSearchOnScroll() {
   if (!searchBox || document.activeElement === search) return;
   const progress = Math.max(0, Math.min(1,
@@ -2809,23 +2811,34 @@ function updateCatalogSearchOnScroll() {
   ));
   const remaining = 1 - progress;
   const currentHeight = catalogSearchExpandedHeight * remaining;
-  searchBox.style.setProperty("--search-collapse-progress", remaining.toFixed(4));
-  searchBox.style.height = currentHeight.toFixed(2) + "px";
-  searchBox.style.minHeight = currentHeight.toFixed(2) + "px";
-  searchBox.style.maxHeight = currentHeight.toFixed(2) + "px";
-  searchBox.style.flexBasis = currentHeight.toFixed(2) + "px";
-  searchBox.style.marginBottom = (catalogSearchExpandedMargin * remaining).toFixed(2) + "px";
-  searchBox.style.borderTopWidth = (remaining * 1).toFixed(2) + "px";
-  searchBox.style.borderBottomWidth = (remaining * 1).toFixed(2) + "px";
-  searchBox.style.opacity = remaining < 0.015 ? "0" : "1";
+  // The capsule follows the scroll position directly: no time-based easing,
+  // so slow and fast scrolling reach the same geometry without visual lag.
+  searchBox.style.height = currentHeight.toFixed(3) + "px";
+  searchBox.style.minHeight = currentHeight.toFixed(3) + "px";
+  searchBox.style.maxHeight = currentHeight.toFixed(3) + "px";
+  searchBox.style.flexBasis = currentHeight.toFixed(3) + "px";
+  searchBox.style.marginBottom = (catalogSearchExpandedMargin * remaining).toFixed(3) + "px";
+  searchBox.style.borderTopWidth = remaining.toFixed(3) + "px";
+  searchBox.style.borderBottomWidth = remaining.toFixed(3) + "px";
+  // Inner elements dissolve in lockstep with the capsule instead of scaling.
+  const contentOpacity = remaining.toFixed(4);
+  for (const element of searchBoxContents) element.style.opacity = contentOpacity;
+  searchBox.style.opacity = remaining < 0.005 ? "0" : "1";
   searchBox.style.visibility = remaining < 0.005 ? "hidden" : "visible";
   searchBox.style.pointerEvents = remaining < 0.005 ? "none" : "auto";
+}
+function scheduleCatalogSearchUpdate() {
+  if (catalogSearchScrollFrame !== null) return;
+  catalogSearchScrollFrame = window.requestAnimationFrame(() => {
+    catalogSearchScrollFrame = null;
+    updateCatalogSearchOnScroll();
+  });
 }
 updateCatalogSearchOnScroll();
 window.addEventListener("scroll", () => {
   keepCatalogSearchPosition();
   stabilizeCatalogSearchViewport();
-  updateCatalogSearchOnScroll();
+  scheduleCatalogSearchUpdate();
 }, { passive: true });
 tg?.onEvent?.("viewportChanged", stabilizeCatalogSearchViewport);
 function submitCatalogSearch(value = search?.value || "") {

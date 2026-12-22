@@ -6948,25 +6948,38 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 }
 
 
-/* Scroll-linked search capsule: its own height follows scroll; contents fade without scaling. */
+/* Scroll-linked search: fixed layout slot, independently composited capsule. */
 #screen-catalog .search-box{
+  position:relative;
   box-sizing:border-box;
   height:48px;
   min-height:48px;
   max-height:48px;
   flex:0 0 48px;
-  overflow:hidden;
-  overflow-anchor:none;
+  overflow:visible;
+  background:transparent!important;
+  border-color:transparent!important;
+  transform:none!important;
   transition:none!important;
-  will-change:height,margin-bottom;
+}
+#screen-catalog .search-box::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--panel);
+  pointer-events:none;
+  transform:scaleY(var(--search-capsule-scale,1));
+  transform-origin:top center;
+  will-change:transform;
 }
 #screen-catalog .search-box > *{
+  position:relative;
+  z-index:1;
   flex-shrink:0;
   transform:none!important;
   transition:none!important;
   will-change:opacity;
 }
-
-
-/* Prevent browser scroll anchoring from fighting the scroll-linked search collapse. */
-#screen-catalog{overflow-anchor:none}

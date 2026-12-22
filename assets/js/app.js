@@ -2796,9 +2796,28 @@ window.addEventListener("resize", () => {
   keepCatalogSearchPosition();
   stabilizeCatalogSearchViewport();
 });
+let catalogSearchLastScrollY = window.scrollY;
+let catalogSearchHidden = false;
+function updateCatalogSearchOnScroll() {
+  const currentY = Math.max(0, window.scrollY);
+  const delta = currentY - catalogSearchLastScrollY;
+  catalogSearchLastScrollY = currentY;
+  if (!searchBox || document.activeElement === search) return;
+  if (currentY <= 48) {
+    catalogSearchHidden = false;
+  } else if (delta >= 5) {
+    catalogSearchHidden = true;
+  } else if (delta <= -5) {
+    catalogSearchHidden = false;
+  } else {
+    return;
+  }
+  searchBox.classList.toggle("is-scroll-collapsed", catalogSearchHidden);
+}
 window.addEventListener("scroll", () => {
   keepCatalogSearchPosition();
   stabilizeCatalogSearchViewport();
+  updateCatalogSearchOnScroll();
 }, { passive: true });
 tg?.onEvent?.("viewportChanged", stabilizeCatalogSearchViewport);
 function submitCatalogSearch(value = search?.value || "") {

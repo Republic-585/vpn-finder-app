@@ -2796,10 +2796,6 @@ window.addEventListener("resize", () => {
   keepCatalogSearchPosition();
   stabilizeCatalogSearchViewport();
 });
-const catalogSearchExpandedHeight = 48;
-const catalogSearchExpandedMargin = searchBox
-  ? parseFloat(getComputedStyle(searchBox).marginBottom) || 22
-  : 22;
 const catalogSearchCollapseDistance = 176;
 const catalogSearchCollapseStart = window.scrollY;
 const searchBoxContents = searchBox ? Array.from(searchBox.children) : [];
@@ -2809,19 +2805,11 @@ function updateCatalogSearchOnScroll() {
   const rawProgress = Math.max(0, Math.min(1,
     (window.scrollY - catalogSearchCollapseStart) / catalogSearchCollapseDistance
   ));
-  // Linear progress keeps the compression rate identical from start to finish.
+  // Keep the search slot's layout dimensions untouched. Only its decorative
+  // capsule is transformed; the following catalogue content never reflows.
   const remaining = 1 - rawProgress;
-  const currentHeight = catalogSearchExpandedHeight * remaining;
-  // The capsule follows the scroll position directly: no time-based easing,
-  // so slow and fast scrolling reach the same geometry without visual lag.
-  searchBox.style.height = currentHeight.toFixed(3) + "px";
-  searchBox.style.minHeight = currentHeight.toFixed(3) + "px";
-  searchBox.style.maxHeight = currentHeight.toFixed(3) + "px";
-  searchBox.style.flexBasis = currentHeight.toFixed(3) + "px";
-  searchBox.style.marginBottom = (catalogSearchExpandedMargin * remaining).toFixed(3) + "px";
-  searchBox.style.borderTopWidth = remaining.toFixed(3) + "px";
-  searchBox.style.borderBottomWidth = remaining.toFixed(3) + "px";
-  // Inner elements dissolve in lockstep with the capsule instead of scaling.
+  searchBox.style.setProperty("--search-capsule-scale", remaining.toFixed(4));
+  // Text and controls fade independently and are never scaled or compressed.
   const contentOpacity = remaining.toFixed(4);
   for (const element of searchBoxContents) element.style.opacity = contentOpacity;
   searchBox.style.opacity = remaining < 0.005 ? "0" : "1";

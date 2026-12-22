@@ -120,6 +120,7 @@ const applyTelegramColors = () => {
   try {
     tg?.setHeaderColor(appBg);
     tg?.setBackgroundColor(appBg);
+    tg?.setBottomBarColor?.(appBg);
   } catch (_) {}
 };
 applyTelegramColors();

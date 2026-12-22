@@ -3684,7 +3684,17 @@ function renderSecondaryCatalogBlocks(visible = true) {
       (category === "all" || serviceCatalogCategory(service) === category)
     );
     if (!allOfType.length) {
-      section.hidden = true;
+      // Keep the Channels block visible until channel listings are added.
+      // Its four neutral avatar placeholders preserve the original compact layout.
+      section.hidden = config.type !== "channel";
+      if (config.type === "channel") {
+        results.innerHTML = '<div class="popular-card catalog-secondary-card"><div class="popular-grid">' +
+          '<span class="catalog-empty-avatar"></span>'.repeat(4) +
+          '</div></div>';
+      }
+      if (toggle) toggle.hidden = true;
+      const sortRow = content.querySelector(".catalog-secondary-sort");
+      if (sortRow) sortRow.hidden = true;
       return;
     }
     const categoryKey = category === "all" ? null : category;
@@ -3699,11 +3709,11 @@ function renderSecondaryCatalogBlocks(visible = true) {
     const displayed = expanded
       ? (sortKey === "recommended" ? recommended : sortCatalogServices(allOfType, sortKey))
       : popular;
-    results.innerHTML = displayed.length
+    results.innerHTML = expanded
       ? `<div class="catalog-compact-list catalog-secondary-list">${displayed.map((service, index) => serviceMiniCard(service, index)).join("")}</div>`
-      : "";
+      : `<div class="popular-card catalog-secondary-card"><div class="popular-grid">${displayed.map(serviceFeaturedItem).join("")}</div></div>`;
     if (toggle) {
-      toggle.hidden = allOfType.length === 0;
+      toggle.hidden = false;
       toggle.textContent = t(expanded ? "Свернуть" : "Раскрыть");
       toggle.setAttribute("aria-expanded", String(expanded));
     }

@@ -3684,17 +3684,26 @@ function renderSecondaryCatalogBlocks(visible = true) {
       (category === "all" || serviceCatalogCategory(service) === category)
     );
     if (!allOfType.length) {
-      // Keep the Channels block visible until channel listings are added.
-      // Its four neutral avatar placeholders preserve the original compact layout.
+      // Keep the Channels block and its controls available until channel listings are added.
+      // Neutral placeholders avoid presenting bots or invented services as channels.
       section.hidden = config.type !== "channel";
       if (config.type === "channel") {
+        const expanded = content.dataset.expanded === "true";
         results.innerHTML = '<div class="popular-card catalog-secondary-card"><div class="popular-grid">' +
           '<span class="catalog-empty-avatar"></span>'.repeat(4) +
           '</div></div>';
+        if (toggle) {
+          toggle.hidden = false;
+          toggle.textContent = t(expanded ? "Свернуть" : "Раскрыть");
+          toggle.setAttribute("aria-expanded", String(expanded));
+        }
+        const sortRow = content.querySelector(".catalog-secondary-sort");
+        if (sortRow) sortRow.hidden = !expanded;
+      } else {
+        if (toggle) toggle.hidden = true;
+        const sortRow = content.querySelector(".catalog-secondary-sort");
+        if (sortRow) sortRow.hidden = true;
       }
-      if (toggle) toggle.hidden = true;
-      const sortRow = content.querySelector(".catalog-secondary-sort");
-      if (sortRow) sortRow.hidden = true;
       return;
     }
     const categoryKey = category === "all" ? null : category;

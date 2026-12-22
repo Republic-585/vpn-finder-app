@@ -2697,6 +2697,12 @@ search?.addEventListener("input", () => {
   }
 });
 const searchBox = search?.closest(".search-box");
+// Keep the catalogue fixed while the search keyboard is active; never fight iOS scroll with scrollTo.
+document.addEventListener("touchmove", event => {
+  if (document.activeElement !== search) return;
+  if (event.target instanceof Element && event.target.closest("#search, #clear-search, .search-suggestions")) return;
+  event.preventDefault();
+}, { passive: false, capture: true });
 let searchFocusScrollY = null;
 let searchFocusUnlockTimer = null;
 let searchViewportCorrectionFrame = null;
@@ -2789,7 +2795,6 @@ window.visualViewport?.addEventListener("resize", () => {
   stabilizeCatalogSearchViewport();
 });
 window.visualViewport?.addEventListener("scroll", () => {
-  keepCatalogSearchPosition();
   stabilizeCatalogSearchViewport();
 });
 window.addEventListener("resize", () => {
@@ -2827,7 +2832,6 @@ function scheduleCatalogSearchUpdate() {
 }
 updateCatalogSearchOnScroll();
 window.addEventListener("scroll", () => {
-  keepCatalogSearchPosition();
   stabilizeCatalogSearchViewport();
   scheduleCatalogSearchUpdate();
 }, { passive: true });

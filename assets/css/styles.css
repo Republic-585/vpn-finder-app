@@ -6975,7 +6975,8 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   opacity:var(--search-capsule-opacity,1);
   transform:scaleY(var(--search-capsule-scale,1));
   transform-origin:top center;
-  will-change:transform;
+  transition:transform .18s cubic-bezier(.2,.7,.2,1),opacity .14s ease;
+  will-change:transform,opacity;
 }
 #screen-catalog .search-box > *{
   position:relative;

@@ -2809,6 +2809,8 @@ function updateCatalogSearchOnScroll() {
   // capsule is transformed; the following catalogue content never reflows.
   const remaining = 1 - rawProgress;
   searchBox.style.setProperty("--search-capsule-scale", remaining.toFixed(4));
+  // Keep the contents vertically centered inside the top-anchored shrinking capsule.
+  searchBox.style.setProperty("--search-content-offset", `${(-24 * rawProgress).toFixed(2)}px`);
   // Text and controls fade independently and are never scaled or compressed.
   const contentOpacity = remaining.toFixed(4);
   for (const element of searchBoxContents) element.style.opacity = contentOpacity;

@@ -3779,8 +3779,8 @@ function renderCatalog() {
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-pressed", String(active));
   });
-  const showCompactResults = hasQuery || state.filter !== "all";
-  const showSecondaryBlocks = !hasQuery && state.filter === "all" && !state.catalogExpanded;
+  const showCompactResults = hasQuery || isFiltered || state.catalogCostFilter !== "all";
+  const showSecondaryBlocks = !hasQuery && state.filter === "all" && state.catalogCostFilter === "all" && !state.catalogExpanded;
   renderSecondaryCatalogBlocks(showSecondaryBlocks);
   const filterStrip = document.querySelector("#screen-catalog .filter-strip");
   if (filterStrip) filterStrip.hidden = !state.catalogExpanded || hasQuery;
@@ -3812,7 +3812,11 @@ function renderCatalog() {
     ? (popularity.featured_ids || [])
     : (popularity.featured_by_category?.[state.catalogCategory] || []);
   const ranked = ids.map(id => items.find(service => service.id === id)).filter(Boolean);
-  const featured = ranked.length ? ranked : items.slice(0, 4);
+  const featured = state.catalogSort === "recommended"
+    ? (ranked.length ? ranked : items.slice(0, 4))
+    : sortCatalogServices(items).slice(0, 4);
+  const mainTitle = byId("catalog-main-title");
+  if (mainTitle) mainTitle.textContent = state.catalogSort === "recommended" && state.catalogCostFilter === "all" ? t("Популярное") : t("Результаты");
   if (state.catalogExpanded) {
     const orderedItems = state.catalogSort === "recommended"
       ? [...featured, ...items.filter(item => !featured.some(service => service.id === item.id))]

@@ -3793,8 +3793,10 @@ function renderCatalog() {
   const sortSelect = byId("catalog-sort-select");
   if (discoverySort && discoverySort.value !== state.catalogSort) discoverySort.value = state.catalogSort;
   if (discoveryCost && discoveryCost.value !== state.catalogCostFilter) discoveryCost.value = state.catalogCostFilter;
-  if (sortRow) sortRow.hidden = !(state.catalogExpanded && !hasQuery && items.length > 0);
+  if (sortRow) sortRow.hidden = true;
   if (sortSelect && sortSelect.value !== state.catalogSort) sortSelect.value = state.catalogSort;
+  const mainTitle = byId("catalog-main-title");
+  if (mainTitle) mainTitle.textContent = state.catalogSort === "recommended" && state.catalogCostFilter === "all" ? t("Популярное") : t("Результаты");
   const list = byId("provider-list");
   if (!items.length) {
     const emptyTitle = state.catalogCategory !== "all" && !hasQuery
@@ -3815,8 +3817,6 @@ function renderCatalog() {
   const featured = state.catalogSort === "recommended"
     ? (ranked.length ? ranked : items.slice(0, 4))
     : sortCatalogServices(items).slice(0, 4);
-  const mainTitle = byId("catalog-main-title");
-  if (mainTitle) mainTitle.textContent = state.catalogSort === "recommended" && state.catalogCostFilter === "all" ? t("Популярное") : t("Результаты");
   if (state.catalogExpanded) {
     const orderedItems = state.catalogSort === "recommended"
       ? [...featured, ...items.filter(item => !featured.some(service => service.id === item.id))]

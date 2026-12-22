@@ -74,31 +74,5 @@
   });
   successObserver.observe(document.documentElement, { subtree: true, childList: true, characterData: true });
 
-  function mountPreview() {
-    if (new URLSearchParams(location.search).get("effects-preview") !== "1" && window.Telegram?.WebApp?.initDataUnsafe?.start_param !== "effects-preview") return;
-    const overlay = document.createElement("section");
-    overlay.className = "finder-effects-preview";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", "Предпросмотр анимированных эффектов");
-    overlay.innerHTML = '<header class="finder-effects-preview-head"><div><strong>Эффекты Finder</strong><span>Нажмите на эффект, чтобы воспроизвести</span></div><button type="button" class="finder-effects-preview-close" aria-label="Закрыть">×</button></header><div class="finder-effects-preview-grid"></div>';
-    const grid = overlay.querySelector(".finder-effects-preview-grid");
-    Object.entries(EFFECTS).forEach(([name, effect]) => {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "finder-effects-preview-card";
-      card.innerHTML = '<img src="' + effect.src + '" alt="" draggable="false"><span>' + effect.label + '</span><small>' + effect.emoji + '</small>';
-      card.addEventListener("click", () => play(name, card, { size: 76, duration: 1200 }));
-      grid.appendChild(card);
-    });
-    overlay.querySelector(".finder-effects-preview-close").addEventListener("click", () => {
-      overlay.remove();
-      const url = new URL(location.href);
-      url.searchParams.delete("effects-preview");
-      history.replaceState(history.state, "", url);
-    });
-    document.body.appendChild(overlay);
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountPreview, { once: true });
-  else mountPreview();
+
 })();

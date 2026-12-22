@@ -7950,7 +7950,7 @@ body.owner-benefit-sheet-open .main-content{
   position:absolute!important;
   top:0!important;
   left:52px!important;
-  right:0!important;
+  right:24px!important;
   height:1px!important;
   background:var(--owner-promo-divider,#38383a)!important;
 }

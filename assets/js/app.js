@@ -2485,26 +2485,11 @@ const search = byId("search");
 const clearSearch = byId("clear-search");
 clearSearch?.classList.toggle("is-visible", Boolean(search?.value));
 const toggleCatalog = byId("toggle-catalog");
-function animateCatalogTransition(list, previousHeight) {
+function animateCatalogTransition(list) {
   if (!list || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const nextHeight = list.getBoundingClientRect().height;
-  if (!previousHeight || !nextHeight || Math.abs(nextHeight - previousHeight) < 2) return;
 
-  list.style.height = previousHeight + "px";
-  list.style.overflow = "hidden";
-  const heightAnimation = list.animate(
-    [{ height: previousHeight + "px" }, { height: nextHeight + "px" }],
-    { duration: 480, easing: "cubic-bezier(.22, 1, .36, 1)" }
-  );
-  heightAnimation.onfinish = () => {
-    list.style.height = "";
-    list.style.overflow = "";
-  };
-  heightAnimation.oncancel = () => {
-    list.style.height = "";
-    list.style.overflow = "";
-  };
-
+  // Animate only the new content. Animating the container height makes iOS
+  // WebKit recalculate the document scroll position while the list expands.
   [...list.querySelectorAll(".popular-grid, .service-list-card")].forEach((item, index) => {
     item.animate(
       [
@@ -2613,12 +2598,34 @@ window.addEventListener("resize", () => {
 });
 toggleCatalog?.addEventListener("click", () => {
   const list = byId("provider-list");
-  const previousHeight = list?.getBoundingClientRect().height || 0;
+  // Keep the clicked control at exactly the same viewport position.
+  const anchorTop = toggleCatalog.getBoundingClientRect().top;
   const shouldExpand = !state.catalogExpanded;
   state.catalogExpanded = shouldExpand;
   haptic();
   renderCatalog();
-  animateCatalogTransition(list, previousHeight);
+  animateCatalogTransition(list);
+
+  const restoreTogglePosition = () => {
+    if (!toggleCatalog.isConnected) return;
+    const delta = toggleCatalog.getBoundingClientRect().top - anchorTop;
+    if (Math.abs(delta) < 1) return;
+    const root = document.documentElement;
+    const body = document.body;
+    const previousRootBehavior = root.style.scrollBehavior;
+    const previousBodyBehavior = body.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    body.style.scrollBehavior = "auto";
+    window.scrollTo({ left: 0, top: window.scrollY + delta, behavior: "instant" });
+    requestAnimationFrame(() => {
+      root.style.scrollBehavior = previousRootBehavior;
+      body.style.scrollBehavior = previousBodyBehavior;
+    });
+  };
+  requestAnimationFrame(() => {
+    restoreTogglePosition();
+    requestAnimationFrame(restoreTogglePosition);
+  });
 });
 ["channels", "bots"].forEach(type => {
   const toggle = byId(`toggle-catalog-${type}`);

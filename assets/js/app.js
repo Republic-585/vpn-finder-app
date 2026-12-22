@@ -42,7 +42,7 @@ function setNativeButton(mode) {
   nativeButtonMode = mode;
   if (!ownerPromoNativeButton) return;
   const labels = {
-    "owner-promo": t("Добавить сервис"),
+    "owner-promo": t("Подключить сервис"),
     "provider-submit": t("Отправить заявку"),
     "support-stars": t("Поддержать Stars"),
     "support-crypto": t("Скопировать адрес"),

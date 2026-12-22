@@ -176,7 +176,7 @@ Deno.serve(async (req: Request) => {
       select: "service_id,telegram_id,event_name,occurred_at",
       service_id: "not.is.null",
       occurred_at: `gte.${since}`,
-      event_name: "in.(service_view,favorite_add,favorite_remove)",
+      event_name: "eq.service_view",
       order: "occurred_at.desc",
     });
     const clickParams = new URLSearchParams({
@@ -189,14 +189,20 @@ Deno.serve(async (req: Request) => {
       updated_at: `gte.${since}`,
       order: "updated_at.desc",
     });
+    const favoriteParams = new URLSearchParams({
+      select: "service_id,telegram_id,updated_at",
+      updated_at: `gte.${since}`,
+      order: "updated_at.desc",
+    });
 
-    const [services, ownerServices, memberships, events, clicks, ratings] = await Promise.all([
+    const [services, ownerServices, memberships, events, clicks, ratings, favoriteRows] = await Promise.all([
       readRows("vpn_services", serviceParams, auth, 2),
       readRows("partner_services", ownerServiceParams, auth, 5),
       readRows("partner_memberships", membershipParams, auth, 5),
       readRows("analytics_events", eventParams, auth),
       readRows("affiliate_clicks", clickParams, auth),
       readRows("vpn_service_ratings", ratingParams, auth, 5),
+      readRows("user_service_favorites", favoriteParams, auth),
     ]);
 
     const activeServiceIds = new Set(
@@ -240,40 +246,22 @@ Deno.serve(async (req: Request) => {
     }
 
     // Views are deduplicated to one signal per user/service/day.
-    const latestFavoriteState = new Map<string, {
-      serviceId: string;
-      userId: string;
-      eventName: string;
-      timestamp: unknown;
-    }>();
-
     for (const row of events) {
       const serviceId = String(row.service_id ?? "");
       const userId = userIdOf(row);
       if (!activeServiceIds.has(serviceId) || !userId || isOwner(serviceId, userId)) continue;
-
-      if (row.event_name === "service_view") {
-        addDailySignal(metrics, dailySeen, "views", serviceId, userId, row.occurred_at, now);
-      } else if (row.event_name === "favorite_add" || row.event_name === "favorite_remove") {
-        const key = `${serviceId}:${userId}`;
-        // Rows are newest-first, so the first event is the current state in this window.
-        if (!latestFavoriteState.has(key)) {
-          latestFavoriteState.set(key, {
-            serviceId,
-            userId,
-            eventName: String(row.event_name),
-            timestamp: row.occurred_at,
-          });
-        }
-      }
+      addDailySignal(metrics, dailySeen, "views", serviceId, userId, row.occurred_at, now);
     }
 
-    for (const favorite of latestFavoriteState.values()) {
-      if (favorite.eventName !== "favorite_add") continue;
-      const item = metricBucket(metrics, favorite.serviceId);
-      item.favorites += recencyWeight(favorite.timestamp, now);
-      item.uniqueUsers.add(favorite.userId);
-      item.lastActivity = Math.max(item.lastActivity, Date.parse(String(favorite.timestamp)));
+    // Favorite rows are the current server-validated state, not client-reported click history.
+    for (const row of favoriteRows) {
+      const serviceId = String(row.service_id ?? "");
+      const userId = userIdOf(row);
+      if (!activeServiceIds.has(serviceId) || !userId || isOwner(serviceId, userId)) continue;
+      const item = metricBucket(metrics, serviceId);
+      item.favorites += recencyWeight(row.updated_at, now);
+      item.uniqueUsers.add(userId);
+      item.lastActivity = Math.max(item.lastActivity, Date.parse(String(row.updated_at)));
     }
 
     // A rating is a vote signal; the average rating remains a separate quality metric.

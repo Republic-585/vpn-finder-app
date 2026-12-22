@@ -378,3 +378,72 @@
 @media (prefers-reduced-motion: reduce) {
   #screen-owner-promo .owner-promo-art::before { animation: none; }
 }
+
+
+/* Full-screen black-hole presentation: show only the 3D scene, without Sketchfab chrome. */
+#screen-owner-promo.owner-promo-screen {
+  padding: 0 !important;
+  gap: 0 !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  overflow: hidden !important;
+  background: #000 !important;
+}
+body.telegram-fullscreen #screen-owner-promo.owner-promo-screen {
+  padding: 0 !important;
+}
+#screen-owner-promo .owner-promo-content {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  flex: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#screen-owner-promo .owner-promo-art {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  flex: none !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  border-radius: 0 !important;
+  transform: none !important;
+}
+#screen-owner-promo .owner-promo-art::before {
+  display: none !important;
+  content: none !important;
+}
+#screen-owner-promo .owner-promo-black-hole,
+#screen-owner-promo .owner-promo-black-hole iframe {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+}
+#screen-owner-promo .owner-promo-copy,
+#screen-owner-promo .owner-promo-footer {
+  display: none !important;
+}
+#screen-owner-promo .owner-promo-model-credit {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}

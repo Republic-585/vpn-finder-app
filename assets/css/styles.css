@@ -6972,6 +6972,7 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   border-radius:999px;
   background:var(--panel);
   pointer-events:none;
+  opacity:var(--search-capsule-opacity,1);
   transform:scaleY(var(--search-capsule-scale,1));
   transform-origin:top center;
   will-change:transform;

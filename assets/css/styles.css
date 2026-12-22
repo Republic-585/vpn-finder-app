@@ -7744,3 +7744,19 @@ body:has(#screen-owner-promo.active)::before{
 body.owner-benefit-sheet-open{overflow:hidden}
 @media(max-width:390px){.owner-benefit-sheet{min-height:490px;height:78dvh}.owner-benefit-hero{height:clamp(175px,25vh,220px)}.owner-benefit-page h2{font-size:25px}.owner-benefit-lead{font-size:16px;margin-bottom:28px}.owner-benefit-points{gap:22px}.owner-benefit-points small{font-size:14px}.owner-benefit-sheet-scroll{padding-left:20px;padding-right:20px}}
 @media(prefers-reduced-motion:reduce){.owner-benefit-backdrop,.owner-benefit-sheet,.owner-benefit-page{transition:none!important;animation:none!important}}
+
+
+/* Benefit sheet interaction and native-style close control refinements. */
+.owner-benefit-sheet,.owner-benefit-sheet *{box-sizing:border-box}
+.owner-benefit-sheet{overflow-x:hidden!important;overscroll-behavior-x:none!important;touch-action:pan-y!important}
+.owner-benefit-sheet-scroll{width:100%;max-width:100%;overflow-x:hidden!important;overscroll-behavior-x:none!important;touch-action:pan-y!important}
+.owner-benefit-pages,.owner-benefit-page,.owner-benefit-points,.owner-benefit-points>div{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.owner-benefit-page{width:100%;overflow-x:hidden}
+.owner-benefit-close{width:58px!important;height:58px!important;top:30px!important;left:18px!important;padding:0!important;display:grid!important;place-items:center!important;border:1px solid rgba(255,255,255,.13)!important;border-radius:50%!important;background:rgba(78,78,84,.58)!important;color:#fff!important;box-shadow:0 2px 12px rgba(0,0,0,.18)!important}
+.owner-benefit-close svg{display:block;width:36px!important;height:36px!important;overflow:visible}
+.owner-benefit-close svg path{fill:none;stroke:currentColor;stroke-width:3.1;stroke-linecap:round}
+.owner-benefit-sheet.is-expanded .owner-benefit-close{top:calc(env(safe-area-inset-top) + 22px)!important}
+.owner-benefit-sheet.is-expanded{padding-top:env(safe-area-inset-top)}
+.owner-benefit-sheet.is-expanded .owner-benefit-sheet-grabber{flex-basis:16px;height:16px}
+body.owner-benefit-sheet-open{overflow:hidden!important;overflow-x:hidden!important;touch-action:pan-y!important}
+body.owner-benefit-sheet-open .screen.active{overflow-x:hidden!important}

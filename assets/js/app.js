@@ -4138,7 +4138,7 @@ async function loadServices() {
   list.innerHTML = `<div class="loading-state" aria-hidden="true"></div>`;
   const avatarAssetsReady = preloadAvatarAssets();
   try {
-    const url = SUPABASE_URL + "/rest/v1/vpn_services?select=id,slug,name,referral_url,logo_url,description,min_price_rub,min_price,price_currency,devices_limit,countries_count,trial_days,traffic_limit,platforms,plans,features,whitelist_support,status,sort_order,data_checked_at,updated_at,created_at&status=eq.active&order=sort_order.asc";
+    const url = SUPABASE_URL + "/rest/v1/vpn_services?select=id,slug,name,referral_url,logo_url,description,min_price_rub,min_price,price_currency,devices_limit,countries_count,trial_days,traffic_limit,platforms,plans,features,whitelist_support,status,sort_order,data_checked_at,updated_at,created_at,category_slug,type_slug&status=eq.active&order=sort_order.asc";
     let response = await fetch(url, { headers: { apikey: SUPABASE_KEY } });
     // Some older catalog schemas may not expose created_at; retain compatibility.
     if (response.status === 400 && url.includes(",created_at")) {

@@ -7218,3 +7218,20 @@ body.startup-reveal #screen-catalog.active{
   #screen-catalog .catalog-discovery-label{font-size:10px}
   #screen-catalog .catalog-discovery-select select{font-size:11px;max-width:105px}
 }
+
+
+/* Match the promo Utya's rendered size exactly to the Support-screen character. */
+#screen-owner-promo .owner-promo-art{
+  width:min(88vw,340px)!important;
+  height:clamp(220px,36svh,300px)!important;
+}
+#screen-owner-promo .owner-promo-duck-lottie{
+  width:66%!important;
+  height:66%!important;
+  max-width:none!important;
+}
+@media(max-height:700px){
+  #screen-owner-promo .owner-promo-art{
+    height:clamp(170px,30svh,220px)!important;
+  }
+}

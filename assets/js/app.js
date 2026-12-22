@@ -5107,3 +5107,12 @@ document.addEventListener("click", event => {
   const cta = screen.querySelector("#owner-promo-cta span");
   if (cta) cta.textContent = "Подключить за " + plan.dataset.price.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1 ") + " ₽ на " + plan.dataset.period;
 });
+
+
+// Owner promo compact title appears after scrolling, like Telegram Premium.
+const updateOwnerPromoScrollTitle = () => {
+  const screen = document.getElementById("screen-owner-promo");
+  if (!screen) return;
+  screen.classList.toggle("is-scrolled", window.scrollY > 250 && screen.classList.contains("active"));
+};
+window.addEventListener("scroll", updateOwnerPromoScrollTitle, { passive: true });

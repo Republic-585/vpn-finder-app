@@ -5103,6 +5103,8 @@ loadServices();
  const sheet=document.getElementById("owner-benefit-sheet");
  const backdrop=document.getElementById("owner-benefit-backdrop");
  if(!sheet||!backdrop)return;
+ // Keep the fixed presentation layer outside transformed screen containers.
+ document.body.append(backdrop,sheet);
  const scroll=sheet.querySelector(".owner-benefit-sheet-scroll");
  let activePage="catalog",startY=0,lastY=0,dragging=false,ignoreNextPop=false;
  const pages=[...sheet.querySelectorAll("[data-benefit-page]")];
@@ -5140,7 +5142,10 @@ loadServices();
  });
  window.addEventListener("popstate",()=>{
   if(ignoreNextPop){ignoreNextPop=false;return;}
-  if(sheet.classList.contains("is-open"))close(true);
+  // Keep iOS edge-swipe/browser history gestures from dismissing the presentation.
+  if(sheet.classList.contains("is-open")){
+   history.pushState({...(history.state||{}),ownerBenefitSheet:true},"","#benefit");
+  }
  });
  const handle=sheet.querySelector(".owner-benefit-sheet-grabber");
  handle.addEventListener("touchstart",e=>{startY=lastY=e.touches[0].clientY;dragging=true;sheet.style.transition="none";},{passive:true});
@@ -5148,6 +5153,23 @@ loadServices();
  handle.addEventListener("touchend",()=>{if(!dragging)return;dragging=false;sheet.style.transition="";const delta=lastY-startY;if(delta < -28)expand(true);else if(delta>28){if(sheet.classList.contains("is-expanded"))expand(false);else close();}},{passive:true});
  sheet.addEventListener("touchstart",e=>{if(scroll.scrollTop===0){startY=e.touches[0].clientY;dragging=true;}},{passive:true});
  sheet.addEventListener("touchend",e=>{if(!dragging)return;dragging=false;const delta=e.changedTouches[0].clientY-startY;if(delta < -90)expand(true);else if(delta>110&&scroll.scrollTop===0){if(sheet.classList.contains("is-expanded"))expand(false);else close();}},{passive:true});
+ // Horizontal page swipes and iOS edge-back gestures are blocked inside this sheet.
+ let horizontalStart=null;
+ sheet.addEventListener("touchstart",e=>{
+  if(e.touches.length!==1){horizontalStart=null;return;}
+  horizontalStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
+ },{capture:true,passive:true});
+ sheet.addEventListener("touchmove",e=>{
+  if(!horizontalStart||e.touches.length!==1)return;
+  const dx=e.touches[0].clientX-horizontalStart.x;
+  const dy=e.touches[0].clientY-horizontalStart.y;
+  if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.12){
+   e.preventDefault();e.stopPropagation();
+  }
+ },{capture:true,passive:false});
+ const clearHorizontalStart=()=>{horizontalStart=null;};
+ sheet.addEventListener("touchend",clearHorizontalStart,{capture:true,passive:true});
+ sheet.addEventListener("touchcancel",clearHorizontalStart,{capture:true,passive:true});
  // Horizontal page swipes are intentionally disabled; use pagination dots.
 })();
 

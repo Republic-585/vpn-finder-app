@@ -6957,5 +6957,13 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   overflow-anchor:none;
   transition:none!important;
   will-change:height,margin-bottom;
+  transform-origin:center center;
 }
-#screen-catalog .search-box > *{flex-shrink:0}
+#screen-catalog .search-box > *{
+  flex-shrink:0;
+  transform:scaleY(var(--search-collapse-progress,1));
+  transform-origin:center center;
+}
+#screen-catalog .search-box > input{
+  transform:scaleY(var(--search-collapse-progress,1));
+}

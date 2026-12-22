@@ -7333,12 +7333,14 @@ body.owner-promo-native-cta #screen-owner-promo .owner-promo-footer{display:none
   display:block;animation:none!important;transform:none!important;will-change:auto!important;
 }
 #screen-owner-promo .owner-promo-scroll-title{
-  position:sticky;top:0;z-index:8;height:0;overflow:visible;
+  position:sticky;top:0;z-index:8;height:54px;margin-bottom:-54px;
   display:flex;align-items:center;justify-content:center;
-  color:var(--text);font-size:18px;font-weight:650;letter-spacing:-.025em;
-  opacity:0;pointer-events:none;
-  padding-top:0;
+  color:#f5f5f7;font-size:18px;font-weight:650;letter-spacing:-.025em;
+  opacity:0;pointer-events:none;background:rgba(0,0,0,.76);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  transition:opacity .18s ease;
 }
+#screen-owner-promo.is-scrolled .owner-promo-scroll-title{opacity:1;}
 #screen-owner-promo .owner-promo-content{
   width:100%;max-width:560px;margin:0 auto;padding:0;
   display:flex;flex-direction:column;align-items:stretch;gap:0;

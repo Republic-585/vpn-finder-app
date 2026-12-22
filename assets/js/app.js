@@ -5095,6 +5095,61 @@ loadServices();
 // Featured services stay stable; catalog changes only after an explicit user action or data update.
 })();
 
+
+/* Owner promo benefit sheet: open, page navigation and two-stage vertical drag. */
+(()=>{
+ const sheet=document.getElementById("owner-benefit-sheet");
+ const backdrop=document.getElementById("owner-benefit-backdrop");
+ if(!sheet||!backdrop)return;
+ const scroll=sheet.querySelector(".owner-benefit-sheet-scroll");
+ let activePage="catalog",startY=0,lastY=0,dragging=false,ignoreNextPop=false;
+ const pages=[...sheet.querySelectorAll("[data-benefit-page]")];
+ const dots=[...sheet.querySelectorAll("[data-benefit-page-to]")];
+ function setPage(key){
+  if(!pages.some(p=>p.dataset.benefitPage===key))return;
+  activePage=key;
+  pages.forEach(p=>p.classList.toggle("is-active",p.dataset.benefitPage===key));
+  dots.forEach(d=>d.classList.toggle("is-active",d.dataset.benefitPageTo===key));
+  const title=sheet.querySelector(".owner-benefit-page.is-active h2");
+  sheet.querySelector("#owner-benefit-title").textContent=title?.textContent||"Преимущества Finder";
+  scroll.scrollTop=0;
+ }
+ function open(key){
+  setPage(key);backdrop.hidden=false;sheet.setAttribute("aria-hidden","false");
+  requestAnimationFrame(()=>{backdrop.classList.add("is-visible");sheet.classList.add("is-open");document.body.classList.add("owner-benefit-sheet-open");});
+  if(!history.state?.ownerBenefitSheet){history.pushState({...(history.state||{}),ownerBenefitSheet:true},"","#benefit");}
+  sheet.querySelector(".owner-benefit-close").focus({preventScroll:true});
+ }
+ function close(fromPop=false){
+  if(!sheet.classList.contains("is-open"))return;
+  sheet.classList.remove("is-open","is-expanded");backdrop.classList.remove("is-visible");
+  sheet.setAttribute("aria-hidden","true");document.body.classList.remove("owner-benefit-sheet-open");
+  window.setTimeout(()=>{if(!sheet.classList.contains("is-open"))backdrop.hidden=true;},390);
+  if(!fromPop&&history.state?.ownerBenefitSheet){ignoreNextPop=true;history.back();}
+ }
+ function expand(value){sheet.classList.toggle("is-expanded",value);}
+ document.addEventListener("click",e=>{
+  const trigger=e.target.closest("[data-owner-benefit]");
+  if(trigger){e.preventDefault();open(trigger.dataset.ownerBenefit);return;}
+  if(e.target.closest(".owner-benefit-close")||e.target===backdrop){e.preventDefault();close();return;}
+  const dot=e.target.closest("[data-benefit-page-to]");
+  if(dot){setPage(dot.dataset.benefitPageTo);}
+ });
+ window.addEventListener("popstate",()=>{
+  if(ignoreNextPop){ignoreNextPop=false;return;}
+  if(sheet.classList.contains("is-open"))close(true);
+ });
+ const handle=sheet.querySelector(".owner-benefit-sheet-grabber");
+ handle.addEventListener("touchstart",e=>{startY=lastY=e.touches[0].clientY;dragging=true;sheet.style.transition="none";},{passive:true});
+ handle.addEventListener("touchmove",e=>{if(!dragging)return;lastY=e.touches[0].clientY;},{passive:true});
+ handle.addEventListener("touchend",()=>{if(!dragging)return;dragging=false;sheet.style.transition="";const delta=lastY-startY;if(delta < -28)expand(true);else if(delta>28){if(sheet.classList.contains("is-expanded"))expand(false);else close();}},{passive:true});
+ sheet.addEventListener("touchstart",e=>{if(scroll.scrollTop===0){startY=e.touches[0].clientY;dragging=true;}},{passive:true});
+ sheet.addEventListener("touchend",e=>{if(!dragging)return;dragging=false;const delta=e.changedTouches[0].clientY-startY;if(delta < -90)expand(true);else if(delta>110&&scroll.scrollTop===0){if(sheet.classList.contains("is-expanded"))expand(false);else close();}},{passive:true});
+ let x0=0;
+ scroll.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;},{passive:true});
+ scroll.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)<65)return;const keys=pages.map(p=>p.dataset.benefitPage);const i=keys.indexOf(activePage);setPage(keys[Math.max(0,Math.min(keys.length-1,i+(dx<0?1:-1)))]);},{passive:true});
+})();
+
 // Owner promo plan selector: keep the selected term and CTA label in sync.
 document.addEventListener("click", event => {
   const plan = event.target.closest("#screen-owner-promo [data-owner-plan]");

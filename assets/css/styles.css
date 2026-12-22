@@ -6948,7 +6948,7 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 }
 
 
-/* The search starts at its original 48px height; JS reduces it with scroll progress. */
+/* Scroll-linked search capsule: its own height follows scroll; contents fade without scaling. */
 #screen-catalog .search-box{
   box-sizing:border-box;
   height:48px;
@@ -6959,13 +6959,10 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   overflow-anchor:none;
   transition:none!important;
   will-change:height,margin-bottom;
-  transform-origin:center center;
 }
 #screen-catalog .search-box > *{
   flex-shrink:0;
-  transform:scaleY(var(--search-collapse-progress,1));
-  transform-origin:center center;
-}
-#screen-catalog .search-box > input{
-  transform:scaleY(var(--search-collapse-progress,1));
+  transform:none!important;
+  transition:none!important;
+  will-change:opacity;
 }

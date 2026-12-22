@@ -2597,14 +2597,22 @@ window.addEventListener("resize", () => {
 toggleCatalog?.addEventListener("click", () => {
   const list = byId("provider-list");
   const previousHeight = list?.getBoundingClientRect().height || 0;
-  const preservedScrollY = window.scrollY;
-  state.catalogExpanded = !state.catalogExpanded;
+  const shouldExpand = !state.catalogExpanded;
+  state.catalogExpanded = shouldExpand;
   haptic();
   renderCatalog();
-  // Expanding/collapsing changes content above the viewport. Keep the
-  // reader's exact position instead of letting browser scroll anchoring jump.
-  scrollWindowInstantly(preservedScrollY);
   animateCatalogTransition(list, previousHeight);
+  if (shouldExpand) {
+    // When opening the full catalogue, bring the category controls to the
+    // top of the viewport so they are immediately usable (instead of an
+    // unpredictable browser scroll-anchor correction).
+    requestAnimationFrame(() => {
+      const rail = byId("catalog-category-rail");
+      if (!rail) return;
+      const target = Math.max(0, window.scrollY + rail.getBoundingClientRect().top - 12);
+      window.scrollTo({ top: target, left: 0, behavior: "smooth" });
+    });
+  }
 });
 ["channels", "bots"].forEach(type => {
   const toggle = byId(`toggle-catalog-${type}`);

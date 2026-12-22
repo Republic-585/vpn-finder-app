@@ -350,6 +350,7 @@ Deno.serve(async (req: Request) => {
     const topIds = (items: typeof ranked) => items.slice(0, 4).map(item => item.id);
     const featuredByCategory: Record<string, string[]> = {};
     const featuredByType: Record<string, string[]> = {};
+    const featuredByCategoryType: Record<string, string[]> = {};
 
     for (const item of ranked) {
       const dimensions = serviceById.get(item.id);
@@ -361,6 +362,9 @@ Deno.serve(async (req: Request) => {
       if (dimensions.type) {
         if (!featuredByType[dimensions.type]) featuredByType[dimensions.type] = [];
         if (featuredByType[dimensions.type].length < 4) featuredByType[dimensions.type].push(item.id);
+        const categoryTypeKey = `${category}:${dimensions.type}`;
+        if (!featuredByCategoryType[categoryTypeKey]) featuredByCategoryType[categoryTypeKey] = [];
+        if (featuredByCategoryType[categoryTypeKey].length < 4) featuredByCategoryType[categoryTypeKey].push(item.id);
       }
     }
 
@@ -372,6 +376,7 @@ Deno.serve(async (req: Request) => {
         featured_ids: topIds(ranked),
         featured_by_category: featuredByCategory,
         featured_by_type: featuredByType,
+        featured_by_category_type: featuredByCategoryType,
         scored_services: ranked.length,
       },
       200,

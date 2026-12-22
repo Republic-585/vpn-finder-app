@@ -1663,6 +1663,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   document.body.classList.toggle("contact-no-bottom-navigation", name === "contact");
   document.documentElement.classList.toggle("support-inbox-screen-active", name === "support-inbox");
   document.body.classList.toggle("support-inbox-screen-active", name === "support-inbox");
+  document.body.classList.toggle("owner-promo-screen-active", name === "owner-promo");
   document.documentElement.classList.toggle("support-inbox-list-mode", name === "support-inbox");
   document.documentElement.classList.remove("support-inbox-chat-mode");
   document.documentElement.classList.toggle("support-screen-active", name === "support");

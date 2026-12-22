@@ -7091,3 +7091,34 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   font:inherit!important;
   line-height:1!important;
 }
+
+
+/* Final search layout correction: keep the input flexible so the clear control
+   remains inside the capsule instead of being pushed beyond its right edge. */
+#screen-catalog .search-box > #search{
+  display:block!important;
+  flex:1 1 0%!important;
+  width:0!important;
+  min-width:0!important;
+  max-width:100%!important;
+  flex-shrink:1!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+#screen-catalog .search-box > #clear-search{
+  flex:0 0 44px!important;
+  width:44px!important;
+  min-width:44px!important;
+  max-width:44px!important;
+  margin-left:0!important;
+  overflow:visible!important;
+}
+#screen-catalog .search-box > #search::-webkit-search-cancel-button{
+  -webkit-appearance:none;
+  appearance:none;
+  display:none;
+}
+body.startup-reveal #screen-catalog.active{
+  animation:none!important;
+  will-change:auto!important;
+}

@@ -5093,3 +5093,17 @@ loadServices();
 
 // Featured services stay stable; catalog changes only after an explicit user action or data update.
 })();
+
+// Owner promo plan selector: keep the selected term and CTA label in sync.
+document.addEventListener("click", event => {
+  const plan = event.target.closest("#screen-owner-promo [data-owner-plan]");
+  if (!plan) return;
+  const screen = plan.closest("#screen-owner-promo");
+  screen.querySelectorAll("[data-owner-plan]").forEach(item => {
+    const selected = item === plan;
+    item.classList.toggle("is-selected", selected);
+    item.setAttribute("aria-checked", selected ? "true" : "false");
+  });
+  const cta = screen.querySelector("#owner-promo-cta span");
+  if (cta) cta.textContent = "Подключить за " + plan.dataset.price.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1 ") + " ₽ на " + plan.dataset.period;
+});

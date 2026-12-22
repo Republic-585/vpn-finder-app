@@ -1,0 +1,1 @@
+grant all on public.user_service_favorites to service_role;

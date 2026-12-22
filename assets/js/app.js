@@ -1396,6 +1396,7 @@ const state = {
   query: "",
   catalogExpanded: false,
   catalogSort: "recommended",
+  catalogCostFilter: "all",
   expandedServiceId: null,
   featuredIds: [],
   catalogPopularity: { featured_ids: [], featured_by_category: {}, featured_by_type: {}, featured_by_category_type: {} },
@@ -2676,6 +2677,31 @@ toggleCatalog?.addEventListener("click", () => {
     haptic();
   });
 });
+const discoverySort = byId("catalog-discovery-sort");
+const discoveryCost = byId("catalog-cost-filter");
+try {
+  const savedCostFilter = localStorage.getItem("vpn-finder-catalog-cost");
+  if (["all", "free", "paid"].includes(savedCostFilter)) state.catalogCostFilter = savedCostFilter;
+  if (discoveryCost) discoveryCost.value = state.catalogCostFilter;
+  if (discoverySort) discoverySort.value = state.catalogSort;
+} catch (_) {}
+discoverySort?.addEventListener("change", event => {
+  const nextSort = event.currentTarget.value;
+  if (!["recommended", "rating", "newest", "name"].includes(nextSort)) return;
+  state.catalogSort = nextSort;
+  try { localStorage.setItem(CATALOG_SORT_KEY, nextSort); } catch (_) {}
+  haptic();
+  renderCatalog();
+});
+discoveryCost?.addEventListener("change", event => {
+  const nextFilter = event.currentTarget.value;
+  if (!["all", "free", "paid"].includes(nextFilter)) return;
+  state.catalogCostFilter = nextFilter;
+  try { localStorage.setItem("vpn-finder-catalog-cost", nextFilter); } catch (_) {}
+  trackEvent("filter_change", { filter: "cost", value: nextFilter });
+  haptic();
+  renderCatalog();
+});
 byId("catalog-sort-select")?.addEventListener("change", event => {
   const nextSort = event.currentTarget.value;
   if (!CATALOG_SORT_OPTIONS.has(nextSort)) return;
@@ -3074,11 +3100,21 @@ function serviceCatalogCategory(service) {
   // Existing published records in vpn_services are VPN products.
   return "vpn";
 }
+function catalogKnownPrice(service) {
+  const rubles = Number(service.min_price_rub);
+  if (service.min_price_rub != null && Number.isFinite(rubles)) return rubles;
+  const currency = String(service.price_currency || "RUB").toUpperCase();
+  const amount = Number(service.min_price);
+  return currency === "RUB" && service.min_price != null && Number.isFinite(amount) ? amount : null;
+}
 function visibleServices() {
   return state.services.filter(service => {
     if (!queryMatchesService(state.query, service)) return false;
     if (state.filter === "free") return false;
     if (state.catalogCategory !== "all" && serviceCatalogCategory(service) !== state.catalogCategory) return false;
+    const knownPrice = catalogKnownPrice(service);
+    if (state.catalogCostFilter === "free" && knownPrice !== 0) return false;
+    if (state.catalogCostFilter === "paid" && (knownPrice == null || knownPrice <= 0)) return false;
     return true;
   });
 }
@@ -3108,6 +3144,8 @@ function sortCatalogServices(services, sortKey = state.catalogSort) {
       return Number.isFinite(value) ? value : 0;
     };
     indexed.sort((a, b) => timestampOf(b.service) - timestampOf(a.service) || a.index - b.index);
+  } else if (sortKey === "name") {
+    indexed.sort((a, b) => String(a.service.name || "").localeCompare(String(b.service.name || ""), appLanguage === "en" ? "en" : "ru") || a.index - b.index);
   } else if (sortKey === "rating") {
     const rated = indexed.map(item => {
       const rating = state.ratings.get(item.service.id) || {};
@@ -3752,6 +3790,8 @@ function renderCatalog() {
   }
   const sortRow = byId("catalog-sort-row");
   const sortSelect = byId("catalog-sort-select");
+  if (discoverySort && discoverySort.value !== state.catalogSort) discoverySort.value = state.catalogSort;
+  if (discoveryCost && discoveryCost.value !== state.catalogCostFilter) discoveryCost.value = state.catalogCostFilter;
   if (sortRow) sortRow.hidden = !(state.catalogExpanded && !hasQuery && items.length > 0);
   if (sortSelect && sortSelect.value !== state.catalogSort) sortSelect.value = state.catalogSort;
   const list = byId("provider-list");

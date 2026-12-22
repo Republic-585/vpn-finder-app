@@ -1609,9 +1609,6 @@ function setOwnerPromoAnimationActive(active) {
   }
 }
 
-function setOwnerPromoBlackHoleActive(active) {
-  window.FinderBlackHoleRenderer?.setActive(Boolean(active));
-}
 
 let partnersModulePromise = null;
 function ensurePartnersModule() {
@@ -1672,7 +1669,6 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   document.body.classList.toggle("support-screen-active", name === "support");
   setSupportStarAnimationActive(name === "support");
   setOwnerPromoAnimationActive(name === "owner-promo");
-  setOwnerPromoBlackHoleActive(name === "owner-promo");
   const supportMethod = document.querySelector("[data-support-tab].is-active")?.dataset.supportTab || "stars";
   const useNativeOwnerPromoButton = false;
   const useNativeProviderSubmitButton = false;

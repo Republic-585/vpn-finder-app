@@ -7702,3 +7702,45 @@ body:has(#screen-owner-promo.active)::before{
 @media(prefers-reduced-motion:reduce){
   #screen-owner-promo .owner-promo-cta::before{animation:none!important;display:none!important}
 }
+
+
+/* Owner benefit presentation sheet — Telegram-inspired, two detents. */
+#screen-owner-promo .owner-promo-benefit{width:100%;text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+#screen-owner-promo .owner-promo-benefit:active{opacity:.78}
+.owner-benefit-backdrop{position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.62);opacity:0;transition:opacity .28s ease;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.owner-benefit-backdrop.is-visible{opacity:1}
+.owner-benefit-sheet{--benefit-sheet-bg:#1d1d1f;position:fixed;z-index:141;left:0;right:0;bottom:0;height:min(76dvh,760px);min-height:520px;max-height:calc(100dvh - env(safe-area-inset-top) - 8px);border-radius:34px 34px 0 0;background:var(--benefit-sheet-bg);color:#f7f7f8;box-shadow:0 -16px 60px rgba(0,0,0,.34);transform:translate3d(0,105%,0);visibility:hidden;transition:transform .38s cubic-bezier(.22,.8,.25,1),height .32s ease;display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
+:root[data-theme="light"] .owner-benefit-sheet{--benefit-sheet-bg:#f2f2f4;color:#171719}
+.owner-benefit-sheet.is-open{visibility:visible;transform:translate3d(0,0,0)}
+.owner-benefit-sheet.is-expanded{height:calc(100dvh - env(safe-area-inset-top) - 4px);border-radius:26px 26px 0 0}
+.owner-benefit-sheet-grabber{height:24px;flex:0 0 24px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.owner-benefit-sheet-grabber span{width:38px;height:5px;border-radius:9px;background:rgba(145,145,152,.48)}
+.owner-benefit-close{position:absolute;z-index:5;top:31px;left:18px;width:54px;height:54px;border:1px solid rgba(255,255,255,.1);border-radius:50%;background:rgba(100,100,108,.42);color:#fff;font-size:39px;font-weight:300;line-height:1;display:grid;place-items:center;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);cursor:pointer}
+.owner-benefit-sheet-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 24px 18px;scrollbar-width:none}
+.owner-benefit-sheet-scroll::-webkit-scrollbar{display:none}
+.owner-benefit-hero{height:clamp(190px,29vh,265px);position:relative;display:grid;place-items:center;overflow:hidden;margin:0 -24px 4px;background:radial-gradient(ellipse at 50% 50%,rgba(120,79,255,.24),transparent 58%)}
+.owner-benefit-hero-mark{width:126px;height:126px;border-radius:38px;display:grid;place-items:center;font-size:76px;font-weight:750;color:#fff;background:linear-gradient(145deg,#4c8cff,#8a5cf6 55%,#d45ed4);box-shadow:0 14px 50px rgba(111,91,255,.34),inset 0 2px 2px rgba(255,255,255,.45);transform:rotate(-8deg)}
+.owner-benefit-orbit{position:absolute;border:1px solid rgba(145,115,255,.25);border-radius:50%;width:210px;height:210px}
+.owner-benefit-orbit.orbit-two{width:285px;height:285px;border-color:rgba(145,115,255,.13)}
+.owner-benefit-spark{position:absolute;color:#a98aff;font-size:24px}
+.owner-benefit-spark.spark-one{top:22%;left:23%}.owner-benefit-spark.spark-two{right:22%;bottom:22%;font-size:32px}
+.owner-benefit-page{display:none;animation:ownerBenefitPageIn .24s ease both}
+.owner-benefit-page.is-active{display:block}
+@keyframes ownerBenefitPageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.owner-benefit-page h2{text-align:center;font-size:27px;line-height:1.2;font-weight:650;letter-spacing:-.45px;margin:12px 0 12px;color:inherit}
+.owner-benefit-lead{text-align:center;font-size:17px;line-height:1.42;margin:0 auto 34px;max-width:620px;color:inherit}
+.owner-benefit-points{display:flex;flex-direction:column;gap:26px;padding:0 8px 14px}
+.owner-benefit-points>div{display:flex;align-items:flex-start;gap:16px}
+.owner-benefit-point-icon{flex:0 0 42px;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:24px;color:#fff;background:linear-gradient(145deg,#ff9850,#ee4c58)}
+.owner-benefit-points>div:nth-child(2) .owner-benefit-point-icon{background:linear-gradient(145deg,#a16af4,#655cf2)}
+.owner-benefit-points>div:nth-child(3) .owner-benefit-point-icon{background:linear-gradient(145deg,#e15bbd,#8c59ef)}
+.owner-benefit-points strong{display:block;font-size:17px;font-weight:600;line-height:1.25;color:inherit;margin:0 0 5px}
+.owner-benefit-points small{display:block;font-size:15px;line-height:1.42;color:var(--owner-promo-muted,#9999a1)}
+.owner-benefit-pagination{display:flex;justify-content:center;align-items:center;gap:12px;padding:16px 0 4px}
+.owner-benefit-pagination button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#66666d;opacity:.72}
+.owner-benefit-pagination button.is-active{width:10px;height:10px;background:#8066ff;opacity:1}
+.owner-benefit-sheet-footer{flex:0 0 auto;padding:12px 24px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--benefit-sheet-bg) 22%)}
+.owner-benefit-sheet-cta{width:100%;min-height:58px;border:0;border-radius:30px;color:#fff;font-size:18px;font-weight:650;background:linear-gradient(105deg,#4c8fff,#8662f5 55%,#cf5ed2);box-shadow:0 8px 24px rgba(103,91,240,.2)}
+body.owner-benefit-sheet-open{overflow:hidden}
+@media(max-width:390px){.owner-benefit-sheet{min-height:490px;height:78dvh}.owner-benefit-hero{height:clamp(175px,25vh,220px)}.owner-benefit-page h2{font-size:25px}.owner-benefit-lead{font-size:16px;margin-bottom:28px}.owner-benefit-points{gap:22px}.owner-benefit-points small{font-size:14px}.owner-benefit-sheet-scroll{padding-left:20px;padding-right:20px}}
+@media(prefers-reduced-motion:reduce){.owner-benefit-backdrop,.owner-benefit-sheet,.owner-benefit-page{transition:none!important;animation:none!important}}

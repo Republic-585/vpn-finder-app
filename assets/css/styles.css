@@ -7321,3 +7321,198 @@ body.owner-promo-native-cta #screen-owner-promo .owner-promo-footer{display:none
 @media(prefers-reduced-motion:reduce){
   #screen-owner-promo .owner-promo-art::before{animation:none!important}
 }
+
+
+/* Owner promo — faithful Telegram Premium-style page layout. */
+#screen-owner-promo.owner-promo-screen{
+  display:none;position:relative;min-height:calc(100svh - 58px);
+  padding:0 16px calc(118px + env(safe-area-inset-bottom))!important;
+  overflow:visible!important;background:#000;
+}
+#screen-owner-promo.owner-promo-screen.active{
+  display:block;animation:none!important;transform:none!important;will-change:auto!important;
+}
+#screen-owner-promo .owner-promo-scroll-title{
+  position:sticky;top:0;z-index:8;height:0;overflow:visible;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text);font-size:18px;font-weight:650;letter-spacing:-.025em;
+  opacity:0;pointer-events:none;
+  padding-top:0;
+}
+#screen-owner-promo .owner-promo-content{
+  width:100%;max-width:560px;margin:0 auto;padding:0;
+  display:flex;flex-direction:column;align-items:stretch;gap:0;
+  position:relative;top:auto;min-height:0;flex:none;
+}
+#screen-owner-promo .owner-promo-art{
+  position:relative;isolation:isolate;width:100%!important;
+  height:clamp(230px,34svh,310px)!important;flex:0 0 auto;
+  margin:0 auto 4px!important;overflow:hidden;transform:none!important;
+}
+#screen-owner-promo .owner-promo-stars{
+  position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.82;
+  background-image:
+    radial-gradient(circle at 8% 30%,#a65bdb 0 1.5px,transparent 2px),
+    radial-gradient(circle at 19% 16%,#7046bd 0 1.5px,transparent 2px),
+    radial-gradient(circle at 27% 62%,#8d5be0 0 2px,transparent 2.5px),
+    radial-gradient(circle at 39% 23%,#a75bdb 0 1.5px,transparent 2px),
+    radial-gradient(circle at 52% 12%,#7d57d6 0 2px,transparent 2.5px),
+    radial-gradient(circle at 66% 39%,#b05ddd 0 1.5px,transparent 2px),
+    radial-gradient(circle at 78% 17%,#7650c5 0 2px,transparent 2.5px),
+    radial-gradient(circle at 91% 55%,#a75bdb 0 1.5px,transparent 2px),
+    radial-gradient(circle at 13% 78%,#7650c5 0 1.5px,transparent 2px),
+    radial-gradient(circle at 87% 83%,#8d5be0 0 2px,transparent 2.5px);
+  background-size:137px 117px,173px 151px,191px 163px,157px 139px,211px 179px,181px 147px,227px 193px,163px 127px,197px 173px,239px 199px;
+  mask-image:linear-gradient(to bottom,#000 0%,#000 72%,transparent 100%);
+}
+#screen-owner-promo .owner-promo-duck-lottie{
+  position:absolute;z-index:2;left:50%;top:50%;
+  width:min(66%,230px)!important;height:76%!important;
+  transform:translate(-50%,-50%);display:grid;place-items:center;
+}
+#screen-owner-promo .owner-promo-duck-lottie svg{
+  display:block;width:100%!important;height:100%!important;overflow:visible;
+}
+#screen-owner-promo .owner-promo-copy{
+  width:100%;margin:0 auto 28px!important;padding:0 8px;
+  text-align:center;transform:none!important;
+}
+#screen-owner-promo .owner-promo-copy h1{
+  max-width:540px;margin:0 auto;color:#fff;
+  font-size:clamp(27px,7vw,34px)!important;font-weight:700!important;
+  line-height:1.13!important;letter-spacing:-.045em!important;
+  text-align:center;text-wrap:balance;
+}
+#screen-owner-promo .owner-promo-copy p{
+  max-width:540px;margin:12px auto 0;color:#e5e5e7;
+  font-size:clamp(16px,4.2vw,19px)!important;font-weight:400!important;
+  line-height:1.42!important;text-align:center;text-wrap:pretty;
+}
+#screen-owner-promo .owner-promo-pricing,
+#screen-owner-promo .owner-promo-benefits,
+#screen-owner-promo .owner-promo-about{
+  width:100%;margin:0 0 26px!important;text-align:left;
+}
+#screen-owner-promo .owner-promo-pricing h2,
+#screen-owner-promo .owner-promo-benefits h2,
+#screen-owner-promo .owner-promo-about h2{
+  margin:0 0 10px 16px;color:#92949a;
+  font-family:inherit;font-size:13px;font-weight:500;line-height:1.25;
+  letter-spacing:.015em;
+}
+#screen-owner-promo .owner-promo-price-list,
+#screen-owner-promo .owner-promo-benefits-card,
+#screen-owner-promo .owner-promo-about-card{
+  width:100%;overflow:hidden;border:0;border-radius:28px;
+  background:#1d1d1f;box-shadow:none;
+}
+#screen-owner-promo .owner-promo-price-row{
+  width:100%;min-height:84px;padding:13px 18px;
+  display:flex;align-items:center;gap:14px;
+  border:0;border-radius:0;background:transparent;color:#fff;
+  text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none;
+}
+#screen-owner-promo .owner-promo-price-row+.owner-promo-price-row{
+  border-top:1px solid #38383a;
+}
+#screen-owner-promo .owner-promo-price-row.is-selected{background:rgba(255,255,255,.035)}
+#screen-owner-promo .owner-promo-radio{
+  width:24px;height:24px;flex:0 0 24px;border:2px solid #626266;
+  border-radius:50%;display:grid;place-items:center;
+}
+#screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio{
+  border-color:#3988f5;background:#3988f5;
+}
+#screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio::after{
+  content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;
+  transform:translateY(-1px) rotate(45deg);
+}
+#screen-owner-promo .owner-promo-plan-copy{
+  min-width:0;flex:1;display:flex;flex-direction:column;gap:4px;
+}
+#screen-owner-promo .owner-promo-plan-copy strong{
+  color:#f5f5f7;font-size:18px;font-weight:500;line-height:1.2;
+}
+#screen-owner-promo .owner-promo-plan-copy small{
+  color:#96969d;font-size:14px;font-weight:400;line-height:1.25;
+}
+#screen-owner-promo .owner-promo-plan-price{
+  flex:0 0 auto;color:#a0a0a7;font-size:17px;font-weight:400;
+  line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+#screen-owner-promo .owner-promo-benefits-card{padding:0 16px}
+#screen-owner-promo .owner-promo-benefit{
+  min-height:104px;padding:16px 0;display:flex;align-items:flex-start;gap:14px;
+  color:#fff;border:0;border-radius:0;background:transparent;
+}
+#screen-owner-promo .owner-promo-benefit+.owner-promo-benefit{
+  border-top:1px solid #38383a;
+}
+#screen-owner-promo .owner-promo-benefit-icon{
+  width:38px;height:38px;flex:0 0 38px;border-radius:11px;
+  display:grid;place-items:center;color:#fff;font-size:22px;font-weight:600;
+  background:linear-gradient(145deg,#ff9a4c,#f0523b);
+}
+#screen-owner-promo .owner-promo-icon-link{background:linear-gradient(145deg,#ff8a50,#ed4b43)}
+#screen-owner-promo .owner-promo-icon-stats{background:linear-gradient(145deg,#bd69ed,#7458ed)}
+#screen-owner-promo .owner-promo-benefit-copy{
+  min-width:0;flex:1;display:flex;flex-direction:column;gap:4px;
+}
+#screen-owner-promo .owner-promo-benefit-copy strong{
+  color:#f5f5f7;font-size:18px;font-weight:500;line-height:1.2;
+}
+#screen-owner-promo .owner-promo-benefit-copy small{
+  color:#96969d;font-size:15px;font-weight:400;line-height:1.4;
+}
+#screen-owner-promo .owner-promo-benefit-chevron{
+  flex:0 0 auto;align-self:center;color:#65656a;font-size:32px;font-weight:300;line-height:1;
+}
+#screen-owner-promo .owner-promo-about-card{
+  padding:20px 17px;color:#f1f1f2;font-size:16px;line-height:1.48;
+}
+#screen-owner-promo .owner-promo-about-card p{margin:0 0 18px}
+#screen-owner-promo .owner-promo-about-card p:last-child{margin-bottom:0}
+#screen-owner-promo .owner-promo-terms{
+  margin:12px 16px 0;color:#92949a;font-size:13px;line-height:1.45;
+}
+#screen-owner-promo .owner-promo-terms a{color:#3988f5;text-decoration:none}
+#screen-owner-promo .owner-promo-footer{
+  position:fixed!important;z-index:30;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);
+  width:min(calc(100% - 48px),620px);max-width:620px;
+  padding:0!important;margin:0!important;transform:translateX(-50%)!important;
+  text-align:center;pointer-events:none;
+}
+#screen-owner-promo .owner-promo-cta{
+  width:100%!important;min-height:62px!important;max-width:none!important;
+  padding:0 18px!important;border:0!important;border-radius:999px!important;
+  background:linear-gradient(105deg,#648dff 0%,#9270f5 52%,#d05bd1 100%)!important;
+  color:#fff!important;box-shadow:0 10px 28px rgba(0,0,0,.32)!important;
+  display:flex;align-items:center;justify-content:center;
+  font-family:inherit!important;font-size:clamp(16px,4.5vw,19px)!important;
+  font-weight:650!important;line-height:1.2!important;letter-spacing:0!important;
+  pointer-events:auto;white-space:normal;
+}
+#screen-owner-promo .owner-promo-cta:active{transform:scale(.985);filter:brightness(1.05)}
+.app-shell:has(#screen-owner-promo.active) .topbar{display:none!important}
+.app-shell:has(#screen-owner-promo.active) .bottom-nav-dock{display:none!important}
+@media(max-width:390px){
+  #screen-owner-promo.owner-promo-screen{padding-left:14px!important;padding-right:14px!important}
+  #screen-owner-promo .owner-promo-price-row{gap:10px;padding-left:14px;padding-right:14px}
+  #screen-owner-promo .owner-promo-plan-copy strong,
+  #screen-owner-promo .owner-promo-benefit-copy strong{font-size:17px}
+  #screen-owner-promo .owner-promo-plan-price{font-size:15px}
+  #screen-owner-promo .owner-promo-plan-copy small,
+  #screen-owner-promo .owner-promo-benefit-copy small{font-size:14px}
+  #screen-owner-promo .owner-promo-footer{width:calc(100% - 36px)}
+  #screen-owner-promo .owner-promo-cta{min-height:58px!important}
+}
+@media(max-height:740px){
+  #screen-owner-promo .owner-promo-art{height:clamp(190px,29svh,245px)!important}
+  #screen-owner-promo .owner-promo-copy{margin-bottom:20px!important}
+  #screen-owner-promo .owner-promo-pricing,
+  #screen-owner-promo .owner-promo-benefits,
+  #screen-owner-promo .owner-promo-about{margin-bottom:20px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #screen-owner-promo.owner-promo-screen.active{animation:none!important}
+}

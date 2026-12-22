@@ -5099,14 +5099,21 @@ loadServices();
 document.addEventListener("click", event => {
   const plan = event.target.closest("#screen-owner-promo [data-owner-plan]");
   if (!plan) return;
+  event.preventDefault();
   const screen = plan.closest("#screen-owner-promo");
-  screen.querySelectorAll("[data-owner-plan]").forEach(item => {
+  if (!screen || plan.getAttribute("aria-checked") === "true") return;
+  const rows = screen.querySelectorAll("[data-owner-plan]");
+  rows.forEach(item => {
     const selected = item === plan;
     item.classList.toggle("is-selected", selected);
     item.setAttribute("aria-checked", selected ? "true" : "false");
   });
-  const cta = screen.querySelector("#owner-promo-cta span");
-  if (cta) cta.textContent = "Подключить за " + plan.dataset.price.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1 ") + " ₽ на " + plan.dataset.period;
+  const ctaLabel = screen.querySelector("#owner-promo-cta span");
+  if (ctaLabel) {
+    ctaLabel.textContent = "Подключить за " +
+      plan.dataset.price.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1 ") +
+      " ₽ на " + plan.dataset.period;
+  }
 });
 
 

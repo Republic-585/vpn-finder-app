@@ -1548,7 +1548,8 @@ body.support-native-cta .bottom-nav-dock .profile-nav-button{display:none!import
 }
 
 /* VPN Finder startup splash */
-body:not(.app-ready) .app-shell{visibility:hidden}
+body:not(.app-ready) .app-shell{visibility:hidden;opacity:0!important;pointer-events:none!important}
+body.app-ready .app-shell{opacity:1;transition:opacity .24s ease}
 .startup-splash{
   position:fixed;inset:0;z-index:10000;display:grid;place-items:center;
   min-height:100vh;min-height:100svh;padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));

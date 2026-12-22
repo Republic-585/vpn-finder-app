@@ -1407,7 +1407,8 @@ const CATALOG_SORT_KEY = "vpn-finder-catalog-sort";
 const CATALOG_SORT_OPTIONS = new Set(["recommended", "rating", "price-asc", "price-desc", "newest"]);
 try {
   const savedCatalogSort = localStorage.getItem(CATALOG_SORT_KEY);
-  if (CATALOG_SORT_OPTIONS.has(savedCatalogSort)) state.catalogSort = savedCatalogSort;
+  if (["recommended", "rating", "newest", "name"].includes(savedCatalogSort)) state.catalogSort = savedCatalogSort;
+  else if (savedCatalogSort === "price-asc" || savedCatalogSort === "price-desc") state.catalogSort = "recommended";
 } catch (_) {}
 
 function readSet(key) {

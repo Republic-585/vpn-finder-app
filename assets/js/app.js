@@ -2887,27 +2887,35 @@ search?.addEventListener("keydown", event => {
   submitCatalogSearch();
 });
 
-// A deliberate downward swipe on the search field dismisses the iOS keyboard.
-// The live query and filtered results remain intact; Enter is not required.
+// A downward swipe anywhere in the app dismisses the search keyboard.
+// Listen on document (capture phase), not only on the input: iOS may retarget
+// touch events while the native keyboard is open. Keep the query untouched.
 let catalogSearchTouchStart = null;
-search?.addEventListener("touchstart", event => {
+document.addEventListener("touchstart", event => {
+  if (document.activeElement !== search) {
+    catalogSearchTouchStart = null;
+    return;
+  }
   const touch = event.touches?.[0];
-  if (!touch) return;
-  catalogSearchTouchStart = { x: touch.clientX, y: touch.clientY };
-}, { passive: true });
-search?.addEventListener("touchend", event => {
+  catalogSearchTouchStart = touch
+    ? { x: touch.clientX, y: touch.clientY, time: performance.now() }
+    : null;
+}, { passive: true, capture: true });
+document.addEventListener("touchend", event => {
   const start = catalogSearchTouchStart;
   catalogSearchTouchStart = null;
   const touch = event.changedTouches?.[0];
   if (!start || !touch || document.activeElement !== search) return;
   const deltaY = touch.clientY - start.y;
   const deltaX = Math.abs(touch.clientX - start.x);
-  const viewportHeight = Math.round(window.visualViewport?.height || window.innerHeight);
-  const keyboardOpen = window.innerHeight - viewportHeight > 80;
-  if (keyboardOpen && deltaY > 55 && deltaY > deltaX * 1.25) {
+  const duration = performance.now() - start.time;
+  if (deltaY >= 45 && deltaY > deltaX * 1.15 && duration < 900) {
     search.blur();
   }
-}, { passive: true });
+}, { passive: true, capture: true });
+document.addEventListener("touchcancel", () => {
+  catalogSearchTouchStart = null;
+}, { passive: true, capture: true });
 searchSuggestions?.addEventListener("click", event => {
   const button = event.target.closest("[data-suggestion]");
   if (!button || !search) return;

@@ -5123,7 +5123,7 @@ loadServices();
   requestAnimationFrame(()=>{backdrop.classList.add("is-visible");sheet.classList.add("is-open");document.body.classList.add("owner-benefit-sheet-open");});
   try{tg?.BackButton?.hide();}catch(_){}
   if(!history.state?.ownerBenefitSheet){history.pushState({...(history.state||{}),ownerBenefitSheet:true},"","#benefit");}
-  sheet.querySelector(".owner-benefit-close").focus({preventScroll:true});
+  sheet.querySelector(".owner-benefit-back").focus({preventScroll:true});
  }
  function close(fromPop=false){
   if(!sheet.classList.contains("is-open"))return;
@@ -5136,7 +5136,7 @@ loadServices();
  document.addEventListener("click",e=>{
   const trigger=e.target.closest("[data-owner-benefit]");
   if(trigger){e.preventDefault();open(trigger.dataset.ownerBenefit);return;}
-  if(e.target.closest(".owner-benefit-close")||e.target===backdrop){e.preventDefault();close();return;}
+  if(e.target.closest(".owner-benefit-back")||e.target===backdrop){e.preventDefault();close();return;}
   const dot=e.target.closest("[data-benefit-page-to]");
   if(dot){setPage(dot.dataset.benefitPageTo);}
  });
@@ -5153,24 +5153,31 @@ loadServices();
  handle.addEventListener("touchend",()=>{if(!dragging)return;dragging=false;sheet.style.transition="";const delta=lastY-startY;if(delta < -28)expand(true);else if(delta>28){if(sheet.classList.contains("is-expanded"))expand(false);else close();}},{passive:true});
  sheet.addEventListener("touchstart",e=>{if(scroll.scrollTop===0){startY=e.touches[0].clientY;dragging=true;}},{passive:true});
  sheet.addEventListener("touchend",e=>{if(!dragging)return;dragging=false;const delta=e.changedTouches[0].clientY-startY;if(delta < -90)expand(true);else if(delta>110&&scroll.scrollTop===0){if(sheet.classList.contains("is-expanded"))expand(false);else close();}},{passive:true});
- // Horizontal page swipes and iOS edge-back gestures are blocked inside this sheet.
- let horizontalStart=null;
+ // Horizontal gestures switch presentation pages; browser/app back gestures stay contained.
+ let horizontalStart=null,horizontalDelta=0,horizontalLocked=false;
  sheet.addEventListener("touchstart",e=>{
-  if(e.touches.length!==1){horizontalStart=null;return;}
+  if(e.touches.length!==1){horizontalStart=null;horizontalLocked=false;return;}
   horizontalStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
+  horizontalDelta=0;horizontalLocked=false;
  },{capture:true,passive:true});
  sheet.addEventListener("touchmove",e=>{
   if(!horizontalStart||e.touches.length!==1)return;
   const dx=e.touches[0].clientX-horizontalStart.x;
   const dy=e.touches[0].clientY-horizontalStart.y;
-  if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.12){
+  if(Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)*1.15){
+   horizontalLocked=true;horizontalDelta=dx;
    e.preventDefault();e.stopPropagation();
   }
  },{capture:true,passive:false});
- const clearHorizontalStart=()=>{horizontalStart=null;};
- sheet.addEventListener("touchend",clearHorizontalStart,{capture:true,passive:true});
- sheet.addEventListener("touchcancel",clearHorizontalStart,{capture:true,passive:true});
- // Horizontal page swipes are intentionally disabled; use pagination dots.
+ sheet.addEventListener("touchend",e=>{
+  if(horizontalStart&&horizontalLocked&&Math.abs(horizontalDelta)>48){
+   const index=pages.findIndex(p=>p.dataset.benefitPage===activePage);
+   const next=index+(horizontalDelta<0?1:-1);
+   if(next>=0&&next<pages.length)setPage(pages[next].dataset.benefitPage);
+  }
+  horizontalStart=null;horizontalDelta=0;horizontalLocked=false;
+ },{capture:true,passive:true});
+ sheet.addEventListener("touchcancel",()=>{horizontalStart=null;horizontalDelta=0;horizontalLocked=false;},{capture:true,passive:true});
 })();
 
 // Owner promo plan selector: keep the selected term and CTA label in sync.

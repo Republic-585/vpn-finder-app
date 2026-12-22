@@ -6966,3 +6966,7 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   transition:none!important;
   will-change:opacity;
 }
+
+
+/* Prevent browser scroll anchoring from fighting the scroll-linked search collapse. */
+#screen-catalog{overflow-anchor:none}

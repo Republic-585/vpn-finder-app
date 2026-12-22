@@ -8047,3 +8047,12 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
   .owner-benefit-sheet-footer .owner-benefit-sheet-cta{transition:none!important}
   .owner-benefit-sheet-footer .owner-benefit-sheet-cta::before{animation:none!important;display:none!important}
 }
+
+
+/* Owner promo: lower the entire content stack slightly, keeping its internal spacing intact. */
+#screen-owner-promo.owner-promo-screen{
+  padding-top:calc(env(safe-area-inset-top) + 38px)!important;
+}
+body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
+  padding-top:calc(env(safe-area-inset-top) + 38px)!important;
+}

@@ -142,11 +142,27 @@ if (tg) {
   tg.onEvent?.("fullscreenChanged", syncTelegramFullscreenClass);
   syncTelegramFullscreenClass();
 
+  const isTelegramPageReload = (() => {
+    try {
+      const navigation = performance.getEntriesByType("navigation")[0];
+      return navigation?.type === "reload";
+    } catch (_) {
+      return false;
+    }
+  })();
   let telegramReadySent = false;
   const signalTelegramReady = () => {
     if (telegramReadySent) return;
     telegramReadySent = true;
     try { tg.ready(); } catch (_) {}
+    // Telegram may restore its default native bottom bar during a WebView reload.
+    // Reapply only on an actual page reload; keep the first-launch sequence unchanged.
+    if (isTelegramPageReload) {
+      window.requestAnimationFrame(() => {
+        applyTelegramColors();
+        window.setTimeout(applyTelegramColors, 120);
+      });
+    }
   };
   const supportsFullscreen = typeof tg.requestFullscreen === "function" &&
     (typeof tg.isVersionAtLeast !== "function" || tg.isVersionAtLeast("8.0"));

@@ -7627,3 +7627,35 @@ body:has(#screen-owner-promo.active)::before{
 @media(max-width:390px){
   #screen-owner-promo .owner-promo-price-row{min-height:68px!important;padding-top:7px!important;padding-bottom:7px!important}
 }
+
+
+/* Owner promo: keep the six-month discount inline and prevent selection flicker. */
+#screen-owner-promo .owner-promo-plan-copy{min-width:0!important}
+#screen-owner-promo .owner-promo-plan-copy strong{
+  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
+  gap:7px!important;white-space:nowrap!important;
+}
+#screen-owner-promo .owner-promo-discount{
+  flex:0 0 auto!important;margin:0!important;white-space:nowrap!important;
+}
+#screen-owner-promo .owner-promo-price-row,
+#screen-owner-promo .owner-promo-price-row *,
+#screen-owner-promo .owner-promo-price-row::before,
+#screen-owner-promo .owner-promo-price-row::after{
+  animation:none!important;transition:none!important;
+}
+#screen-owner-promo .owner-promo-price-row{
+  opacity:1!important;filter:none!important;transform:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#screen-owner-promo .owner-promo-price-row:focus,
+#screen-owner-promo .owner-promo-price-row:focus-visible{
+  outline:none!important;box-shadow:none!important;
+}
+#screen-owner-promo .owner-promo-duck-lottie{
+  transform:translate(-50%,-82%)!important;
+}
+@media(max-width:390px){
+  #screen-owner-promo .owner-promo-plan-copy strong{gap:6px!important}
+  #screen-owner-promo .owner-promo-duck-lottie{transform:translate(-50%,-82%)!important}
+}

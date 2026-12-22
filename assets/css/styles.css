@@ -6948,10 +6948,13 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 }
 
 
-/* Scroll-linked catalogue search: dimensions are driven directly by scroll progress. */
+/* The search starts at its original 48px height; JS reduces it with scroll progress. */
 #screen-catalog .search-box{
   box-sizing:border-box;
-  min-height:0!important;
+  height:48px;
+  min-height:48px;
+  max-height:48px;
+  flex:0 0 48px;
   overflow:hidden;
   overflow-anchor:none;
   transition:none!important;

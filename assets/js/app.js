@@ -3677,7 +3677,7 @@ function renderSecondaryCatalogBlocks(visible = true) {
       ? (sortKey === "recommended" ? recommended : sortCatalogServices(allOfType, sortKey))
       : popular;
     results.innerHTML = displayed.length
-      ? `<div class="popular-card catalog-secondary-card"><div class="popular-grid">${displayed.map(serviceFeaturedItem).join("")}</div></div>`
+      ? `<div class="catalog-compact-list catalog-secondary-list">${displayed.map((service, index) => serviceMiniCard(service, index)).join("")}</div>`
       : "";
     if (toggle) {
       toggle.hidden = allOfType.length === 0;

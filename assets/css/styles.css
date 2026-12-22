@@ -7261,7 +7261,7 @@ body.startup-reveal #screen-catalog.active{
   line-height:1.45;text-align:center;text-wrap:pretty;
 }
 #screen-owner-promo .owner-promo-art{
-  width:min(72vw,260px);height:clamp(148px,23svh,210px);
+  width:min(88vw,340px);height:clamp(220px,36svh,330px);
   flex:0 0 auto;margin:12px auto 8px;transform:none;
 }
 #screen-owner-promo .owner-promo-duck-lottie{
@@ -7314,7 +7314,7 @@ body.startup-reveal #screen-catalog.active{
 body.owner-promo-native-cta #screen-owner-promo .owner-promo-footer{display:none!important}
 @media(max-height:740px){
   #screen-owner-promo.owner-promo-screen{padding-top:calc(env(safe-area-inset-top) + 12px);gap:8px}
-  #screen-owner-promo .owner-promo-art{height:clamp(126px,19svh,164px);margin:8px auto 5px}
+  #screen-owner-promo .owner-promo-art{height:clamp(170px,30svh,220px);margin:8px auto 5px}
   #screen-owner-promo .owner-promo-price-row{min-height:37px}
   #screen-owner-promo .owner-promo-benefits{gap:7px;margin-top:10px}
 }

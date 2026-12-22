@@ -180,6 +180,38 @@ Deno.serve(async req => {
     })
   });
   if (!eventResponse.ok) { await logSecurityEvent(req, "service_error", "Analytics event write failed"); return json({ok:false,error:"Event write failed"},502); }
+
+  // Keep a trusted server-side favorite state in sync with validated Telegram events.
+  let favoritesSynced: boolean | null = null;
+  if (serviceId && (eventName === "favorite_add" || eventName === "favorite_remove")) {
+    try {
+      if (eventName === "favorite_add") {
+        const favoriteResponse = await rest("user_service_favorites?on_conflict=telegram_id,service_id", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify({
+            telegram_id: user.id,
+            service_id: serviceId,
+            updated_at: new Date().toISOString()
+          })
+        });
+        favoritesSynced = favoriteResponse.ok;
+      } else {
+        const favoriteResponse = await rest(
+          `user_service_favorites?telegram_id=eq.${user.id}&service_id=eq.${encodeURIComponent(serviceId)}`,
+          { method: "DELETE", headers: { Prefer: "return=minimal" } }
+        );
+        favoritesSynced = favoriteResponse.ok;
+      }
+      if (!favoritesSynced) {
+        await logSecurityEvent(req, "service_error", "Favorite state synchronization failed");
+      }
+    } catch (_) {
+      favoritesSynced = false;
+      await logSecurityEvent(req, "service_error", "Favorite state synchronization failed");
+    }
+  }
+
   // Independent heartbeat used by owner monitoring; failure here must not break analytics ingestion.
   try {
     await rest("monitoring_ingest_heartbeat?id=eq.1",{
@@ -187,7 +219,7 @@ Deno.serve(async req => {
       body:JSON.stringify({last_success_at:new Date().toISOString(),updated_at:new Date().toISOString()})
     });
   } catch (_) {}
-  return json({ok:true});
+  return json({ok:true, ...(favoritesSynced === null ? {} : { favorites_synced: favoritesSynced })});
   } catch {
     await logSecurityEvent(req, "service_error", "Analytics ingestion request failed");
     return json({ok:false,error:"Analytics service unavailable"},502);

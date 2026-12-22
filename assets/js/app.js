@@ -1610,17 +1610,7 @@ function setOwnerPromoAnimationActive(active) {
 }
 
 function setOwnerPromoBlackHoleActive(active) {
-  const frame = byId("owner-promo-black-hole")?.querySelector("iframe");
-  if (!frame) return;
-  if (active) {
-    if (!frame.getAttribute("src")) {
-      const source = frame.dataset.src;
-      if (source) frame.setAttribute("src", source.replaceAll("&amp;", "&"));
-    }
-  } else if (frame.hasAttribute("src")) {
-    // Unmount the remote WebGL viewer when the promo screen is left to release mobile GPU memory.
-    frame.removeAttribute("src");
-  }
+  window.FinderBlackHoleRenderer?.setActive(Boolean(active));
 }
 
 let partnersModulePromise = null;

@@ -7274,8 +7274,8 @@ body.startup-reveal #screen-catalog.active{
   width:100%;margin:2px 0 0;text-align:left;
 }
 #screen-owner-promo .owner-promo-pricing h2{
-  margin:0 0 8px;color:var(--text);font:var(--weight-semibold) var(--type-secondary)/1.3 inherit;
-  font-size:var(--type-secondary);font-weight:var(--weight-semibold);
+  margin:0 0 8px;color:var(--text);font-family:inherit;
+  font-size:var(--type-secondary);font-weight:var(--weight-semibold);line-height:1.3;
 }
 #screen-owner-promo .owner-promo-price-list{
   width:100%;overflow:hidden;border-radius:16px;background:var(--surface,rgba(255,255,255,.055));

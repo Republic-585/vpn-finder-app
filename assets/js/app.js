@@ -2458,6 +2458,7 @@ trackEvent("app_open", { language: appLanguage });
 
 const search = byId("search");
 const clearSearch = byId("clear-search");
+clearSearch?.classList.toggle("is-visible", Boolean(search?.value));
 const toggleCatalog = byId("toggle-catalog");
 function animateCatalogTransition(list, previousHeight) {
   if (!list || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -2684,7 +2685,7 @@ let analyticsSearchTimer = null;
 let lastTrackedSearch = "";
 search?.addEventListener("input", () => {
   state.query = search.value.trim().toLowerCase();
-  clearSearch.hidden = !search.value;
+  clearSearch?.classList.toggle("is-visible", search.value.length > 0);
   renderCatalog();
   renderSearchSuggestions();
   if (analyticsSearchTimer) window.clearTimeout(analyticsSearchTimer);
@@ -2840,7 +2841,7 @@ function submitCatalogSearch(value = search?.value || "") {
   if (!search) return;
   search.value = String(value).trim();
   state.query = search.value.toLowerCase();
-  clearSearch.hidden = !search.value;
+  clearSearch?.classList.toggle("is-visible", search.value.length > 0);
   if (searchSuggestions) {
     searchSuggestions.hidden = true;
     searchSuggestions.innerHTML = "";
@@ -2878,7 +2879,7 @@ searchSuggestions?.addEventListener("click", event => {
 clearSearch?.addEventListener("click", () => {
   search.value = "";
   state.query = "";
-  clearSearch.hidden = true;
+  clearSearch?.classList.remove("is-visible");
   if (searchSuggestions) searchSuggestions.hidden = true;
   renderCatalog();
   search.focus();

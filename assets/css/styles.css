@@ -7857,3 +7857,44 @@ body.owner-benefit-sheet-open .main-content{
   overflow-x:hidden!important;
   overscroll-behavior-x:none!important;
 }
+
+
+/* Benefit presentation final controls: fixed bottom CTA, native back, swipe carousel. */
+.owner-benefit-sheet-footer{
+  position:absolute!important;
+  z-index:8!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  width:100%!important;
+  padding:14px 24px calc(18px + env(safe-area-inset-bottom))!important;
+  background:linear-gradient(180deg,transparent 0%,var(--benefit-sheet-bg) 24%)!important;
+}
+.owner-benefit-sheet-scroll{
+  padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;
+  touch-action:pan-y!important;
+}
+.owner-benefit-pagination{touch-action:manipulation!important}
+.owner-benefit-back{
+  position:absolute!important;
+  z-index:9!important;
+  top:calc(env(safe-area-inset-top) + 14px)!important;
+  left:18px!important;
+  min-width:112px!important;
+  height:52px!important;
+  padding:0 18px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  border:0!important;
+  border-radius:28px!important;
+  color:#fff!important;
+  background:rgba(78,78,84,.58)!important;
+  -webkit-backdrop-filter:blur(16px)!important;
+  backdrop-filter:blur(16px)!important;
+  font-size:17px!important;
+  font-weight:600!important;
+}
+.owner-benefit-back svg{width:24px!important;height:24px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;flex:none!important}
+:root[data-theme="light"] .owner-benefit-back{color:#171719!important;background:rgba(210,210,216,.72)!important}

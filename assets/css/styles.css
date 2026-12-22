@@ -7571,3 +7571,43 @@ body:has(#screen-owner-promo.active) .app-shell{width:100%!important;max-width:n
 
 /* Owner promo app chrome is hidden only while this navigation screen is active. */
 body.owner-promo-screen-active .bottom-nav-dock,body.owner-promo-screen-active .topbar{display:none!important}
+
+
+/* Owner promo theme canvas and pricing alignment refinement. */
+:root[data-theme="dark"]{--owner-promo-canvas:#000;--owner-promo-ink:#fff;--owner-promo-muted:#a1a1aa;--owner-promo-card:#1d1d1f;--owner-promo-divider:#38383a}
+:root[data-theme="light"]{--owner-promo-canvas:#fff;--owner-promo-ink:#111;--owner-promo-muted:#71717a;--owner-promo-card:#f2f2f4;--owner-promo-divider:#d9d9de}
+html:has(#screen-owner-promo.active),body:has(#screen-owner-promo.active),
+body:has(#screen-owner-promo.active) .app-shell,
+body:has(#screen-owner-promo.active) .main-content{
+  background:var(--owner-promo-canvas,#000)!important;
+  color:var(--owner-promo-ink,#fff)!important;
+}
+body:has(#screen-owner-promo.active){background:var(--owner-promo-canvas,#000)!important}
+body:has(#screen-owner-promo.active)::before{
+  content:"";position:fixed;z-index:-1;inset:-100vh 0;
+  background:var(--owner-promo-canvas,#000);pointer-events:none;
+}
+#screen-owner-promo.owner-promo-screen{background:var(--owner-promo-canvas,#000)!important;color:var(--owner-promo-ink,#fff)!important}
+#screen-owner-promo .owner-promo-art{height:clamp(165px,23svh,215px)!important;margin-top:-8px!important;margin-bottom:8px!important}
+#screen-owner-promo .owner-promo-duck-lottie{top:46%!important}
+#screen-owner-promo .owner-promo-copy h1{color:var(--owner-promo-ink,#fff)!important}
+#screen-owner-promo .owner-promo-copy p{color:var(--owner-promo-ink,#fff)!important;opacity:.88}
+#screen-owner-promo .owner-promo-price-list,
+#screen-owner-promo .owner-promo-benefits-card,
+#screen-owner-promo .owner-promo-about-card{background:var(--owner-promo-card,#1d1d1f)!important}
+#screen-owner-promo .owner-promo-price-row{gap:18px!important;padding-left:22px!important;padding-right:18px!important;color:var(--owner-promo-ink,#fff)!important}
+#screen-owner-promo .owner-promo-price-row+.owner-promo-price-row{border-top:0!important;position:relative!important}
+#screen-owner-promo .owner-promo-price-row+.owner-promo-price-row::before{
+  content:"";position:absolute;top:0;left:64px;right:0;height:1px;background:var(--owner-promo-divider,#38383a)
+}
+#screen-owner-promo .owner-promo-plan-copy strong{color:var(--owner-promo-ink,#fff)!important;font-size:18px!important}
+#screen-owner-promo .owner-promo-plan-copy small{color:var(--owner-promo-muted,#a1a1aa)!important;font-size:15px!important}
+#screen-owner-promo .owner-promo-plan-price{color:var(--owner-promo-muted,#a1a1aa)!important;font-size:18px!important}
+#screen-owner-promo .owner-promo-scroll-title{color:var(--owner-promo-ink,#fff)!important;background:color-mix(in srgb,var(--owner-promo-canvas,#000) 82%,transparent)!important}
+@media(max-width:390px){
+ #screen-owner-promo .owner-promo-price-row{gap:17px!important;padding-left:20px!important;padding-right:14px!important}
+ #screen-owner-promo .owner-promo-plan-copy strong{font-size:17px!important}
+ #screen-owner-promo .owner-promo-plan-copy small{font-size:15px!important}
+ #screen-owner-promo .owner-promo-plan-price{font-size:16px!important}
+ #screen-owner-promo .owner-promo-price-row+.owner-promo-price-row::before{left:61px}
+}

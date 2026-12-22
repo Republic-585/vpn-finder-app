@@ -83,11 +83,7 @@ end $$;
 update public.vpn_services
 set type_slug = case
   when bot_url is null or btrim(bot_url) = '' then null
-  when regexp_replace(
-    split_part(regexp_replace(bot_url, '^https?://t\\.me/', '', 'i'), '/', 1),
-    '[^A-Za-z0-9_].*$',
-    ''
-  ) ~* 'bot$' then 'bot'
+  when bot_url ~* 'bot(/|$)' then 'bot'
   else 'channel'
 end
 where type_slug is null;

@@ -201,7 +201,7 @@ const revealStartupApp = () => {
     document.body.classList.add("app-ready");
     return;
   }
-  document.body.classList.add("startup-reveal", "app-ready");
+  document.body.classList.add("startup-reveal");
   const entranceRemaining = Math.max(0, 560 - (performance.now() - startupSplashStartedAt));
   window.setTimeout(() => {
     requestAnimationFrame(() => {
@@ -209,6 +209,7 @@ const revealStartupApp = () => {
         splash.classList.add("is-leaving");
         window.setTimeout(() => {
           splash.remove();
+          document.body.classList.add("app-ready");
           document.body.classList.remove("startup-reveal");
         }, 380);
       });
@@ -2788,14 +2789,15 @@ search?.addEventListener("blur", () => {
     if (searchSuggestions) searchSuggestions.hidden = true;
   }, 120);
   if (searchFocusUnlockTimer) window.clearTimeout(searchFocusUnlockTimer);
+  // Let iOS finish its native keyboard-dismiss animation. Avoid a competing JS scroll animation.
   searchViewportCorrectionReady = false;
-  // Start correction only after iOS has finished dismissing its keyboard.
+  cancelCatalogSearchCorrection();
   searchFocusUnlockTimer = window.setTimeout(() => {
     searchFocusUnlockTimer = null;
-    if (document.activeElement === search || searchFocusScrollY === null) return;
-    searchViewportCorrectionReady = true;
-    stabilizeCatalogSearchViewport();
-  }, 520);
+    if (document.activeElement === search) return;
+    document.documentElement.classList.remove("catalog-search-focus-lock");
+    searchFocusScrollY = null;
+  }, 360);
 });
 window.visualViewport?.addEventListener("resize", () => {
   keepCatalogSearchPosition();

@@ -7760,3 +7760,40 @@ body.owner-benefit-sheet-open{overflow:hidden}
 .owner-benefit-sheet.is-expanded .owner-benefit-sheet-grabber{flex-basis:16px;height:16px}
 body.owner-benefit-sheet-open{overflow:hidden!important;overflow-x:hidden!important;touch-action:pan-y!important}
 body.owner-benefit-sheet-open .screen.active{overflow-x:hidden!important}
+
+
+/* Benefit presentations occupy the complete Mini App viewport. */
+.owner-benefit-sheet{
+  height:100dvh!important;
+  min-height:100dvh!important;
+  max-height:100dvh!important;
+  bottom:0!important;
+  top:0!important;
+  border-radius:0!important;
+}
+.owner-benefit-sheet.is-expanded{
+  height:100dvh!important;
+  min-height:100dvh!important;
+  max-height:100dvh!important;
+  top:0!important;
+  padding-top:0!important;
+  border-radius:0!important;
+}
+.owner-benefit-sheet-grabber{
+  flex-basis:14px!important;
+  height:14px!important;
+}
+.owner-benefit-sheet-scroll{
+  padding-top:0!important;
+}
+.owner-benefit-hero{
+  margin-top:0!important;
+  height:clamp(210px,32vh,290px)!important;
+}
+.owner-benefit-close{
+  top:calc(env(safe-area-inset-top) + 22px)!important;
+}
+@media(max-width:390px){
+  .owner-benefit-sheet{height:100dvh!important;min-height:100dvh!important}
+  .owner-benefit-hero{height:clamp(205px,31vh,270px)!important}
+}

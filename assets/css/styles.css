@@ -7158,3 +7158,63 @@ body.startup-reveal #screen-catalog.active{
   display:block!important;
   transform:translateX(8px)!important;
 }
+
+
+/* Compact discovery controls placed directly below the category rail. */
+#screen-catalog .catalog-discovery-controls{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:-5px 2px 18px;
+  min-width:0;
+}
+#screen-catalog .catalog-discovery-select{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  min-height:34px;
+  padding:0 12px;
+  border-radius:999px;
+  background:var(--raised);
+  color:var(--text);
+  white-space:nowrap;
+}
+#screen-catalog .catalog-discovery-label{
+  color:var(--muted);
+  font-size:11px;
+  font-weight:500;
+}
+#screen-catalog .catalog-discovery-select::after{
+  content:"";
+  width:6px;height:6px;
+  margin-left:1px;
+  border-right:1.5px solid var(--secondary);
+  border-bottom:1.5px solid var(--secondary);
+  transform:translateY(-2px) rotate(45deg);
+  pointer-events:none;
+}
+#screen-catalog .catalog-discovery-select select{
+  max-width:125px;
+  min-width:0;
+  padding:0;
+  border:0;
+  outline:0;
+  appearance:none;
+  -webkit-appearance:none;
+  background:transparent;
+  color:var(--text);
+  font:500 12px/1.2 inherit;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:600;
+}
+#screen-catalog .catalog-discovery-select option{background:#202124;color:#fff}
+#screen-catalog .catalog-discovery-sort{margin-left:auto}
+@media(max-width:360px){
+  #screen-catalog .catalog-discovery-controls{gap:6px}
+  #screen-catalog .catalog-discovery-select{gap:5px;padding:0 9px}
+  #screen-catalog .catalog-discovery-label{font-size:10px}
+  #screen-catalog .catalog-discovery-select select{font-size:11px;max-width:105px}
+}

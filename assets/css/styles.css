@@ -980,13 +980,13 @@ body{font-size:var(--type-body);line-height:1.45}
   letter-spacing:.17em;text-align:center;
 }
 #screen-owner-promo .owner-promo-copy h1{
-  max-width:360px;margin:0 auto;color:var(--text);font-size:clamp(29px,8vw,38px);
-  line-height:1.04;letter-spacing:-.06em;font-weight:850;text-align:center;
+  max-width:360px;margin:0 auto;color:var(--text);font-size:var(--type-display);
+  line-height:1.12;letter-spacing:-.04em;font-weight:var(--weight-bold);text-align:center;
   text-wrap:balance;
 }
 #screen-owner-promo .owner-promo-copy p{
-  max-width:330px;margin:15px auto 0;color:var(--secondary);font-size:15px;
-  line-height:1.55;text-align:center;text-wrap:pretty;
+  max-width:330px;margin:12px auto 0;color:var(--secondary);font-size:var(--type-secondary);
+  line-height:1.5;text-align:center;text-wrap:pretty;font-weight:var(--weight-regular);
 }
 #screen-owner-promo .owner-promo-spark{
   position:absolute;z-index:3;display:block;color:#FFE6A0;line-height:1;

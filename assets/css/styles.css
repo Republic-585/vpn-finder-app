@@ -8003,3 +8003,17 @@ body.owner-benefit-sheet-open .main-content{
 #screen-owner-promo .owner-promo-benefit:nth-child(6) .owner-promo-benefit-icon{
   background:linear-gradient(145deg,#9270f5 0%,#745fe8 100%)!important;
 }
+
+
+/* Owner promo: remove the sticky translucent title and use the full Mini App viewport. */
+#screen-owner-promo .owner-promo-scroll-title{
+  display:none!important;
+}
+#screen-owner-promo.owner-promo-screen{
+  min-height:100dvh!important;
+  height:100dvh!important;
+  padding-top:calc(env(safe-area-inset-top) + 18px)!important;
+}
+body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
+  padding-top:calc(env(safe-area-inset-top) + 18px)!important;
+}

@@ -3793,10 +3793,10 @@ function renderCatalog() {
   const sortSelect = byId("catalog-sort-select");
   if (discoverySort && discoverySort.value !== state.catalogSort) discoverySort.value = state.catalogSort;
   if (discoveryCost && discoveryCost.value !== state.catalogCostFilter) discoveryCost.value = state.catalogCostFilter;
-  if (sortRow) sortRow.hidden = true;
+  if (sortRow) sortRow.hidden = !state.catalogExpanded || hasQuery;
   if (sortSelect && sortSelect.value !== state.catalogSort) sortSelect.value = state.catalogSort;
   const mainTitle = byId("catalog-main-title");
-  if (mainTitle) mainTitle.textContent = state.catalogSort === "recommended" && state.catalogCostFilter === "all" ? t("Популярное") : t("Результаты");
+  if (mainTitle) mainTitle.textContent = t("Популярное");
   const list = byId("provider-list");
   if (!items.length) {
     const emptyTitle = state.catalogCategory !== "all" && !hasQuery

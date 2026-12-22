@@ -2825,9 +2825,16 @@ function updateCatalogSearchOnScroll() {
   searchBox.style.setProperty("--search-capsule-scale", remaining.toFixed(4));
   // Keep the contents vertically centered inside the top-anchored shrinking capsule.
   searchBox.style.setProperty("--search-content-offset", `${(-24 * rawProgress).toFixed(2)}px`);
-  // Text and controls fade independently and are never scaled or compressed.
-  const contentOpacity = remaining.toFixed(4);
-  for (const element of searchBoxContents) element.style.opacity = contentOpacity;
+  // Search contents fade out ahead of the capsule so icons and text never
+  // protrude beyond its shrinking bounds. The capsule dissolves only at the end.
+  const contentOpacity = Math.max(0, 1 - rawProgress / 0.62).toFixed(4);
+  for (const element of searchBoxContents) {
+    element.style.setProperty("opacity", contentOpacity, "important");
+  }
+  const capsuleOpacity = rawProgress <= 0.78
+    ? 1
+    : Math.max(0, 1 - (rawProgress - 0.78) / 0.22);
+  searchBox.style.setProperty("--search-capsule-opacity", capsuleOpacity.toFixed(4));
   searchBox.style.opacity = remaining < 0.005 ? "0" : "1";
   searchBox.style.visibility = remaining < 0.005 ? "hidden" : "visible";
   searchBox.style.pointerEvents = remaining < 0.005 ? "none" : "auto";
@@ -2879,6 +2886,28 @@ search?.addEventListener("keydown", event => {
   event.preventDefault();
   submitCatalogSearch();
 });
+
+// A deliberate downward swipe on the search field dismisses the iOS keyboard.
+// The live query and filtered results remain intact; Enter is not required.
+let catalogSearchTouchStart = null;
+search?.addEventListener("touchstart", event => {
+  const touch = event.touches?.[0];
+  if (!touch) return;
+  catalogSearchTouchStart = { x: touch.clientX, y: touch.clientY };
+}, { passive: true });
+search?.addEventListener("touchend", event => {
+  const start = catalogSearchTouchStart;
+  catalogSearchTouchStart = null;
+  const touch = event.changedTouches?.[0];
+  if (!start || !touch || document.activeElement !== search) return;
+  const deltaY = touch.clientY - start.y;
+  const deltaX = Math.abs(touch.clientX - start.x);
+  const viewportHeight = Math.round(window.visualViewport?.height || window.innerHeight);
+  const keyboardOpen = window.innerHeight - viewportHeight > 80;
+  if (keyboardOpen && deltaY > 55 && deltaY > deltaX * 1.25) {
+    search.blur();
+  }
+}, { passive: true });
 searchSuggestions?.addEventListener("click", event => {
   const button = event.target.closest("[data-suggestion]");
   if (!button || !search) return;

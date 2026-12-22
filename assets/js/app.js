@@ -2771,6 +2771,19 @@ searchBox?.addEventListener("pointerdown", event => {
   search.focus({ preventScroll: true });
 }, { capture: true });
 search?.addEventListener("focus", () => {
+  // Restore the complete search capsule before the native keyboard opens.
+  // The surrounding catalogue keeps its original layout position.
+  searchBox?.style.setProperty("--search-capsule-scale", "1");
+  searchBox?.style.setProperty("--search-capsule-opacity", "1");
+  searchBox?.style.setProperty("--search-content-offset", "0px");
+  if (searchBox) {
+    searchBox.style.opacity = "1";
+    searchBox.style.visibility = "visible";
+    searchBox.style.pointerEvents = "auto";
+  }
+  for (const element of searchBoxContents) {
+    element.style.removeProperty("opacity");
+  }
   if (searchFocusScrollY === null) searchFocusScrollY = window.scrollY;
   if (searchFocusUnlockTimer) window.clearTimeout(searchFocusUnlockTimer);
   searchFocusUnlockTimer = null;
@@ -2797,6 +2810,8 @@ search?.addEventListener("blur", () => {
     if (document.activeElement === search) return;
     document.documentElement.classList.remove("catalog-search-focus-lock");
     searchFocusScrollY = null;
+    // Reapply the scroll-linked compact state after the keyboard has closed.
+    updateCatalogSearchOnScroll();
   }, 360);
 });
 window.visualViewport?.addEventListener("resize", () => {

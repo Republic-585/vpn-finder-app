@@ -2295,6 +2295,7 @@ let ownerPromoBackScreen = "catalog";
 let screenNavigationHistory = [];
 let savedProfileMenuScrollTop = 0;
 let isRestoringProfileMenuScroll = false;
+let profileWindowScrollTracking = false;
 
 // Update this version whenever a new news publication is added.
 const NEWS_LATEST_ID = "2026-11-24-project-growth-v1";
@@ -2465,13 +2466,12 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   }
   screens.forEach(screen => screen.classList.remove("swipe-back-no-entry"));
   const previousScreenName = document.querySelector(".screen.active")?.dataset.screen;
-  const profileMenuView = document.querySelector("#screen-profile .profile-view");
-  if (profileMenuView && profileMenuView.dataset.scrollPositionTracking !== "true") {
-    profileMenuView.dataset.scrollPositionTracking = "true";
-    profileMenuView.addEventListener("scroll", () => {
-      // Ignore scroll resets emitted while the profile screen is hidden or being restored.
+  // The profile uses document scrolling in its final CSS rules; .profile-view itself is not the scroller.
+  if (!profileWindowScrollTracking) {
+    profileWindowScrollTracking = true;
+    window.addEventListener("scroll", () => {
       if (isRestoringProfileMenuScroll || !byId("screen-profile")?.classList.contains("active")) return;
-      savedProfileMenuScrollTop = profileMenuView.scrollTop;
+      savedProfileMenuScrollTop = window.scrollY || document.scrollingElement?.scrollTop || 0;
     }, { passive: true });
   }
   if (name === "owner-promo" && previousScreenName && previousScreenName !== "owner-promo") {
@@ -2485,8 +2485,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
     scrollWindowInstantly(0);
   }
   if (previousScreenName === "profile" && name !== "profile") {
-    const profileView = document.querySelector("#screen-profile .profile-view");
-    if (profileView) savedProfileMenuScrollTop = profileView.scrollTop;
+    savedProfileMenuScrollTop = window.scrollY || document.scrollingElement?.scrollTop || savedProfileMenuScrollTop || 0;
   }
   if (!isHistoryBack && previousScreenName && previousScreenName !== name) {
     if (BACK_SCREENS.has(name)) {
@@ -2594,15 +2593,18 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   } else if (name === "profile") {
     const restoreProfileMenuScroll = () => {
-      const profileView = document.querySelector("#screen-profile .profile-view");
-      if (!profileView) return;
       isRestoringProfileMenuScroll = true;
       const restore = () => {
         if (!byId("screen-profile")?.classList.contains("active")) return;
-        const previousBehavior = profileView.style.scrollBehavior;
-        profileView.style.scrollBehavior = "auto";
-        profileView.scrollTop = savedProfileMenuScrollTop;
-        profileView.style.scrollBehavior = previousBehavior;
+        const root = document.scrollingElement || document.documentElement;
+        const previousRootBehavior = root.style.scrollBehavior;
+        const previousBodyBehavior = document.body.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+        document.body.style.scrollBehavior = "auto";
+        root.scrollTop = savedProfileMenuScrollTop;
+        window.scrollTo(0, savedProfileMenuScrollTop);
+        root.style.scrollBehavior = previousRootBehavior;
+        document.body.style.scrollBehavior = previousBodyBehavior;
       };
       requestAnimationFrame(() => {
         restore();
@@ -2611,7 +2613,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
           window.setTimeout(() => {
             restore();
             isRestoringProfileMenuScroll = false;
-          }, 120);
+          }, 160);
         });
       });
     };

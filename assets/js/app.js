@@ -4295,7 +4295,7 @@ function refreshRatingBadgesInPlace() {
     const average = Number(rating.average) || 0;
     const count = Math.max(0, Number(rating.count) || 0);
     const shown = count ? (Math.round(average * 10) / 10).toLocaleString(appLocale()) : "—";
-    const countLabel = appLanguage === "zh" ? count + " 条评分" : appLanguage === "hi" ? count + " रेटिंग" : appLanguage === "en"
+    const countLabel = appLanguage === "zh" ? count + " 条评分" : appLanguage === "hi" ? count + " रेटिंग" : appLanguage === "id" ? count + " penilaian" : appLanguage === "pt" ? count + " avaliações" : appLanguage === "vi" ? count + " đánh giá" : appLanguage === "uk" ? count + " оцінок" : appLanguage === "en"
       ? (count === 1 ? "1 rating" : count + " ratings")
       : count + " " + (count % 10 === 1 && count % 100 !== 11 ? "оценка" : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? "оценки" : "оценок");
     const averageNode = current.querySelector(".service-rating-average");

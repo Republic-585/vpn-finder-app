@@ -8115,3 +8115,43 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
 
 /* Keep the benefits heading-to-card spacing consistent with the other promo sections. */
 #screen-owner-promo .owner-promo-benefits{gap:0!important}
+
+
+/* Owner promo pricing: fixed radio geometry prevents any text/checkmark drift. */
+#screen-owner-promo .owner-promo-price-row .owner-promo-radio{
+  position:relative!important;
+  box-sizing:border-box!important;
+  display:block!important;
+  width:24px!important;
+  height:24px!important;
+  min-width:24px!important;
+  min-height:24px!important;
+  flex:0 0 24px!important;
+  border-width:1.5px!important;
+  transform:none!important;
+  transition:border-color 180ms ease,background-color 180ms ease!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-radio::after{
+  content:""!important;
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  width:6px!important;
+  height:11px!important;
+  margin:0!important;
+  border:solid #fff!important;
+  border-width:0 2px 2px 0!important;
+  opacity:0!important;
+  transform:translate(-50%,-58%) rotate(45deg)!important;
+  transform-origin:center!important;
+  transition:opacity 140ms ease!important;
+  pointer-events:none!important;
+}
+#screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio::after{
+  opacity:1!important;
+  transform:translate(-50%,-58%) rotate(45deg)!important;
+}
+#screen-owner-promo .owner-promo-plan-copy,
+#screen-owner-promo .owner-promo-plan-price{
+  transform:none!important;
+}

@@ -33,7 +33,7 @@ async function api(path){const r=await fetch(API+path,{headers:{accept:"applicat
 function setWalletPage(title,explorer=false){const heading=document.querySelector("#screen-wallet .wallet-page-heading h1"),actions=document.querySelector("#screen-wallet .wallet-heading-actions");if(heading)heading.textContent=title;if(actions)actions.hidden=explorer;window.finderWalletExplorerOpen=explorer;window.finderWalletExplorerDetailOpen=false;const back=window.Telegram?.WebApp?.BackButton;back?.show?.()}
 window.finderWalletExplorerBack=()=>{if(!window.finderWalletExplorerOpen)return;if(window.finderWalletExplorerDetailOpen)renderExplorer();else load()};
 function disconnected(){setWalletPage("Кошелёк");window.finderTonWalletConnected=false;if(profile)profile.textContent="Не подключён";content.innerHTML='<div class="wallet-empty-state"><div class="wallet-empty-emblem" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M12 19.5A5.5 5.5 0 0 1 17.5 14h29A5.5 5.5 0 0 1 52 19.5v25a5.5 5.5 0 0 1-5.5 5.5h-29a5.5 5.5 0 0 1-5.5-5.5z"/><path d="M12.5 23h39M42 35h10M42 35a4 4 0 1 0 0 8h10v-8z"/><path d="m25 31 5 5 10-11"/></svg></div><div class="wallet-empty-description">Подключите TON-кошелёк, чтобы видеть баланс, токены и историю операций.</div><div class="wallet-empty-note"><span></span>Подключение защищено TON Connect</div></div>';$("wallet-connect-inline")?.addEventListener("click",()=>window.openFinderWallet?.())}
-let walletErrorLottie=null,walletErrorLottieLoading=null;
+let walletErrorLottie=null,walletErrorLottieLoading=null,walletErrorDuckDataPromise=null;
 async function ensureWalletErrorLottie(){
   if(window.lottie?.loadAnimation)return window.lottie;
   if(walletErrorLottieLoading)return walletErrorLottieLoading;
@@ -46,19 +46,27 @@ async function ensureWalletErrorLottie(){
   })();
   try{return await walletErrorLottieLoading}finally{walletErrorLottieLoading=null}
 }
-async function loadWalletErrorDuck(container){
-  try{
-    await ensureWalletErrorLottie();
-    const response=await fetch("./assets/images/utia-sad.tgs?v=20261219-sad-utia-v1",{cache:"no-store"});
+function preloadWalletErrorDuck(){
+  if(walletErrorDuckDataPromise)return walletErrorDuckDataPromise;
+  walletErrorDuckDataPromise=(async()=>{
+    const response=await fetch("./assets/images/utia-sad.tgs?v=20261219-sad-utia-v1",{cache:"force-cache"});
     if(!response.ok)throw new Error("Sad Utya animation unavailable");
     if(!("DecompressionStream" in window))throw new Error("Gzip decompression is not supported");
     const compressed=await response.arrayBuffer();
     const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
-    const animationData=await new Response(stream).json();
+    return await new Response(stream).json();
+  })();
+  return walletErrorDuckDataPromise;
+}
+async function loadWalletErrorDuck(container){
+  try{
+    const [_,animationData]=await Promise.all([ensureWalletErrorLottie(),preloadWalletErrorDuck()]);
     if(!container.isConnected)return;
     walletErrorLottie=window.lottie.loadAnimation({container,renderer:"svg",loop:true,autoplay:true,animationData});
   }catch(error){console.warn("Wallet error Utya animation could not be loaded.",error)}
 }
+// Fetch renderer and sad-Utya data before a wallet rate-limit screen can be needed.
+Promise.all([ensureWalletErrorLottie(),preloadWalletErrorDuck()]).catch(error=>console.warn("Wallet Utya preload failed.",error));
 function errorView(msg){
   walletErrorLottie?.destroy?.();walletErrorLottie=null;
   content.innerHTML='<div class="wallet-overview-card wallet-error-card"><div class="wallet-error-duck" id="wallet-error-duck" aria-hidden="true"></div><div class="wallet-error-title">Не удалось загрузить данные</div><div class="wallet-error-message">'+esc(msg)+'</div><button class="wallet-retry-compact" id="wallet-retry">Повторить</button></div>';

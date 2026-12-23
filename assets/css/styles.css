@@ -8254,3 +8254,30 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
   white-space:nowrap!important;
   margin:0!important;
 }
+
+
+/* Owner promo tariff rows: identical column widths across every plan. */
+#screen-owner-promo .owner-promo-price-row,
+#screen-owner-promo .owner-promo-price-row.is-selected,
+#screen-owner-promo .owner-promo-price-row:active,
+#screen-owner-promo .owner-promo-price-row:focus{
+  grid-template-columns:24px minmax(0,1fr) clamp(116px,36vw,136px)!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy,
+#screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy strong,
+#screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy small,
+#screen-owner-promo .owner-promo-price-row .owner-promo-plan-price{
+  transition:none!important;
+  animation:none!important;
+  font-synthesis:none!important;
+  transform:none!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-plan-price{
+  width:100%!important;
+  min-width:0!important;
+  text-align:right!important;
+  font-variant-numeric:tabular-nums!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy strong{
+  font-variant-numeric:normal!important;
+}

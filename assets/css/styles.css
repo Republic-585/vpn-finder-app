@@ -8167,6 +8167,10 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
 .owner-benefit-sheet-footer .owner-benefit-cta-label{
   position:relative!important;
   z-index:2!important;
+  display:block!important;
+  width:100%!important;
+  margin:0 auto!important;
+  text-align:center!important;
   font:inherit!important;
   line-height:1.2!important;
 }
@@ -8179,10 +8183,10 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
   width:82%!important;
   display:block!important;
   pointer-events:none!important;
-  background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.04) 20%,rgba(255,255,255,.22) 38%,rgba(255,255,255,.72) 50%,rgba(255,255,255,.28) 62%,rgba(255,255,255,.05) 80%,transparent 100%)!important;
-  filter:blur(5px)!important;
-  opacity:0!important;
-  transform:translate3d(-145%,0,0) skewX(-18deg)!important;
+  background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.10) 20%,rgba(255,255,255,.34) 38%,rgba(255,255,255,.92) 50%,rgba(255,255,255,.42) 62%,rgba(255,255,255,.12) 80%,transparent 100%)!important;
+  filter:blur(3px)!important;
+  opacity:0;
+  transform:translate3d(-145%,0,0) skewX(-18deg);
   animation:finderCtaSilkShine 4.8s cubic-bezier(.22,.61,.36,1) infinite!important;
 }
 @media(max-width:390px){

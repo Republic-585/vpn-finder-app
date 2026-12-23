@@ -8151,3 +8151,20 @@ body:has(#screen-support.active)::before{
 #screen-owner-promo .owner-promo-terms{
   margin-bottom:88px!important;
 }
+
+
+
+/* Final owner promo layout: explicit content offset and title-to-Utya gap. */
+#screen-owner-promo.owner-promo-screen,
+body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
+  padding-top:calc(env(safe-area-inset-top) + 18px)!important;
+}
+#screen-owner-promo .owner-promo-content{
+  margin-top:14px!important;
+}
+#screen-owner-promo .owner-promo-art{
+  margin-bottom:16px!important;
+}
+#screen-owner-promo .owner-promo-footer{
+  bottom:calc(env(safe-area-inset-bottom) + 4px)!important;
+}

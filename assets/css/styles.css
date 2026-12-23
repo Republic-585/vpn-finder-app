@@ -7571,7 +7571,7 @@ body:has(#screen-owner-promo.active)::before{
   outline:none!important;box-shadow:none!important;
 }
 #screen-owner-promo .owner-promo-duck-lottie{
-  transform:translate(-50%,-82%)!important;
+  transform:translate(-50%,-50%)!important;
 }
 @media(max-width:390px){
   #screen-owner-promo .owner-promo-plan-copy strong{gap:6px!important}

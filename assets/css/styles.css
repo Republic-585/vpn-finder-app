@@ -8151,13 +8151,13 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
   display:block!important;
   text-align:center!important;
   white-space:nowrap!important;
-  z-index:3!important;
+  z-index:1!important;
   pointer-events:none!important;
 }
 .owner-benefit-sheet-footer .owner-benefit-sheet-cta::before{
   content:""!important;
   position:absolute!important;
-  z-index:2!important;
+  z-index:0!important;
   top:-65%!important;
   bottom:-65%!important;
   left:-75%!important;

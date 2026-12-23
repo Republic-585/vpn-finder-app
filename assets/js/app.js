@@ -2087,7 +2087,7 @@ function renderLanguageOptions() {
     const selected = language.code === appLanguage;
     return '<button class="language-option' + (selected ? ' is-selected' : '') +
       '" type="button" data-language-choice="' + language.code + '" role="option" aria-selected="' + selected + '">' +
-      '<svg class="language-option-flag" viewBox="0 0 40 40" aria-hidden="true"><use href="assets/images/language-flags.svg#flag-' + language.flag + '"></use></svg>' +
+      '<svg class="language-option-flag" viewBox="0 0 40 40" aria-hidden="true"><use href="assets/images/language-flags.svg#flag-' + language.code + '"></use></svg>' +
       '<span class="language-option-copy"><span class="language-option-title">' + esc(language.title) +
       '</span><span class="language-option-native">' + esc(language.native) +
       '</span></span><svg class="language-option-check' + (selected ? ' is-visible' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"></path></svg>' +

@@ -22,7 +22,7 @@
 <script defer src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script defer src="./assets/js/ton-connect.js?v=20261223-promo-nav-spring-fix-v19"></script>
 <script defer src="./assets/js/ton-diamond.js?v=20261218-native-diamond-replay-v1"></script>
-<script defer src="./assets/js/app.js?v=20261223-hindi-language-v3"></script>
+<script defer src="./assets/js/app.js?v=20261223-language-screen-v1"></script>
 
 </head>
 <body>
@@ -225,7 +225,18 @@
     </div>
   </section>
 
-  <section class="screen" id="screen-wallet" data-screen="wallet">
+  <section class="screen language-screen" id="screen-language" data-screen="language">
+    <div class="language-screen-heading"><h1 id="language-screen-title">Язык</h1></div>
+    <label class="language-search" for="language-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
+      <input id="language-search" type="search" placeholder="Поиск" autocomplete="off" spellcheck="false">
+    </label>
+    <h2 class="language-screen-section-title" id="language-screen-section-title">ЯЗЫК ИНТЕРФЕЙСА</h2>
+    <div class="language-options" id="language-options" role="listbox" aria-label="Язык интерфейса"></div>
+    <p class="language-empty" id="language-empty" hidden>Ничего не найдено</p>
+  </section>
+
+<section class="screen" id="screen-wallet" data-screen="wallet">
 <div class="page-heading wallet-page-heading"><h1>Кошелёк</h1><div class="wallet-heading-actions"><button class="wallet-refresh-button" id="wallet-add-wallet" type="button" aria-label="Добавить другой кошелёк"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button><button class="wallet-refresh-button" id="wallet-refresh" type="button" aria-label="Обновить баланс"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"></path><path d="M5.5 9a7 7 0 0 1 11.8-2L20 12M4 12l2.7 5a7 7 0 0 0 11.8-2"></path></svg></button></div></div>
 <div class="wallet-screen-content" id="wallet-screen-content" aria-live="polite"><div class="wallet-loading"><span class="loader"></span></div></div></section>
 

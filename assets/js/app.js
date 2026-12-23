@@ -5138,7 +5138,22 @@ loadServices();
   if(!fromPop&&history.state?.ownerBenefitSheet){ignoreNextPop=true;history.back();}
  }
  const connectButton=sheet.querySelector(".owner-benefit-sheet-cta");
- connectButton?.addEventListener("click",event=>{event.preventDefault();close();});
+ connectButton?.addEventListener("click",event=>{
+  event.preventDefault();
+  close();
+  const returnToPromoTop=()=>{
+   const promo=document.getElementById("screen-owner-promo");
+   if(!promo)return;
+   promo.scrollTop=0;
+   const main=document.querySelector(".main-content");
+   if(main)main.scrollTop=0;
+   window.scrollTo({top:0,left:0,behavior:"instant"});
+   document.documentElement.scrollTop=0;
+   document.body.scrollTop=0;
+  };
+  returnToPromoTop();
+  requestAnimationFrame(()=>requestAnimationFrame(returnToPromoTop));
+ });
  function expand(value){sheet.classList.toggle("is-expanded",value);}
  sheet.addEventListener("finder-benefit-back",()=>close());
  document.addEventListener("click",e=>{

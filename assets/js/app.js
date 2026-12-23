@@ -5137,6 +5137,8 @@ loadServices();
   try{tg?.BackButton?.hide();}catch(_){}
   if(!fromPop&&history.state?.ownerBenefitSheet){ignoreNextPop=true;history.back();}
  }
+ const connectButton=sheet.querySelector(".owner-benefit-sheet-cta");
+ connectButton?.addEventListener("click",event=>{event.preventDefault();close();});
  function expand(value){sheet.classList.toggle("is-expanded",value);}
  sheet.addEventListener("finder-benefit-back",()=>close());
  document.addEventListener("click",e=>{
@@ -5202,7 +5204,7 @@ document.addEventListener("click", event => {
   const ctaText = "Подключить за " +
     plan.dataset.price.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1 ") +
     " ₽ на " + plan.dataset.period;
-  screen.querySelectorAll("#owner-promo-cta span, .owner-benefit-sheet-cta span")
+  screen.querySelectorAll("#owner-promo-cta span")
     .forEach(label => { label.textContent = ctaText; });
 });
 

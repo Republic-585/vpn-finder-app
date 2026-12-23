@@ -320,13 +320,13 @@ function renderStatisticsDashboard(result) {
   const root = byId("analytics-dashboard");
   if (!root) return;
   const summary = result.summary || {};
-  const fmt = new Intl.NumberFormat(appLanguage === "en" ? "en-US" : "ru-RU");
+  const fmt = new Intl.NumberFormat(appLocale());
   const dateTime = value => {
     const date = new Date(value);
     if (!Number.isFinite(date.getTime())) return {time:"-",date:"-"};
     return {
-      time:new Intl.DateTimeFormat(appLanguage === "en" ? "en-GB" : "ru-RU",{timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(date),
-      date:new Intl.DateTimeFormat(appLanguage === "en" ? "en-GB" : "ru-RU",{timeZone:"Europe/Moscow",day:"2-digit",month:"2-digit",year:"numeric"}).format(date)
+      time:new Intl.DateTimeFormat(appDateLocale(),{timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(date),
+      date:new Intl.DateTimeFormat(appDateLocale(),{timeZone:"Europe/Moscow",day:"2-digit",month:"2-digit",year:"numeric"}).format(date)
     };
   };
   const percent = (part,total) => total ? Math.round(part/total*100) + "%" : "—";
@@ -428,7 +428,7 @@ function monitoringDate(value) {
   if (!value) return "Пока нет данных";
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "—";
-  return new Intl.DateTimeFormat(appLanguage === "en" ? "en-GB" : "ru-RU", {
+  return new Intl.DateTimeFormat(appDateLocale(), {
     timeZone: "Europe/Moscow", day: "2-digit", month: "2-digit",
     hour: "2-digit", minute: "2-digit", hourCycle: "h23"
   }).format(date);
@@ -481,7 +481,7 @@ function renderMonitoringDashboard(data) {
   const stateLabel = critical ? "Критическая проблема" : active.length || checkWarning ? "Есть предупреждения" : unknown ? "Статус не подтверждён" : "Система работает";
   const stateClass = critical ? "is-critical" : active.length || checkWarning ? "is-warning" : unknown ? "is-unknown" : "is-ok";
   const lastRun = runs[0];
-  const fmt = new Intl.NumberFormat(appLanguage === "en" ? "en-US" : "ru-RU");
+  const fmt = new Intl.NumberFormat(appLocale());
   const healthStatusLabel = status => status === "healthy" ? "В норме" : status === "warning" ? "Внимание" : status === "critical" ? "Проблема" : "Нет данных";
   const healthRows = healthChecks.length ? healthChecks.map(item =>
     '<div class="monitoring-health-row"><span class="monitoring-health-name"><i class="monitoring-health-dot ' + esc(item.status) + '"></i><strong>' + esc(item.label) + '</strong></span><span class="monitoring-health-state ' + esc(item.status) + '">' + healthStatusLabel(item.status) + '</span><small>' + esc(item.detail || "") + '</small></div>'
@@ -853,6 +853,107 @@ byId("notification-sound-toggle")?.addEventListener("click", () => {
 
 const translations = {
   ru: {},
+  zh: {
+    "Пока нет оценок":"暂无评分","Пока нет отзывов. Будьте первым.":"暂无评价，来发表第一条评价吧。",
+    "Оценить сервис":"评价服务","Отзывы":"评价","Написать отзыв":"撰写评价","Изменить отзыв":"修改评价","Ваш отзыв":"您的评价","Ваша оценка":"您的评分","Отзыв":"评价",
+    "Расскажите о скорости, стабильности и удобстве сервиса":"分享您对速度、稳定性和使用体验的看法","Опубликовать":"发布",
+    "Один отзыв на пользователя для каждого сервиса. Его можно изменить позже.":"每位用户对每项服务只能提交一条评价，之后可以修改。",
+    "Отзыв должен содержать от 3 до 1000 символов.":"评价内容须为 3 至 1000 个字符。","Не удалось сохранить отзыв. Попробуйте ещё раз.":"评价保存失败，请重试。",
+    "Сначала выберите оценку от 1 до 5.":"请先选择 1 至 5 星评分。","Отзыв должен содержать не менее 3 символов.":"评价至少需要 3 个字符。",
+    "Поставить оценку":"评分","Проверено":"已验证","Звуки":"声音","Звуки приложения":"应用声音","Уведомления и звуки":"通知与声音",
+    "Уведомления":"通知","Ответы поддержки":"客服回复","Новости VPN Finder":"VPN Finder 动态","Важные сообщения":"重要消息",
+    "Не удалось загрузить настройки.":"无法加载设置。","Не удалось сохранить настройки. Попробуйте ещё раз.":"设置保存失败，请重试。",
+    "Вкл.":"开启","Выкл.":"关闭","Ответ поддержки":"客服回复","Новое сообщение от команды VPN Finder.":"您收到一条来自 VPN Finder 团队的新消息。",
+    "Новое сообщение":"新消息","Вам написали в поддержку VPN Finder.":"VPN Finder 客服向您发送了消息。","Открыть":"打开","Закрыть":"关闭",
+    "Ошибки JavaScript":"JavaScript 错误","Сегодня":"今天","7 дней":"近 7 天","30 дней":"近 30 天","Всё время":"全部时间",
+    "Обзор":"概览","Аудитория":"用户群体","Воронка":"转化漏斗","VPN-сервисы":"VPN 服务","Финансы":"财务","География":"地区","Техника":"技术",
+    "Новые за период":"期间新增","Активные за период":"期间活跃","Вернувшиеся":"回访用户","Активные за 24 часа":"24 小时活跃用户",
+    "Активные за 7 дней":"7 天活跃用户","Активные за 30 дней":"30 天活跃用户","Рост аудитории за 30 дней":"近 30 天用户增长",
+    "Последние партнёрские переходы":"最近的合作链接点击","Последние пользователи":"最近用户","Путь пользователя":"用户路径",
+    "Открыли приложение":"打开应用","Посмотрели VPN":"查看 VPN","Перешли к провайдеру":"跳转至服务提供商","Просмотры":"浏览量","Пользователи":"用户",
+    "Финансовая аналитика":"财务分析","Источники трафика по сессиям":"按会话统计流量来源","Для точной атрибуции используйте UTM-метки в ссылках запуска.":"如需准确归因，请在启动链接中使用 UTM 参数。",
+    "География пока не собирается":"暂未收集地理位置","События за период":"期间事件","Сессии за период":"期间会话","Последние события":"最近事件","Обновлено":"已更新",
+    "Автообновление раз в час":"每小时自动更新","Изменение фильтра":"筛选条件已更改","Просмотр VPN":"查看 VPN",
+    "Добавление в избранное":"已添加到收藏","Удаление из избранного":"已从收藏中移除","Добавление к сравнению":"已加入对比",
+    "Удаление из сравнения":"已从对比中移除","Переход к провайдеру":"跳转至服务提供商","Просмотр экрана":"查看页面",
+    "Язык":"语言","Русский":"Русский","English":"English","Выберите язык приложения":"选择应用语言","简体中文":"简体中文",
+    "Тема":"主题","Выберите тему приложения":"选择应用主题","Светлая":"浅色","Тёмная":"深色","Системная":"跟随系统",
+    "Откройте приложение в Telegram, чтобы сменить язык.":"请在 Telegram 中打开应用以更改语言。",
+    "Загрузка статистики…":"正在加载统计数据…","Нет доступа к статистике.":"无权查看统计数据。","Не удалось загрузить статистику.":"无法加载统计数据。",
+    "Сессии":"会话","События":"事件","Переходы":"点击","Источники":"来源","Ключевые события":"关键事件","Открытие приложения":"打开应用",
+    "Просмотр сервиса":"查看服务","Переход по ссылке":"打开合作链接","Сообщение отправлено":"消息已发送","Заявка отправлена":"申请已提交",
+    "Статистика":"统计","Пользователи и сессии":"用户与会话","Пользователь":"用户","Источник":"来源","Активность":"活跃度",
+    "Источники трафика":"流量来源","Тип":"类型","Статус":"状态","Сумма":"金额","Комиссия":"佣金",
+    "Поиск":"搜索","Очистить поиск":"清除搜索","Популярное":"热门","Каналы":"频道","Боты":"机器人","Раскрыть":"展开","Свернуть":"收起","Посмотреть все":"查看全部",
+    "Фильтры":"筛选","Все":"全部","Бесплатно":"免费","Сравнение":"对比","Избранное":"收藏","Профиль":"个人资料",
+    "Загрузка профиля…":"正在加载个人资料…","Не удалось загрузить профиль":"无法加载个人资料","Откройте приложение через Telegram":"请通过 Telegram 打开应用",
+    "Новости":"动态","Ваше сообщение":"您的消息","Название VPN":"VPN 名称","Контакт для связи":"联系信息","Выберите сервисы":"选择服务",
+    "Стоимость":"价格","Платформы":"平台","Загрузка":"加载中","Отправляем…":"正在发送…","Поддержать проект":"支持项目",
+    "Спасибо за поддержку VPN Finder!":"感谢您支持 VPN Finder！","Создаём счёт…":"正在创建付款单…","Оплата отменена":"支付已取消",
+    "Сумма в USDT":"USDT 金额","Скопировать сумму":"复制金额","Минимальная сумма — 2,50 USDT.":"最低金额为 2.50 USDT。","Сумма скопирована.":"金额已复制。",
+    "Каталог Finder":"Finder 目录","В этой категории пока нет сервисов":"此分类暂时没有服务","Сортировка:":"排序：","Сначала дешевле":"价格从低到高",
+    "Топ":"排行榜","Разделы профиля":"个人资料栏目","Рейтинг ":"评分 ","Управление":"管理","Сообщение":"消息",
+    "Новости. Есть новое обновление":"动态：有新更新","Поддержка":"客服支持","Настройки":"设置","О проекте":"关于","Информация":"信息",
+    "Кошелёк":"钱包","Не подключён":"未连接","Подключён":"已连接","Недоступен":"不可用","Пополнить кошелёк":"收款",
+    "Покажите QR-код отправителю или поделитесь адресом кошелька.":"向付款方展示此二维码或分享您的钱包地址。",
+    "Ваш адрес TON":"您的 TON 地址","Адрес кошелька":"钱包地址","Копировать адрес":"复制地址","Поделиться адресом":"分享地址",
+    "QR-код временно недоступен":"二维码暂时不可用","Общая стоимость активов":"资产总价值","Получить":"收款","Обозреватель":"区块浏览器",
+    "Активы":"资产","Последние операции":"最近交易","Операций пока нет":"暂无交易","Отключить кошелёк":"断开钱包",
+    "Подключите TON-кошелёк, чтобы видеть баланс, токены и историю операций.":"连接 TON 钱包以查看余额、代币和交易记录。",
+    "Подключение защищено TON Connect":"连接由 TON Connect 提供保护","Не удалось загрузить данные":"无法加载数据","Повторить":"重试",
+    "Слишком много запросов. Попробуйте позже.":"请求过于频繁，请稍后重试。","Сервис данных временно недоступен.":"数据服务暂时不可用。",
+    "Детали операции":"交易详情","Действие":"操作","Скопировано":"已复制","Отключить кошелёк?":"断开钱包连接？","Отмена":"取消",
+    "Сервис":"服务","Черновик":"草稿","Отправлена":"已提交","На проверке":"审核中","Нужны изменения":"需要修改","Одобрена":"已批准",
+    "Опубликована":"已发布","Отклонена":"已拒绝","На модерации":"审核中","Активен":"已启用","Приостановлен":"已暂停",
+    "Приглашение":"邀请","Отозвано":"已撤销","Откройте Mini App через Telegram.":"请通过 Telegram 打开 Mini App。",
+    "Не удалось подтвердить Telegram.":"无法验证 Telegram 身份。","Не удалось выполнить запрос.":"请求执行失败。","Нужно внести изменения.":"需要进行修改。",
+    "Уникальные":"独立用户","Подтверждённые":"已确认","Вручную":"手动","Импорт":"导入","Ожидает решения команды":"等待团队处理",
+    "Ваши партнёрства":"您的合作项目","Описание не указано":"未填写描述","Тарифы:":"套餐：","Комиссия:":"佣金：","Скопировать ссылку":"复制链接",
+    "Предложить изменения":"提交修改建议","Сервис ещё не добавлен.":"尚未添加服务。","Добавить VPN-сервис":"添加 VPN 服务","История изменений":"修改记录",
+    "Изменений пока нет.":"暂无修改记录。","Мой VPN":"我的 VPN","Кабинет пока недоступен.":"管理面板暂不可用。","Исправить заявку":"修改申请",
+    "Заявка":"申请","Сайт:":"网站：","Контакт:":"联系信息：","Возможности:":"功能：","Партнёрство:":"合作：","Комментарий:":"备注：",
+    "Одобрить":"批准","Запросить изменения":"要求修改","Отклонить":"拒绝","Партнёрская ссылка для каталога":"目录合作链接","Новых заявок нет.":"暂无新申请。",
+    "Изменения":"修改","Новых изменений нет.":"暂无新修改。","Пригласить владельца":"邀请服务所有者","Создать приглашение":"创建邀请",
+    "Код приглашения · 7 дней":"邀请代码 · 有效期 7 天","Скопировать код":"复制代码","Заявки и модерация":"申请与审核","Партнёры":"合作伙伴",
+    "Логотип":"标志","Убрать логотип":"移除标志","Минимальная цена":"最低价格","Валюта":"货币","Количество устройств":"设备数量",
+    "Количество стран":"国家/地区数量","Пробный период, дней":"试用期（天）","Лимит трафика":"流量限制","Платформы · через запятую":"平台 · 用逗号分隔",
+    "Тарифы · название — цена — срок":"套餐 · 名称 — 价格 — 时长","Возможности · по одной на строку":"功能 · 每行一项",
+    "Поддерживается":"支持","Не поддерживается":"不支持","Условия возврата":"退款政策","Модель вознаграждения":"奖励模式",
+    "Предлагаемый размер комиссии":"建议佣金比例","Валюта комиссии":"佣金货币","Способ подтверждения":"确认方式","Telegram для связи":"联系 Telegram",
+    "Отправить на модерацию":"提交审核","Название партнёра":"合作伙伴名称","Telegram ID владельца":"所有者 Telegram ID",
+    "Введите код приглашения.":"请输入邀请代码。","Приглашение принято.":"邀请已接受。","Приглашение создано.":"邀请已创建。",
+    "Код приглашения скопирован.":"邀请代码已复制。","Ссылка скопирована.":"链接已复制。","Сначала добавьте VPN-сервис, чтобы открыть кабинет.":"请先添加 VPN 服务，再打开管理面板。",
+    "Не удалось открыть изображение. Выберите PNG, JPG или WebP.":"无法打开图片，请选择 PNG、JPG 或 WebP 格式。",
+    "Размер изображения слишком большой.":"图片文件过大。","Не удалось обработать изображение.":"无法处理图片。","Не удалось подготовить логотип в допустимом размере.":"无法将标志调整为允许的尺寸。",
+    "Не удалось загрузить логотип.":"无法上传标志。","Отправляем на модерацию…":"正在提交审核…","Изменения отправлены на модерацию.":"修改内容已提交审核。",
+    "Создаём приглашение…":"正在创建邀请…","Одобрить изменения?":"批准这些修改？","Отклонить?":"拒绝？","Запросить изменения?":"要求修改？",
+    "Укажите партнёрскую ссылку для каталога.":"请填写目录合作链接。","Готово":"完成","Владельцам VPN":"面向 VPN 服务方",
+    "Партнерам VPN Finder":"VPN Finder 合作伙伴","Подключить сервис":"接入服务","Кабинет партнёра":"合作伙伴管理面板",
+    "Изменить данные":"修改资料","Название":"名称","Официальный сайт":"官方网站","Описание":"描述","Логотип · ссылка":"标志 · 链接",
+    "Тарифы":"套餐","Проверка":"审核","Владелец":"所有者","Ошибка":"错误","Подключите кошелёк":"连接钱包",
+    "Не удалось получить данные блокчейна.":"无法获取区块链数据。","Данные получены из TON-блокчейна":"数据来自 TON 区块链",
+    "Тип операции":"交易类型","Дата":"日期","Токен не проверен":"代币未经验证","Для быстрого доступа добавьте":"添加到主屏幕，方便快速访问",
+    "на экран «Домой».":"到主屏幕。","О VPN Finder":"关于 VPN Finder",
+    "VPN Finder — независимый каталог сторонних VPN-сервисов. Он помогает пользователям знакомиться с сервисами и сравнивать опубликованные сведения о них.":"VPN Finder 是一个独立的第三方 VPN 服务目录，帮助用户发现服务并比较其公开信息。",
+    "VPN Finder не предоставляет VPN-доступ, не управляет инфраструктурой сторонних сервисов и не продаёт их подписки. Каждый сервис самостоятельно отвечает за свою работу, условия и поддержку пользователей.":"VPN Finder 不提供 VPN 接入，不运营第三方服务基础设施，也不销售其订阅。各服务方自行负责其服务运行、条款及用户支持。",
+    "Размещение VPN-сервиса":"VPN 服务上架","Порядок размещения":"上架流程","Связаться с нами":"联系我们","Связаться с поддержкой":"联系客户支持",
+    "Поддержи VPN Finder":"支持 VPN Finder","USDT в сети TON":"TON 网络中的 USDT","USDT в сети TRON":"TRON 网络中的 USDT","Стоимость размещения":"上架费用",
+    "Открыть кабинет":"打开管理面板","Возможности платформы":"平台功能","Предпросмотр логотипа":"标志预览",
+    "Поддержка VPN Finder":"VPN Finder 客服支持","Перейти к оплате":"前往支付","Смена языка":"切换语言",
+    "Бизнес-мониторинг":"业务监控","Система работает":"系统运行正常","Критическая проблема":"严重问题","Есть предупреждения":"存在警告",
+    "Состояние системы":"系统状态","Автоматические проверки":"自动检查","Последнее событие":"最近事件","Пока нет данных":"暂无数据",
+    "Автоматические уведомления":"自动通知","Активные проблемы":"当前问题","Отправить тестовое уведомление":"发送测试通知",
+    "История инцидентов":"事件记录","Критично":"严重","Внимание":"注意","Информация":"信息","Активно":"进行中","Устранено":"已解决",
+    "История проверок":"检查记录","Проверки ещё не запускались.":"尚未运行检查。","Не удалось загрузить мониторинг. Попробуйте обновить экран.":"无法加载监控信息，请刷新页面。",
+    "Нет доступа к мониторингу.":"无权查看监控信息。","Откройте приложение в Telegram, чтобы посмотреть мониторинг.":"请在 Telegram 中打开应用以查看监控信息。",
+    "Удалить":"删除","Отзыв ожидает проверки":"评价等待审核","Удалить отзыв":"删除评价",
+    "Отзыв не прошёл модерацию. Вы можете отправить новую версию.":"评价未通过审核，您可以重新提交。","Отзыв отправлен на модерацию. Он появится после проверки.":"评价已提交审核，通过后将会显示。",
+    "Не удалось выполнить действие. Попробуйте ещё раз.":"操作失败，请重试。","Удалить этот отзыв?":"删除这条评价？",
+    "Не удалось удалить отзыв. Попробуйте ещё раз.":"无法删除评价，请重试。","Удалить ваш отзыв?":"删除您的评价？",
+    "К последним сообщениям":"前往最新消息","Загружаем логотип…":"正在上传标志…","Текущий логотип":"当前标志",
+    "TON Connect UI SDK не загружен":"TON Connect UI SDK 尚未加载"
+  },
+
   en: {
     "Пока нет оценок":"No ratings yet","Пока нет отзывов. Будьте первым.":"No reviews yet. Be the first.",
     "Оценить сервис":"Rate this service","Отзывы":"Reviews","Написать отзыв":"Write a review",
@@ -988,7 +1089,7 @@ const translations = {
 let appLanguage = (() => {
   try {
     const saved = localStorage.getItem(LANGUAGE_KEY);
-    return saved === "en" || saved === "ru" ? saved : (tg?.initDataUnsafe?.user?.language_code?.toLowerCase().startsWith("en") ? "en" : "ru");
+    return ["en","ru","zh"].includes(saved) ? saved : (() => { const code = String(tg?.initDataUnsafe?.user?.language_code || "").toLowerCase(); return code.startsWith("zh") ? "zh" : code.startsWith("en") ? "en" : "ru"; })();
   } catch (_) { return "ru"; }
 })();
 Object.assign(translations.en, {
@@ -1093,7 +1194,9 @@ Object.assign(translations.en, {
   "Токен не проверен":"Unverified token","не проверен":"unverified"
 });
 
-const t = value => translations[appLanguage]?.[value] || value;
+const t = value => translations[appLanguage]?.[value] || (appLanguage === "zh" ? translations.en?.[value] : null) || value;
+const appLocale = () => appLanguage === "zh" ? "zh-CN" : appLocale();
+const appDateLocale = () => appLanguage === "zh" ? "zh-CN" : appDateLocale();
 
 Object.assign(translations.en, {
   "Для быстрого доступа добавьте":"Add Finder to your Home Screen",
@@ -1237,7 +1340,7 @@ function translateSubtree(root) {
   }
 }
 function translateStaticContent() {
-  document.documentElement.lang = appLanguage;
+  document.documentElement.lang = appLanguage === "zh" ? "zh-CN" : appLanguage;
   translateSubtree(document.body);
   updateLanguageLabel();
   updateThemeLabel();
@@ -1256,7 +1359,7 @@ languageMutationObserver.observe(document.body, {
 });
 function updateLanguageLabel() {
   const value = byId("profile-language-value");
-  if (value) value.textContent = appLanguage === "en" ? "English" : "Русский";
+  if (value) value.textContent = appLanguage === "en" ? "English" : appLanguage === "zh" ? "简体中文" : "Русский";
 }
 function updateThemeLabel() {
   const value = byId("profile-theme-value");
@@ -1302,12 +1405,12 @@ function chooseLanguage() {
     title: t("Язык"),
     message: t("Выберите язык приложения"),
     buttons: [
-      { id: "ru", type: appLanguage === "ru" ? "default" : "default", text: "Русский" },
-      { id: "en", type: appLanguage === "en" ? "default" : "default", text: "English" },
-      { type: "cancel" }
+      { id: "ru", type: "default", text: (appLanguage === "ru" ? "✓ " : "") + "Русский" },
+      { id: "en", type: "default", text: (appLanguage === "en" ? "✓ " : "") + "English" },
+      { id: "zh", type: "default", text: (appLanguage === "zh" ? "✓ " : "") + "简体中文" }
     ]
   }, buttonId => {
-    if (buttonId !== "ru" && buttonId !== "en") return;
+    if (!["ru","en","zh"].includes(buttonId)) return;
     if (appLanguage === buttonId) return;
     appLanguage = buttonId;
     try { localStorage.setItem(LANGUAGE_KEY, appLanguage); } catch (_) {}
@@ -1423,14 +1526,14 @@ function esc(value) {
   }[ch]));
 }
 function money(value) {
-  return new Intl.NumberFormat(appLanguage === "en" ? "en-US" : "ru-RU").format(value);
+  return new Intl.NumberFormat(appLocale()).format(value);
 }
 function servicePriceText(service) {
   const amount = service.min_price ?? service.min_price_rub;
   if (amount == null || !Number.isFinite(Number(amount))) return null;
   const currency = String(service.price_currency || "RUB").toUpperCase();
   try {
-    return new Intl.NumberFormat(appLanguage === "en" ? "en-US" : "ru-RU", {
+    return new Intl.NumberFormat(appLocale(), {
       style: "currency", currency, currencyDisplay: "symbol",
       minimumFractionDigits: 0, maximumFractionDigits: 2
     }).format(Number(amount));
@@ -3166,7 +3269,7 @@ function sortCatalogServices(services, sortKey = state.catalogSort) {
     };
     indexed.sort((a, b) => timestampOf(b.service) - timestampOf(a.service) || a.index - b.index);
   } else if (sortKey === "name") {
-    indexed.sort((a, b) => String(a.service.name || "").localeCompare(String(b.service.name || ""), appLanguage === "en" ? "en" : "ru") || a.index - b.index);
+    indexed.sort((a, b) => String(a.service.name || "").localeCompare(String(b.service.name || ""), appLanguage === "zh" ? "zh-CN" : appLanguage === "en" ? "en" : "ru") || a.index - b.index);
   } else if (sortKey === "rating") {
     const rated = indexed.map(item => {
       const rating = state.ratings.get(item.service.id) || {};
@@ -3399,10 +3502,10 @@ function ratingMarkup(serviceId) {
   const rating = state.ratings.get(serviceId) || {};
   const average = Number(rating.average) || 0;
   const count = Math.max(0, Number(rating.count) || 0);
-  const countLabel = appLanguage === "en"
+  const countLabel = appLanguage === "zh" ? count + " 条评分" : appLanguage === "en"
     ? (count === 1 ? "1 rating" : count + " ratings")
     : count + " " + (count % 10 === 1 && count % 100 !== 11 ? "оценка" : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? "оценки" : "оценок");
-  const shown = count ? (Math.round(average * 10) / 10).toLocaleString(appLanguage === "en" ? "en-US" : "ru-RU") : "—";
+  const shown = count ? (Math.round(average * 10) / 10).toLocaleString(appLocale()) : "—";
   return `<div class="service-rating-inline" data-rating-service="${esc(serviceId)}" aria-label="${t("Рейтинг")} ${shown}">
     <span class="service-rating-count">${count ? countLabel : t("Пока нет оценок")}</span>
     <strong class="service-rating-average">${shown}</strong>
@@ -3415,7 +3518,7 @@ function reviewsContentMarkup(serviceId) {
   return reviews.slice(0,20).map(review => {
     const date = review.created_at ? new Date(review.created_at) : null;
     const dateLabel = date && Number.isFinite(date.getTime())
-      ? new Intl.DateTimeFormat(appLanguage === "en" ? "en-GB" : "ru-RU", {day:"numeric",month:"short",year:"numeric"}).format(date)
+      ? new Intl.DateTimeFormat(appDateLocale(), {day:"numeric",month:"short",year:"numeric"}).format(date)
       : "";
     return `<article class="service-review-item">
       <div class="service-review-top">
@@ -3487,8 +3590,8 @@ function refreshRatingBadgesInPlace() {
     const rating = state.ratings.get(serviceId) || {};
     const average = Number(rating.average) || 0;
     const count = Math.max(0, Number(rating.count) || 0);
-    const shown = count ? (Math.round(average * 10) / 10).toLocaleString(appLanguage === "en" ? "en-US" : "ru-RU") : "—";
-    const countLabel = appLanguage === "en"
+    const shown = count ? (Math.round(average * 10) / 10).toLocaleString(appLocale()) : "—";
+    const countLabel = appLanguage === "zh" ? count + " 条评分" : appLanguage === "en"
       ? (count === 1 ? "1 rating" : count + " ratings")
       : count + " " + (count % 10 === 1 && count % 100 !== 11 ? "оценка" : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? "оценки" : "оценок");
     const averageNode = current.querySelector(".service-rating-average");
@@ -3572,7 +3675,7 @@ function serviceAvatarWithRating(service, index = 0, interactive = true) {
 function serviceMetaMarkup(service, className) {
   const updatedAt = service?.updated_at ? new Date(service.updated_at) : null;
   const updatedLabel = updatedAt && Number.isFinite(updatedAt.getTime())
-    ? new Intl.DateTimeFormat(appLanguage === "en" ? "en-GB" : "ru-RU", {
+    ? new Intl.DateTimeFormat(appDateLocale(), {
         timeZone: "Europe/Moscow", day: "2-digit", month: "2-digit", year: "numeric"
       }).format(updatedAt)
     : "—";
@@ -3601,7 +3704,7 @@ function serviceMiniCard(service, index = 0) {
   const favorite = state.favorites.has(model.id);
   const updatedAt = service?.updated_at ? new Date(service.updated_at) : null;
   const updatedLabel = updatedAt && Number.isFinite(updatedAt.getTime())
-    ? new Intl.DateTimeFormat(appLanguage === "en" ? "en-GB" : "ru-RU", {
+    ? new Intl.DateTimeFormat(appDateLocale(), {
         timeZone: "Europe/Moscow", day: "2-digit", month: "2-digit", year: "numeric"
       }).format(updatedAt)
     : "";
@@ -4371,20 +4474,20 @@ function formatSupportTime(value, withDate = false) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  const time = date.toLocaleTimeString(appLanguage === "en" ? "en-GB" : "ru-RU", { hour: "2-digit", minute: "2-digit" });
+  const time = date.toLocaleTimeString(appDateLocale(), { hour: "2-digit", minute: "2-digit" });
   if (!withDate) return time;
   const now = new Date();
   if (date.toDateString() === now.toDateString()) return time;
   const yesterday = new Date(now);
   yesterday.setDate(yesterday.getDate() - 1);
   if (date.toDateString() === yesterday.toDateString()) return t("Вчера");
-  return date.toLocaleDateString(appLanguage === "en" ? "en-GB" : "ru-RU", { day: "2-digit", month: "2-digit" }) + " " + time;
+  return date.toLocaleDateString(appDateLocale(), { day: "2-digit", month: "2-digit" }) + " " + time;
 }
 function formatSupportMessageDateTime(value) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  const locale = appLanguage === "en" ? "en-GB" : "ru-RU";
+  const locale = appDateLocale();
   const day = date.toLocaleDateString(locale, { day: "numeric", month: "short" });
   const time = date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   return day + " · " + time;
@@ -5027,7 +5130,7 @@ async function openSupportThread(threadId, name) {
     const fullName = [threadProfile.first_name || result.thread?.first_name, threadProfile.last_name || result.thread?.last_name].filter(Boolean).join(" ") || name || "";
     const username = String(threadProfile.username || result.thread?.username || "").replace(/^@/, "");
     const avatarUrl = String(threadProfile.photo_url || "");
-    const initial = (fullName || username || "П").slice(0, 1).toLocaleUpperCase(appLanguage === "en" ? "en-GB" : "ru-RU");
+    const initial = (fullName || username || "П").slice(0, 1).toLocaleUpperCase(appDateLocale());
     const title = byId("support-thread-title");
     title.innerHTML =
       '<span class="support-thread-name-glass">' +

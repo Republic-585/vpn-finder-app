@@ -1521,7 +1521,6 @@ async function loadTelegramStarAnimation() {
 function initSupportStarAnimation() {
   const container = byId("support-star-animation");
   if (!container || supportLottieInstance || supportLottieLoading) return;
-  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   supportLottieLoading = (async () => {
     try {
       await ensureOwnerPromoLottie();
@@ -1536,7 +1535,7 @@ function initSupportStarAnimation() {
       });
       supportLottieInstance.addEventListener("DOMLoaded", () => {
         supportLottieInstance?.setSpeed(1.0);
-        if (!reduceMotion && byId("screen-support")?.classList.contains("active")) supportLottieInstance?.play();
+        if (byId("screen-support")?.classList.contains("active")) supportLottieInstance?.play();
       });
     } catch (error) {
       console.error("Utya kiss animation could not be loaded after retry.", error);
@@ -1549,7 +1548,7 @@ function initSupportStarAnimation() {
 function setSupportStarAnimationActive(active) {
   if (active) {
     initSupportStarAnimation();
-    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) supportLottieInstance?.play();
+    supportLottieInstance?.play();
   } else {
     supportLottieInstance?.pause();
   }
@@ -1589,8 +1588,7 @@ function initOwnerPromoAnimation() {
         container, renderer: "svg", loop: true, autoplay: false, animationData
       });
       ownerPromoLottieInstance.addEventListener("DOMLoaded", () => {
-        if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches &&
-            byId("screen-owner-promo")?.classList.contains("active")) ownerPromoLottieInstance?.play();
+        if (byId("screen-owner-promo")?.classList.contains("active")) ownerPromoLottieInstance?.play();
       });
     } catch (error) {
       console.error("Owner promo Utya TGS animation could not be loaded.", error);
@@ -1603,7 +1601,7 @@ function initOwnerPromoAnimation() {
 function setOwnerPromoAnimationActive(active) {
   if (active) {
     initOwnerPromoAnimation();
-    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) ownerPromoLottieInstance?.play();
+    ownerPromoLottieInstance?.play();
   } else {
     ownerPromoLottieInstance?.pause();
   }
@@ -1908,7 +1906,6 @@ if (navBar) {
   };
 
   triggerProfileJelly = direction => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     // A small impulse starts the ring's elastic overshoot; the shared spring loop settles it.
     profileSpringVelocityX += direction * 0.12;
     profileSpringVelocityY -= direction * 0.045;
@@ -2498,7 +2495,7 @@ const clearSearch = byId("clear-search");
 clearSearch?.classList.toggle("is-visible", Boolean(search?.value));
 const toggleCatalog = byId("toggle-catalog");
 function animateCatalogTransition(list) {
-  if (!list || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!list) return;
 
   // Animate only the new content. Animating the container height makes iOS
   // WebKit recalculate the document scroll position while the list expands.

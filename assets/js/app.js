@@ -1555,6 +1555,9 @@ function setSupportStarAnimationActive(active) {
   }
 }
 
+// Prepare support Utya during app startup so the first visit has no loading delay.
+initSupportStarAnimation();
+
 
 let ownerPromoLottieInstance = null;
 let ownerPromoLottieLoading = null;

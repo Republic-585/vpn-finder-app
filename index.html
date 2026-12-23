@@ -11,7 +11,7 @@
 (()=>{try{const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";const theme=s==="light"?"light":"dark";const bg=theme==="light"?"#F2F3F5":"#202124";document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;document.documentElement.style.backgroundColor=bg;document.body&&(document.body.style.backgroundColor=bg);const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",bg);t?.setHeaderColor?.(bg);t?.setBackgroundColor?.(bg);t?.setBottomBarColor?.(bg);}catch(_){document.documentElement.dataset.theme="dark";document.documentElement.style.backgroundColor="#202124";}})();
 </script>
 <style id="startup-critical">body:not(.app-ready) .app-shell{visibility:hidden!important;opacity:0!important;pointer-events:none!important}body.app-ready .app-shell{visibility:visible!important;opacity:1!important;transition:opacity .24s ease}</style>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261223-promo-layout-spacing-v3">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261223-support-panel-native-canvas-v2">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261223-motion-policy-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261210-catalog-row-flat-v2">
@@ -511,7 +511,7 @@
             <button type="button" data-benefit-page-to="stats" aria-label="Статистика переходов"></button>
             <button type="button" data-benefit-page-to="partners" aria-label="Партнёрская программа"></button>
           </div>
-          <button type="button" class="owner-benefit-sheet-cta finder-primary-cta"><span class="owner-benefit-cta-label">Подключить сервис</span></button>
+          <button type="button" class="owner-benefit-sheet-cta"><span class="owner-benefit-cta-label">Подключить сервис</span></button>
         </div>
       </section>
       <section class="owner-promo-about" aria-label="О Finder">
@@ -520,7 +520,7 @@
         <p class="owner-promo-terms">Подключая сервис, вы соглашаетесь с <a href="#" data-go="terms">условиями размещения</a>.</p>
       </section>
     </div>
-    <div class="owner-promo-footer"><button class="owner-promo-cta finder-primary-cta" id="owner-promo-cta" type="button" data-go="owners" data-back-screen="owner-promo"><span>Подключить за 1 799 ₽ на 1 год</span></button></div>
+    <div class="owner-promo-footer"><button class="owner-promo-cta" id="owner-promo-cta" type="button" data-go="owners" data-back-screen="owner-promo"><span>Подключить за 1 799 ₽ на 1 год</span></button></div>
   </section>
 
   <section class="screen partner-screen" id="screen-owners" data-screen="owners">

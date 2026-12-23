@@ -8108,46 +8108,121 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
   filter:none!important;
 }
 
-/* Owner promo final layout corrections: safe-area, unobscured content and native-feel selection. */
+/* Owner promo: canonical geometry and interaction rules. */
 #screen-owner-promo.owner-promo-screen{
-  padding-top:calc(env(safe-area-inset-top) + 54px)!important;
-  padding-bottom:calc(224px + env(safe-area-inset-bottom))!important;
-  scroll-padding-bottom:calc(224px + env(safe-area-inset-bottom))!important;
+  box-sizing:border-box!important;
+  min-height:100dvh!important;
+  height:100dvh!important;
+  padding-top:calc(env(safe-area-inset-top) + 18px)!important;
+  padding-bottom:calc(140px + env(safe-area-inset-bottom))!important;
+  overflow:visible!important;
 }
 body.telegram-fullscreen:has(#screen-owner-promo.active) .main-content{
-  padding-bottom:0!important;
+  padding:0 0 calc(140px + env(safe-area-inset-bottom))!important;
+}
+#screen-owner-promo .owner-promo-content{
+  width:100%!important;
+  max-width:560px!important;
+  margin:0 auto!important;
+  min-width:0!important;
 }
 #screen-owner-promo .owner-promo-art{
-  margin-top:0!important;
-  height:clamp(180px,23svh,215px)!important;
+  position:relative!important;
+  width:100%!important;
+  height:clamp(210px,26svh,240px)!important;
+  min-height:210px!important;
+  margin:0 auto 24px!important;
+  overflow:visible!important;
+  flex:0 0 auto!important;
 }
 #screen-owner-promo .owner-promo-duck-lottie{
+  position:absolute!important;
+  left:50%!important;
   top:50%!important;
+  width:min(58%,200px)!important;
+  height:82%!important;
   transform:translate(-50%,-50%)!important;
+  animation:none!important;
+}
+#screen-owner-promo .owner-promo-duck-lottie svg{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  overflow:visible!important;
+}
+#screen-owner-promo .owner-promo-copy{
+  margin:0 auto 28px!important;
+}
+#screen-owner-promo .owner-promo-pricing,
+#screen-owner-promo .owner-promo-benefits,
+#screen-owner-promo .owner-promo-about{
+  margin-bottom:26px!important;
+}
+#screen-owner-promo .owner-promo-pricing h2,
+#screen-owner-promo .owner-promo-benefits h2,
+#screen-owner-promo .owner-promo-about h2{
+  margin-bottom:10px!important;
 }
 #screen-owner-promo .owner-promo-benefits h2{
   margin-bottom:10px!important;
 }
+#screen-owner-promo .owner-promo-benefit{
+  position:relative!important;
+  border-top:0!important;
+}
+#screen-owner-promo .owner-promo-benefit+.owner-promo-benefit{
+  border-top:0!important;
+}
 #screen-owner-promo .owner-promo-benefit+.owner-promo-benefit::before{
-  left:52px!important;
-  right:10px!important;
+  content:""!important;
+  position:absolute!important;
+  top:0!important;
+  left:70px!important;
+  right:20px!important;
+  height:1px!important;
+  background:#38383a!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-radio{
+  transition:background-color .18s ease,border-color .18s ease!important;
+  transform-origin:center!important;
 }
 #screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio{
-  animation:owner-plan-radio-spring 430ms cubic-bezier(.2,1.55,.35,1) both!important;
-  transform-origin:center!important;
+  animation:finderPromoRadioSpring 520ms cubic-bezier(.2,1.45,.32,1) both!important;
 }
 #screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio::after{
-  animation:owner-plan-check-spring 390ms cubic-bezier(.2,1.65,.35,1) both!important;
+  animation:finderPromoCheckSpring 430ms cubic-bezier(.2,1.55,.32,1) both!important;
   transform-origin:center!important;
 }
-@keyframes owner-plan-radio-spring{
-  0%{transform:scale(.78)}
-  58%{transform:scale(1.16)}
+@keyframes finderPromoRadioSpring{
+  0%{transform:scale(.72)}
+  55%{transform:scale(1.17)}
   78%{transform:scale(.96)}
   100%{transform:scale(1)}
 }
-@keyframes owner-plan-check-spring{
-  0%{opacity:0;transform:rotate(45deg) scale(.35)}
-  62%{opacity:1;transform:rotate(45deg) scale(1.18)}
+@keyframes finderPromoCheckSpring{
+  0%{opacity:0;transform:rotate(45deg) scale(.25)}
+  62%{opacity:1;transform:rotate(45deg) scale(1.2)}
   100%{opacity:1;transform:rotate(45deg) scale(1)}
+}
+@media(max-width:390px){
+  #screen-owner-promo .owner-promo-art{
+    height:clamp(205px,25svh,225px)!important;
+    margin-bottom:22px!important;
+  }
+  #screen-owner-promo .owner-promo-duck-lottie{
+    width:min(58%,190px)!important;
+    height:80%!important;
+  }
+  #screen-owner-promo .owner-promo-benefit+.owner-promo-benefit::before{
+    left:70px!important;
+    right:20px!important;
+  }
+}
+@media(max-height:740px){
+  #screen-owner-promo .owner-promo-art{
+    height:clamp(185px,25svh,210px)!important;
+    min-height:185px!important;
+  }
+  #screen-owner-promo .owner-promo-copy{margin-bottom:22px!important}
 }

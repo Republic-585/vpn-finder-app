@@ -5102,6 +5102,7 @@ loadServices();
 
 /* Owner promo benefit sheet: open, page navigation and two-stage vertical drag. */
 (()=>{
+ const tg = window.Telegram?.WebApp;
  const sheet=document.getElementById("owner-benefit-sheet");
  const backdrop=document.getElementById("owner-benefit-backdrop");
  if(!sheet||!backdrop)return;
@@ -5202,37 +5203,48 @@ loadServices();
 })();
 
 
-// Owner promo haptics: bind directly to each control so Telegram iOS receives
-// feedback from the actual touched element, not a delegated document listener.
-function bindOwnerPromoHaptic(element, kind = "impact") {
-  if (!element || element.dataset.ownerHapticBound === "true") return;
-  element.dataset.ownerHapticBound = "true";
-  element.addEventListener("pointerdown", () => {
-    if (kind === "selection" && element.getAttribute("aria-checked") === "true") return;
-    try {
-      const feedback = tg?.HapticFeedback;
-      if (kind === "selection") {
-        if (typeof feedback?.selectionChanged === "function") feedback.selectionChanged();
-        else feedback?.impactOccurred?.("light");
-      } else if (typeof feedback?.impactOccurred === "function") {
-        feedback.impactOccurred("light");
-      } else {
-        feedback?.selectionChanged?.();
-      }
-    } catch (_) {}
-  }, { capture: true, passive: true });
-}
-document.querySelectorAll("#screen-owner-promo [data-owner-plan]").forEach(plan => {
-  bindOwnerPromoHaptic(plan, "selection");
-});
-document.querySelectorAll(
-  "#screen-owner-promo button:not([data-owner-plan]):not(:disabled), " +
-  "#screen-owner-promo a[href], " +
-  "#owner-benefit-sheet button:not(:disabled), " +
-  ".owner-benefit-backdrop"
-).forEach(action => {
-  bindOwnerPromoHaptic(action, action.matches("[data-benefit-page-to]") ? "selection" : "impact");
-});
+// Owner promo haptics. This block runs outside the main app IIFE, so it
+// must obtain the Telegram WebApp instance in its own lexical scope.
+(()=>{
+ const promoTelegram=window.Telegram?.WebApp;
+ const feedbackFor=(element,kind)=>{
+  if(kind==="selection"&&element.getAttribute("aria-checked")==="true")return;
+  try{
+   const feedback=promoTelegram?.HapticFeedback;
+   if(kind==="selection"&&typeof feedback?.selectionChanged==="function")feedback.selectionChanged();
+   else if(typeof feedback?.impactOccurred==="function")feedback.impactOccurred("light");
+   else feedback?.selectionChanged?.();
+  }catch(error){console.warn("[VPN Finder] Promo haptic unavailable:",error);}
+ };
+ const resolve=(target)=>{
+  if(!(target instanceof Element))return null;
+  const plan=target.closest("#screen-owner-promo [data-owner-plan]");
+  if(plan)return {element:plan,kind:"selection"};
+  const action=target.closest(
+   "#screen-owner-promo button:not(:disabled),"+
+   "#screen-owner-promo a[href],"+
+   "#owner-benefit-sheet button:not(:disabled),"+
+   "#owner-benefit-sheet a[href],"+
+   "#owner-benefit-backdrop"
+  );
+  if(!action)return null;
+  return {element:action,kind:action.matches("[data-benefit-page-to]")?"selection":"impact"};
+ };
+ // touchstart is the reliable trusted gesture event in Telegram's iOS WebView.
+ // click is retained for keyboard/assistive activation and non-touch devices.
+ let lastTouchAt=0;
+ document.addEventListener("touchstart",event=>{
+  const item=resolve(event.target);
+  if(!item)return;
+  lastTouchAt=Date.now();
+  feedbackFor(item.element,item.kind);
+ },{capture:true,passive:true});
+ document.addEventListener("click",event=>{
+  if(Date.now()-lastTouchAt<700)return;
+  const item=resolve(event.target);
+  if(item)feedbackFor(item.element,item.kind);
+ },{capture:true});
+})();
 
 // Owner promo plan selector: keep the selected term and CTA label in sync.
 document.addEventListener("click", event => {

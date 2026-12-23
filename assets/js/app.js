@@ -5194,12 +5194,44 @@ loadServices();
   if(horizontalStart&&horizontalLocked&&Math.abs(horizontalDelta)>48){
    const index=pages.findIndex(p=>p.dataset.benefitPage===activePage);
    const next=index+(horizontalDelta<0?1:-1);
-   if(next>=0&&next<pages.length)setPage(pages[next].dataset.benefitPage);
+   if(next>=0&&next<pages.length){setPage(pages[next].dataset.benefitPage);try{tg?.HapticFeedback?.selectionChanged();}catch(_){}}
   }
   horizontalStart=null;horizontalDelta=0;horizontalLocked=false;
  },{capture:true,passive:true});
  sheet.addEventListener("touchcancel",()=>{horizontalStart=null;horizontalDelta=0;horizontalLocked=false;},{capture:true,passive:true});
 })();
+
+
+// Owner promo haptics: stable delegated feedback for all visible promo actions.
+document.addEventListener("click", event => {
+  const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+  if (!target) return;
+  const plan = target.closest("#screen-owner-promo [data-owner-plan]");
+  if (plan) {
+    if (plan.getAttribute("aria-checked") !== "true") {
+      try { tg?.HapticFeedback?.selectionChanged(); } catch (_) {}
+    }
+    return;
+  }
+  const action = target.closest(
+    "#screen-owner-promo button:not(:disabled), " +
+    "#screen-owner-promo a[href], " +
+    "#screen-owner-promo [data-owner-benefit], " +
+    "#owner-benefit-sheet button:not(:disabled), " +
+    ".owner-benefit-backdrop"
+  );
+  if (!action) return;
+  try {
+    const feedback = tg?.HapticFeedback;
+    if (action.matches("[data-benefit-page-to]")) {
+      feedback?.selectionChanged?.();
+    } else if (typeof feedback?.impactOccurred === "function") {
+      feedback.impactOccurred("light");
+    } else {
+      feedback?.selectionChanged?.();
+    }
+  } catch (_) {}
+}, true);
 
 // Owner promo plan selector: keep the selected term and CTA label in sync.
 document.addEventListener("click", event => {

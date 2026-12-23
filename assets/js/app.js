@@ -5203,8 +5203,7 @@ loadServices();
 })();
 
 
-// Owner promo haptics. This block runs outside the main app IIFE, so it
-// must obtain the Telegram WebApp instance in its own lexical scope.
+// Owner promo haptics: feedback only after a completed activation.
 (()=>{
  const promoTelegram=window.Telegram?.WebApp;
  const feedbackFor=(element,kind)=>{
@@ -5230,17 +5229,8 @@ loadServices();
   if(!action)return null;
   return {element:action,kind:action.matches("[data-benefit-page-to]")?"selection":"impact"};
  };
- // touchstart is the reliable trusted gesture event in Telegram's iOS WebView.
- // click is retained for keyboard/assistive activation and non-touch devices.
- let lastTouchAt=0;
- document.addEventListener("touchstart",event=>{
-  const item=resolve(event.target);
-  if(!item)return;
-  lastTouchAt=Date.now();
-  feedbackFor(item.element,item.kind);
- },{capture:true,passive:true});
+ // A click is emitted after the user actually activates an item.
  document.addEventListener("click",event=>{
-  if(Date.now()-lastTouchAt<700)return;
   const item=resolve(event.target);
   if(item)feedbackFor(item.element,item.kind);
  },{capture:true});

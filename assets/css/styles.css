@@ -7575,7 +7575,7 @@ body:has(#screen-owner-promo.active)::before{
 }
 @media(max-width:390px){
   #screen-owner-promo .owner-promo-plan-copy strong{gap:6px!important}
-  #screen-owner-promo .owner-promo-duck-lottie{transform:translate(-50%,-82%)!important}
+  #screen-owner-promo .owner-promo-duck-lottie{transform:translate(-50%,-50%)!important}
 }
 
 
@@ -7590,7 +7590,7 @@ body:has(#screen-owner-promo.active)::before{
 
 /* Owner benefit presentation sheet — Telegram-inspired, two detents. */
 #screen-owner-promo .owner-promo-benefit{width:100%;text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
-#screen-owner-promo .owner-promo-benefit:active{opacity:.78}
+#screen-owner-promo .owner-promo-benefit:active{opacity:1!important;background:transparent!important}
 .owner-benefit-backdrop{position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.62);opacity:0;transition:opacity .28s ease;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .owner-benefit-backdrop.is-visible{opacity:1}
 .owner-benefit-sheet{--benefit-sheet-bg:#1d1d1f;position:fixed;z-index:141;left:0;right:0;bottom:0;height:min(76dvh,760px);min-height:520px;max-height:calc(100dvh - env(safe-area-inset-top) - 8px);border-radius:34px 34px 0 0;background:var(--benefit-sheet-bg);color:#f7f7f8;box-shadow:0 -16px 60px rgba(0,0,0,.34);transform:translate3d(0,105%,0);visibility:hidden;transition:transform .38s cubic-bezier(.22,.8,.25,1),height .32s ease;display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
@@ -7853,11 +7853,8 @@ body.owner-benefit-sheet-open .main-content{
   display:block!important;
   width:22px!important;
   height:22px!important;
-  fill:none!important;
-  stroke:currentColor!important;
-  stroke-width:1.8!important;
-  stroke-linecap:round!important;
-  stroke-linejoin:round!important;
+  fill:currentColor!important;
+  stroke:none!important;
 }
 #screen-owner-promo .owner-promo-icon-catalog svg rect{
   fill:none!important;
@@ -7958,6 +7955,7 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
 
 #screen-owner-promo .owner-promo-price-row .owner-promo-radio{
   transition:background-color .18s ease,border-color .18s ease!important;
+  transform:scale(var(--promo-radio-scale-x,1),var(--promo-radio-scale-y,1))!important;
   transform-origin:center!important;
   will-change:transform;
 }

@@ -1541,7 +1541,6 @@ function initSupportStarAnimation() {
     } catch (error) {
       console.error("Utya kiss animation could not be loaded after retry.", error);
       if (container.isConnected) container.replaceChildren();
-      byId("screen-owner-promo")?.classList.add("owner-promo-art-ready");
     } finally {
       supportLottieLoading = null;
     }
@@ -1598,6 +1597,7 @@ function initOwnerPromoAnimation() {
     } catch (error) {
       console.error("Owner promo Utya TGS animation could not be loaded.", error);
       if (container.isConnected) container.replaceChildren();
+      byId("screen-owner-promo")?.classList.add("owner-promo-art-ready");
     } finally {
       ownerPromoLottieLoading = null;
     }

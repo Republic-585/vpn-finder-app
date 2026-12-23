@@ -8111,3 +8111,7 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
     left:61px!important;right:14px!important;
   }
 }
+
+
+/* Keep the benefits heading-to-card spacing consistent with the other promo sections. */
+#screen-owner-promo .owner-promo-benefits{gap:0!important}

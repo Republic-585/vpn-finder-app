@@ -8281,3 +8281,11 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
 #screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy strong{
   font-variant-numeric:normal!important;
 }
+
+
+/* Owner promo: no hover/pressed dimming; keep feedback to the actual tap. */
+#screen-owner-promo :is(button,a,[role="button"],.owner-promo-benefit):is(:hover,:active),
+#owner-benefit-sheet :is(button,a,[role="button"]):is(:hover,:active){
+  opacity:1!important;
+  filter:none!important;
+}

@@ -7998,7 +7998,7 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
   box-sizing:border-box!important;
   border:2px solid #626266!important;
   border-radius:50%!important;
-  transform:none!important;
+  transform:scale(var(--promo-radio-scale-x,1),var(--promo-radio-scale-y,1))!important;
   transition:border-color 150ms ease,background-color 150ms ease!important;
 }
 #screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio{

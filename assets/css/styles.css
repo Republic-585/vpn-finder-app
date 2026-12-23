@@ -8339,3 +8339,62 @@ body.language-screen-active .main-content{
   .language-option-title{font-size:19px}
 }
 @media(min-width:700px){#screen-language{max-width:620px;margin:0 auto}}
+
+
+/* Support screen shares the Partners canvas and adaptive ink palette. */
+html:has(#screen-support.active),
+body:has(#screen-support.active),
+body:has(#screen-support.active) .app-shell,
+body:has(#screen-support.active) .main-content{
+  background:var(--owner-promo-canvas,#000)!important;
+  color:var(--owner-promo-ink,#fff)!important;
+}
+body:has(#screen-support.active){background:var(--owner-promo-canvas,#000)!important}
+body:has(#screen-support.active)::before{
+  content:"";position:fixed;z-index:-1;inset:-100vh 0;
+  background:var(--owner-promo-canvas,#000);pointer-events:none;
+}
+#screen-support{
+  --support-ink:var(--owner-promo-ink,#fff);
+  --support-muted:var(--owner-promo-muted,#a1a1aa);
+  --support-card:var(--owner-promo-card,#1d1d1f);
+  --support-divider:var(--owner-promo-divider,#38383a);
+  background:var(--owner-promo-canvas,#000)!important;
+  color:var(--support-ink)!important;
+}
+#screen-support .support-hero h1,
+#screen-support .support-section-title,
+#screen-support .payhot-support-panel h2,
+#screen-support .crypto-support-card h2,
+#screen-support .support-preset,
+#screen-support .crypto-support-address{
+  color:var(--support-ink)!important;
+}
+#screen-support .support-hero p,
+#screen-support .support-preset span,
+#screen-support .support-form label,
+#screen-support .profile-form-status,
+#screen-support .crypto-support-kicker,
+#screen-support .crypto-support-note,
+#screen-support .payhot-support-panel p,
+#screen-support .crypto-copy-symbol{
+  color:var(--support-muted)!important;
+}
+#screen-support .support-tabs{
+  background:color-mix(in srgb,var(--support-ink) 7%,var(--owner-promo-canvas,#000))!important;
+}
+#screen-support .support-tab-blob{
+  background:color-mix(in srgb,var(--support-ink) 13%,var(--owner-promo-canvas,#000))!important;
+}
+#screen-support .support-preset,
+#screen-support .crypto-support-card{
+  background:var(--support-card)!important;
+}
+#screen-support .support-preset.is-selected{
+  background:color-mix(in srgb,var(--support-ink) 11%,var(--owner-promo-card,#1d1d1f))!important;
+}
+#screen-support .support-form input,
+#screen-support .crypto-address-wrap{
+  background:color-mix(in srgb,var(--support-ink) 7%,var(--owner-promo-canvas,#000))!important;
+  color:var(--support-ink)!important;
+}

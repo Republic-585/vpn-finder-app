@@ -1274,8 +1274,8 @@ Object.assign(translations.en, {
 });
 
 const t = value => translations[appLanguage]?.[value] || (appLanguage === "zh" ? translations.en?.[value] : null) || value;
-const appLocale = () => appLanguage === "zh" ? "zh-CN" : appLocale();
-const appDateLocale = () => appLanguage === "zh" ? "zh-CN" : appDateLocale();
+const appLocale = () => appLanguage === "zh" ? "zh-CN" : appLanguage === "en" ? "en-US" : "ru-RU";
+const appDateLocale = () => appLanguage === "zh" ? "zh-CN" : appLanguage === "en" ? "en-GB" : "ru-RU";
 
 Object.assign(translations.en, {
   "Для быстрого доступа добавьте":"Add Finder to your Home Screen",
@@ -3348,7 +3348,7 @@ function sortCatalogServices(services, sortKey = state.catalogSort) {
     };
     indexed.sort((a, b) => timestampOf(b.service) - timestampOf(a.service) || a.index - b.index);
   } else if (sortKey === "name") {
-    indexed.sort((a, b) => String(a.service.name || "").localeCompare(String(b.service.name || ""), appLanguage === "zh" ? "zh-CN" : appLanguage === "zh" ? "zh-CN" : appLanguage === "en" ? "en" : "ru") || a.index - b.index);
+    indexed.sort((a, b) => String(a.service.name || "").localeCompare(String(b.service.name || ""), appLanguage === "zh" ? "zh-CN" : appLanguage === "en" ? "en" : "ru") || a.index - b.index);
   } else if (sortKey === "rating") {
     const rated = indexed.map(item => {
       const rating = state.ratings.get(item.service.id) || {};

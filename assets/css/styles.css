@@ -7445,7 +7445,7 @@ body.telegram-fullscreen:has(#screen-owner-promo.active) .main-content{padding:0
 body:has(#screen-owner-promo.active) .app-shell{width:100%!important;max-width:none!important;min-height:100dvh!important;margin:0!important;border:0!important;border-radius:0!important;overflow:visible!important}
 #screen-owner-promo.owner-promo-screen{position:relative!important;inset:auto!important;z-index:auto!important;display:none!important;width:100%!important;height:auto!important;min-height:100dvh!important;max-width:none!important;margin:0!important;padding:18px 16px calc(112px + env(safe-area-inset-bottom))!important;overflow:visible!important;border:0!important;border-radius:0!important;background:#000!important;box-sizing:border-box!important}#screen-owner-promo.owner-promo-screen.active{display:block!important}
 #screen-owner-promo .owner-promo-content{width:100%!important;max-width:560px!important;margin:0 auto!important;padding:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;min-height:0!important;flex:none!important;text-align:left!important}
-#screen-owner-promo .owner-promo-art{width:100%!important;height:clamp(185px,27svh,245px)!important;margin:0 auto 16px!important;flex:0 0 auto!important;overflow:visible!important;position:relative!important}
+#screen-owner-promo .owner-promo-art{width:100%!important;height:clamp(185px,27svh,245px)!important;margin:0 auto 8px!important;flex:0 0 auto!important;overflow:visible!important;position:relative!important}
 #screen-owner-promo .owner-promo-duck-lottie{position:absolute!important;left:50%!important;top:50%!important;width:min(66%,220px)!important;height:92%!important;transform:translate(-50%,-50%)!important;animation:none!important;will-change:auto!important}
 #screen-owner-promo .owner-promo-duck-lottie svg{width:100%!important;height:100%!important;max-width:100%!important;display:block!important;overflow:visible!important;filter:drop-shadow(0 12px 18px rgba(0,0,0,.24))}
 #screen-owner-promo .owner-promo-stars{display:none!important}
@@ -7481,7 +7481,7 @@ body:has(#screen-owner-promo.active) .app-shell{width:100%!important;max-width:n
 #screen-owner-promo .owner-promo-terms{margin:12px 16px 0!important;color:#92949a!important;font-size:13px!important;line-height:1.45!important}#screen-owner-promo .owner-promo-terms a{color:#3988f5!important;text-decoration:none!important}
 #screen-owner-promo .owner-promo-scroll-title{position:sticky!important;top:0!important;z-index:8!important;height:54px!important;margin:0 0 -54px!important;display:flex!important;align-items:center!important;justify-content:center!important;color:#f5f5f7!important;font-size:18px!important;font-weight:650!important;opacity:0!important;pointer-events:none!important;background:rgba(0,0,0,.76)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 #screen-owner-promo.is-scrolled .owner-promo-scroll-title{opacity:1!important}
-#screen-owner-promo .owner-promo-footer{position:fixed!important;z-index:50!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 4px)!important;width:min(calc(100% - 48px),620px)!important;max-width:620px!important;padding:0!important;margin:0!important;transform:translateX(-50%)!important;text-align:center!important;pointer-events:none!important}
+#screen-owner-promo .owner-promo-footer{position:fixed!important;z-index:50!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 18px)!important;width:min(calc(100% - 48px),620px)!important;max-width:620px!important;padding:0!important;margin:0!important;transform:translateX(-50%)!important;text-align:center!important;pointer-events:none!important}
 #screen-owner-promo .owner-promo-cta{width:100%!important;min-height:62px!important;max-width:none!important;padding:0 18px!important;border:0!important;border-radius:999px!important;background:linear-gradient(105deg,#648dff 0%,#9270f5 52%,#d05bd1 100%)!important;color:#fff!important;box-shadow:0 10px 28px rgba(0,0,0,.32)!important;display:flex!important;align-items:center!important;justify-content:center!important;font-family:inherit!important;font-size:clamp(16px,4.5vw,19px)!important;font-weight:650!important;line-height:1.2!important;pointer-events:auto!important}
 #screen-owner-promo .owner-promo-cta:active{transform:scale(.985);filter:brightness(1.05)}
 .app-shell:has(#screen-owner-promo.active) .topbar,body:has(#screen-owner-promo.active) .bottom-nav-dock{display:none!important}
@@ -7542,7 +7542,7 @@ body:has(#screen-owner-promo.active)::before{
 #screen-owner-promo .owner-promo-price-row{min-height:72px!important;padding-top:8px!important;padding-bottom:8px!important}
 #screen-owner-promo .owner-promo-duck-lottie{
   top:50%!important;
-  transform:translate(-50%,-50%)!important;
+  transform:translate(-50%,-68%)!important;
 }
 @media(max-width:390px){
   #screen-owner-promo .owner-promo-price-row{min-height:68px!important;padding-top:7px!important;padding-bottom:7px!important}
@@ -7571,26 +7571,58 @@ body:has(#screen-owner-promo.active)::before{
   outline:none!important;box-shadow:none!important;
 }
 #screen-owner-promo .owner-promo-duck-lottie{
-  transform:translate(-50%,-50%)!important;
+  transform:translate(-50%,-82%)!important;
 }
 @media(max-width:390px){
   #screen-owner-promo .owner-promo-plan-copy strong{gap:6px!important}
-  #screen-owner-promo .owner-promo-duck-lottie{transform:translate(-50%,-50%)!important}
+  #screen-owner-promo .owner-promo-duck-lottie{transform:translate(-50%,-82%)!important}
 }
 
 
+/* Finder CTA — broad, soft premium light sweep. */
+#screen-owner-promo .owner-promo-cta{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  transform:translateZ(0);
+}
+#screen-owner-promo .owner-promo-cta::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  top:-65%;
+  bottom:-65%;
+  left:-75%;
+  width:78%;
+  pointer-events:none;
+  background:linear-gradient(105deg,
+    transparent 0%,
+    rgba(255,255,255,.025) 18%,
+    rgba(255,255,255,.12) 34%,
+    rgba(255,255,255,.48) 49%,
+    rgba(255,255,255,.20) 61%,
+    rgba(255,255,255,.045) 76%,
+    transparent 100%);
+  filter:blur(7px);
+  transform:translate3d(-145%,0,0) skewX(-18deg);
+  animation:finderCtaSilkShine 5.2s cubic-bezier(.22,.61,.36,1) infinite;
+}
+#screen-owner-promo .owner-promo-cta span{
+  position:relative!important;
+  z-index:1!important;
+}
 @keyframes finderCtaSilkShine{
-  0%,24%{background-position:150% 0,0 0}
-  31%{background-position:110% 0,0 0}
-  57%{background-position:-110% 0,0 0}
-  65%,100%{background-position:-150% 0,0 0}
+  0%,24%{transform:translate3d(-145%,0,0) skewX(-18deg);opacity:0}
+  31%{opacity:.9}
+  57%{transform:translate3d(310%,0,0) skewX(-18deg);opacity:.72}
+  65%,100%{transform:translate3d(310%,0,0) skewX(-18deg);opacity:0}
 }
 
 
 
 /* Owner benefit presentation sheet — Telegram-inspired, two detents. */
 #screen-owner-promo .owner-promo-benefit{width:100%;text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
-#screen-owner-promo .owner-promo-benefit:active{opacity:1!important;background:transparent!important}
+#screen-owner-promo .owner-promo-benefit:active{opacity:.78}
 .owner-benefit-backdrop{position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.62);opacity:0;transition:opacity .28s ease;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .owner-benefit-backdrop.is-visible{opacity:1}
 .owner-benefit-sheet{--benefit-sheet-bg:#1d1d1f;position:fixed;z-index:141;left:0;right:0;bottom:0;height:min(76dvh,760px);min-height:520px;max-height:calc(100dvh - env(safe-area-inset-top) - 8px);border-radius:34px 34px 0 0;background:var(--benefit-sheet-bg);color:#f7f7f8;box-shadow:0 -16px 60px rgba(0,0,0,.34);transform:translate3d(0,105%,0);visibility:hidden;transition:transform .38s cubic-bezier(.22,.8,.25,1),height .32s ease;display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
@@ -7853,8 +7885,11 @@ body.owner-benefit-sheet-open .main-content{
   display:block!important;
   width:22px!important;
   height:22px!important;
-  fill:currentColor!important;
-  stroke:none!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:1.8!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
 }
 #screen-owner-promo .owner-promo-icon-catalog svg rect{
   fill:none!important;
@@ -7894,68 +7929,290 @@ body.owner-benefit-sheet-open .main-content{
 #screen-owner-promo.owner-promo-screen{
   min-height:100dvh!important;
   height:100dvh!important;
-  padding-top:calc(env(safe-area-inset-top) + 32px)!important;
+  padding-top:calc(env(safe-area-inset-top) + 18px)!important;
 }
 body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
-  padding-top:calc(env(safe-area-inset-top) + 32px)!important;
+  padding-top:calc(env(safe-area-inset-top) + 18px)!important;
 }
 
 
-/* Shared primary CTA: identical shape, dimensions, typography and silk sheen on promo and benefit screens. */
-#screen-owner-promo .finder-primary-cta,
-.owner-benefit-sheet-footer .finder-primary-cta{
+/* Benefit presentation CTA: one canonical style, with an explicit foreground sheen layer. */
+.owner-benefit-sheet-footer{padding-left:18px!important;padding-right:18px!important}
+.owner-benefit-sheet-footer .owner-benefit-sheet-cta{
   position:relative!important;isolation:isolate!important;overflow:hidden!important;
   display:flex!important;align-items:center!important;justify-content:center!important;
   width:100%!important;min-height:62px!important;max-width:none!important;margin:0!important;
-  padding:0 18px!important;box-sizing:border-box!important;
-  border:0!important;border-radius:999px!important;
+  padding:0 18px!important;border:0!important;border-radius:999px!important;box-sizing:border-box!important;
   background:linear-gradient(105deg,#648dff 0%,#9270f5 52%,#d05bd1 100%)!important;
   color:#fff!important;box-shadow:0 10px 28px rgba(0,0,0,.32)!important;
-  font-family:inherit!important;font-size:clamp(16px,4.5vw,19px)!important;
-  font-weight:650!important;line-height:1.2!important;letter-spacing:0!important;
-  text-align:center!important;-webkit-tap-highlight-color:transparent!important;
-  transform:translateZ(0);transition:transform .18s ease,filter .18s ease!important;
-}
-#screen-owner-promo .finder-primary-cta,
-.owner-benefit-sheet-footer .finder-primary-cta{
-  background-image:
-    linear-gradient(105deg,transparent 0%,rgba(255,255,255,.025) 18%,rgba(255,255,255,.12) 34%,rgba(255,255,255,.48) 49%,rgba(255,255,255,.20) 61%,rgba(255,255,255,.045) 76%,transparent 100%),
-    linear-gradient(105deg,#648dff 0%,#9270f5 52%,#d05bd1 100%)!important;
-  background-repeat:no-repeat!important;
-  background-size:250% 100%,100% 100%!important;
-  background-position:150% 0,0 0!important;
-  animation:finderCtaSilkShine 5.2s cubic-bezier(.22,.61,.36,1) infinite!important;
-  will-change:background-position;
-}
-#screen-owner-promo .finder-primary-cta span,
-.owner-benefit-sheet-footer .finder-primary-cta .owner-benefit-cta-label{
-  position:relative!important;z-index:2!important;left:auto!important;top:auto!important;
-  display:block!important;width:auto!important;max-width:calc(100% - 24px)!important;
-  margin:0!important;padding:0!important;transform:none!important;
-  color:inherit!important;font-family:inherit!important;
-  font-size:clamp(16px,4.5vw,19px)!important;font-weight:650!important;
+  font-family:inherit!important;font-size:clamp(16px,4.5vw,19px)!important;font-weight:650!important;
   line-height:1.2!important;letter-spacing:0!important;text-align:center!important;
+  -webkit-tap-highlight-color:transparent!important;transform:translateZ(0);
+  transition:transform .18s ease,filter .18s ease!important;
+}
+.owner-benefit-sheet-footer .owner-benefit-sheet-cta::before{content:none!important}
+.owner-benefit-sheet-footer .owner-benefit-sheet-cta::after{
+  content:""!important;display:block!important;position:absolute!important;z-index:2!important;
+  top:-65%!important;bottom:-65%!important;left:-75%!important;width:78%!important;
+  pointer-events:none!important;
+  background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.025) 18%,rgba(255,255,255,.12) 34%,rgba(255,255,255,.48) 49%,rgba(255,255,255,.20) 61%,rgba(255,255,255,.045) 76%,transparent 100%)!important;
+  filter:blur(7px)!important;transform:translate3d(-145%,0,0) skewX(-18deg)!important;
+  animation:finderCtaSilkShine 5.2s cubic-bezier(.22,.61,.36,1) infinite!important;
+  will-change:transform,opacity;
+}
+.owner-benefit-sheet-footer .owner-benefit-sheet-cta .owner-benefit-cta-label{
+  position:absolute!important;z-index:3!important;left:50%!important;top:50%!important;
+  width:max-content!important;max-width:calc(100% - 24px)!important;margin:0!important;padding:0!important;
+  transform:translate(-50%,-50%)!important;display:block!important;text-align:center!important;
   white-space:nowrap!important;pointer-events:none!important;
+  font-family:inherit!important;font-size:clamp(16px,4.5vw,19px)!important;font-weight:650!important;
+  line-height:1.2!important;letter-spacing:0!important;
 }
-#screen-owner-promo .finder-primary-cta:active,
-.owner-benefit-sheet-footer .finder-primary-cta:active{
-  transform:scale(.985)!important;filter:brightness(1.05)!important;
+.owner-benefit-sheet-footer .owner-benefit-sheet-cta:active{transform:scale(.985)!important;filter:brightness(1.05)!important}
+@media(max-width:390px){.owner-benefit-sheet-footer .owner-benefit-sheet-cta{min-height:58px!important}}
+
+/* End of the presentation CTA canonical styles. */
+
+
+/* Owner promo benefits: Phosphor Regular filled glyphs. */
+#screen-owner-promo .owner-promo-benefit-icon svg{
+  width:22px!important;height:22px!important;display:block!important;
+  fill:currentColor!important;stroke:none!important;
 }
-.owner-benefit-sheet-footer{
-  width:min(calc(100% - 48px),620px)!important;
-  margin-left:auto!important;margin-right:auto!important;
-  padding-left:0!important;padding-right:0!important;
+
+
+/* Owner promo pricing: preserve the original flex geometry in every interaction state. */
+#screen-owner-promo .owner-promo-price-row,
+#screen-owner-promo .owner-promo-price-row.is-selected,
+#screen-owner-promo .owner-promo-price-row:active,
+#screen-owner-promo .owner-promo-price-row:focus,
+#screen-owner-promo .owner-promo-price-row:focus-visible{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  box-sizing:border-box!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
+  opacity:1!important;
+  filter:none!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-radio{
+  position:relative!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 24px!important;
+  width:24px!important;
+  height:24px!important;
+  min-width:24px!important;
+  min-height:24px!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  border:2px solid #626266!important;
+  border-radius:50%!important;
+  transform:scale(var(--promo-radio-scale-x,1),var(--promo-radio-scale-y,1))!important;
+  transition:border-color 150ms ease,background-color 150ms ease!important;
+}
+#screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio{
+  border-color:#3988f5!important;
+  background:#3988f5!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-radio::after{
+  content:none!important;
+}
+#screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio::after{
+  content:""!important;
+  display:block!important;
+  width:6px!important;
+  height:11px!important;
+  margin-top:-1px!important;
+  border:solid #fff!important;
+  border-width:0 2px 2px 0!important;
+  transform:rotate(45deg)!important;
+  opacity:1!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy{
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  min-width:0!important;
+  width:auto!important;
+  margin:0!important;
+  padding:0!important;
+  gap:4px!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy strong{
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+  width:auto!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  gap:7px!important;
+  white-space:nowrap!important;
+  line-height:1.2!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy small{
+  display:block!important;
+  width:auto!important;
+  margin:0!important;
+  padding:0!important;
+  white-space:nowrap!important;
+  line-height:1.25!important;
+  font-variant-numeric:tabular-nums!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-discount{
+  display:inline-block!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  padding:2px 6px!important;
+  white-space:nowrap!important;
+  transform:none!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-plan-price{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:max-content!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+  font-variant-numeric:tabular-nums!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
+}
+#screen-owner-promo .owner-promo-price-row+.owner-promo-price-row::before{
+  left:64px!important;
+  right:18px!important;
 }
 @media(max-width:390px){
-  #screen-owner-promo .finder-primary-cta,
-  .owner-benefit-sheet-footer .finder-primary-cta{min-height:58px!important}
-  .owner-benefit-sheet-footer{width:calc(100% - 36px)!important}
+  #screen-owner-promo .owner-promo-price-row,
+  #screen-owner-promo .owner-promo-price-row.is-selected,
+  #screen-owner-promo .owner-promo-price-row:active,
+  #screen-owner-promo .owner-promo-price-row:focus,
+  #screen-owner-promo .owner-promo-price-row:focus-visible{
+    gap:17px!important;
+  }
+  #screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy strong{font-size:17px!important;gap:6px!important}
+  #screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy small{font-size:15px!important}
+  #screen-owner-promo .owner-promo-price-row .owner-promo-plan-price{font-size:16px!important}
+  #screen-owner-promo .owner-promo-price-row+.owner-promo-price-row::before{left:61px!important;right:14px!important}
 }
-/* End of shared primary CTA styles. */
+ 
+/* Owner promo: no hover/pressed dimming; keep feedback to the actual tap. */
+#screen-owner-promo :is(button,a,[role="button"],.owner-promo-benefit):is(:hover,:active),
+#owner-benefit-sheet :is(button,a,[role="button"]):is(:hover,:active){
+  opacity:1!important;
+  filter:none!important;
+}
 
+/* Reveal promo content only after Utya's first SVG frame is ready. */
+#screen-owner-promo:not(.owner-promo-art-ready) .owner-promo-content{
+  visibility:hidden!important;
+}
+#screen-owner-promo.owner-promo-art-ready .owner-promo-content{
+  visibility:visible!important;
+}
+
+/* Owner promo: canonical geometry and interaction rules. */
+#screen-owner-promo.owner-promo-screen{
+  box-sizing:border-box!important;
+  min-height:100dvh!important;
+  height:100dvh!important;
+  padding-top:calc(env(safe-area-inset-top) + 18px)!important;
+  padding-bottom:calc(140px + env(safe-area-inset-bottom))!important;
+  overflow:visible!important;
+}
+body.telegram-fullscreen:has(#screen-owner-promo.active) .main-content{
+  padding:0 0 calc(140px + env(safe-area-inset-bottom))!important;
+}
+#screen-owner-promo .owner-promo-content{
+  width:100%!important;
+  max-width:560px!important;
+  margin:0 auto!important;
+  min-width:0!important;
+}
+#screen-owner-promo .owner-promo-art{
+  position:relative!important;
+  width:min(88vw,340px)!important;
+  height:clamp(220px,36svh,300px)!important;
+  min-height:0!important;
+  margin:0 auto 18px!important;
+  overflow:visible!important;
+  flex:0 1 auto!important;
+  display:grid!important;
+  place-items:center!important;
+  isolation:isolate!important;
+}
+#screen-owner-promo .owner-promo-duck-lottie{
+  position:relative!important;
+  z-index:2!important;
+  left:auto!important;
+  top:auto!important;
+  width:66%!important;
+  height:66%!important;
+  transform:none!important;
+  display:grid!important;
+  place-items:center!important;
+  overflow:visible!important;
+  animation:none!important;
+}
+#screen-owner-promo .owner-promo-duck-lottie svg{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  overflow:visible!important;
+}
+#screen-owner-promo .owner-promo-copy{
+  margin:0 auto 28px!important;
+}
+#screen-owner-promo .owner-promo-pricing,
+#screen-owner-promo .owner-promo-benefits,
+#screen-owner-promo .owner-promo-about{
+  margin-bottom:26px!important;
+}
+#screen-owner-promo .owner-promo-pricing h2,
+#screen-owner-promo .owner-promo-benefits h2,
+#screen-owner-promo .owner-promo-about h2{
+  margin-bottom:10px!important;
+}
+#screen-owner-promo .owner-promo-benefits h2{
+  margin-bottom:10px!important;
+}
+#screen-owner-promo .owner-promo-benefit{
+  position:relative!important;
+  border-top:0!important;
+}
+#screen-owner-promo .owner-promo-benefit+.owner-promo-benefit{
+  border-top:0!important;
+}
+#screen-owner-promo .owner-promo-benefit+.owner-promo-benefit::before{
+  content:""!important;
+  position:absolute!important;
+  top:0!important;
+  left:70px!important;
+  right:20px!important;
+  height:1px!important;
+  background:#38383a!important;
+}
+/* Promo tariff indicator: color changes smoothly; the whole control is driven by the nav spring in JS. */
 #screen-owner-promo .owner-promo-price-row .owner-promo-radio{
   transition:background-color .18s ease,border-color .18s ease!important;
-  transform:scale(var(--promo-radio-scale-x,1),var(--promo-radio-scale-y,1))!important;
   transform-origin:center!important;
   will-change:transform;
 }
@@ -8144,25 +8401,4 @@ body:has(#screen-support.active)::before{
 #screen-support .crypto-address-wrap{
   background:color-mix(in srgb,var(--support-ink) 7%,var(--owner-promo-canvas,#000))!important;
   color:var(--support-ink)!important;
-}
-
-
-/* Owner promo: set the same visual breathing room between terms and the fixed CTA as in the reference. */
-#screen-owner-promo .owner-promo-terms{
-  margin-bottom:88px!important;
-}
-
-
-
-/* Owner promo: preserve the 32px top inset and add 14px to the full content stack.
-   The artwork-to-heading gap matches the Support hero's 16px spacing. */
-#screen-owner-promo.owner-promo-screen,
-body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
-  padding-top:calc(env(safe-area-inset-top) + 32px)!important;
-}
-#screen-owner-promo .owner-promo-content{
-  margin-top:14px!important;
-}
-#screen-owner-promo .owner-promo-art{
-  margin-bottom:16px!important;
 }

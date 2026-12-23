@@ -3,7 +3,7 @@ function removeTonConnectReducedMotionOverride(root=document){
   const style=root.querySelector?.("style#_goober");
   if(!style)return;
   const before=style.textContent||"";
-  const after=before.replace(/@media\\s*\\([^)]*\\)\\s*\\{\\s*\\.go1781161577::before\\s*\\{\\s*display\\s*:\\s*none\\s*;\\s*\\}\\s*\\}/g,"");
+  const after=before.replace(/@media\s*\([^)]*\)\s*\{\s*\.go1781161577::before\s*\{\s*display\s*:\s*none\s*;\s*\}\s*\}/g,"");
   if(after!==before)style.textContent=after;
 }
 removeTonConnectReducedMotionOverride();

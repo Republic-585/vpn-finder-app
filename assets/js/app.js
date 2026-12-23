@@ -2261,12 +2261,8 @@ function servicePriceText(service) {
   }
 }
 function displayServiceName(service) {
-  const clean = String(service?.name || "")
-    .replace(/vpn/gi, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLocaleLowerCase("ru-RU");
-  return clean ? clean[0].toLocaleUpperCase("ru-RU") + clean.slice(1) : "";
+  // Service and brand names are proper names: preserve the catalog value exactly.
+  return String(service?.name || "");
 }
 function haptic() {
   try { tg?.HapticFeedback?.selectionChanged(); } catch (_) {}

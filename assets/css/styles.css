@@ -8075,3 +8075,10 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
   transform:translate3d(-145%,0,0) skewX(-18deg)!important;
   animation:finderCtaSilkShine 5.2s cubic-bezier(.22,.61,.36,1) infinite!important;
 }
+
+
+/* Owner promo benefits: Phosphor Regular filled glyphs. */
+#screen-owner-promo .owner-promo-benefit-icon svg{
+  width:22px!important;height:22px!important;display:block!important;
+  fill:currentColor!important;stroke:none!important;
+}

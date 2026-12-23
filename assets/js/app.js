@@ -3440,7 +3440,7 @@ function renderReviewModeration(reviews) {
     const textValue=item.pending_review_text||item.review_text||"";
     const rating=Number(item.pending_review_rating||item.rating||0);
     const date=item.pending_review_created_at||item.review_created_at||item.review_updated_at;
-    const dateLabel=date?new Intl.DateTimeFormat(appLanguage==="en"?"en-GB":"ru-RU",{dateStyle:"medium",timeStyle:"short"}).format(new Date(date)):"";
+    const dateLabel=date?new Intl.DateTimeFormat(appDateLocale(),{dateStyle:"medium",timeStyle:"short"}).format(new Date(date)):"";
     return `<article class="review-moderation-card" data-moderation-review="${Number(item.id)}">
       <div class="review-moderation-meta"><strong>${esc(item.service_name||item.service_id)}</strong><span>${esc(item.author_name||"Пользователь")}${item.username?" · @"+esc(item.username):""}</span><time>${esc(dateLabel)}</time></div>
       <div class="review-moderation-rating">${ratingStarsMarkup(rating)}<span>${rating}/5</span></div>

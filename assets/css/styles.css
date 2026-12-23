@@ -8154,17 +8154,15 @@ body:has(#screen-support.active)::before{
 
 
 
-/* Final owner promo layout: explicit content offset and title-to-Utya gap. */
+/* Owner promo: preserve the 32px top inset and add 14px to the full content stack.
+   The artwork-to-heading gap matches the Support hero's 16px spacing. */
 #screen-owner-promo.owner-promo-screen,
 body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
-  padding-top:calc(env(safe-area-inset-top) + 18px)!important;
+  padding-top:calc(env(safe-area-inset-top) + 32px)!important;
 }
 #screen-owner-promo .owner-promo-content{
   margin-top:14px!important;
 }
 #screen-owner-promo .owner-promo-art{
   margin-bottom:16px!important;
-}
-#screen-owner-promo .owner-promo-footer{
-  bottom:calc(env(safe-area-inset-bottom) + 4px)!important;
 }

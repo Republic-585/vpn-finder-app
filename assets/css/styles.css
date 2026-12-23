@@ -6866,15 +6866,25 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 #screen-catalog .search-box{
   position:relative;
   box-sizing:border-box;
-  height:48px;
-  min-height:48px;
-  max-height:48px;
-  flex:0 0 48px;
+  height:58px;
+  min-height:58px;
+  max-height:58px;
+  flex:0 0 58px;
+  padding:0 18px;
+  gap:12px;
   overflow:visible;
   background:transparent!important;
   border-color:transparent!important;
   transform:none!important;
   transition:none!important;
+}
+#screen-catalog .search-box svg{
+  width:24px;
+  height:24px;
+}
+#screen-catalog .search-box input{
+  font-size:19px;
+  line-height:1.35;
 }
 #screen-catalog .search-box::before{
   content:"";
@@ -6883,7 +6893,7 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   top:0;
   left:0;
   right:0;
-  height:calc(48px * var(--search-capsule-scale,1));
+  height:calc(58px * var(--search-capsule-scale,1));
   box-sizing:border-box;
   border:1px solid var(--line);
   border-radius:999px;

@@ -2032,19 +2032,19 @@ function applyAppLanguage(language) {
   navHaptic();
 }
 const SUPPORTED_APP_LANGUAGES = [
-  { code: "ar", title: "Arabic", native: "العربية", search: "arabic العربية" },
-  { code: "de", title: "German", native: "Deutsch", search: "german deutsch" },
-  { code: "en", title: "English", native: "English", search: "english" },
-  { code: "es", title: "Spanish", native: "Español", search: "spanish español castellano" },
-  { code: "fa", title: "Persian", native: "فارسی", search: "persian farsi فارسی" },
-  { code: "ja", title: "Japanese", native: "日本語", search: "japanese 日本語" },
-  { code: "hi", title: "Hindi", native: "हिन्दी", search: "hindi हिन्दी हिंदी" },
-  { code: "id", title: "Indonesian", native: "Bahasa Indonesia", search: "indonesian bahasa indonesia" },
-  { code: "pt", title: "Portuguese (Brazil)", native: "Português (Brasil)", search: "portuguese brazil português brasileiro" },
-  { code: "ru", title: "Russian", native: "Русский", search: "russian русский" },
-  { code: "uk", title: "Ukrainian", native: "Українська", search: "ukrainian українська" },
-  { code: "vi", title: "Vietnamese", native: "Tiếng Việt", search: "vietnamese tiếng việt" },
-  { code: "zh", title: "Chinese (Simplified)", native: "简体中文", search: "chinese simplified 简体中文 中文" }
+  { code: "ar", title: "Arabic", native: "العربية", search: "arabic العربية" , flag: "sa"},
+  { code: "de", title: "German", native: "Deutsch", search: "german deutsch" , flag: "de"},
+  { code: "en", title: "English", native: "English", search: "english" , flag: "gb"},
+  { code: "es", title: "Spanish", native: "Español", search: "spanish español castellano" , flag: "es"},
+  { code: "fa", title: "Persian", native: "فارسی", search: "persian farsi فارسی" , flag: "ir"},
+  { code: "ja", title: "Japanese", native: "日本語", search: "japanese 日本語" , flag: "jp"},
+  { code: "hi", title: "Hindi", native: "हिन्दी", search: "hindi हिन्दी हिंदी" , flag: "in"},
+  { code: "id", title: "Indonesian", native: "Bahasa Indonesia", search: "indonesian bahasa indonesia" , flag: "id"},
+  { code: "pt", title: "Portuguese (Brazil)", native: "Português (Brasil)", search: "portuguese brazil português brasileiro" , flag: "br"},
+  { code: "ru", title: "Russian", native: "Русский", search: "russian русский" , flag: "ru"},
+  { code: "uk", title: "Ukrainian", native: "Українська", search: "ukrainian українська" , flag: "ua"},
+  { code: "vi", title: "Vietnamese", native: "Tiếng Việt", search: "vietnamese tiếng việt" , flag: "vn"},
+  { code: "zh", title: "Chinese (Simplified)", native: "简体中文", search: "chinese simplified 简体中文 中文" , flag: "cn"}
 ];
 function animateLanguageSelection(option) {
   const check = option?.querySelector(".language-option-check");
@@ -2087,6 +2087,7 @@ function renderLanguageOptions() {
     const selected = language.code === appLanguage;
     return '<button class="language-option' + (selected ? ' is-selected' : '') +
       '" type="button" data-language-choice="' + language.code + '" role="option" aria-selected="' + selected + '">' +
+      '<svg class="language-option-flag" viewBox="0 0 40 40" aria-hidden="true"><use href="assets/images/language-flags.svg#flag-' + language.code + '"></use></svg>' +
       '<span class="language-option-copy"><span class="language-option-title">' + esc(language.title) +
       '</span><span class="language-option-native">' + esc(language.native) +
       '</span></span><svg class="language-option-check' + (selected ? ' is-visible' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"></path></svg>' +

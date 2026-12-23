@@ -1469,6 +1469,7 @@ const BACK_SCREENS = new Set(["news", "terms", "notifications", "contact", "owne
 let activeServiceDetailId = null;
 let serviceDetailReturnScrollTop = 0;
 let ownersBackScreen = "catalog";
+let ownerPromoBackScreen = "catalog";
 let screenNavigationHistory = [];
 let savedProfileMenuScrollTop = 0;
 
@@ -1631,6 +1632,9 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   }
   screens.forEach(screen => screen.classList.remove("swipe-back-no-entry"));
   const previousScreenName = document.querySelector(".screen.active")?.dataset.screen;
+  if (name === "owner-promo" && previousScreenName && previousScreenName !== "owner-promo") {
+    ownerPromoBackScreen = backScreen || previousScreenName;
+  }
   if (previousScreenName && ((previousScreenName === "profile") !== (name === "profile"))) {
     triggerProfileJelly(name === "profile" ? 1 : -1);
   }
@@ -2041,7 +2045,7 @@ if (tg?.BackButton) {
     const currentName = activeScreen?.dataset.screen;
     if (currentName === "service-detail") { goBackFromServiceDetail(); return; }
     const partnerBack = { "partner-apply": "owners", "partner-dashboard": "owners", "partner-admin": "profile" };
-    showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || (currentName === "owner-promo" ? "catalog" : "profile"));
+    showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || (currentName === "owner-promo" ? (ownerPromoBackScreen || "catalog") : "profile"));
   });
   try { tg.BackButton.hide(); } catch (_) {}
 }
@@ -5145,25 +5149,24 @@ loadServices();
    if(returnFocus?.isConnected){try{returnFocus.focus({preventScroll:true});}catch(_){}}
    returnFocus=null;
   },390);
-  try{tg?.BackButton?.hide();}catch(_){}
+  try{
+   if(document.getElementById("screen-owner-promo")?.classList.contains("active"))tg?.BackButton?.show();
+   else tg?.BackButton?.hide();
+  }catch(_){}
   if(!fromPop&&history.state?.ownerBenefitSheet){ignoreNextPop=true;history.back();}
  }
  const connectButton=sheet.querySelector(".owner-benefit-sheet-cta");
  connectButton?.addEventListener("click",event=>{
   event.preventDefault();
   close();
-  const returnToPromoTop=()=>{
+  const returnToPricing=()=>{
    const promo=document.getElementById("screen-owner-promo");
-   if(!promo)return;
-   promo.scrollTop=0;
-   const main=document.querySelector(".main-content");
-   if(main)main.scrollTop=0;
-   window.scrollTo({top:0,left:0,behavior:"instant"});
-   document.documentElement.scrollTop=0;
-   document.body.scrollTop=0;
+   const pricing=promo?.querySelector(".owner-promo-pricing");
+   if(!promo||!pricing)return;
+   const top=window.scrollY+pricing.getBoundingClientRect().top-(parseFloat(getComputedStyle(promo).paddingTop)||0);
+   window.scrollTo({top:Math.max(0,top),left:0,behavior:"smooth"});
   };
-  returnToPromoTop();
-  requestAnimationFrame(()=>requestAnimationFrame(returnToPromoTop));
+  window.setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(returnToPricing)),80);
  });
  function expand(value){const changed=sheet.classList.contains("is-expanded")!==value;sheet.classList.toggle("is-expanded",value);if(changed){try{tg?.HapticFeedback?.selectionChanged();}catch(_){}}}
  sheet.addEventListener("finder-benefit-back",()=>{try{tg?.HapticFeedback?.impactOccurred?.("light");}catch(_){}close();});

@@ -7989,6 +7989,41 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
 }
 /* End of shared primary CTA styles. */
 
+/* Explicit silk sheen on each benefit presentation CTA, matching the Utya CTA. */
+.owner-benefit-sheet-footer .owner-benefit-sheet-cta.finder-primary-cta{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+}
+.owner-benefit-sheet-footer .owner-benefit-sheet-cta.finder-primary-cta::before{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  z-index:1!important;
+  top:-65%!important;
+  bottom:-65%!important;
+  left:-75%!important;
+  width:78%!important;
+  pointer-events:none!important;
+  background:linear-gradient(105deg,
+    transparent 0%,
+    rgba(255,255,255,.025) 18%,
+    rgba(255,255,255,.12) 34%,
+    rgba(255,255,255,.48) 49%,
+    rgba(255,255,255,.20) 61%,
+    rgba(255,255,255,.045) 76%,
+    transparent 100%)!important;
+  filter:blur(7px)!important;
+  transform:translate3d(-145%,0,0) skewX(-18deg)!important;
+  animation:finderCtaSilkShine 5.2s cubic-bezier(.22,.61,.36,1) infinite!important;
+  will-change:transform,opacity;
+}
+.owner-benefit-sheet-footer .owner-benefit-sheet-cta.finder-primary-cta .owner-benefit-cta-label{
+  position:relative!important;
+  z-index:2!important;
+}
+
+
 
 /* Owner promo benefits: Phosphor Regular filled glyphs. */
 #screen-owner-promo .owner-promo-benefit-icon svg{

@@ -8220,3 +8220,80 @@ body.telegram-fullscreen:has(#screen-owner-promo.active) .main-content{
   }
   #screen-owner-promo .owner-promo-copy{margin-bottom:22px!important}
 }
+
+
+/* Language settings screen: Telegram iOS-style native settings layout. */
+.language-screen{
+  min-height:calc(100dvh - env(safe-area-inset-top))!important;
+  padding:0 0 calc(28px + env(safe-area-inset-bottom))!important;
+}
+body.language-screen-active .bottom-nav-dock{display:none!important}
+body.language-screen-active .main-content{
+  padding-left:18px!important;
+  padding-right:18px!important;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom))!important;
+}
+.language-screen-heading{
+  min-height:76px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:8px 0 18px;
+}
+.language-screen-heading h1{
+  margin:0;color:var(--text);font-size:23px;line-height:1.2;
+  font-weight:650;letter-spacing:-.025em;
+}
+.language-search{
+  min-height:58px;display:flex;align-items:center;gap:12px;
+  padding:0 18px;border:0;border-radius:999px;
+  background:var(--panel);color:var(--muted);
+}
+.language-search svg{
+  width:24px;height:24px;flex:0 0 24px;
+  fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;
+}
+.language-search input{
+  width:100%;min-width:0;height:100%;padding:0;border:0;outline:0;
+  background:transparent;color:var(--text);font:inherit;font-size:19px;
+  -webkit-appearance:none;appearance:none;
+}
+.language-search input::placeholder{color:var(--muted);opacity:1}
+.language-search input::-webkit-search-cancel-button{-webkit-appearance:none}
+.language-screen-section-title{
+  margin:82px 0 16px 32px;color:var(--muted);
+  font-size:14px;line-height:1.25;font-weight:500;letter-spacing:.015em;
+}
+.language-options{
+  overflow:hidden;border:0;border-radius:30px;background:var(--panel);
+  padding:0 18px 0 32px;
+}
+.language-option{
+  width:100%;min-height:100px;padding:17px 0;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  border:0;border-bottom:1px solid var(--line);border-radius:0;
+  background:transparent;color:var(--text);text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.language-option:last-child{border-bottom:0}
+.language-option:active{background:rgba(127,127,127,.08)}
+.language-option-copy{min-width:0;display:grid;gap:4px}
+.language-option-title{
+  color:var(--text);font-size:20px;line-height:1.3;
+  font-weight:450;letter-spacing:-.015em;
+}
+.language-option-native{
+  color:var(--text);font-size:17px;line-height:1.35;font-weight:400;
+}
+.language-option-check{
+  width:24px;height:24px;flex:0 0 24px;fill:none;stroke:#3390EC;
+  stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
+}
+.language-empty{margin:20px 32px;color:var(--muted);font-size:15px}
+@media(max-width:390px){
+  .language-screen-section-title{margin-top:72px}
+  .language-options{padding-left:22px;padding-right:16px;border-radius:26px}
+  .language-option{min-height:94px}
+  .language-option-title{font-size:19px}
+}
+@media(min-width:700px){#screen-language{max-width:620px;margin:0 auto}}

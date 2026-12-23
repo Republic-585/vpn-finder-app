@@ -8128,20 +8128,27 @@ body.telegram-fullscreen:has(#screen-owner-promo.active) .main-content{
 }
 #screen-owner-promo .owner-promo-art{
   position:relative!important;
-  width:100%!important;
-  height:clamp(210px,26svh,240px)!important;
-  min-height:210px!important;
+  width:min(88vw,340px)!important;
+  height:clamp(220px,36svh,300px)!important;
+  min-height:0!important;
   margin:0 auto 24px!important;
   overflow:visible!important;
-  flex:0 0 auto!important;
+  flex:0 1 auto!important;
+  display:grid!important;
+  place-items:center!important;
+  isolation:isolate!important;
 }
 #screen-owner-promo .owner-promo-duck-lottie{
-  position:absolute!important;
-  left:50%!important;
-  top:50%!important;
-  width:min(58%,200px)!important;
-  height:82%!important;
-  transform:translate(-50%,-50%)!important;
+  position:relative!important;
+  z-index:2!important;
+  left:auto!important;
+  top:auto!important;
+  width:66%!important;
+  height:66%!important;
+  transform:none!important;
+  display:grid!important;
+  place-items:center!important;
+  overflow:visible!important;
   animation:none!important;
 }
 #screen-owner-promo .owner-promo-duck-lottie svg{
@@ -8207,22 +8214,16 @@ body.telegram-fullscreen:has(#screen-owner-promo.active) .main-content{
 }
 @media(max-width:390px){
   #screen-owner-promo .owner-promo-art{
-    height:clamp(205px,25svh,225px)!important;
-    margin-bottom:22px!important;
-  }
-  #screen-owner-promo .owner-promo-duck-lottie{
-    width:min(58%,190px)!important;
-    height:80%!important;
+    width:min(88vw,340px)!important;
   }
   #screen-owner-promo .owner-promo-benefit+.owner-promo-benefit::before{
     left:70px!important;
     right:20px!important;
   }
 }
-@media(max-height:740px){
+@media(max-height:700px){
   #screen-owner-promo .owner-promo-art{
-    height:clamp(185px,25svh,210px)!important;
-    min-height:185px!important;
+    height:clamp(170px,30svh,220px)!important;
   }
   #screen-owner-promo .owner-promo-copy{margin-bottom:22px!important}
 }

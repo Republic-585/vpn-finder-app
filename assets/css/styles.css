@@ -4889,8 +4889,6 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   padding:0 9px;
   font-size:11px;
 }
-to{opacity:1;transform:translateY(0)}
-}
 @media(max-width:380px){
 
   .service-review-rating-choices{gap:6px}

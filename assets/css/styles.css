@@ -8155,3 +8155,42 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
 #screen-owner-promo .owner-promo-plan-price{
   transform:none!important;
 }
+
+
+/* Owner promo pricing: keep row content geometrically identical across selection states. */
+#screen-owner-promo .owner-promo-price-row,
+#screen-owner-promo .owner-promo-price-row.is-selected,
+#screen-owner-promo .owner-promo-price-row:active,
+#screen-owner-promo .owner-promo-price-row:focus{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  transform:none!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-radio{
+  flex:0 0 24px!important;
+  width:24px!important;
+  height:24px!important;
+  box-sizing:border-box!important;
+  transform:none!important;
+  transition:border-color 160ms ease,background-color 160ms ease!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-radio::after,
+#screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio::after{
+  transform:translate(-50%,-58%) rotate(45deg)!important;
+  transition:opacity 120ms ease!important;
+}
+#screen-owner-promo .owner-promo-plan-copy,
+#screen-owner-promo .owner-promo-plan-copy strong,
+#screen-owner-promo .owner-promo-plan-copy small,
+#screen-owner-promo .owner-promo-plan-price{
+  box-sizing:border-box!important;
+  transform:none!important;
+}
+#screen-owner-promo .owner-promo-plan-copy{
+  flex:1 1 0!important;
+  min-width:0!important;
+}
+#screen-owner-promo .owner-promo-plan-price{
+  flex:0 0 auto!important;
+}

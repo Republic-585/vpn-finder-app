@@ -8129,29 +8129,49 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
 }
 
 
-/* Hard override: centered label and clearly visible moving gloss on presentation CTA. */
+/* Presentation CTA: reuse the exact same pseudo-element silk shine as the main promo CTA. */
 .owner-benefit-sheet-footer .owner-benefit-sheet-cta{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  text-align:center!important;position:relative!important;overflow:hidden!important;isolation:isolate!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
 }
 .owner-benefit-sheet-footer .owner-benefit-sheet-cta .owner-benefit-cta-label{
-  position:absolute!important;left:50%!important;top:50%!important;
-  width:max-content!important;max-width:calc(100% - 24px)!important;
-  margin:0!important;padding:0!important;transform:translate(-50%,-50%)!important;
-  display:block!important;text-align:center!important;white-space:nowrap!important;
-  z-index:3!important;pointer-events:none!important;
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  width:max-content!important;
+  max-width:calc(100% - 24px)!important;
+  margin:0!important;
+  padding:0!important;
+  transform:translate(-50%,-50%)!important;
+  display:block!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  z-index:3!important;
+  pointer-events:none!important;
 }
-.owner-benefit-sheet-footer .owner-benefit-sheet-cta .owner-benefit-cta-shine{
-  position:absolute!important;top:-90%!important;bottom:-90%!important;left:-55%!important;
-  width:38%!important;display:block!important;z-index:2!important;pointer-events:none!important;
-  opacity:1!important;
-  background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,.18) 22%,rgba(255,255,255,.88) 48%,rgba(255,255,255,.98) 52%,rgba(255,255,255,.35) 70%,transparent 100%)!important;
-  filter:blur(1.5px)!important;transform:translateX(-220%) skewX(-20deg)!important;
-  animation:benefitCtaVisibleGloss 2.8s ease-in-out infinite!important;animation-play-state:running!important;
-}
-@keyframes benefitCtaVisibleGloss{
-  0%,12%{transform:translateX(-220%) skewX(-20deg);opacity:0}
-  18%{opacity:1}
-  62%{transform:translateX(520%) skewX(-20deg);opacity:1}
-  72%,100%{transform:translateX(520%) skewX(-20deg);opacity:0}
+.owner-benefit-sheet-footer .owner-benefit-sheet-cta::before{
+  content:""!important;
+  position:absolute!important;
+  z-index:2!important;
+  top:-65%!important;
+  bottom:-65%!important;
+  left:-75%!important;
+  width:78%!important;
+  pointer-events:none!important;
+  background:linear-gradient(105deg,
+    transparent 0%,
+    rgba(255,255,255,.025) 18%,
+    rgba(255,255,255,.12) 34%,
+    rgba(255,255,255,.48) 49%,
+    rgba(255,255,255,.20) 61%,
+    rgba(255,255,255,.045) 76%,
+    transparent 100%)!important;
+  filter:blur(7px)!important;
+  transform:translate3d(-145%,0,0) skewX(-18deg)!important;
+  animation:finderCtaSilkShine 5.2s cubic-bezier(.22,.61,.36,1) infinite!important;
 }

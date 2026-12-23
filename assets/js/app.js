@@ -5109,7 +5109,8 @@ loadServices();
  // Keep the fixed presentation layer outside transformed screen containers.
  document.body.append(backdrop,sheet);
  const scroll=sheet.querySelector(".owner-benefit-sheet-scroll");
- let activePage="catalog",startY=0,lastY=0,dragging=false,ignoreNextPop=false;
+ sheet.setAttribute("tabindex","-1");
+ let activePage="catalog",startY=0,lastY=0,dragging=false,ignoreNextPop=false,returnFocus=null;
  const pages=[...sheet.querySelectorAll("[data-benefit-page]")];
  const dots=[...sheet.querySelectorAll("[data-benefit-page-to]")];
  function setPage(key){
@@ -5122,8 +5123,14 @@ loadServices();
   scroll.scrollTop=0;
  }
  function open(key){
+  returnFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
   setPage(key);backdrop.hidden=false;sheet.setAttribute("aria-hidden","false");
-  requestAnimationFrame(()=>{backdrop.classList.add("is-visible");sheet.classList.add("is-open");document.body.classList.add("owner-benefit-sheet-open");});
+  requestAnimationFrame(()=>{
+   backdrop.classList.add("is-visible");
+   sheet.classList.add("is-open");
+   document.body.classList.add("owner-benefit-sheet-open");
+   try{sheet.focus({preventScroll:true});}catch(_){}
+  });
   try{tg?.BackButton?.show();}catch(_){}
   if(!history.state?.ownerBenefitSheet){history.pushState({...(history.state||{}),ownerBenefitSheet:true},"","#benefit");}
  }
@@ -5131,7 +5138,12 @@ loadServices();
   if(!sheet.classList.contains("is-open"))return;
   sheet.classList.remove("is-open","is-expanded");backdrop.classList.remove("is-visible");
   sheet.setAttribute("aria-hidden","true");document.body.classList.remove("owner-benefit-sheet-open");
-  window.setTimeout(()=>{if(!sheet.classList.contains("is-open"))backdrop.hidden=true;},390);
+  window.setTimeout(()=>{
+   if(sheet.classList.contains("is-open"))return;
+   backdrop.hidden=true;
+   if(returnFocus?.isConnected){try{returnFocus.focus({preventScroll:true});}catch(_){}}
+   returnFocus=null;
+  },390);
   try{tg?.BackButton?.hide();}catch(_){}
   if(!fromPop&&history.state?.ownerBenefitSheet){ignoreNextPop=true;history.back();}
  }
@@ -5153,7 +5165,12 @@ loadServices();
   requestAnimationFrame(()=>requestAnimationFrame(returnToPromoTop));
  });
  function expand(value){const changed=sheet.classList.contains("is-expanded")!==value;sheet.classList.toggle("is-expanded",value);if(changed){try{tg?.HapticFeedback?.selectionChanged();}catch(_){}}}
- sheet.addEventListener("finder-benefit-back",()=>{try{tg?.HapticFeedback?.impactOccurred?.("light");}catch(_){}close(false,true);});
+ sheet.addEventListener("finder-benefit-back",()=>{try{tg?.HapticFeedback?.impactOccurred?.("light");}catch(_){}close();});
+ document.addEventListener("keydown",event=>{
+  if(event.key!=="Escape"||!sheet.classList.contains("is-open"))return;
+  event.preventDefault();
+  close();
+ });
  document.addEventListener("click",e=>{
   const trigger=e.target.closest("[data-owner-benefit]");
   if(trigger){e.preventDefault();open(trigger.dataset.ownerBenefit);return;}
@@ -5238,22 +5255,30 @@ loadServices();
 
 // Owner promo plan selector: keep the selected term and CTA label in sync.
 document.addEventListener("click", event => {
+  if (!(event.target instanceof Element)) return;
   const plan = event.target.closest("#screen-owner-promo [data-owner-plan]");
   if (!plan) return;
   event.preventDefault();
   const screen = plan.closest("#screen-owner-promo");
   if (!screen || plan.getAttribute("aria-checked") === "true") return;
+
+  const price = String(plan.dataset.price || "").trim();
+  const period = String(plan.dataset.period || "").trim();
+  if (!/^\d+$/.test(price) || !period) {
+    console.warn("[VPN Finder] Invalid owner promo plan data:", plan);
+    return;
+  }
+
   const rows = screen.querySelectorAll("[data-owner-plan]");
   rows.forEach(item => {
     const selected = item === plan;
     item.classList.toggle("is-selected", selected);
     item.setAttribute("aria-checked", selected ? "true" : "false");
   });
-  const ctaText = "Подключить за " +
-    plan.dataset.price.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1 ") +
-    " ₽ на " + plan.dataset.period;
-  screen.querySelectorAll("#owner-promo-cta span")
-    .forEach(label => { label.textContent = ctaText; });
+
+  const formattedPrice = price.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1 ");
+  const label = screen.querySelector("#owner-promo-cta span");
+  if (label) label.textContent = `Подключить за ${formattedPrice} ₽ на ${period}`;
 });
 
 

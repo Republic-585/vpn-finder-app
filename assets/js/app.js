@@ -1808,7 +1808,7 @@ function renderLanguageOptions() {
   list.innerHTML = matches.map(language => {
     const selected = language.code === appLanguage;
     return '<button class="language-option' + (selected ? ' is-selected' : '') +
-      '" type="button" data-language-choice="' + language.code + '" aria-pressed="' + selected + '">' +
+      '" type="button" data-language-choice="' + language.code + '" role="option" aria-selected="' + selected + '">' +
       '<span class="language-option-copy"><span class="language-option-title">' + esc(language.title) +
       '</span><span class="language-option-native">' + esc(language.native) +
       '</span></span>' + (selected ? '<svg class="language-option-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"></path></svg>' : '') +
@@ -1853,7 +1853,6 @@ byId("language-options")?.addEventListener("click", event => {
   const language = option.dataset.languageChoice;
   if (!SUPPORTED_APP_LANGUAGES.some(item => item.code === language)) return;
   applyAppLanguage(language);
-  haptic();
 });
 byId("theme-selector")?.addEventListener("click", chooseTheme);
 

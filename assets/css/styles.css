@@ -7548,11 +7548,9 @@ body:has(#screen-owner-promo.active)::before{
 #screen-owner-promo .owner-promo-discount{
   flex:0 0 auto!important;margin:0!important;white-space:nowrap!important;
 }
-#screen-owner-promo .owner-promo-price-row,
-#screen-owner-promo .owner-promo-price-row *,
-#screen-owner-promo .owner-promo-price-row::before,
-#screen-owner-promo .owner-promo-price-row::after{
-  animation:none!important;transition:none!important;
+/* Keep the plan row stationary; do not suppress transitions on its text or radio. */
+#screen-owner-promo .owner-promo-price-row{
+  transform:none!important;
 }
 #screen-owner-promo .owner-promo-price-row{
   opacity:1!important;filter:none!important;transform:none!important;

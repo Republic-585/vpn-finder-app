@@ -2575,7 +2575,11 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   if (name === "notifications") loadNotificationSettings();
   if (name === "contact") loadContactConversation();
   if (name === "support-inbox") loadSupportInbox();
-  if (name !== "profile" && name !== "service-detail" && previousScreenName !== "service-detail") {
+  if (animateFromProfileMenu) {
+    // Reset document scroll before the right-to-left page entrance; smooth scrolling
+    // at the same time makes the new screen appear to drop diagonally from the corner.
+    scrollWindowInstantly(0);
+  } else if (name !== "profile" && name !== "service-detail" && previousScreenName !== "service-detail") {
     window.scrollTo({ top: 0, behavior: "smooth" });
   } else if (name === "profile") requestAnimationFrame(() => {
     const profileView = document.querySelector("#screen-profile .profile-view");

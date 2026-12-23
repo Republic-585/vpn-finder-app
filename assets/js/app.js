@@ -2294,6 +2294,7 @@ let ownersBackScreen = "catalog";
 let ownerPromoBackScreen = "catalog";
 let screenNavigationHistory = [];
 let savedProfileMenuScrollTop = 0;
+let isRestoringProfileMenuScroll = false;
 
 // Update this version whenever a new news publication is added.
 const NEWS_LATEST_ID = "2026-11-24-project-growth-v1";
@@ -2468,6 +2469,8 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   if (profileMenuView && profileMenuView.dataset.scrollPositionTracking !== "true") {
     profileMenuView.dataset.scrollPositionTracking = "true";
     profileMenuView.addEventListener("scroll", () => {
+      // Ignore scroll resets emitted while the profile screen is hidden or being restored.
+      if (isRestoringProfileMenuScroll || !byId("screen-profile")?.classList.contains("active")) return;
       savedProfileMenuScrollTop = profileMenuView.scrollTop;
     }, { passive: true });
   }
@@ -2482,7 +2485,8 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
     scrollWindowInstantly(0);
   }
   if (previousScreenName === "profile" && name !== "profile") {
-    savedProfileMenuScrollTop = document.querySelector("#screen-profile .profile-view")?.scrollTop || 0;
+    const profileView = document.querySelector("#screen-profile .profile-view");
+    if (profileView) savedProfileMenuScrollTop = profileView.scrollTop;
   }
   if (!isHistoryBack && previousScreenName && previousScreenName !== name) {
     if (BACK_SCREENS.has(name)) {
@@ -2590,14 +2594,24 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   } else if (name === "profile") {
     const restoreProfileMenuScroll = () => {
+      const profileView = document.querySelector("#screen-profile .profile-view");
+      if (!profileView) return;
+      isRestoringProfileMenuScroll = true;
+      const restore = () => {
+        if (!byId("screen-profile")?.classList.contains("active")) return;
+        const previousBehavior = profileView.style.scrollBehavior;
+        profileView.style.scrollBehavior = "auto";
+        profileView.scrollTop = savedProfileMenuScrollTop;
+        profileView.style.scrollBehavior = previousBehavior;
+      };
       requestAnimationFrame(() => {
+        restore();
         requestAnimationFrame(() => {
-          const profileView = document.querySelector("#screen-profile .profile-view");
-          if (!profileView) return;
-          const previousBehavior = profileView.style.scrollBehavior;
-          profileView.style.scrollBehavior = "auto";
-          profileView.scrollTop = savedProfileMenuScrollTop;
-          profileView.style.scrollBehavior = previousBehavior;
+          restore();
+          window.setTimeout(() => {
+            restore();
+            isRestoringProfileMenuScroll = false;
+          }, 120);
         });
       });
     };
@@ -2941,7 +2955,7 @@ document.addEventListener("touchend", event => {
     const activeScreen = document.querySelector(".screen.active");
     if (activeScreen?.dataset.screen === "wallet" && window.finderWalletExplorerOpen) window.finderWalletExplorerBack?.();
     else if (activeScreen?.dataset.screen === "service-detail") goBackFromServiceDetail();
-    else if (activeScreen?.dataset.screen === "owner-promo") showScreen("catalog");
+    else if (activeScreen?.dataset.screen === "owner-promo") showScreen(ownerPromoBackScreen || "catalog");
     else if (activeScreen?.dataset.screen === "support-inbox" && activeSupportThreadId !== null) loadSupportInbox();
     else if (BACK_SCREENS.has(activeScreen?.dataset.screen)) { const currentName = activeScreen?.dataset.screen; const partnerBack = { "partner-apply": "owners", "partner-dashboard": "owners", "partner-admin": "profile" }; showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || "profile"); }
   }

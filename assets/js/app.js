@@ -2464,6 +2464,13 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   }
   screens.forEach(screen => screen.classList.remove("swipe-back-no-entry"));
   const previousScreenName = document.querySelector(".screen.active")?.dataset.screen;
+  const profileMenuView = document.querySelector("#screen-profile .profile-view");
+  if (profileMenuView && profileMenuView.dataset.scrollPositionTracking !== "true") {
+    profileMenuView.dataset.scrollPositionTracking = "true";
+    profileMenuView.addEventListener("scroll", () => {
+      savedProfileMenuScrollTop = profileMenuView.scrollTop;
+    }, { passive: true });
+  }
   if (name === "owner-promo" && previousScreenName && previousScreenName !== "owner-promo") {
     ownerPromoBackScreen = backScreen || previousScreenName;
   }
@@ -2581,10 +2588,21 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
     scrollWindowInstantly(0);
   } else if (name !== "profile" && name !== "service-detail" && previousScreenName !== "service-detail") {
     window.scrollTo({ top: 0, behavior: "smooth" });
-  } else if (name === "profile") requestAnimationFrame(() => {
-    const profileView = document.querySelector("#screen-profile .profile-view");
-    if (profileView) profileView.scrollTop = savedProfileMenuScrollTop;
-  });
+  } else if (name === "profile") {
+    const restoreProfileMenuScroll = () => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const profileView = document.querySelector("#screen-profile .profile-view");
+          if (!profileView) return;
+          const previousBehavior = profileView.style.scrollBehavior;
+          profileView.style.scrollBehavior = "auto";
+          profileView.scrollTop = savedProfileMenuScrollTop;
+          profileView.style.scrollBehavior = previousBehavior;
+        });
+      });
+    };
+    restoreProfileMenuScroll();
+  }
   if (name === "favorites") renderFavorites();
   if (name === "compare") renderCompare();
   if (name === "profile") { syncTelegramProfile(); if (!analyticsAccessChecked) loadStatisticsDashboard(); loadSupportUnreadBadge(); }

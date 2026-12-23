@@ -1541,6 +1541,7 @@ function initSupportStarAnimation() {
     } catch (error) {
       console.error("Utya kiss animation could not be loaded after retry.", error);
       if (container.isConnected) container.replaceChildren();
+      byId("screen-owner-promo")?.classList.add("owner-promo-art-ready");
     } finally {
       supportLottieLoading = null;
     }
@@ -1582,13 +1583,16 @@ function initOwnerPromoAnimation() {
   if (!container || ownerPromoLottieInstance || ownerPromoLottieLoading) return;
   ownerPromoLottieLoading = (async () => {
     try {
-      await ensureOwnerPromoLottie();
-      const animationData = await loadOwnerPromoTgsAnimation();
+      const [, animationData] = await Promise.all([
+        ensureOwnerPromoLottie(),
+        loadOwnerPromoTgsAnimation()
+      ]);
       if (!container.isConnected) return;
       ownerPromoLottieInstance = window.lottie.loadAnimation({
         container, renderer: "svg", loop: true, autoplay: false, animationData
       });
       ownerPromoLottieInstance.addEventListener("DOMLoaded", () => {
+        byId("screen-owner-promo")?.classList.add("owner-promo-art-ready");
         if (byId("screen-owner-promo")?.classList.contains("active")) ownerPromoLottieInstance?.play();
       });
     } catch (error) {
@@ -1607,6 +1611,9 @@ function setOwnerPromoAnimationActive(active) {
     ownerPromoLottieInstance?.pause();
   }
 }
+
+// Preload and render Utya as soon as the app boots, not when the promo is opened.
+initOwnerPromoAnimation();
 
 
 let partnersModulePromise = null;

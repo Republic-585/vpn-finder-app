@@ -8293,13 +8293,17 @@ body.language-screen-active .main-content{
   padding:0 18px 0 32px;
 }
 .language-option{
-  width:100%;min-height:100px;padding:17px 0;
+  position:relative;width:100%;min-height:84px;padding:12px 0;
   display:flex;align-items:center;justify-content:space-between;gap:16px;
-  border:0;border-bottom:1px solid var(--line);border-radius:0;
+  border:0;border-radius:0;
   background:transparent;color:var(--text);text-align:left;cursor:pointer;
   -webkit-tap-highlight-color:transparent;
 }
-.language-option:last-child{border-bottom:0}
+.language-option::after{
+  content:"";position:absolute;left:50px;right:0;bottom:0;height:1px;
+  background:var(--line);pointer-events:none;
+}
+.language-option:last-child::after{display:none}
 .language-option:hover,
 .language-option:active,
 .language-option:focus,
@@ -8331,7 +8335,7 @@ body.language-screen-active .main-content{
 @media(max-width:390px){
   .language-screen-section-title{margin-top:72px;margin-left:2px}
   .language-options{padding-left:22px;padding-right:16px;border-radius:26px}
-  .language-option{min-height:94px}
+  .language-option{min-height:84px}
   .language-option-title{font-size:19px}
 }
 @media(min-width:700px){#screen-language{max-width:620px;margin:0 auto}}

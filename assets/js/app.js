@@ -1782,49 +1782,79 @@ function applyAppLanguage(language) {
   appLanguage = language;
   try { localStorage.setItem(LANGUAGE_KEY, appLanguage); } catch (_) {}
   translateStaticContent();
+  updateLanguageScreenLabels();
+  renderLanguageOptions();
   updateThemeLabel();
   renderCatalog();
   renderFavorites();
   renderCompare();
   try { tg?.HapticFeedback?.selectionChanged(); } catch (_) {}
 }
-function chooseLanguage() {
-  if (typeof tg?.showPopup !== "function") {
-    try { tg?.showAlert?.(t("Откройте приложение в Telegram, чтобы сменить язык.")); } catch (_) {}
-    return;
-  }
-  const showPrimaryLanguages = () => tg.showPopup({
-    title: t("Язык"),
-    message: t("Выберите язык приложения"),
-    buttons: [
-      { id: "ru", type: "default", text: (appLanguage === "ru" ? "✓ " : "") + "Русский" },
-      { id: "en", type: "default", text: (appLanguage === "en" ? "✓ " : "") + "English" },
-      { id: "more", type: "default", text: appLanguage === "en" ? "More languages" : appLanguage === "zh" ? "更多语言" : appLanguage === "hi" ? "अन्य भाषाएँ" : "Другие языки" }
-    ]
-  }, buttonId => {
-    if (buttonId === "ru" || buttonId === "en") {
-      applyAppLanguage(buttonId);
-      return;
-    }
-    if (buttonId !== "more") return;
-    tg.showPopup({
-      title: appLanguage === "en" ? "More languages" : appLanguage === "zh" ? "更多语言" : appLanguage === "hi" ? "अन्य भाषाएँ" : "Другие языки",
-      message: t("Выберите язык приложения"),
-      buttons: [
-        { id: "zh", type: "default", text: (appLanguage === "zh" ? "✓ " : "") + "简体中文" },
-        { id: "hi", type: "default", text: (appLanguage === "hi" ? "✓ " : "") + "हिन्दी" },
-        { id: "back", type: "default", text: appLanguage === "en" ? "Back" : appLanguage === "zh" ? "返回" : appLanguage === "hi" ? "वापस" : "Назад" }
-      ]
-    }, selectedLanguage => {
-      if (selectedLanguage === "zh" || selectedLanguage === "hi") applyAppLanguage(selectedLanguage);
-      else if (selectedLanguage === "back") showPrimaryLanguages();
-    });
-  });
-  showPrimaryLanguages();
+const SUPPORTED_APP_LANGUAGES = [
+  { code: "en", title: "English", native: "English", search: "english anglais español" },
+  { code: "hi", title: "Hindi", native: "हिन्दी", search: "hindi हिन्दी हिंदी" },
+  { code: "ru", title: "Russian", native: "Русский", search: "russian русский" },
+  { code: "zh", title: "Chinese (Simplified)", native: "简体中文", search: "chinese simplified 简体中文 中文" }
+];
+function renderLanguageOptions() {
+  const list = byId("language-options");
+  const input = byId("language-search");
+  if (!list) return;
+  const query = String(input?.value || "").trim().toLocaleLowerCase();
+  const matches = SUPPORTED_APP_LANGUAGES.filter(language =>
+    [language.title, language.native, language.search, language.code]
+      .join(" ").toLocaleLowerCase().includes(query)
+  );
+  list.innerHTML = matches.map(language => {
+    const selected = language.code === appLanguage;
+    return '<button class="language-option' + (selected ? ' is-selected' : '') +
+      '" type="button" data-language-choice="' + language.code + '" aria-pressed="' + selected + '">' +
+      '<span class="language-option-copy"><span class="language-option-title">' + esc(language.title) +
+      '</span><span class="language-option-native">' + esc(language.native) +
+      '</span></span>' + (selected ? '<svg class="language-option-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"></path></svg>' : '') +
+      '</button>';
+  }).join("");
+  const empty = byId("language-empty");
+  if (empty) empty.hidden = matches.length > 0;
 }
+function updateLanguageScreenLabels() {
+  const title = byId("language-screen-title");
+  const section = byId("language-screen-section-title");
+  const search = byId("language-search");
+  const empty = byId("language-empty");
+  const labels = {
+    ru: { title: "Язык", section: "ЯЗЫК ИНТЕРФЕЙСА", search: "Поиск", empty: "Ничего не найдено" },
+    en: { title: "Language", section: "INTERFACE LANGUAGE", search: "Search", empty: "No languages found" },
+    zh: { title: "语言", section: "界面语言", search: "搜索", empty: "没有找到语言" },
+    hi: { title: "भाषा", section: "इंटरफ़ेस भाषा", search: "खोजें", empty: "कोई भाषा नहीं मिली" }
+  };
+  const copy = labels[appLanguage] || labels.ru;
+  if (title) title.textContent = copy.title;
+  if (section) section.textContent = copy.section;
+  if (search) search.placeholder = copy.search;
+  if (search) search.setAttribute("aria-label", copy.search);
+  if (empty) empty.textContent = copy.empty;
+}
+function chooseLanguage() {
+  const input = byId("language-search");
+  if (input) input.value = "";
+  updateLanguageScreenLabels();
+  renderLanguageOptions();
+  showScreen("language");
+}
+
 translateStaticContent();
 updateThemeLabel();
 byId("language-selector")?.addEventListener("click", chooseLanguage);
+byId("language-search")?.addEventListener("input", renderLanguageOptions);
+byId("language-options")?.addEventListener("click", event => {
+  const option = event.target.closest("[data-language-choice]");
+  if (!option) return;
+  const language = option.dataset.languageChoice;
+  if (!SUPPORTED_APP_LANGUAGES.some(item => item.code === language)) return;
+  applyAppLanguage(language);
+  haptic();
+});
 byId("theme-selector")?.addEventListener("click", chooseTheme);
 
 const HOME_SCREEN_PROMPT_KEY = "vpn-finder-home-screen-prompt-hidden";
@@ -1969,7 +1999,7 @@ function messageSentHaptic() {
 }
 let moveIndicator = () => {};
 let triggerProfileJelly = () => {};
-const BACK_SCREENS = new Set(["news", "terms", "notifications", "contact", "owners", "owner-promo", "analytics", "monitoring", "review-moderation", "support", "support-inbox", "partner-apply", "partner-dashboard", "partner-admin", "service-detail", "wallet"]);
+const BACK_SCREENS = new Set(["language", "news", "terms", "notifications", "contact", "owners", "owner-promo", "analytics", "monitoring", "review-moderation", "support", "support-inbox", "partner-apply", "partner-dashboard", "partner-admin", "service-detail", "wallet"]);
 let activeServiceDetailId = null;
 let serviceDetailReturnScrollTop = 0;
 let ownersBackScreen = "catalog";
@@ -2174,6 +2204,8 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   if (name === "news") markNewsAsRead();
   document.documentElement.classList.toggle("profile-screen-active", name === "profile");
   document.body.classList.toggle("profile-screen-active", name === "profile");
+  document.documentElement.classList.toggle("language-screen-active", name === "language");
+  document.body.classList.toggle("language-screen-active", name === "language");
   document.documentElement.classList.toggle("contact-screen-active", name === "contact");
   document.body.classList.toggle("contact-screen-active", name === "contact");
   document.body.classList.toggle("contact-no-bottom-navigation", name === "contact");

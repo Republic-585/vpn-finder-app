@@ -8402,3 +8402,9 @@ body:has(#screen-support.active)::before{
   background:color-mix(in srgb,var(--support-ink) 7%,var(--owner-promo-canvas,#000))!important;
   color:var(--support-ink)!important;
 }
+
+
+/* Owner promo: set the same visual breathing room between terms and the fixed CTA as in the reference. */
+#screen-owner-promo .owner-promo-terms{
+  margin-bottom:88px!important;
+}

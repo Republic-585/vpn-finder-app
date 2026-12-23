@@ -8045,7 +8045,7 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
 @media(max-width:390px){.owner-benefit-sheet-footer .owner-benefit-sheet-cta{min-height:58px!important}}
 @media(prefers-reduced-motion:reduce){
   .owner-benefit-sheet-footer .owner-benefit-sheet-cta{transition:none!important}
-  .owner-benefit-sheet-footer .owner-benefit-sheet-cta::before{animation:none!important;display:none!important}
+
 }
 
 
@@ -8121,12 +8121,7 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
   position:relative!important;
   z-index:1!important;
 }
-@media(prefers-reduced-motion:reduce){
-  .owner-benefit-sheet-footer .owner-benefit-sheet-cta::before{
-    animation:none!important;
-    display:none!important;
-  }
-}
+
 
 
 /* Presentation CTA: reuse the exact same pseudo-element silk shine as the main promo CTA. */

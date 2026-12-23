@@ -8191,6 +8191,9 @@ body.telegram-fullscreen:has(#screen-owner-promo.active) .main-content{
 #screen-owner-promo .owner-promo-about h2{
   margin:0 0 10px 16px!important;
 }
+#screen-owner-promo .owner-promo-benefits{
+  gap:0!important;
+}
 #screen-owner-promo .owner-promo-benefit{
   position:relative!important;
   border-top:0!important;

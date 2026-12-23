@@ -8192,3 +8192,65 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
 #screen-owner-promo .owner-promo-plan-price{
   flex:0 0 auto!important;
 }
+
+
+/* Owner promo tariff rows: fixed grid tracks prevent text reflow on selection. */
+#screen-owner-promo .owner-promo-price-row,
+#screen-owner-promo .owner-promo-price-row.is-selected,
+#screen-owner-promo .owner-promo-price-row:active,
+#screen-owner-promo .owner-promo-price-row:focus{
+  display:grid!important;
+  grid-template-columns:24px minmax(0,1fr) max-content!important;
+  align-items:center!important;
+  column-gap:12px!important;
+  box-sizing:border-box!important;
+  transform:none!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-radio{
+  grid-column:1!important;
+  grid-row:1!important;
+  width:24px!important;
+  height:24px!important;
+  min-width:24px!important;
+  min-height:24px!important;
+  margin:0!important;
+  justify-self:start!important;
+  align-self:center!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy{
+  grid-column:2!important;
+  grid-row:1!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  min-width:0!important;
+  width:100%!important;
+  gap:4px!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy strong{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+  line-height:1.2!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-discount{
+  display:inline-block!important;
+  vertical-align:middle!important;
+  flex:none!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy small{
+  display:block!important;
+  white-space:nowrap!important;
+  line-height:1.25!important;
+}
+#screen-owner-promo .owner-promo-price-row .owner-promo-plan-price{
+  grid-column:3!important;
+  grid-row:1!important;
+  justify-self:end!important;
+  align-self:center!important;
+  min-width:max-content!important;
+  white-space:nowrap!important;
+  margin:0!important;
+}

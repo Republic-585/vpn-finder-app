@@ -5208,6 +5208,7 @@ function bindOwnerPromoHaptic(element, kind = "impact") {
   if (!element || element.dataset.ownerHapticBound === "true") return;
   element.dataset.ownerHapticBound = "true";
   element.addEventListener("pointerdown", () => {
+    if (kind === "selection" && element.getAttribute("aria-checked") === "true") return;
     try {
       const feedback = tg?.HapticFeedback;
       if (kind === "selection") {
@@ -5222,7 +5223,6 @@ function bindOwnerPromoHaptic(element, kind = "impact") {
   }, { capture: true, passive: true });
 }
 document.querySelectorAll("#screen-owner-promo [data-owner-plan]").forEach(plan => {
-  if (plan.getAttribute("aria-checked") === "true") return;
   bindOwnerPromoHaptic(plan, "selection");
 });
 document.querySelectorAll(

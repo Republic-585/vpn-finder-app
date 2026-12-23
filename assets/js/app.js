@@ -5277,6 +5277,57 @@ loadServices();
  },{capture:true});
 })();
 
+// Owner promo tariff indicator uses the same damped spring constants and impulse as the navigation lens.
+let promoRadioSpringFrame = 0;
+let promoRadioSpringX = 1;
+let promoRadioSpringY = 1;
+let promoRadioSpringVelocityX = 0;
+let promoRadioSpringVelocityY = 0;
+let promoRadioSpringTarget = null;
+function triggerPromoRadioSpring(radio) {
+  if (!radio) return;
+  if (promoRadioSpringTarget && promoRadioSpringTarget !== radio) {
+    promoRadioSpringTarget.style.transform = "";
+    promoRadioSpringX = 1;
+    promoRadioSpringY = 1;
+    promoRadioSpringVelocityX = 0;
+    promoRadioSpringVelocityY = 0;
+  }
+  promoRadioSpringTarget = radio;
+  promoRadioSpringVelocityX += 0.12;
+  promoRadioSpringVelocityY -= 0.045;
+  if (promoRadioSpringFrame) return;
+  const stiffness = 0.15;
+  const damping = 0.75;
+  const tick = () => {
+    if (!promoRadioSpringTarget?.isConnected) {
+      promoRadioSpringFrame = 0;
+      promoRadioSpringTarget = null;
+      return;
+    }
+    promoRadioSpringVelocityX = (promoRadioSpringVelocityX + (1 - promoRadioSpringX) * stiffness) * damping;
+    promoRadioSpringVelocityY = (promoRadioSpringVelocityY + (1 - promoRadioSpringY) * stiffness) * damping;
+    promoRadioSpringX += promoRadioSpringVelocityX;
+    promoRadioSpringY += promoRadioSpringVelocityY;
+    if (Math.abs(promoRadioSpringVelocityX) < 0.00008 &&
+        Math.abs(promoRadioSpringVelocityY) < 0.00008 &&
+        Math.abs(promoRadioSpringX - 1) < 0.0003 &&
+        Math.abs(promoRadioSpringY - 1) < 0.0003) {
+      promoRadioSpringX = 1;
+      promoRadioSpringY = 1;
+      promoRadioSpringVelocityX = 0;
+      promoRadioSpringVelocityY = 0;
+      promoRadioSpringTarget.style.transform = "";
+      promoRadioSpringTarget = null;
+      promoRadioSpringFrame = 0;
+      return;
+    }
+    promoRadioSpringTarget.style.transform = `scale(${promoRadioSpringX.toFixed(4)}, ${promoRadioSpringY.toFixed(4)})`;
+    promoRadioSpringFrame = requestAnimationFrame(tick);
+  };
+  if (!promoRadioSpringFrame) promoRadioSpringFrame = requestAnimationFrame(tick);
+}
+
 // Owner promo plan selector: keep the selected term and CTA label in sync.
 document.addEventListener("click", event => {
   if (!(event.target instanceof Element)) return;
@@ -5299,6 +5350,7 @@ document.addEventListener("click", event => {
     item.classList.toggle("is-selected", selected);
     item.setAttribute("aria-checked", selected ? "true" : "false");
   });
+  triggerPromoRadioSpring(plan.querySelector(".owner-promo-radio"));
 
   const formattedPrice = price.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1 ");
   const label = screen.querySelector("#owner-promo-cta span");

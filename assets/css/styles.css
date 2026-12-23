@@ -7580,10 +7580,10 @@ body:has(#screen-owner-promo.active)::before{
 
 
 @keyframes finderCtaSilkShine{
-  0%,24%{transform:translate3d(-145%,0,0) skewX(-18deg);opacity:0}
-  31%{opacity:.9}
-  57%{transform:translate3d(310%,0,0) skewX(-18deg);opacity:.72}
-  65%,100%{transform:translate3d(310%,0,0) skewX(-18deg);opacity:0}
+  0%,24%{background-position:150% 0,0 0}
+  31%{background-position:110% 0,0 0}
+  57%{background-position:-110% 0,0 0}
+  65%,100%{background-position:-150% 0,0 0}
 }
 
 
@@ -7919,18 +7919,17 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
   text-align:center!important;-webkit-tap-highlight-color:transparent!important;
   transform:translateZ(0);transition:transform .18s ease,filter .18s ease!important;
 }
-#screen-owner-promo .finder-primary-cta::before,
-.owner-benefit-sheet-footer .finder-primary-cta::before{
-  content:""!important;display:block!important;position:absolute!important;z-index:1!important;
-  top:-65%!important;bottom:-65%!important;left:-75%!important;width:78%!important;
-  pointer-events:none!important;
-  background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.025) 18%,rgba(255,255,255,.12) 34%,rgba(255,255,255,.48) 49%,rgba(255,255,255,.20) 61%,rgba(255,255,255,.045) 76%,transparent 100%)!important;
-  filter:blur(7px)!important;transform:translate3d(-145%,0,0) skewX(-18deg)!important;
+#screen-owner-promo .finder-primary-cta,
+.owner-benefit-sheet-footer .finder-primary-cta{
+  background-image:
+    linear-gradient(105deg,transparent 0%,rgba(255,255,255,.025) 18%,rgba(255,255,255,.12) 34%,rgba(255,255,255,.48) 49%,rgba(255,255,255,.20) 61%,rgba(255,255,255,.045) 76%,transparent 100%),
+    linear-gradient(105deg,#648dff 0%,#9270f5 52%,#d05bd1 100%)!important;
+  background-repeat:no-repeat!important;
+  background-size:250% 100%,100% 100%!important;
+  background-position:150% 0,0 0!important;
   animation:finderCtaSilkShine 5.2s cubic-bezier(.22,.61,.36,1) infinite!important;
-  will-change:transform,opacity;
+  will-change:background-position;
 }
-#screen-owner-promo .finder-primary-cta::after,
-.owner-benefit-sheet-footer .finder-primary-cta::after{content:none!important}
 #screen-owner-promo .finder-primary-cta span,
 .owner-benefit-sheet-footer .finder-primary-cta .owner-benefit-cta-label{
   position:relative!important;z-index:2!important;left:auto!important;top:auto!important;

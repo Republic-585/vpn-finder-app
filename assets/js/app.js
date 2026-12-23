@@ -5202,41 +5202,37 @@ loadServices();
 })();
 
 
-// Owner promo haptics: fire on pointerdown, while the interaction is still trusted.
-document.addEventListener("pointerdown", event => {
-  if (event.isPrimary === false) return;
-  const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-  if (!target) return;
-  const plan = target.closest("#screen-owner-promo [data-owner-plan]");
-  if (plan) {
-    if (plan.getAttribute("aria-checked") !== "true") {
-      try {
-        const feedback = tg?.HapticFeedback;
-        if (typeof feedback?.impactOccurred === "function") feedback.impactOccurred("light");
-        else feedback?.selectionChanged?.();
-      } catch (_) {}
-    }
-    return;
-  }
-  const action = target.closest(
-    "#screen-owner-promo button:not(:disabled), " +
-    "#screen-owner-promo a[href], " +
-    "#screen-owner-promo [data-owner-benefit], " +
-    "#owner-benefit-sheet button:not(:disabled), " +
-    ".owner-benefit-backdrop"
-  );
-  if (!action) return;
-  try {
-    const feedback = tg?.HapticFeedback;
-    if (action.matches("[data-benefit-page-to]")) {
-      feedback?.selectionChanged?.();
-    } else if (typeof feedback?.impactOccurred === "function") {
-      feedback.impactOccurred("light");
-    } else {
-      feedback?.selectionChanged?.();
-    }
-  } catch (_) {}
-}, { capture: true, passive: true });
+// Owner promo haptics: bind directly to each control so Telegram iOS receives
+// feedback from the actual touched element, not a delegated document listener.
+function bindOwnerPromoHaptic(element, kind = "impact") {
+  if (!element || element.dataset.ownerHapticBound === "true") return;
+  element.dataset.ownerHapticBound = "true";
+  element.addEventListener("pointerdown", () => {
+    try {
+      const feedback = tg?.HapticFeedback;
+      if (kind === "selection") {
+        if (typeof feedback?.selectionChanged === "function") feedback.selectionChanged();
+        else feedback?.impactOccurred?.("light");
+      } else if (typeof feedback?.impactOccurred === "function") {
+        feedback.impactOccurred("light");
+      } else {
+        feedback?.selectionChanged?.();
+      }
+    } catch (_) {}
+  }, { capture: true, passive: true });
+}
+document.querySelectorAll("#screen-owner-promo [data-owner-plan]").forEach(plan => {
+  if (plan.getAttribute("aria-checked") === "true") return;
+  bindOwnerPromoHaptic(plan, "selection");
+});
+document.querySelectorAll(
+  "#screen-owner-promo button:not([data-owner-plan]):not(:disabled), " +
+  "#screen-owner-promo a[href], " +
+  "#owner-benefit-sheet button:not(:disabled), " +
+  ".owner-benefit-backdrop"
+).forEach(action => {
+  bindOwnerPromoHaptic(action, action.matches("[data-benefit-page-to]") ? "selection" : "impact");
+});
 
 // Owner promo plan selector: keep the selected term and CTA label in sync.
 document.addEventListener("click", event => {

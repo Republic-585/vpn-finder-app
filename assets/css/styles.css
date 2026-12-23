@@ -7937,7 +7937,7 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
 
 
 /* Benefit presentation CTA: one canonical style, with an explicit foreground sheen layer. */
-.owner-benefit-sheet-footer{padding-left:18px!important;padding-right:18px!important}
+.owner-benefit-sheet-footer{padding-left:24px!important;padding-right:24px!important}
 .owner-benefit-sheet-footer .owner-benefit-sheet-cta{
   position:relative!important;isolation:isolate!important;overflow:hidden!important;
   display:flex!important;align-items:center!important;justify-content:center!important;

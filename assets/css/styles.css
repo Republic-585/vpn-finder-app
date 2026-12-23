@@ -8108,6 +8108,14 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
   filter:none!important;
 }
 
+/* Reveal promo content only after Utya's first SVG frame is ready. */
+#screen-owner-promo:not(.owner-promo-art-ready) .owner-promo-content{
+  visibility:hidden!important;
+}
+#screen-owner-promo.owner-promo-art-ready .owner-promo-content{
+  visibility:visible!important;
+}
+
 /* Owner promo: canonical geometry and interaction rules. */
 #screen-owner-promo.owner-promo-screen{
   box-sizing:border-box!important;

@@ -7145,6 +7145,7 @@ body.startup-reveal #screen-catalog.active{
 @media(max-height:700px){
   #screen-owner-promo .owner-promo-art{
     height:clamp(170px,30svh,220px)!important;
+    margin-bottom:14px!important;
   }
 }
 
@@ -8139,7 +8140,7 @@ body.telegram-fullscreen:has(#screen-owner-promo.active) .main-content{
   width:min(88vw,340px)!important;
   height:clamp(220px,36svh,300px)!important;
   min-height:0!important;
-  margin:0 auto 24px!important;
+  margin:0 auto 18px!important;
   overflow:visible!important;
   flex:0 1 auto!important;
   display:grid!important;

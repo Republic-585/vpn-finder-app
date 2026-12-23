@@ -5119,11 +5119,12 @@ loadServices();
   pages.forEach(p=>p.classList.toggle("is-active",p.dataset.benefitPage===key));
   dots.forEach(d=>d.classList.toggle("is-active",d.dataset.benefitPageTo===key));
   const title=sheet.querySelector(".owner-benefit-page.is-active h2");
-  sheet.querySelector("#owner-benefit-title").textContent=title?.textContent||"Преимущества Finder";
+  sheet.querySelectorAll(".owner-benefit-page h2").forEach(heading=>heading.removeAttribute("id"));
+  if(title)title.id="owner-benefit-title";
   scroll.scrollTop=0;
  }
- function open(key){
-  returnFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
+ function open(key,trigger){
+  returnFocus=trigger instanceof HTMLElement?trigger:(document.activeElement instanceof HTMLElement?document.activeElement:null);
   setPage(key);backdrop.hidden=false;sheet.setAttribute("aria-hidden","false");
   requestAnimationFrame(()=>{
    backdrop.classList.add("is-visible");
@@ -5167,13 +5168,23 @@ loadServices();
  function expand(value){const changed=sheet.classList.contains("is-expanded")!==value;sheet.classList.toggle("is-expanded",value);if(changed){try{tg?.HapticFeedback?.selectionChanged();}catch(_){}}}
  sheet.addEventListener("finder-benefit-back",()=>{try{tg?.HapticFeedback?.impactOccurred?.("light");}catch(_){}close();});
  document.addEventListener("keydown",event=>{
-  if(event.key!=="Escape"||!sheet.classList.contains("is-open"))return;
-  event.preventDefault();
-  close();
+  if(!sheet.classList.contains("is-open"))return;
+  if(event.key==="Escape"){
+   event.preventDefault();
+   close();
+   return;
+  }
+  if(event.key!=="Tab")return;
+  const focusable=[...sheet.querySelectorAll('button:not(:disabled),a[href],[tabindex]:not([tabindex="-1"])')]
+   .filter(element=>element.getClientRects().length>0);
+  if(!focusable.length){event.preventDefault();sheet.focus({preventScroll:true});return;}
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
  });
  document.addEventListener("click",e=>{
   const trigger=e.target.closest("[data-owner-benefit]");
-  if(trigger){e.preventDefault();open(trigger.dataset.ownerBenefit);return;}
+  if(trigger){e.preventDefault();open(trigger.dataset.ownerBenefit,trigger);return;}
   if(e.target===backdrop){e.preventDefault();close();return;}
   const dot=e.target.closest("[data-benefit-page-to]");
   if(dot){setPage(dot.dataset.benefitPageTo);}

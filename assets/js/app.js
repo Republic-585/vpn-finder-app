@@ -5158,9 +5158,10 @@ loadServices();
  const handle=sheet.querySelector(".owner-benefit-sheet-grabber");
  handle.addEventListener("touchstart",e=>{startY=lastY=e.touches[0].clientY;dragging=true;sheet.style.transition="none";},{passive:true});
  handle.addEventListener("touchmove",e=>{if(!dragging)return;lastY=e.touches[0].clientY;},{passive:true});
- handle.addEventListener("touchend",()=>{if(!dragging)return;dragging=false;sheet.style.transition="";const delta=lastY-startY;if(delta < -28)expand(true);else if(delta>28){if(sheet.classList.contains("is-expanded"))expand(false);else close();}},{passive:true});
+ handle.addEventListener("touchend",()=>{if(!dragging)return;dragging=false;sheet.style.transition="";const delta=lastY-startY;if(delta < -28)expand(true);else if(delta>28)close();},{passive:true});
  sheet.addEventListener("touchstart",e=>{if(scroll.scrollTop===0){startY=e.touches[0].clientY;dragging=true;}},{passive:true});
- sheet.addEventListener("touchend",e=>{if(!dragging)return;dragging=false;const delta=e.changedTouches[0].clientY-startY;if(delta < -90)expand(true);else if(delta>110&&scroll.scrollTop===0){if(sheet.classList.contains("is-expanded"))expand(false);else close();}},{passive:true});
+ sheet.addEventListener("touchend",e=>{if(!dragging)return;dragging=false;const delta=e.changedTouches[0].clientY-startY;if(delta < -90)expand(true);else if(delta>90&&scroll.scrollTop<=0)close();},{passive:true});
+ sheet.addEventListener("touchcancel",()=>{dragging=false;},{passive:true});
  // Horizontal gestures switch presentation pages; browser/app back gestures stay contained.
  let horizontalStart=null,horizontalDelta=0,horizontalLocked=false;
  sheet.addEventListener("touchstart",e=>{

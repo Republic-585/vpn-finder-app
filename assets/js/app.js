@@ -1201,7 +1201,7 @@ translations.hi = {
   "Добавление к сравнению":"तुलना में जोड़ा गया","Удаление из сравнения":"तुलना से हटाया गया",
   "Переход к провайдеру":"सेवा प्रदाता पर जाना","Просмотр экрана":"स्क्रीन देखी गई",
   "Язык":"भाषा","Русский":"Русский","English":"English","Выберите язык приложения":"ऐप की भाषा चुनें",
-  "简体中文":"简简体中文","Тема":"थीम","Выберите тему приложения":"ऐप की थीम चुनें",
+  "简体中文":"简体中文","Тема":"थीम","Выберите тему приложения":"ऐप की थीम चुनें",
   "Светлая":"हल्की","Тёмная":"गहरी","Системная":"सिस्टम के अनुसार",
   "Откройте приложение в Telegram, чтобы сменить язык.":"भाषा बदलने के लिए ऐप को Telegram में खोलें।",
   "Загрузка статистики…":"आँकड़े लोड हो रहे हैं…","Нет доступа к статистике.":"आँकड़ों तक पहुँच नहीं है।",
@@ -1689,31 +1689,50 @@ function chooseTheme() {
     try { tg?.HapticFeedback?.selectionChanged(); } catch (_) {}
   });
 }
+function applyAppLanguage(language) {
+  if (!["ru","en","zh","hi"].includes(language) || appLanguage === language) return;
+  appLanguage = language;
+  try { localStorage.setItem(LANGUAGE_KEY, appLanguage); } catch (_) {}
+  translateStaticContent();
+  updateThemeLabel();
+  renderCatalog();
+  renderFavorites();
+  renderCompare();
+  try { tg?.HapticFeedback?.selectionChanged(); } catch (_) {}
+}
 function chooseLanguage() {
   if (typeof tg?.showPopup !== "function") {
     try { tg?.showAlert?.(t("Откройте приложение в Telegram, чтобы сменить язык.")); } catch (_) {}
     return;
   }
-  tg.showPopup({
+  const showPrimaryLanguages = () => tg.showPopup({
     title: t("Язык"),
     message: t("Выберите язык приложения"),
     buttons: [
       { id: "ru", type: "default", text: (appLanguage === "ru" ? "✓ " : "") + "Русский" },
       { id: "en", type: "default", text: (appLanguage === "en" ? "✓ " : "") + "English" },
-      { id: "zh", type: "default", text: (appLanguage === "zh" ? "✓ " : "") + "简体中文" },
-      { id: "hi", type: "default", text: (appLanguage === "hi" ? "✓ " : "") + "हिन्दी" }
+      { id: "more", type: "default", text: appLanguage === "en" ? "More languages" : appLanguage === "zh" ? "更多语言" : appLanguage === "hi" ? "अन्य भाषाएँ" : "Другие языки" }
     ]
   }, buttonId => {
-    if (!["ru","en","zh"].includes(buttonId)) return;
-    if (appLanguage === buttonId) return;
-    appLanguage = buttonId;
-    try { localStorage.setItem(LANGUAGE_KEY, appLanguage); } catch (_) {}
-    translateStaticContent();
-    renderCatalog();
-    renderFavorites();
-    renderCompare();
-    try { tg?.HapticFeedback?.selectionChanged(); } catch (_) {}
+    if (buttonId === "ru" || buttonId === "en") {
+      applyAppLanguage(buttonId);
+      return;
+    }
+    if (buttonId !== "more") return;
+    tg.showPopup({
+      title: appLanguage === "en" ? "More languages" : appLanguage === "zh" ? "更多语言" : appLanguage === "hi" ? "अन्य भाषाएँ" : "Другие языки",
+      message: t("Выберите язык приложения"),
+      buttons: [
+        { id: "zh", type: "default", text: (appLanguage === "zh" ? "✓ " : "") + "简体中文" },
+        { id: "hi", type: "default", text: (appLanguage === "hi" ? "✓ " : "") + "हिन्दी" },
+        { id: "back", type: "default", text: appLanguage === "en" ? "Back" : appLanguage === "zh" ? "返回" : appLanguage === "hi" ? "वापस" : "Назад" }
+      ]
+    }, selectedLanguage => {
+      if (selectedLanguage === "zh" || selectedLanguage === "hi") applyAppLanguage(selectedLanguage);
+      else if (selectedLanguage === "back") showPrimaryLanguages();
+    });
   });
+  showPrimaryLanguages();
 }
 translateStaticContent();
 updateThemeLabel();
@@ -3885,7 +3904,7 @@ function refreshRatingBadgesInPlace() {
     const average = Number(rating.average) || 0;
     const count = Math.max(0, Number(rating.count) || 0);
     const shown = count ? (Math.round(average * 10) / 10).toLocaleString(appLocale()) : "—";
-    const countLabel = appLanguage === "zh" ? count + " 条评分" : appLanguage === "en"
+    const countLabel = appLanguage === "zh" ? count + " 条评分" : appLanguage === "hi" ? count + " रेटिंग" : appLanguage === "en"
       ? (count === 1 ? "1 rating" : count + " ratings")
       : count + " " + (count % 10 === 1 && count % 100 !== 11 ? "оценка" : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? "оценки" : "оценок");
     const averageNode = current.querySelector(".service-rating-average");

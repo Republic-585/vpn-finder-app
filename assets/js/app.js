@@ -860,7 +860,7 @@ const translations = {
     "Один отзыв на пользователя для каждого сервиса. Его можно изменить позже.":"每位用户对每项服务只能提交一条评价，之后可以修改。",
     "Отзыв должен содержать от 3 до 1000 символов.":"评价内容须为 3 至 1000 个字符。","Не удалось сохранить отзыв. Попробуйте ещё раз.":"评价保存失败，请重试。",
     "Сначала выберите оценку от 1 до 5.":"请先选择 1 至 5 星评分。","Отзыв должен содержать не менее 3 символов.":"评价至少需要 3 个字符。",
-    "Поставить оценку":"评分","Проверено":"已验证","Звуки":"声音","Звуки приложения":"应用声音","Уведомления и звуки":"通知与声音",
+    "Поставить оценку":"评分","Проверено":"已验证","Не проверено":"未经验证","Нужна проверка":"需要复核","От ":"起价 ","Тарифы в боте":"套餐请在机器人中查看","Звуки":"声音","Звуки приложения":"应用声音","Уведомления и звуки":"通知与声音",
     "Уведомления":"通知","Ответы поддержки":"客服回复","Новости VPN Finder":"VPN Finder 动态","Важные сообщения":"重要消息",
     "Не удалось загрузить настройки.":"无法加载设置。","Не удалось сохранить настройки. Попробуйте ещё раз.":"设置保存失败，请重试。",
     "Вкл.":"开启","Выкл.":"关闭","Ответ поддержки":"客服回复","Новое сообщение от команды VPN Finder.":"您收到一条来自 VPN Finder 团队的新消息。",
@@ -3450,8 +3450,8 @@ function serviceCardModel(service) {
     const amount = plan.price_rub ?? plan.price;
     const numericAmount = amount == null ? NaN : Number(amount);
     const currency = plan.price_rub !== undefined ? "₽" : cleanCardText(plan.currency || service.price_currency || "");
-    const priceText = Number.isFinite(numericAmount) ? new Intl.NumberFormat("ru-RU").format(numericAmount) + (currency ? " " + currency : "") : "";
-    const period = plan.duration_days ? plan.duration_days + " дн." : plan.duration_months ? plan.duration_months + " мес." : cleanCardText(plan.period || "");
+    const priceText = Number.isFinite(numericAmount) ? new Intl.NumberFormat(appLocale()).format(numericAmount) + (currency ? " " + currency : "") : "";
+    const period = plan.duration_days ? plan.duration_days + (appLanguage === "zh" ? " 天" : appLanguage === "en" ? " days" : " дн.") : plan.duration_months ? plan.duration_months + (appLanguage === "zh" ? " 个月" : appLanguage === "en" ? " months" : " мес.") : cleanCardText(plan.period || "");
     return [cleanCardText(plan.name || ""), priceText, period].filter(Boolean).join(" · ");
   }).filter(Boolean).slice(0, 12) : [];
   const platforms = Array.isArray(service.platforms) ? service.platforms.map(cleanCardText).filter(Boolean) : [];

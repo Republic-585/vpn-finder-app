@@ -8108,5 +8108,46 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
   filter:none!important;
 }
 
-/* Owner promo: consistent heading-to-card rhythm. */
-#screen-owner-promo .owner-promo-benefits h2{margin-bottom:12px!important}
+/* Owner promo final layout corrections: safe-area, unobscured content and native-feel selection. */
+#screen-owner-promo.owner-promo-screen{
+  padding-top:calc(env(safe-area-inset-top) + 54px)!important;
+  padding-bottom:calc(224px + env(safe-area-inset-bottom))!important;
+  scroll-padding-bottom:calc(224px + env(safe-area-inset-bottom))!important;
+}
+body.telegram-fullscreen:has(#screen-owner-promo.active) .main-content{
+  padding-bottom:0!important;
+}
+#screen-owner-promo .owner-promo-art{
+  margin-top:0!important;
+  height:clamp(180px,23svh,215px)!important;
+}
+#screen-owner-promo .owner-promo-duck-lottie{
+  top:50%!important;
+  transform:translate(-50%,-50%)!important;
+}
+#screen-owner-promo .owner-promo-benefits h2{
+  margin-bottom:10px!important;
+}
+#screen-owner-promo .owner-promo-benefit+.owner-promo-benefit::before{
+  left:52px!important;
+  right:10px!important;
+}
+#screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio{
+  animation:owner-plan-radio-spring 430ms cubic-bezier(.2,1.55,.35,1) both!important;
+  transform-origin:center!important;
+}
+#screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio::after{
+  animation:owner-plan-check-spring 390ms cubic-bezier(.2,1.65,.35,1) both!important;
+  transform-origin:center!important;
+}
+@keyframes owner-plan-radio-spring{
+  0%{transform:scale(.78)}
+  58%{transform:scale(1.16)}
+  78%{transform:scale(.96)}
+  100%{transform:scale(1)}
+}
+@keyframes owner-plan-check-spring{
+  0%{opacity:0;transform:rotate(45deg) scale(.35)}
+  62%{opacity:1;transform:rotate(45deg) scale(1.18)}
+  100%{opacity:1;transform:rotate(45deg) scale(1)}
+}

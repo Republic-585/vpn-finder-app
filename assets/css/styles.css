@@ -15,7 +15,7 @@
 button:focus-visible,input:focus-visible{outline:2px solid var(--bright);outline-offset:2px}
 @media(min-width:700px){body{padding:24px 0}.app-shell{min-height:calc(100vh - 48px);border:1px solid var(--line);border-radius:26px;overflow:hidden}.topbar{padding:0 28px}.main-content{padding-left:28px;padding-right:28px;padding-bottom:128px}}
 @media(max-width:360px){.main-content{padding-left:14px;padding-right:14px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
 
 /* Catalog header: compact search-first layout */
 .topbar{display:none!important}
@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--bright);outline
 .avatar-image.is-loaded{opacity:1;transform:scale(1)}
 .avatar-frame .avatar-fallback{position:absolute;inset:0;display:grid;place-items:center;border:0;border-radius:inherit;background:var(--raised);color:var(--bright);font-size:17px;font-weight:700}
 .popular-service > .popular-service-open > span:last-child{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:#F5F5F5;font-size:13px;line-height:1.2;font-weight:600;letter-spacing:-.02em}
-@media(prefers-reduced-motion:reduce){.popular-service{animation:none!important}.avatar-image{transition:none!important;transform:none!important}}
+
 .avatar-fallback{display:grid;place-items:center;color:var(--bright);font-size:17px;font-weight:700}
 .catalog-compact-list{display:grid;gap:0}
 .catalog-rest-list{margin-top:0;padding-top:0;border-top:0}
@@ -175,7 +175,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--bright);outline
   .analytics-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
   .analytics-summary article:last-child{grid-column:auto}
 }
-@media(prefers-reduced-motion:reduce){.analytics-disclosure summary:after{transition:none}}
+
 
 /* Keep the owner-only analytics menu item hidden despite .profile-menu-row display:flex. */
 #analytics-menu-row[hidden]{display:none!important}
@@ -291,7 +291,7 @@ body{font-size:var(--type-body);line-height:1.45}
 .service-avatar-rating>.service-avatar{position:relative;display:block;width:64px;height:64px;min-width:64px;min-height:64px;max-width:64px;max-height:64px;flex:0 0 64px}
 .service-avatar-rating>.service-rating{position:absolute;right:-9px;bottom:-9px;left:auto;top:auto;width:36px;height:36px;min-width:36px;min-height:36px;max-width:36px;max-height:36px;margin:0;padding:0;display:block;overflow:visible;z-index:8;transform:none;translate:none;animation:none;transition:none}
 .service-avatar-rating>.service-rating>.service-rating-choices{left:calc(100% + 8px);right:auto;bottom:0;top:auto}
-@media(prefers-reduced-motion:reduce){.service-rating-badge,.service-rating-choice{transition:none!important}}
+
 
 /* VPN owner form: match profile menu typography and prevent iOS input zoom. */
 #screen-owners .profile-form label{font-size:var(--type-control);font-weight:var(--weight-medium)}
@@ -481,9 +481,7 @@ body{font-size:var(--type-body);line-height:1.45}
 #screen-catalog .catalog-promo-wrap .catalog-promo-dismiss:active{
   transform:scale(.92);
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-catalog .catalog-promo-wrap .catalog-promo-dismiss{transition:none}
-}
+
 
 /* Replace legacy compact promo-card rules with the full-width supplied artwork. */
 #screen-catalog .catalog-promo-wrap{
@@ -814,14 +812,7 @@ body{font-size:var(--type-body);line-height:1.45}
 #provider-list {
   transform-origin: top center;
 }
-@media (prefers-reduced-motion: reduce) {
-  #provider-list,
-  #provider-list * {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
-  }
-}
+
 
 /* Canonical four-column featured layout and avatar-relative rating placement. */
 #screen-catalog .popular-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-content:stretch;gap:8px;width:100%;margin:0}
@@ -853,11 +844,7 @@ body{font-size:var(--type-body);line-height:1.45}
 @keyframes gift-glow-in{to{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}
 @keyframes gift-copy-in{to{opacity:1;transform:translateY(0)}}
 @media(max-width:380px){#screen-owner-promo .gift-scene{height:350px}}
-@media(prefers-reduced-motion:reduce){
-  #screen-owner-promo.owner-promo-screen.active{animation:none}
-  #screen-owner-promo .gift-stage.is-opening .gift-copy{animation:none;opacity:1;transform:none}
-  #screen-owner-promo .gift-stage.is-opening .gift-ground-glow{opacity:.7}
-}
+
 
 #screen-owner-promo .gift-reference-image{position:absolute;left:50%;top:50%;display:block;width:min(100%,360px);height:100%;max-height:360px;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 18px 18px rgba(0,25,70,.18))}
 
@@ -884,10 +871,7 @@ body{font-size:var(--type-body);line-height:1.45}
   76%{translate:0 -8px;scale:1.025;rotate:-.6deg}
   100%{translate:0 0;scale:1;rotate:0deg}
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-owner-promo .gift-stage.gift-fallback-ready .gift-reference-image{animation:none}
-  #screen-owner-promo .gift-stage.gift-fallback-open .gift-reference-image{animation:none;transform:translate(-50%,-50%) scale(1.04)}
-}
+
 
 /* Make the complete catalog promotion artwork open the owner promo screen. */
 #screen-catalog .catalog-promo-wrap .catalog-promo-more-hit{
@@ -932,10 +916,7 @@ body{font-size:var(--type-body);line-height:1.45}
   #screen-owner-promo .owner-promo-art{height:170px;margin-bottom:4px}
   #screen-owner-promo .owner-promo-art img{height:170px;width:190px}
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-owner-promo .owner-promo-art img,
-  #screen-owner-promo .owner-promo-spark{animation:none!important}
-}
+
 
 /* Premium Telegram-native owner promotion stage. */
 :root{--tg-native-bg:var(--tg-theme-bg-color,#202124)}
@@ -1033,13 +1014,7 @@ body{font-size:var(--type-body);line-height:1.45}
   #screen-owner-promo .owner-promo-copy p{margin-top:10px;font-size:13px}
   #screen-owner-promo .owner-promo-cta{min-height:54px}
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-owner-promo.owner-promo-screen.active,
-  #screen-owner-promo .owner-promo-art img,
-  #screen-owner-promo .owner-promo-spark,
-  #screen-owner-promo .owner-promo-shadow,
-  #screen-owner-promo .owner-promo-art::before{animation:none!important}
-}
+
 
 /* Graphite canvas is continuous on every Mini App screen, including safe-area edges. */
 html,body,.app-shell{background-color:#202124!important}
@@ -1173,11 +1148,7 @@ body::-webkit-scrollbar,
 }
 #screen-catalog .catalog-add-button:active,
 .remove-button:active{transform:scale(.98);filter:brightness(1.06)}
-@media(prefers-reduced-motion:reduce){
-  .connect-button,.primary-button,.catalog-promo-submit,
-  #screen-owner-promo .owner-promo-cta,.remove-button,
-  #screen-catalog .catalog-add-button{transition:none!important}
-}
+
 
 /* Final typography normalization for every text-bearing button.
    Icon-only controls keep their icon sizing; button labels follow one scale. */
@@ -1244,7 +1215,7 @@ button:not(.round-action):not(.clear-search):not(.catalog-promo-more-hit):not(.c
 #screen-support .crypto-copy-symbol{flex:0 0 auto;color:rgba(255,255,255,.68);font-size:20px}
 #screen-support #support-pay-button[hidden],#screen-support #crypto-copy-address[hidden]{display:none!important}
 #screen-support .support-pay-button,#screen-support #crypto-copy-address{display:none!important}
-@media(prefers-reduced-motion:reduce){#screen-support .support-orb{animation:none}}
+
 
 /* Match the support orb to the owner-promo gift artwork and remove app navigation here. */
 body.support-native-cta .bottom-nav{display:none!important}
@@ -1340,10 +1311,7 @@ body.support-native-cta .bottom-nav-dock .profile-nav-button{display:none!import
   #screen-support .support-tab{min-height:34px!important}
   #screen-support .support-preset{min-height:50px!important}
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-support .support-orb,#screen-support .support-art-shadow,
-  #screen-support .support-spark{animation:none!important}
-}
+
 
 /* Support screen spacing and crypto wallet field alignment with the Stars amount input. */
 #screen-support .support-art{margin-bottom:16px!important}
@@ -1481,10 +1449,7 @@ body.support-native-cta .bottom-nav-dock .profile-nav-button{display:none!import
   from{offset-distance:0%}
   to{offset-distance:100%}
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-support .support-orbit-b::after,
-  #screen-owner-promo .owner-promo-orbit-b::after{animation:none;opacity:.75}
-}
+
 
 /* Depth effect: the full orbit and its glint pass behind the artwork;
    only the lower/front arc is duplicated above the sphere and gift. */
@@ -1524,12 +1489,7 @@ body.support-native-cta .bottom-nav-dock .profile-nav-button{display:none!import
   box-shadow:0 0 3px 1px rgba(255,224,157,.22),0 0 7px 2px rgba(255,190,83,.12);
   animation:hero-orbit-glint 24s linear infinite!important;
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-support .support-orbit-b::after,
-  #screen-owner-promo .owner-promo-orbit-b::after,
-  #screen-support .support-orbit-front::after,
-  #screen-owner-promo .owner-promo-orbit-front::after{animation:none!important;opacity:.42}
-}
+
 
 /* The glint starts and ends behind the lower edge of each object.
    It brightens while crossing the visible front arc and fades before slipping behind. */
@@ -1577,11 +1537,7 @@ body.app-ready .app-shell{opacity:1;transition:opacity .24s ease}
 .startup-splash.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes startup-content-in{to{opacity:1}}
 @keyframes startup-progress{0%{transform:translateX(-115%)}100%{transform:translateX(270%)}}
-@media(prefers-reduced-motion:reduce){
-  .startup-splash,.startup-content-in{animation:none!important;transition:none!important}
-  .startup-splash-content{transform:translateY(-40px);opacity:1}
-  .startup-loading span{animation:none!important;width:65%}
-}
+
 
 /* Telegram Fullscreen adds shared top clearance; fixed-layout screens reset it in their own mode rules. */
 body.telegram-fullscreen .main-content{padding-top:100px!important}
@@ -1637,9 +1593,7 @@ html.profile-screen-active #screen-profile .profile-view{padding-top:calc(8px + 
   from{transform:translate3d(100%,0,0)}
   to{transform:translate3d(0,0,0)}
 }
-@media(prefers-reduced-motion:reduce){
-  .screen.active.profile-menu-slide-in{animation:none!important;will-change:auto}
-}
+
 
 
 /* Reuse the exact VPN Finder startup splash while the analytics request is pending. */
@@ -1658,10 +1612,7 @@ html.profile-screen-active #screen-profile .profile-view{padding-top:calc(8px + 
 .analytics-loading-overlay .startup-splash-content{
   animation:startup-content-in .55s cubic-bezier(.2,.7,.2,1) .06s both;
 }
-@media(prefers-reduced-motion:reduce){
-  .analytics-loading-overlay .startup-splash-content{animation:none!important;transform:translateY(-40px);opacity:1}
-  .analytics-loading-overlay .startup-loading span{animation:none!important;width:65%}
-}
+
 
 
 /* Telegram-style news cards and unread indicator */
@@ -1846,10 +1797,7 @@ body.contact-no-bottom-navigation .bottom-nav-dock{display:none!important}
   0%{transform:scale(.86);opacity:.7}
   100%{transform:scale(1.45);opacity:0}
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-contact .contact-send-button.is-sending .contact-send-plane,
-  #screen-contact .contact-send-button.is-sending::after{animation:none!important}
-}
+
 
 
 /* Owner inbox: Telegram-like conversations, timestamps and unread counters. */
@@ -1949,10 +1897,7 @@ body.contact-no-bottom-navigation .bottom-nav-dock{display:none!important}
 #screen-support-inbox .contact-send-button.is-sending .contact-send-plane{
   animation:contact-plane-launch .52s cubic-bezier(.2,.75,.25,1) both;
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-support-inbox .contact-send-button.is-sending .contact-send-plane,
-  #screen-support-inbox .contact-send-button.is-sending::after{animation:none!important}
-}
+
 
 
 /* Support screen: equal-height payment panels and a fixed, non-scrollable viewport. */
@@ -2231,12 +2176,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar
   position:relative;
   z-index:1;
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-contact .contact-support-avatar::after,
-  html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar::after{
-    animation:none;
-  }
-}
+
 
 #screen-contact .contact-intro-username{
   max-width:100%;color:var(--secondary);font-size:12px;line-height:1.2;
@@ -2908,12 +2848,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-chat-compose textare
   transition:height 140ms ease;
   will-change:height;
 }
-@media (prefers-reduced-motion:reduce){
-  html.contact-screen-active #screen-contact .support-chat-compose textarea,
-  html.support-inbox-chat-mode #screen-support-inbox .support-chat-compose textarea{
-    transition:none;
-  }
-}
+
 
 /* Support composer: rounded-rectangle shape and bottom-aligned send control
    while the textarea grows upward in both user and admin conversations. */
@@ -3013,7 +2948,7 @@ html.profile-screen-active #screen-profile .home-screen-action{
 .profile-sounds-row[aria-pressed="true"] .profile-sounds-switch{background:#34C759}
 .profile-sounds-row[aria-pressed="true"] .profile-sounds-switch i{transform:translateX(14px)}
 .profile-sounds-row.is-muted .profile-sounds-state{color:var(--muted)!important}
-@media(prefers-reduced-motion:reduce){.profile-sounds-row .profile-sounds-switch,.profile-sounds-row .profile-sounds-switch i{transition:none}}
+
 
 
 /* Profile screen: independently scrollable content with no visible scrollbar. */
@@ -3055,10 +2990,7 @@ html.profile-screen-active #screen-profile .home-screen-action{
 }
 .profile-sounds-row[aria-pressed="true"] .profile-sounds-switch{background:#3390EC}
 .profile-sounds-row[aria-pressed="true"] .profile-sounds-switch i{transform:translateX(18px)}
-@media(prefers-reduced-motion:reduce){
-  .profile-sounds-row .profile-sounds-switch,
-  .profile-sounds-row .profile-sounds-switch i{transition:none}
-}
+
 
 
 /* Final profile scroll container: vertical touch scrolling inside the profile viewport. */
@@ -3263,7 +3195,7 @@ html.profile-screen-active .bottom-nav-dock{
 #screen-notifications .notification-settings-status[hidden]{display:none}
 #screen-profile .notifications-tile{background:#D99A32!important}
 #screen-profile .notifications-tile svg{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media(prefers-reduced-motion:reduce){#screen-notifications .notification-setting-switch,#screen-notifications .notification-setting-switch i{transition:none}}
+
 
 /* Notifications preferences fit on one screen without vertical scrolling. */
 #screen-notifications{min-height:0!important;overflow:hidden!important}
@@ -3557,12 +3489,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-userna
   white-space:nowrap!important;
   overflow-wrap:normal!important;
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-contact .contact-support-avatar::after,
-  html.support-inbox-chat-mode #screen-support-inbox .support-thread-header-avatar::after{
-    animation:none!important;
-  }
-}
+
 
 
 /* Compact support avatar panel to match Telegram's native capsule width. */
@@ -4202,9 +4129,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   animation:profile-menu-page-in .3s cubic-bezier(.2,.7,.2,1) both!important;
   will-change:transform;
 }
-@media(prefers-reduced-motion:reduce){
-  .screen.active.service-detail-slide-in{animation:none!important;will-change:auto}
-}
+
 
 
 /* Minimal Lottie star on the Support screen. */
@@ -4290,10 +4215,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   #screen-owner-promo .owner-promo-duck-lottie{width:min(74%,235px)}
   #screen-owner-promo .owner-promo-shield{top:10%;width:clamp(48px,14vw,62px)}
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-owner-promo .owner-promo-shield,#screen-owner-promo .owner-promo-shadow{animation:none!important}
-  #screen-owner-promo .owner-promo-shield{opacity:1;transform:translate(-50%,0)}
-}
+
 
 
 /* Owner promo character choreography: distinct body gestures timed with the shield toss. */
@@ -4324,9 +4246,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   72%{opacity:1;transform:translate(-50%,30px) scale(.74) rotate(12deg)}
   82%{opacity:0;transform:translate(-50%,34px) scale(.68) rotate(-24deg)}
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-owner-promo .owner-promo-duck-lottie{animation:none!important}
-}
+
 
 
 /* The Utya rig now animates its vector parts directly; never translate the whole sticker. */
@@ -4353,9 +4273,7 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
   64%{opacity:0;transform:translate(calc(-50% + 36px),18px) scale(.68) rotate(18deg)}
   68%,96%{opacity:0;transform:translate(-50%,34px) scale(.68) rotate(-24deg)}
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-owner-promo .owner-promo-shield{animation:none!important;opacity:0!important}
-}
+
 
 
 /* Owner promo: use the original sticker animation without added character effects. */
@@ -6041,9 +5959,7 @@ html.support-screen-active #screen-support .support-method-container .support-ta
   50%{transform:translateY(0) rotateZ(5deg) rotateY(12deg) scale(1)}
   75%{transform:translateY(-9px) rotateZ(-2deg) rotateY(-8deg) scale(1.025)}
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-compare .rating-diamond{animation:none}
-}
+
 
 
 /* Original TON Connect WebGL diamond mounted in the Top tab */
@@ -6451,9 +6367,7 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
 @media(max-width:360px){
   #screen-catalog .catalog-category-chip .catalog-category-icon{width:25px;height:25px;flex-basis:25px}
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-catalog .catalog-category-rail{transition:none}
-}
+
 
 /* Left-aligned title above Finder category tabs. */
 #screen-catalog .catalog-category-heading{
@@ -7318,9 +7232,7 @@ body.owner-promo-native-cta #screen-owner-promo .owner-promo-footer{display:none
   #screen-owner-promo .owner-promo-price-row{min-height:37px}
   #screen-owner-promo .owner-promo-benefits{gap:7px;margin-top:10px}
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-owner-promo .owner-promo-art::before{animation:none!important}
-}
+
 
 
 /* Owner promo — faithful Telegram Premium-style page layout. */
@@ -7515,9 +7427,7 @@ body.owner-promo-native-cta #screen-owner-promo .owner-promo-footer{display:none
   #screen-owner-promo .owner-promo-benefits,
   #screen-owner-promo .owner-promo-about{margin-bottom:20px!important}
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-owner-promo.owner-promo-screen.active{animation:none!important}
-}
+
 
 /* Owner promo main layout: full-bleed black canvas, centered Utya, Premium-style rows. */
 html:has(#screen-owner-promo.active),body:has(#screen-owner-promo.active),body:has(#screen-owner-promo.active) .app-shell,body:has(#screen-owner-promo.active) .main-content{background:#000!important}
@@ -7567,7 +7477,7 @@ body:has(#screen-owner-promo.active) .app-shell{width:100%!important;max-width:n
 .app-shell:has(#screen-owner-promo.active) .topbar,body:has(#screen-owner-promo.active) .bottom-nav-dock{display:none!important}
 @media(max-width:390px){#screen-owner-promo.owner-promo-screen,#screen-owner-promo.owner-promo-screen.active{padding-left:14px!important;padding-right:14px!important}#screen-owner-promo .owner-promo-price-row{gap:9px!important;padding-left:13px!important;padding-right:13px!important}#screen-owner-promo .owner-promo-plan-copy strong,#screen-owner-promo .owner-promo-benefit-copy strong{font-size:16px!important}#screen-owner-promo .owner-promo-plan-price{font-size:13px!important}#screen-owner-promo .owner-promo-plan-copy small,#screen-owner-promo .owner-promo-benefit-copy small{font-size:13px!important}#screen-owner-promo .owner-promo-footer{width:calc(100% - 36px)!important}#screen-owner-promo .owner-promo-cta{min-height:58px!important}}
 @media(max-height:740px){#screen-owner-promo .owner-promo-art{height:clamp(165px,24svh,205px)!important}#screen-owner-promo .owner-promo-copy{margin-bottom:22px!important}}
-@media(prefers-reduced-motion:reduce){#screen-owner-promo .owner-promo-duck-lottie{animation:none!important}}
+
 
 /* Owner promo app chrome is hidden only while this navigation screen is active. */
 body.owner-promo-screen-active .bottom-nav-dock,body.owner-promo-screen-active .topbar{display:none!important}
@@ -7699,9 +7609,7 @@ body:has(#screen-owner-promo.active)::before{
   57%{transform:translate3d(310%,0,0) skewX(-18deg);opacity:.72}
   65%,100%{transform:translate3d(310%,0,0) skewX(-18deg);opacity:0}
 }
-@media(prefers-reduced-motion:reduce){
-  #screen-owner-promo .owner-promo-cta::before{animation:none!important;display:none!important}
-}
+
 
 
 /* Owner benefit presentation sheet — Telegram-inspired, two detents. */
@@ -7743,7 +7651,7 @@ body:has(#screen-owner-promo.active)::before{
 .owner-benefit-sheet-cta{width:100%;min-height:58px;border:0;border-radius:30px;color:#fff;font-size:18px;font-weight:650;background:linear-gradient(105deg,#4c8fff,#8662f5 55%,#cf5ed2);box-shadow:0 8px 24px rgba(103,91,240,.2)}
 body.owner-benefit-sheet-open{overflow:hidden}
 @media(max-width:390px){.owner-benefit-sheet{min-height:490px;height:78dvh}.owner-benefit-hero{height:clamp(175px,25vh,220px)}.owner-benefit-page h2{font-size:25px}.owner-benefit-lead{font-size:16px;margin-bottom:28px}.owner-benefit-points{gap:22px}.owner-benefit-points small{font-size:14px}.owner-benefit-sheet-scroll{padding-left:20px;padding-right:20px}}
-@media(prefers-reduced-motion:reduce){.owner-benefit-backdrop,.owner-benefit-sheet,.owner-benefit-page{transition:none!important;animation:none!important}}
+
 
 
 /* Benefit sheet interaction and native-style close control refinements. */
@@ -8043,10 +7951,7 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
 .owner-benefit-sheet-footer .owner-benefit-sheet-cta span{position:relative!important;z-index:1!important}
 .owner-benefit-sheet-footer .owner-benefit-sheet-cta:active{transform:scale(.985)!important;filter:brightness(1.05)!important}
 @media(max-width:390px){.owner-benefit-sheet-footer .owner-benefit-sheet-cta{min-height:58px!important}}
-@media(prefers-reduced-motion:reduce){
-  .owner-benefit-sheet-footer .owner-benefit-sheet-cta{transition:none!important}
 
-}
 
 
 /* Owner promo: lower the entire content stack slightly, keeping its internal spacing intact. */

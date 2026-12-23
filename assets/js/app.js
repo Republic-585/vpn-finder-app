@@ -5202,14 +5202,19 @@ loadServices();
 })();
 
 
-// Owner promo haptics: stable delegated feedback for all visible promo actions.
-document.addEventListener("click", event => {
+// Owner promo haptics: fire on pointerdown, while the interaction is still trusted.
+document.addEventListener("pointerdown", event => {
+  if (event.isPrimary === false) return;
   const target = event.target instanceof Element ? event.target : event.target?.parentElement;
   if (!target) return;
   const plan = target.closest("#screen-owner-promo [data-owner-plan]");
   if (plan) {
     if (plan.getAttribute("aria-checked") !== "true") {
-      try { tg?.HapticFeedback?.selectionChanged(); } catch (_) {}
+      try {
+        const feedback = tg?.HapticFeedback;
+        if (typeof feedback?.impactOccurred === "function") feedback.impactOccurred("light");
+        else feedback?.selectionChanged?.();
+      } catch (_) {}
     }
     return;
   }
@@ -5231,7 +5236,7 @@ document.addEventListener("click", event => {
       feedback?.selectionChanged?.();
     }
   } catch (_) {}
-}, true);
+}, { capture: true, passive: true });
 
 // Owner promo plan selector: keep the selected term and CTA label in sync.
 document.addEventListener("click", event => {

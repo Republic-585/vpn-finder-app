@@ -1,4 +1,20 @@
 (() => {
+function removeTonConnectReducedMotionOverride(root=document){
+  const style=root.querySelector?.("style#_goober");
+  if(!style)return;
+  const before=style.textContent||"";
+  const after=before.replace(/@media\\s*\\([^)]*\\)\\s*\\{\\s*\\.go1781161577::before\\s*\\{\\s*display\\s*:\\s*none\\s*;\\s*\\}\\s*\\}/g,"");
+  if(after!==before)style.textContent=after;
+}
+removeTonConnectReducedMotionOverride();
+if(document.head&&"MutationObserver"in window){
+  const tonConnectStyleObserver=new MutationObserver(records=>{
+    if(records.some(record=>record.type==="childList"||record.target?.parentElement?.id==="_goober"||record.target?.id==="_goober")){
+      removeTonConnectReducedMotionOverride();
+    }
+  });
+  tonConnectStyleObserver.observe(document.head,{childList:true,subtree:true,characterData:true});
+}
 const MANIFEST_URL="https://republic-585.github.io/vpn-finder-app/tonconnect-manifest.json",RETURN_URL="https://t.me/vpn_view_bot?startapp",API="https://tonapi.io/v2";
 const tr=value=>window.finderTranslate?.(value)||value;
 const $=id=>document.getElementById(id),connect=$("ton-wallet-connect"),content=$("wallet-screen-content"),disconnect=$("ton-wallet-disconnect"),profile=$("profile-wallet-state");

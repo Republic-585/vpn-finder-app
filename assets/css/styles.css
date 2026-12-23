@@ -8083,95 +8083,136 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
 }
 
 
-/* Owner promo pricing: one stable layout definition; selection animates only the radio color/check opacity. */
+/* Owner promo pricing: preserve the original flex geometry in every interaction state. */
 #screen-owner-promo .owner-promo-price-row,
 #screen-owner-promo .owner-promo-price-row.is-selected,
 #screen-owner-promo .owner-promo-price-row:active,
 #screen-owner-promo .owner-promo-price-row:focus,
 #screen-owner-promo .owner-promo-price-row:focus-visible{
-  display:grid!important;
-  grid-template-columns:24px minmax(0,1fr) clamp(112px,34vw,130px)!important;
-  column-gap:12px!important;
+  display:flex!important;
+  flex-direction:row!important;
   align-items:center!important;
   box-sizing:border-box!important;
-  min-height:72px!important;
   transform:none!important;
   transition:none!important;
   animation:none!important;
-  font-synthesis:none!important;
-  -webkit-font-smoothing:antialiased!important;
-  text-rendering:geometricPrecision!important;
+  opacity:1!important;
+  filter:none!important;
 }
 #screen-owner-promo .owner-promo-price-row .owner-promo-radio{
-  grid-column:1!important;grid-row:1!important;
-  position:relative!important;display:block!important;
-  width:24px!important;height:24px!important;
-  min-width:24px!important;min-height:24px!important;
-  margin:0!important;box-sizing:border-box!important;
-  border-width:1.5px!important;transform:none!important;
+  position:relative!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 24px!important;
+  width:24px!important;
+  height:24px!important;
+  min-width:24px!important;
+  min-height:24px!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  border:2px solid #626266!important;
+  border-radius:50%!important;
+  transform:none!important;
   transition:border-color 150ms ease,background-color 150ms ease!important;
 }
-#screen-owner-promo .owner-promo-price-row .owner-promo-radio::after{
-  content:""!important;position:absolute!important;
-  left:50%!important;top:50%!important;
-  width:6px!important;height:11px!important;margin:0!important;
-  border:solid #fff!important;border-width:0 2px 2px 0!important;
-  opacity:0!important;
-  transform:translate(-50%,-58%) rotate(45deg)!important;
-  transition:opacity 120ms ease!important;
-  pointer-events:none!important;
+#screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio{
+  border-color:#3988f5!important;
+  background:#3988f5!important;
 }
-#screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio::after{opacity:1!important}
+#screen-owner-promo .owner-promo-price-row .owner-promo-radio::after{
+  content:none!important;
+}
+#screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio::after{
+  content:""!important;
+  display:block!important;
+  width:6px!important;
+  height:11px!important;
+  margin-top:-1px!important;
+  border:solid #fff!important;
+  border-width:0 2px 2px 0!important;
+  transform:rotate(45deg)!important;
+  opacity:1!important;
+}
 #screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy{
-  grid-column:2!important;grid-row:1!important;
-  display:flex!important;flex-direction:column!important;
-  align-items:flex-start!important;justify-content:center!important;
-  width:100%!important;min-width:0!important;gap:4px!important;
-  margin:0!important;padding:0!important;
-  transform:none!important;transition:none!important;animation:none!important;
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  min-width:0!important;
+  width:auto!important;
+  margin:0!important;
+  padding:0!important;
+  gap:4px!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
 }
 #screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy strong{
-  display:block!important;width:100%!important;min-width:0!important;
-  margin:0!important;padding:0!important;
-  white-space:nowrap!important;line-height:1.2!important;
-  font-variant-numeric:normal!important;
-  transform:none!important;transition:none!important;animation:none!important;
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+  width:auto!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  gap:7px!important;
+  white-space:nowrap!important;
+  line-height:1.2!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
 }
 #screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy small{
-  display:block!important;width:100%!important;
-  margin:0!important;padding:0!important;
-  white-space:nowrap!important;line-height:1.25!important;
+  display:block!important;
+  width:auto!important;
+  margin:0!important;
+  padding:0!important;
+  white-space:nowrap!important;
+  line-height:1.25!important;
   font-variant-numeric:tabular-nums!important;
-  transform:none!important;transition:none!important;animation:none!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
 }
 #screen-owner-promo .owner-promo-price-row .owner-promo-discount{
-  display:inline-block!important;vertical-align:baseline!important;
-  margin:0 0 0 5px!important;padding:2px 6px!important;
-  white-space:nowrap!important;transform:none!important;
+  display:inline-block!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  padding:2px 6px!important;
+  white-space:nowrap!important;
+  transform:none!important;
 }
 #screen-owner-promo .owner-promo-price-row .owner-promo-plan-price{
-  grid-column:3!important;grid-row:1!important;
-  display:block!important;width:100%!important;min-width:0!important;
-  justify-self:stretch!important;align-self:center!important;
-  margin:0!important;padding:0!important;text-align:right!important;
-  white-space:nowrap!important;font-variant-numeric:tabular-nums!important;
-  transform:none!important;transition:none!important;animation:none!important;
+  display:block!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:max-content!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+  font-variant-numeric:tabular-nums!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
 }
 #screen-owner-promo .owner-promo-price-row+.owner-promo-price-row::before{
-  left:61px!important;right:14px!important;
+  left:64px!important;
+  right:0!important;
 }
 @media(max-width:390px){
   #screen-owner-promo .owner-promo-price-row,
   #screen-owner-promo .owner-promo-price-row.is-selected,
   #screen-owner-promo .owner-promo-price-row:active,
-  #screen-owner-promo .owner-promo-price-row:focus{
-    grid-template-columns:24px minmax(0,1fr) 112px!important;
-    column-gap:9px!important;
-    min-height:68px!important;
+  #screen-owner-promo .owner-promo-price-row:focus,
+  #screen-owner-promo .owner-promo-price-row:focus-visible{
+    gap:17px!important;
   }
-  #screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy strong{font-size:16px!important}
-  #screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy small{font-size:13px!important}
-  #screen-owner-promo .owner-promo-price-row .owner-promo-plan-price{font-size:14px!important}
+  #screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy strong{font-size:17px!important;gap:6px!important}
+  #screen-owner-promo .owner-promo-price-row .owner-promo-plan-copy small{font-size:15px!important}
+  #screen-owner-promo .owner-promo-price-row .owner-promo-plan-price{font-size:16px!important}
+  #screen-owner-promo .owner-promo-price-row+.owner-promo-price-row::before{left:61px!important}
 }
  
 /* Owner promo: no hover/pressed dimming; keep feedback to the actual tap. */

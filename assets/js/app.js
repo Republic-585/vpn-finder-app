@@ -5287,7 +5287,8 @@ let promoRadioSpringTarget = null;
 function triggerPromoRadioSpring(radio) {
   if (!radio) return;
   if (promoRadioSpringTarget && promoRadioSpringTarget !== radio) {
-    promoRadioSpringTarget.style.transform = "";
+    promoRadioSpringTarget.style.setProperty("--promo-radio-scale-x", "1");
+      promoRadioSpringTarget.style.setProperty("--promo-radio-scale-y", "1");
     promoRadioSpringX = 1;
     promoRadioSpringY = 1;
     promoRadioSpringVelocityX = 0;
@@ -5317,12 +5318,14 @@ function triggerPromoRadioSpring(radio) {
       promoRadioSpringY = 1;
       promoRadioSpringVelocityX = 0;
       promoRadioSpringVelocityY = 0;
-      promoRadioSpringTarget.style.transform = "";
+      promoRadioSpringTarget.style.setProperty("--promo-radio-scale-x", "1");
+      promoRadioSpringTarget.style.setProperty("--promo-radio-scale-y", "1");
       promoRadioSpringTarget = null;
       promoRadioSpringFrame = 0;
       return;
     }
-    promoRadioSpringTarget.style.transform = `scale(${promoRadioSpringX.toFixed(4)}, ${promoRadioSpringY.toFixed(4)})`;
+    promoRadioSpringTarget.style.setProperty("--promo-radio-scale-x", promoRadioSpringX.toFixed(4));
+    promoRadioSpringTarget.style.setProperty("--promo-radio-scale-y", promoRadioSpringY.toFixed(4));
     promoRadioSpringFrame = requestAnimationFrame(tick);
   };
   if (!promoRadioSpringFrame) promoRadioSpringFrame = requestAnimationFrame(tick);

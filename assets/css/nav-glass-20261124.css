@@ -248,12 +248,7 @@
   .bottom-nav-dock{width:calc(100% - 24px);gap:9px}
 }
 @media(min-width:700px){.bottom-nav-dock{bottom:24px}}
-@media(prefers-reduced-motion:reduce){
-  .bottom-nav-dock .bottom-nav,
-  .bottom-nav-dock .bottom-nav .nav-item,
-  .bottom-nav-dock .profile-nav-button{transition:none!important}
-  .bottom-nav-dock .profile-nav-button.is-current::after{animation:none!important}
-}
+
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .bottom-nav-dock .bottom-nav{
     background:linear-gradient(rgba(35,37,42,.94),rgba(35,37,42,.94)) padding-box,

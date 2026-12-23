@@ -110,7 +110,10 @@ if (ownerPromoNativeButton) {
 const applyTelegramColors = () => {
   // Keep the Mini App canvas and Telegram's native chrome in the selected color scheme.
   const scheme = resolvedAppTheme();
-  const appBg = scheme === "light" ? "#F2F3F5" : "#202124";
+  const supportCanvasActive = document.body.classList.contains("support-screen-active");
+  const appBg = supportCanvasActive
+    ? (scheme === "light" ? "#FFFFFF" : "#000000")
+    : (scheme === "light" ? "#F2F3F5" : "#202124");
   document.documentElement.dataset.theme = scheme;
   document.documentElement.style.colorScheme = scheme;
   document.documentElement.style.backgroundColor = appBg;
@@ -2555,6 +2558,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
     });
   };
   updateActiveScreen();
+  applyTelegramColors();
   if (animateFromProfileMenu || animateServiceDetail) {
     const destinationScreen = screens.find(screen => screen.dataset.screen === name);
     if (destinationScreen) {

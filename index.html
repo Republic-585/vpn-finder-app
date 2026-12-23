@@ -11,7 +11,7 @@
 (()=>{try{const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";const theme=s==="light"?"light":"dark";const bg=theme==="light"?"#F2F3F5":"#202124";document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;document.documentElement.style.backgroundColor=bg;document.body&&(document.body.style.backgroundColor=bg);const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",bg);t?.setHeaderColor?.(bg);t?.setBackgroundColor?.(bg);t?.setBottomBarColor?.(bg);}catch(_){document.documentElement.dataset.theme="dark";document.documentElement.style.backgroundColor="#202124";}})();
 </script>
 <style id="startup-critical">body:not(.app-ready) .app-shell{visibility:hidden!important;opacity:0!important;pointer-events:none!important}body.app-ready .app-shell{visibility:visible!important;opacity:1!important;transition:opacity .24s ease}</style>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261223-phosphor-benefits-v1">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261223-phosphor-expanded-benefits-v1">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261223-motion-policy-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261210-catalog-row-flat-v2">
@@ -437,54 +437,7 @@
               <h2 id="owner-benefit-title">Присутствие в каталоге</h2>
               <p class="owner-benefit-lead">Ваш сервис получает отдельную карточку в едином каталоге цифровых продуктов Finder.</p>
               <div class="owner-benefit-points">
-                <div><span class="owner-benefit-point-icon">▦</span><span><strong>Отдельная карточка</strong><small>Название, описание, логотип и основные сведения о сервисе собраны в одном месте.</small></span></div>
-                <div><span class="owner-benefit-point-icon">⌕</span><span><strong>Тематические категории</strong><small>Пользователи могут находить проект среди сервисов нужного направления.</small></span></div>
-                <div><span class="owner-benefit-point-icon">✦</span><span><strong>Постоянное присутствие</strong><small>Карточка доступна в каталоге в течение выбранного периода размещения.</small></span></div>
-              </div>
-            </article>
-            <article class="owner-benefit-page" data-benefit-page="traffic">
-              <h2>Прямой переход к сервису</h2>
-              <p class="owner-benefit-lead">Пользователь может перейти к вашему официальному ресурсу непосредственно из Finder.</p>
-              <div class="owner-benefit-points">
-                <div><span class="owner-benefit-point-icon">↗</span><span><strong>Переход из карточки</strong><small>Кнопка открытия ведёт к указанному вами боту, сайту или другому ресурсу.</small></span></div>
-                <div><span class="owner-benefit-point-icon">⌁</span><span><strong>Меньше лишних шагов</strong><small>Пользователю не нужно отдельно искать ссылку на ваш сервис.</small></span></div>
-                <div><span class="owner-benefit-point-icon">◎</span><span><strong>Прямой контакт</strong><small>Знакомство с продуктом продолжается на вашей площадке.</small></span></div>
-              </div>
-            </article>
-            <article class="owner-benefit-page" data-benefit-page="audience">
-              <h2>Новая аудитория</h2>
-              <p class="owner-benefit-lead">Finder помогает представить ваш проект людям, которые ещё не знакомы с ним.</p>
-              <div class="owner-benefit-points">
-                <div><span class="owner-benefit-point-icon">⌕</span><span><strong>Поиск по интересам</strong><small>Пользователи ищут решения по названию и тематике сервиса.</small></span></div>
-                <div><span class="owner-benefit-point-icon">▦</span><span><strong>Открытие через категории</strong><small>Проект может встретиться аудитории при просмотре подходящего направления.</small></span></div>
-                <div><span class="owner-benefit-point-icon">✧</span><span><strong>Дополнительный источник</strong><small>Размещение расширяет присутствие сервиса за пределами собственных каналов.</small></span></div>
-              </div>
-            </article>
-            <article class="owner-benefit-page" data-benefit-page="promotion">
-              <h2>Дополнительное продвижение</h2>
-              <p class="owner-benefit-lead">Дополнительные форматы Finder помогут выделить сервис и привлечь к нему внимание.</p>
-              <div class="owner-benefit-points">
-                <div><span class="owner-benefit-point-icon">✦</span><span><strong>Выделение среди предложений</strong><small>Дополнительные форматы размещения помогут сделать карточку заметнее.</small></span></div>
-                <div><span class="owner-benefit-point-icon">◇</span><span><strong>Тематические подборки</strong><small>Возможность представить сервис в контексте подходящей категории.</small></span></div>
-                <div><span class="owner-benefit-point-icon">↗</span><span><strong>Больше точек контакта</strong><small>Пользователи смогут встретить предложение в разных разделах Finder.</small></span></div>
-              </div>
-            </article>
-            <article class="owner-benefit-page" data-benefit-page="stats">
-              <h2>Статистика переходов</h2>
-              <p class="owner-benefit-lead">Понимайте, как пользователи взаимодействуют с вашим размещением.</p>
-              <div class="owner-benefit-points">
-                <div><span class="owner-benefit-point-icon">◷</span><span><strong>Динамика переходов</strong><small>Отслеживайте количество переходов и изменения интереса по времени.</small></span></div>
-                <div><span class="owner-benefit-point-icon">▤</span><span><strong>Показатели в кабинете</strong><small>Доступные данные о размещении собраны в кабинете владельца.</small></span></div>
-                <div><span class="owner-benefit-point-icon">⌁</span><span><strong>Оценка результата</strong><small>Сопоставляйте активность с периодами размещения и продвижения.</small></span></div>
-              </div>
-            </article>
-            <article class="owner-benefit-page" data-benefit-page="partners">
-              <h2>Партнёрская программа</h2>
-              <p class="owner-benefit-lead">Подключайте партнёрские каналы и расширяйте привлечение клиентов.</p>
-              <div class="owner-benefit-points">
-                <div><span class="owner-benefit-point-icon">↗</span><span><strong>Дополнительные каналы</strong><small>Партнёры могут рекомендовать ваш сервис своей аудитории.</small></span></div>
-                <div><span class="owner-benefit-point-icon">◎</span><span><strong>Учёт привлечения</strong><small>Переходы и партнёрская активность учитываются в рамках доступной интеграции.</small></span></div>
-                <div><span class="owner-benefit-point-icon">◇</span><span><strong>Условия сотрудничества</strong><small>Модель вознаграждения и подтверждения согласуется при подключении.</small></span></div>
+                <div><span class="owner-benefit-point-icon"><svg viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"></path></svg></span><span><strong>Условия сотрудничества</strong><small>Модель вознаграждения и подтверждения согласуется при подключении.</small></span></div>
               </div>
             </article>
           </div>

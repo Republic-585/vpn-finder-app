@@ -8073,18 +8073,3 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
 #screen-owner-promo .owner-promo-terms{
   margin-bottom:220px!important;
 }
-
-
-/* Match benefit-sheet CTA label typography exactly to the main owner promo CTA. */
-#screen-owner-promo .owner-promo-cta,
-.owner-benefit-sheet-footer .owner-benefit-sheet-cta{
-  font-family:inherit!important;
-  font-size:20px!important;
-  font-weight:700!important;
-  line-height:1.2!important;
-  letter-spacing:0!important;
-}
-#screen-owner-promo .owner-promo-cta>span,
-.owner-benefit-sheet-footer .owner-benefit-sheet-cta>span{
-  font:inherit!important;
-}

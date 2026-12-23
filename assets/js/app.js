@@ -3761,7 +3761,7 @@ function updateCatalogSearchOnScroll() {
   const remaining = 1 - rawProgress;
   searchBox.style.setProperty("--search-capsule-scale", remaining.toFixed(4));
   // Keep the contents vertically centered inside the top-anchored shrinking capsule.
-  searchBox.style.setProperty("--search-content-offset", `${(-24 * rawProgress).toFixed(2)}px`);
+  searchBox.style.setProperty("--search-content-offset", `${(-29 * rawProgress).toFixed(2)}px`);
   // Search contents fade out ahead of the capsule so icons and text never
   // protrude beyond its shrinking bounds. The capsule dissolves only at the end.
   const contentOpacity = Math.max(0, 1 - rawProgress / 0.62).toFixed(4);

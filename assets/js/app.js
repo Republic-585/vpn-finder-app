@@ -853,6 +853,7 @@ byId("notification-sound-toggle")?.addEventListener("click", () => {
 
 const translations = {
   ru: {},
+  id: {}, pt: {}, vi: {}, uk: {},
   zh: {
     "Пока нет оценок":"暂无评分","Пока нет отзывов. Будьте первым.":"暂无评价，来发表第一条评价吧。",
     "Оценить сервис":"评价服务","Отзывы":"评价","Написать отзыв":"撰写评价","Изменить отзыв":"修改评价","Ваш отзыв":"您的评价","Ваша оценка":"您的评分","Отзыв":"评价",
@@ -1470,7 +1471,7 @@ Object.assign(translations.hi, {
 let appLanguage = (() => {
   try {
     const saved = localStorage.getItem(LANGUAGE_KEY);
-    return ["en","ru","zh","hi"].includes(saved) ? saved : (() => { const code = String(tg?.initDataUnsafe?.user?.language_code || "").toLowerCase(); return code.startsWith("zh") ? "zh" : code.startsWith("hi") ? "hi" : code.startsWith("en") ? "en" : "ru"; })();
+    return ["en","ru","zh","hi","id","pt","vi","uk"].includes(saved) ? saved : (() => { const code = String(tg?.initDataUnsafe?.user?.language_code || "").toLowerCase(); return code.startsWith("zh") ? "zh" : code.startsWith("hi") ? "hi" : code.startsWith("id") ? "id" : code.startsWith("pt") ? "pt" : code.startsWith("vi") ? "vi" : code.startsWith("uk") ? "uk" : code.startsWith("en") ? "en" : "ru"; })();
   } catch (_) { return "ru"; }
 })();
 Object.assign(translations.en, {
@@ -1575,9 +1576,243 @@ Object.assign(translations.en, {
   "Токен не проверен":"Unverified token","не проверен":"unverified"
 });
 
-const t = value => translations[appLanguage]?.[value] || (["zh","hi"].includes(appLanguage) ? translations.en?.[value] : null) || value;
-const appLocale = () => appLanguage === "zh" ? "zh-CN" : appLanguage === "hi" ? "hi-IN" : appLanguage === "en" ? "en-US" : "ru-RU";
-const appDateLocale = () => appLanguage === "zh" ? "zh-CN" : appLanguage === "hi" ? "hi-IN" : appLanguage === "en" ? "en-GB" : "ru-RU";
+
+Object.assign(translations.id, {
+  "Пока нет оценок":"Belum ada penilaian","Пока нет отзывов. Будьте первым.":"Belum ada ulasan. Jadilah yang pertama.",
+  "Оценить сервис":"Beri nilai layanan","Отзывы":"Ulasan","Написать отзыв":"Tulis ulasan","Изменить отзыв":"Edit ulasan",
+  "Ваш отзыв":"Ulasan Anda","Ваша оценка":"Penilaian Anda","Отзыв":"Ulasan","Опубликовать":"Terbitkan",
+  "Поиск":"Cari","Очистить поиск":"Hapus pencarian","Популярное":"Populer","Каналы":"Kanal","Боты":"Bot",
+  "Раскрыть":"Tampilkan","Свернуть":"Ciutkan","Посмотреть все":"Lihat semua","Фильтры":"Filter","Все":"Semua",
+  "Бесплатно":"Gratis","Сравнение":"Perbandingan","Избранное":"Favorit","Профиль":"Profil","Язык":"Bahasa",
+  "Русский":"Русский","English":"English","Выберите язык приложения":"Pilih bahasa aplikasi","简体中文":"简体中文",
+  "Тема":"Tema","Светлая":"Terang","Тёмная":"Gelap","Системная":"Sistem","Поддержка":"Dukungan",
+  "Настройки":"Pengaturan","О проекте":"Tentang","Информация":"Informasi","Кошелёк":"Dompet",
+  "Не подключён":"Belum terhubung","Подключён":"Terhubung","Недоступен":"Tidak tersedia","Пополнить кошелёк":"Isi saldo dompet",
+  "Получить":"Terima","Активы":"Aset","Последние операции":"Transaksi terbaru","Операций пока нет":"Belum ada transaksi",
+  "Отключить кошелёк":"Putuskan dompet","Подключите кошелёк":"Hubungkan dompet","Повторить":"Coba lagi",
+  "Загрузка":"Memuat","Загрузка профиля…":"Memuat profil…","Не удалось загрузить профиль":"Gagal memuat profil",
+  "Откройте приложение через Telegram":"Buka aplikasi melalui Telegram","Откройте приложение в Telegram, чтобы сменить язык.":"Buka aplikasi di Telegram untuk mengubah bahasa.",
+  "Новости":"Berita","Ваше сообщение":"Pesan Anda","Название VPN":"Nama VPN","Контакт для связи":"Kontak",
+  "Выберите сервисы":"Pilih layanan","Стоимость":"Harga","Платформы":"Platform","Отправляем…":"Mengirim…",
+  "Поддержать проект":"Dukung proyek","Спасибо за поддержку VPN Finder!":"Terima kasih telah mendukung VPN Finder!",
+  "Оплата отменена":"Pembayaran dibatalkan","Сумма в USDT":"Jumlah dalam USDT","Скопировать сумму":"Salin jumlah",
+  "Сумма скопирована.":"Jumlah disalin.","Каталог Finder":"Katalog Finder","В этой категории пока нет сервисов":"Belum ada layanan dalam kategori ini",
+  "Сортировка:":"Urutkan:","Сначала дешевле":"Harga terendah","Топ":"Teratas","Разделы профиля":"Bagian profil",
+  "Управление":"Kelola","Сообщение":"Pesan","Новости. Есть новое обновление":"Berita: ada pembaruan baru",
+  "Не удалось загрузить данные":"Gagal memuat data","Слишком много запросов. Попробуйте позже.":"Terlalu banyak permintaan. Coba lagi nanti.",
+  "Сервис":"Layanan","Черновик":"Draf","Отправлена":"Terkirim","На проверке":"Sedang ditinjau",
+  "Нужны изменения":"Perlu perubahan","Одобрена":"Disetujui","Опубликована":"Dipublikasikan","Отклонена":"Ditolak",
+  "На модерации":"Dalam moderasi","Активен":"Aktif","Приостановлен":"Ditangguhkan","Приглашение":"Undangan",
+  "Отозвано":"Dicabut","Ваши партнёрства":"Kemitraan Anda","Описание не указано":"Deskripsi belum tersedia",
+  "Тарифы:":"Paket:","Комиссия:":"Komisi:","Скопировать ссылку":"Salin tautan","Предложить изменения":"Ajukan perubahan",
+  "Сервис ещё не добавлен.":"Layanan belum ditambahkan.","Добавить VPN-сервис":"Tambahkan layanan VPN",
+  "История изменений":"Riwayat perubahan","Изменений пока нет.":"Belum ada perubahan.","Исправить заявку":"Perbaiki pengajuan",
+  "Заявка":"Pengajuan","Сайт:":"Situs:","Контакт:":"Kontak:","Возможности:":"Fitur:","Партнёрство:":"Kemitraan:",
+  "Комментарий:":"Komentar:","Одобрить":"Setujui","Запросить изменения":"Minta perubahan","Отклонить":"Tolak",
+  "Новых заявок нет.":"Tidak ada pengajuan baru.","Изменения":"Perubahan","Новых изменений нет.":"Tidak ada perubahan baru.",
+  "Пригласить владельца":"Undang pemilik layanan","Создать приглашение":"Buat undangan","Скопировать код":"Salin kode",
+  "Заявки и модерация":"Pengajuan dan moderasi","Партнёры":"Mitra","Логотип":"Logo","Убрать логотип":"Hapus logo",
+  "Минимальная цена":"Harga minimum","Валюта":"Mata uang","Количество устройств":"Jumlah perangkat",
+  "Количество стран":"Jumlah negara","Пробный период, дней":"Masa uji coba, hari","Лимит трафика":"Batas data",
+  "Поддерживается":"Didukung","Не поддерживается":"Tidak didukung","Условия возврата":"Ketentuan pengembalian dana",
+  "Модель вознаграждения":"Model imbalan","Способ подтверждения":"Metode konfirmasi","Telegram для связи":"Telegram untuk kontak",
+  "Отправить на модерацию":"Kirim untuk moderasi","Название партнёра":"Nama mitra","Ошибка":"Kesalahan",
+  "Готово":"Selesai","Владельцам VPN":"Untuk pemilik VPN","Подключить сервис":"Tambahkan layanan",
+  "Кабинет партнёра":"Dasbor mitra","Изменить данные":"Ubah data","Название":"Nama","Официальный сайт":"Situs resmi",
+  "Описание":"Deskripsi","Тарифы":"Paket","Проверка":"Verifikasi","Владелец":"Pemilik",
+  "Поддержка VPN Finder":"Dukungan VPN Finder","Поддержать VPN Finder":"Dukung VPN Finder",
+  "Открыть кабинет":"Buka dasbor","Возможности платформы":"Fitur platform","Перейти к оплате":"Lanjutkan ke pembayaran",
+  "Бизнес-мониторинг":"Pemantauan bisnis","Система работает":"Sistem berfungsi","Критическая проблема":"Masalah kritis",
+  "Есть предупреждения":"Ada peringatan","Состояние системы":"Status sistem","Автоматические проверки":"Pemeriksaan otomatis",
+  "Последнее событие":"Peristiwa terakhir","Пока нет данных":"Belum ada data","Активные проблемы":"Masalah aktif",
+  "История инцидентов":"Riwayat insiden","Критично":"Kritis","Внимание":"Perhatian","Активно":"Aktif","Устранено":"Diselesaikan",
+  "Удалить":"Hapus","Отзыв ожидает проверки":"Ulasan menunggu pemeriksaan","Удалить отзыв":"Hapus ulasan",
+  "К последним сообщениям":"Ke pesan terbaru","Сегодня":"Hari ini","7 дней":"7 hari","30 дней":"30 hari","Всё время":"Sepanjang waktu",
+  "Обзор":"Ringkasan","Аудитория":"Audiens","Воронка":"Corong","VPN-сервисы":"Layanan VPN","Финансы":"Keuangan",
+  "География":"Geografi","Техника":"Teknis","Новые за период":"Baru dalam periode","Активные за период":"Aktif dalam periode",
+  "Вернувшиеся":"Pengguna kembali","Просмотры":"Tayangan","Пользователи":"Pengguna","Финансовая аналитика":"Analisis keuangan",
+  "Сессии":"Sesi","События":"Peristiwa","Переходы":"Klik","Источники":"Sumber","Статистика":"Statistik",
+  "Источники трафика":"Sumber lalu lintas","Тип":"Jenis","Статус":"Status","Сумма":"Jumlah","Комиссия":"Komisi",
+  "Отмена":"Batal","Закрыть":"Tutup","Открыть":"Buka","Подключён":"Terhubung","Не удалось выполнить запрос.":"Permintaan gagal."
+});
+Object.assign(translations.pt, {
+  "Пока нет оценок":"Ainda não há avaliações","Пока нет отзывов. Будьте первым.":"Ainda não há avaliações. Seja o primeiro.",
+  "Оценить сервис":"Avaliar serviço","Отзывы":"Avaliações","Написать отзыв":"Escrever avaliação","Изменить отзыв":"Editar avaliação",
+  "Ваш отзыв":"Sua avaliação","Ваша оценка":"Sua nota","Отзыв":"Avaliação","Опубликовать":"Publicar",
+  "Поиск":"Buscar","Очистить поиск":"Limpar busca","Популярное":"Popular","Каналы":"Canais","Боты":"Bots",
+  "Раскрыть":"Expandir","Свернуть":"Recolher","Посмотреть все":"Ver todos","Фильтры":"Filtros","Все":"Todos",
+  "Бесплатно":"Grátis","Сравнение":"Comparação","Избранное":"Favoritos","Профиль":"Perfil","Язык":"Idioma",
+  "Русский":"Русский","English":"English","Выберите язык приложения":"Selecione o idioma do aplicativo","简体中文":"简体中文",
+  "Тема":"Tema","Светлая":"Claro","Тёмная":"Escuro","Системная":"Sistema","Поддержка":"Suporte",
+  "Настройки":"Configurações","О проекте":"Sobre","Информация":"Informações","Кошелёк":"Carteira",
+  "Не подключён":"Desconectada","Подключён":"Conectada","Недоступен":"Indisponível","Пополнить кошелёк":"Adicionar saldo",
+  "Получить":"Receber","Активы":"Ativos","Последние операции":"Transações recentes","Операций пока нет":"Ainda não há transações",
+  "Отключить кошелёк":"Desconectar carteira","Подключите кошелёк":"Conecte a carteira","Повторить":"Tentar novamente",
+  "Загрузка":"Carregando","Загрузка профиля…":"Carregando perfil…","Не удалось загрузить профиль":"Não foi possível carregar o perfil",
+  "Откройте приложение через Telegram":"Abra o aplicativo pelo Telegram","Откройте приложение в Telegram, чтобы сменить язык.":"Abra o aplicativo no Telegram para alterar o idioma.",
+  "Новости":"Notícias","Ваше сообщение":"Sua mensagem","Название VPN":"Nome da VPN","Контакт для связи":"Contato",
+  "Выберите сервисы":"Selecione os serviços","Стоимость":"Preço","Платформы":"Plataformas","Отправляем…":"Enviando…",
+  "Поддержать проект":"Apoiar o projeto","Спасибо за поддержку VPN Finder!":"Obrigado por apoiar o VPN Finder!",
+  "Оплата отменена":"Pagamento cancelado","Сумма в USDT":"Valor em USDT","Скопировать сумму":"Copiar valor",
+  "Сумма скопирована.":"Valor copiado.","Каталог Finder":"Catálogo Finder","В этой категории пока нет сервисов":"Ainda não há serviços nesta categoria",
+  "Сортировка:":"Ordenar:","Сначала дешевле":"Menor preço primeiro","Топ":"Destaques","Разделы профиля":"Seções do perfil",
+  "Управление":"Gerenciar","Сообщение":"Mensagem","Новости. Есть новое обновление":"Notícias: há uma nova atualização",
+  "Не удалось загрузить данные":"Não foi possível carregar os dados","Слишком много запросов. Попробуйте позже.":"Muitas solicitações. Tente novamente mais tarde.",
+  "Сервис":"Serviço","Черновик":"Rascunho","Отправлена":"Enviada","На проверке":"Em análise",
+  "Нужны изменения":"Alterações necessárias","Одобрена":"Aprovada","Опубликована":"Publicada","Отклонена":"Rejeitada",
+  "На модерации":"Em moderação","Активен":"Ativo","Приостановлен":"Suspenso","Приглашение":"Convite",
+  "Отозвано":"Revogado","Ваши партнёрства":"Suas parcerias","Описание не указано":"Descrição não informada",
+  "Тарифы:":"Planos:","Комиссия:":"Comissão:","Скопировать ссылку":"Copiar link","Предложить изменения":"Sugerir alterações",
+  "Сервис ещё не добавлен.":"O serviço ainda não foi adicionado.","Добавить VPN-сервис":"Adicionar serviço VPN",
+  "История изменений":"Histórico de alterações","Изменений пока нет.":"Ainda não há alterações.","Исправить заявку":"Corrigir solicitação",
+  "Заявка":"Solicitação","Сайт:":"Site:","Контакт:":"Contato:","Возможности:":"Recursos:","Партнёрство:":"Parceria:",
+  "Комментарий:":"Comentário:","Одобрить":"Aprovar","Запросить изменения":"Solicitar alterações","Отклонить":"Rejeitar",
+  "Новых заявок нет.":"Não há novas solicitações.","Изменения":"Alterações","Новых изменений нет.":"Não há novas alterações.",
+  "Пригласить владельца":"Convidar proprietário","Создать приглашение":"Criar convite","Скопировать код":"Copiar código",
+  "Заявки и модерация":"Solicitações e moderação","Партнёры":"Parceiros","Логотип":"Logotipo","Убрать логотип":"Remover logotipo",
+  "Минимальная цена":"Preço mínimo","Валюта":"Moeda","Количество устройств":"Número de dispositivos",
+  "Количество стран":"Número de países","Пробный период, дней":"Período de teste, dias","Лимит трафика":"Limite de tráfego",
+  "Поддерживается":"Compatível","Не поддерживается":"Não compatível","Условия возврата":"Política de reembolso",
+  "Модель вознаграждения":"Modelo de remuneração","Способ подтверждения":"Método de confirmação","Telegram для связи":"Telegram para contato",
+  "Отправить на модерацию":"Enviar para moderação","Название партнёра":"Nome do parceiro","Ошибка":"Erro",
+  "Готово":"Concluído","Владельцам VPN":"Para proprietários de VPN","Подключить сервис":"Adicionar serviço",
+  "Кабинет партнёра":"Painel do parceiro","Изменить данные":"Editar dados","Название":"Nome","Официальный сайт":"Site oficial",
+  "Описание":"Descrição","Тарифы":"Planos","Проверка":"Verificação","Владелец":"Proprietário",
+  "Поддержка VPN Finder":"Suporte do VPN Finder","Поддержать VPN Finder":"Apoiar o VPN Finder",
+  "Открыть кабинет":"Abrir painel","Возможности платформы":"Recursos da plataforma","Перейти к оплате":"Ir para pagamento",
+  "Бизнес-мониторинг":"Monitoramento do negócio","Система работает":"Sistema funcionando","Критическая проблема":"Problema crítico",
+  "Есть предупреждения":"Há avisos","Состояние системы":"Status do sistema","Автоматические проверки":"Verificações automáticas",
+  "Последнее событие":"Último evento","Пока нет данных":"Ainda não há dados","Активные проблемы":"Problemas ativos",
+  "История инцидентов":"Histórico de incidentes","Критично":"Crítico","Внимание":"Atenção","Активно":"Ativo","Устранено":"Resolvido",
+  "Удалить":"Excluir","Отзыв ожидает проверки":"Avaliação aguardando análise","Удалить отзыв":"Excluir avaliação",
+  "К последним сообщениям":"Ir para as mensagens mais recentes","Сегодня":"Hoje","7 дней":"7 dias","30 дней":"30 dias","Всё время":"Todo o período",
+  "Обзор":"Visão geral","Аудитория":"Público","Воронка":"Funil","VPN-сервисы":"Serviços VPN","Финансы":"Finanças",
+  "География":"Geografia","Техника":"Técnico","Новые за период":"Novos no período","Активные за период":"Ativos no período",
+  "Вернувшиеся":"Recorrentes","Просмотры":"Visualizações","Пользователи":"Usuários","Финансовая аналитика":"Análise financeira",
+  "Сессии":"Sessões","События":"Eventos","Переходы":"Cliques","Источники":"Fontes","Статистика":"Estatísticas",
+  "Источники трафика":"Fontes de tráfego","Тип":"Tipo","Статус":"Status","Сумма":"Valor","Комиссия":"Comissão",
+  "Отмена":"Cancelar","Закрыть":"Fechar","Открыть":"Abrir","Не удалось выполнить запрос.":"Não foi possível concluir a solicitação."
+});
+Object.assign(translations.vi, {
+  "Пока нет оценок":"Chưa có đánh giá","Пока нет отзывов. Будьте первым.":"Chưa có bài đánh giá nào. Hãy là người đầu tiên.",
+  "Оценить сервис":"Đánh giá dịch vụ","Отзывы":"Đánh giá","Написать отзыв":"Viết đánh giá","Изменить отзыв":"Sửa đánh giá",
+  "Ваш отзыв":"Đánh giá của bạn","Ваша оценка":"Điểm đánh giá của bạn","Отзыв":"Đánh giá","Опубликовать":"Đăng",
+  "Поиск":"Tìm kiếm","Очистить поиск":"Xóa tìm kiếm","Популярное":"Phổ biến","Каналы":"Kênh","Боты":"Bot",
+  "Раскрыть":"Mở rộng","Свернуть":"Thu gọn","Посмотреть все":"Xem tất cả","Фильтры":"Bộ lọc","Все":"Tất cả",
+  "Бесплатно":"Miễn phí","Сравнение":"So sánh","Избранное":"Yêu thích","Профиль":"Hồ sơ","Язык":"Ngôn ngữ",
+  "Русский":"Русский","English":"English","Выберите язык приложения":"Chọn ngôn ngữ ứng dụng","简体中文":"简体中文",
+  "Тема":"Giao diện","Светлая":"Sáng","Тёмная":"Tối","Системная":"Theo hệ thống","Поддержка":"Hỗ trợ",
+  "Настройки":"Cài đặt","О проекте":"Giới thiệu","Информация":"Thông tin","Кошелёк":"Ví",
+  "Не подключён":"Chưa kết nối","Подключён":"Đã kết nối","Недоступен":"Không khả dụng","Пополнить кошелёк":"Nạp ví",
+  "Получить":"Nhận","Активы":"Tài sản","Последние операции":"Giao dịch gần đây","Операций пока нет":"Chưa có giao dịch",
+  "Отключить кошелёк":"Ngắt kết nối ví","Подключите кошелёк":"Kết nối ví","Повторить":"Thử lại",
+  "Загрузка":"Đang tải","Загрузка профиля…":"Đang tải hồ sơ…","Не удалось загрузить профиль":"Không thể tải hồ sơ",
+  "Откройте приложение через Telegram":"Mở ứng dụng qua Telegram","Откройте приложение в Telegram, чтобы сменить язык.":"Mở ứng dụng trong Telegram để đổi ngôn ngữ.",
+  "Новости":"Tin tức","Ваше сообщение":"Tin nhắn của bạn","Название VPN":"Tên VPN","Контакт для связи":"Thông tin liên hệ",
+  "Выберите сервисы":"Chọn dịch vụ","Стоимость":"Giá","Платформы":"Nền tảng","Отправляем…":"Đang gửi…",
+  "Поддержать проект":"Ủng hộ dự án","Спасибо за поддержку VPN Finder!":"Cảm ơn bạn đã ủng hộ VPN Finder!",
+  "Оплата отменена":"Đã hủy thanh toán","Сумма в USDT":"Số tiền bằng USDT","Скопировать сумму":"Sao chép số tiền",
+  "Сумма скопирована.":"Đã sao chép số tiền.","Каталог Finder":"Danh mục Finder","В этой категории пока нет сервисов":"Chưa có dịch vụ trong danh mục này",
+  "Сортировка:":"Sắp xếp:","Сначала дешевле":"Giá thấp trước","Топ":"Nổi bật","Разделы профиля":"Mục hồ sơ",
+  "Управление":"Quản lý","Сообщение":"Tin nhắn","Новости. Есть новое обновление":"Tin tức: có cập nhật mới",
+  "Не удалось загрузить данные":"Không thể tải dữ liệu","Слишком много запросов. Попробуйте позже.":"Quá nhiều yêu cầu. Vui lòng thử lại sau.",
+  "Сервис":"Dịch vụ","Черновик":"Bản nháp","Отправлена":"Đã gửi","На проверке":"Đang xét duyệt",
+  "Нужны изменения":"Cần chỉnh sửa","Одобрена":"Đã duyệt","Опубликована":"Đã xuất bản","Отклонена":"Bị từ chối",
+  "На модерации":"Đang kiểm duyệt","Активен":"Đang hoạt động","Приостановлен":"Đã tạm dừng","Приглашение":"Lời mời",
+  "Отозвано":"Đã thu hồi","Ваши партнёрства":"Đối tác của bạn","Описание не указано":"Chưa có mô tả",
+  "Тарифы:":"Gói dịch vụ:","Комиссия:":"Hoa hồng:","Скопировать ссылку":"Sao chép liên kết","Предложить изменения":"Đề xuất chỉnh sửa",
+  "Сервис ещё не добавлен.":"Dịch vụ chưa được thêm.","Добавить VPN-сервис":"Thêm dịch vụ VPN",
+  "История изменений":"Lịch sử chỉnh sửa","Изменений пока нет.":"Chưa có thay đổi.","Исправить заявку":"Chỉnh sửa yêu cầu",
+  "Заявка":"Yêu cầu","Сайт:":"Trang web:","Контакт:":"Liên hệ:","Возможности:":"Tính năng:","Партнёрство:":"Hợp tác:",
+  "Комментарий:":"Ghi chú:","Одобрить":"Phê duyệt","Запросить изменения":"Yêu cầu chỉnh sửa","Отклонить":"Từ chối",
+  "Новых заявок нет.":"Không có yêu cầu mới.","Изменения":"Thay đổi","Новых изменений нет.":"Không có thay đổi mới.",
+  "Пригласить владельца":"Mời chủ sở hữu","Создать приглашение":"Tạo lời mời","Скопировать код":"Sao chép mã",
+  "Заявки и модерация":"Yêu cầu và kiểm duyệt","Партнёры":"Đối tác","Логотип":"Logo","Убрать логотип":"Xóa logo",
+  "Минимальная цена":"Giá tối thiểu","Валюта":"Tiền tệ","Количество устройств":"Số lượng thiết bị",
+  "Количество стран":"Số quốc gia","Пробный период, дней":"Thời gian dùng thử, ngày","Лимит трафика":"Giới hạn dữ liệu",
+  "Поддерживается":"Được hỗ trợ","Не поддерживается":"Không được hỗ trợ","Условия возврата":"Điều khoản hoàn tiền",
+  "Модель вознаграждения":"Mô hình thưởng","Способ подтверждения":"Phương thức xác nhận","Telegram для связи":"Telegram liên hệ",
+  "Отправить на модерацию":"Gửi kiểm duyệt","Название партнёра":"Tên đối tác","Ошибка":"Lỗi",
+  "Готово":"Xong","Владельцам VPN":"Dành cho chủ VPN","Подключить сервис":"Thêm dịch vụ",
+  "Кабинет партнёра":"Bảng điều khiển đối tác","Изменить данные":"Sửa thông tin","Название":"Tên","Официальный сайт":"Trang web chính thức",
+  "Описание":"Mô tả","Тарифы":"Gói dịch vụ","Проверка":"Xác minh","Владелец":"Chủ sở hữu",
+  "Поддержка VPN Finder":"Hỗ trợ VPN Finder","Поддержать VPN Finder":"Ủng hộ VPN Finder",
+  "Открыть кабинет":"Mở bảng điều khiển","Возможности платформы":"Tính năng nền tảng","Перейти к оплате":"Tiến hành thanh toán",
+  "Бизнес-мониторинг":"Giám sát hoạt động","Система работает":"Hệ thống đang hoạt động","Критическая проблема":"Sự cố nghiêm trọng",
+  "Есть предупреждения":"Có cảnh báo","Состояние системы":"Trạng thái hệ thống","Автоматические проверки":"Kiểm tra tự động",
+  "Последнее событие":"Sự kiện gần nhất","Пока нет данных":"Chưa có dữ liệu","Активные проблемы":"Sự cố đang hoạt động",
+  "История инцидентов":"Lịch sử sự cố","Критично":"Nghiêm trọng","Внимание":"Chú ý","Активно":"Đang hoạt động","Устранено":"Đã khắc phục",
+  "Удалить":"Xóa","Отзыв ожидает проверки":"Đánh giá đang chờ duyệt","Удалить отзыв":"Xóa đánh giá",
+  "К последним сообщениям":"Đến tin nhắn mới nhất","Сегодня":"Hôm nay","7 дней":"7 ngày","30 дней":"30 ngày","Всё время":"Toàn bộ thời gian",
+  "Обзор":"Tổng quan","Аудитория":"Người dùng","Воронка":"Phễu chuyển đổi","VPN-сервисы":"Dịch vụ VPN","Финансы":"Tài chính",
+  "География":"Địa lý","Техника":"Kỹ thuật","Новые за период":"Người dùng mới","Активные за период":"Người dùng hoạt động",
+  "Вернувшиеся":"Người dùng quay lại","Просмотры":"Lượt xem","Пользователи":"Người dùng","Финансовая аналитика":"Phân tích tài chính",
+  "Сессии":"Phiên","События":"Sự kiện","Переходы":"Lượt nhấp","Источники":"Nguồn","Статистика":"Thống kê",
+  "Источники трафика":"Nguồn lưu lượng","Тип":"Loại","Статус":"Trạng thái","Сумма":"Số tiền","Комиссия":"Hoa hồng",
+  "Отмена":"Hủy","Закрыть":"Đóng","Открыть":"Mở","Не удалось выполнить запрос.":"Không thể thực hiện yêu cầu."
+});
+Object.assign(translations.uk, {
+  "Пока нет оценок":"Поки немає оцінок","Пока нет отзывов. Будьте первым.":"Відгуків ще немає. Будьте першим.",
+  "Оценить сервис":"Оцінити сервіс","Отзывы":"Відгуки","Написать отзыв":"Написати відгук","Изменить отзыв":"Змінити відгук",
+  "Ваш отзыв":"Ваш відгук","Ваша оценка":"Ваша оцінка","Отзыв":"Відгук","Опубликовать":"Опублікувати",
+  "Поиск":"Пошук","Очистить поиск":"Очистити пошук","Популярное":"Популярне","Каналы":"Канали","Боты":"Боти",
+  "Раскрыть":"Розгорнути","Свернуть":"Згорнути","Посмотреть все":"Переглянути все","Фильтры":"Фільтри","Все":"Усі",
+  "Бесплатно":"Безкоштовно","Сравнение":"Порівняння","Избранное":"Обране","Профиль":"Профіль","Язык":"Мова",
+  "Русский":"Русский","English":"English","Выберите язык приложения":"Виберіть мову застосунку","简体中文":"简体中文",
+  "Тема":"Тема","Светлая":"Світла","Тёмная":"Темна","Системная":"Системна","Поддержка":"Підтримка",
+  "Настройки":"Налаштування","О проекте":"Про проєкт","Информация":"Інформація","Кошелёк":"Гаманець",
+  "Не подключён":"Не підключено","Подключён":"Підключено","Недоступен":"Недоступний","Пополнить кошелёк":"Поповнити гаманець",
+  "Получить":"Отримати","Активы":"Активи","Последние операции":"Останні операції","Операций пока нет":"Операцій поки немає",
+  "Отключить кошелёк":"Від’єднати гаманець","Подключите кошелёк":"Підключіть гаманець","Повторить":"Повторити",
+  "Загрузка":"Завантаження","Загрузка профиля…":"Завантаження профілю…","Не удалось загрузить профиль":"Не вдалося завантажити профіль",
+  "Откройте приложение через Telegram":"Відкрийте застосунок через Telegram","Откройте приложение в Telegram, чтобы сменить язык.":"Відкрийте застосунок у Telegram, щоб змінити мову.",
+  "Новости":"Новини","Ваше сообщение":"Ваше повідомлення","Название VPN":"Назва VPN","Контакт для связи":"Контакт для зв’язку",
+  "Выберите сервисы":"Виберіть сервіси","Стоимость":"Вартість","Платформы":"Платформи","Отправляем…":"Надсилаємо…",
+  "Поддержать проект":"Підтримати проєкт","Спасибо за поддержку VPN Finder!":"Дякуємо за підтримку VPN Finder!",
+  "Оплата отменена":"Оплату скасовано","Сумма в USDT":"Сума в USDT","Скопировать сумму":"Скопіювати суму",
+  "Сумма скопирована.":"Суму скопійовано.","Каталог Finder":"Каталог Finder","В этой категории пока нет сервисов":"У цій категорії поки немає сервісів",
+  "Сортировка:":"Сортування:","Сначала дешевле":"Спочатку дешевші","Топ":"Топ","Разделы профиля":"Розділи профілю",
+  "Управление":"Керування","Сообщение":"Повідомлення","Новости. Есть новое обновление":"Новини: є нове оновлення",
+  "Не удалось загрузить данные":"Не вдалося завантажити дані","Слишком много запросов. Попробуйте позже.":"Забагато запитів. Спробуйте пізніше.",
+  "Сервис":"Сервіс","Черновик":"Чернетка","Отправлена":"Надіслано","На проверке":"На перевірці",
+  "Нужны изменения":"Потрібні зміни","Одобрена":"Схвалено","Опубликована":"Опубліковано","Отклонена":"Відхилено",
+  "На модерации":"На модерації","Активен":"Активний","Приостановлен":"Призупинено","Приглашение":"Запрошення",
+  "Отозвано":"Відкликано","Ваши партнёрства":"Ваші партнерства","Описание не указано":"Опис не вказано",
+  "Тарифы:":"Тарифи:","Комиссия:":"Комісія:","Скопировать ссылку":"Скопіювати посилання","Предложить изменения":"Запропонувати зміни",
+  "Сервис ещё не добавлен.":"Сервіс ще не додано.","Добавить VPN-сервис":"Додати VPN-сервіс",
+  "История изменений":"Історія змін","Изменений пока нет.":"Поки немає змін.","Исправить заявку":"Виправити заявку",
+  "Заявка":"Заявка","Сайт:":"Сайт:","Контакт:":"Контакт:","Возможности:":"Можливості:","Партнёрство:":"Партнерство:",
+  "Комментарий:":"Коментар:","Одобрить":"Схвалити","Запросить изменения":"Запросити зміни","Отклонить":"Відхилити",
+  "Новых заявок нет.":"Нових заявок немає.","Изменения":"Зміни","Новых изменений нет.":"Нових змін немає.",
+  "Пригласить владельца":"Запросити власника","Создать приглашение":"Створити запрошення","Скопировать код":"Скопіювати код",
+  "Заявки и модерация":"Заявки та модерація","Партнёры":"Партнери","Логотип":"Логотип","Убрать логотип":"Прибрати логотип",
+  "Минимальная цена":"Мінімальна ціна","Валюта":"Валюта","Количество устройств":"Кількість пристроїв",
+  "Количество стран":"Кількість країн","Пробный период, дней":"Пробний період, днів","Лимит трафика":"Ліміт трафіку",
+  "Поддерживается":"Підтримується","Не поддерживается":"Не підтримується","Условия возврата":"Умови повернення коштів",
+  "Модель вознаграждения":"Модель винагороди","Способ подтверждения":"Спосіб підтвердження","Telegram для связи":"Telegram для зв’язку",
+  "Отправить на модерацию":"Надіслати на модерацію","Название партнёра":"Назва партнера","Ошибка":"Помилка",
+  "Готово":"Готово","Владельцам VPN":"Власникам VPN","Подключить сервис":"Підключити сервіс",
+  "Кабинет партнёра":"Кабінет партнера","Изменить данные":"Змінити дані","Название":"Назва","Официальный сайт":"Офіційний сайт",
+  "Описание":"Опис","Тарифы":"Тарифи","Проверка":"Перевірка","Владелец":"Власник",
+  "Поддержка VPN Finder":"Підтримка VPN Finder","Поддержать VPN Finder":"Підтримати VPN Finder",
+  "Открыть кабинет":"Відкрити кабінет","Возможности платформы":"Можливості платформи","Перейти к оплате":"Перейти до оплати",
+  "Бизнес-мониторинг":"Моніторинг бізнесу","Система работает":"Система працює","Критическая проблема":"Критична проблема",
+  "Есть предупреждения":"Є попередження","Состояние системы":"Стан системи","Автоматические проверки":"Автоматичні перевірки",
+  "Последнее событие":"Остання подія","Пока нет данных":"Поки немає даних","Активные проблемы":"Активні проблеми",
+  "История инцидентов":"Історія інцидентів","Критично":"Критично","Внимание":"Увага","Активно":"Активно","Устранено":"Усунено",
+  "Удалить":"Видалити","Отзыв ожидает проверки":"Відгук очікує на перевірку","Удалить отзыв":"Видалити відгук",
+  "К последним сообщениям":"До останніх повідомлень","Сегодня":"Сьогодні","7 дней":"7 днів","30 дней":"30 днів","Всё время":"За весь час",
+  "Обзор":"Огляд","Аудитория":"Аудиторія","Воронка":"Воронка","VPN-сервисы":"VPN-сервіси","Финансы":"Фінанси",
+  "География":"Географія","Техника":"Технічне","Новые за период":"Нові за період","Активные за период":"Активні за період",
+  "Вернувшиеся":"Ті, хто повернувся","Просмотры":"Перегляди","Пользователи":"Користувачі","Финансовая аналитика":"Фінансова аналітика",
+  "Сессии":"Сесії","События":"Події","Переходы":"Переходи","Источники":"Джерела","Статистика":"Статистика",
+  "Источники трафика":"Джерела трафіку","Тип":"Тип","Статус":"Статус","Сумма":"Сума","Комиссия":"Комісія",
+  "Отмена":"Скасувати","Закрыть":"Закрити","Открыть":"Відкрити","Не удалось выполнить запрос.":"Не вдалося виконати запит."
+});
+
+const t = value => translations[appLanguage]?.[value] || (appLanguage !== "ru" ? translations.en?.[value] : null) || value;
+const appLocale = () => ({zh:"zh-CN",hi:"hi-IN",id:"id-ID",pt:"pt-BR",vi:"vi-VN",uk:"uk-UA",en:"en-US",ru:"ru-RU"}[appLanguage] || "ru-RU");
+const appDateLocale = () => ({zh:"zh-CN",hi:"hi-IN",id:"id-ID",pt:"pt-BR",vi:"vi-VN",uk:"uk-UA",en:"en-GB",ru:"ru-RU"}[appLanguage] || "ru-RU");
 
 Object.assign(translations.en, {
   "Для быстрого доступа добавьте":"Add Finder to your Home Screen",
@@ -1721,7 +1956,7 @@ function translateSubtree(root) {
   }
 }
 function translateStaticContent() {
-  document.documentElement.lang = appLanguage === "zh" ? "zh-CN" : appLanguage === "hi" ? "hi" : appLanguage;
+  document.documentElement.lang = appLanguage === "zh" ? "zh-CN" : appLanguage === "pt" ? "pt-BR" : appLanguage;
   translateSubtree(document.body);
   updateLanguageLabel();
   updateThemeLabel();
@@ -1740,7 +1975,7 @@ languageMutationObserver.observe(document.body, {
 });
 function updateLanguageLabel() {
   const value = byId("profile-language-value");
-  if (value) value.textContent = appLanguage === "en" ? "English" : appLanguage === "zh" ? "简体中文" : appLanguage === "hi" ? "हिन्दी" : "Русский";
+  if (value) value.textContent = ({en:"English",zh:"简体中文",hi:"हिन्दी",id:"Bahasa Indonesia",pt:"Português (Brasil)",vi:"Tiếng Việt",uk:"Українська",ru:"Русский"}[appLanguage] || "Русский");
 }
 function updateThemeLabel() {
   const value = byId("profile-theme-value");
@@ -1778,7 +2013,7 @@ function chooseTheme() {
   });
 }
 function applyAppLanguage(language) {
-  if (!["ru","en","zh","hi"].includes(language) || appLanguage === language) return;
+  if (!["ru","en","zh","hi","id","pt","vi","uk"].includes(language) || appLanguage === language) return;
   appLanguage = language;
   try { localStorage.setItem(LANGUAGE_KEY, appLanguage); } catch (_) {}
   translateStaticContent();
@@ -1791,9 +2026,13 @@ function applyAppLanguage(language) {
   navHaptic();
 }
 const SUPPORTED_APP_LANGUAGES = [
-  { code: "en", title: "English", native: "English", search: "english anglais español" },
+  { code: "en", title: "English", native: "English", search: "english" },
   { code: "hi", title: "Hindi", native: "हिन्दी", search: "hindi हिन्दी हिंदी" },
+  { code: "id", title: "Indonesian", native: "Bahasa Indonesia", search: "indonesian bahasa indonesia" },
+  { code: "pt", title: "Portuguese (Brazil)", native: "Português (Brasil)", search: "portuguese brazil português brasileiro" },
   { code: "ru", title: "Russian", native: "Русский", search: "russian русский" },
+  { code: "uk", title: "Ukrainian", native: "Українська", search: "ukrainian українська" },
+  { code: "vi", title: "Vietnamese", native: "Tiếng Việt", search: "vietnamese tiếng việt" },
   { code: "zh", title: "Chinese (Simplified)", native: "简体中文", search: "chinese simplified 简体中文 中文" }
 ];
 function animateLanguageSelection(option) {
@@ -1854,7 +2093,11 @@ function updateLanguageScreenLabels() {
     ru: { title: "Язык", section: "ЯЗЫК ИНТЕРФЕЙСА", search: "Поиск", empty: "Ничего не найдено" },
     en: { title: "Language", section: "INTERFACE LANGUAGE", search: "Search", empty: "No languages found" },
     zh: { title: "语言", section: "界面语言", search: "搜索", empty: "没有找到语言" },
-    hi: { title: "भाषा", section: "इंटरफ़ेस भाषा", search: "खोजें", empty: "कोई भाषा नहीं मिली" }
+    hi: { title: "भाषा", section: "इंटरफ़ेस भाषा", search: "खोजें", empty: "कोई भाषा नहीं मिली" },
+    id: { title: "Bahasa", section: "BAHASA ANTARMUKA", search: "Cari", empty: "Bahasa tidak ditemukan" },
+    pt: { title: "Idioma", section: "IDIOMA DA INTERFACE", search: "Buscar", empty: "Nenhum idioma encontrado" },
+    vi: { title: "Ngôn ngữ", section: "NGÔN NGỮ GIAO DIỆN", search: "Tìm kiếm", empty: "Không tìm thấy ngôn ngữ" },
+    uk: { title: "Мова", section: "МОВА ІНТЕРФЕЙСУ", search: "Пошук", empty: "Мови не знайдено" }
   };
   const copy = labels[appLanguage] || labels.ru;
   if (title) title.textContent = copy.title;
@@ -3730,7 +3973,7 @@ function sortCatalogServices(services, sortKey = state.catalogSort) {
     };
     indexed.sort((a, b) => timestampOf(b.service) - timestampOf(a.service) || a.index - b.index);
   } else if (sortKey === "name") {
-    indexed.sort((a, b) => String(a.service.name || "").localeCompare(String(b.service.name || ""), appLanguage === "zh" ? "zh-CN" : appLanguage === "hi" ? "hi" : appLanguage === "en" ? "en" : "ru") || a.index - b.index);
+    indexed.sort((a, b) => String(a.service.name || "").localeCompare(String(b.service.name || ""), appLocale()) || a.index - b.index);
   } else if (sortKey === "rating") {
     const rated = indexed.map(item => {
       const rating = state.ratings.get(item.service.id) || {};
@@ -3833,7 +4076,7 @@ function serviceCardModel(service) {
     const numericAmount = amount == null ? NaN : Number(amount);
     const currency = plan.price_rub !== undefined ? "₽" : cleanCardText(plan.currency || service.price_currency || "");
     const priceText = Number.isFinite(numericAmount) ? new Intl.NumberFormat(appLocale()).format(numericAmount) + (currency ? " " + currency : "") : "";
-    const period = plan.duration_days ? plan.duration_days + (appLanguage === "zh" ? " 天" : appLanguage === "hi" ? " दिन" : appLanguage === "en" ? " days" : " дн.") : plan.duration_months ? plan.duration_months + (appLanguage === "zh" ? " 个月" : appLanguage === "hi" ? " महीने" : appLanguage === "en" ? " months" : " мес.") : cleanCardText(plan.period || "");
+    const period = plan.duration_days ? plan.duration_days + (appLanguage === "zh" ? " 天" : appLanguage === "hi" ? " दिन" : appLanguage === "id" ? " hari" : appLanguage === "pt" ? " dias" : appLanguage === "vi" ? " ngày" : appLanguage === "uk" ? " дн." : appLanguage === "en" ? " days" : " дн.") : plan.duration_months ? plan.duration_months + (appLanguage === "zh" ? " 个月" : appLanguage === "hi" ? " महीने" : appLanguage === "id" ? " bulan" : appLanguage === "pt" ? " meses" : appLanguage === "vi" ? " tháng" : appLanguage === "uk" ? " міс." : appLanguage === "en" ? " months" : " мес.") : cleanCardText(plan.period || "");
     return [cleanCardText(plan.name || ""), priceText, period].filter(Boolean).join(" · ");
   }).filter(Boolean).slice(0, 12) : [];
   const platforms = Array.isArray(service.platforms) ? service.platforms.map(cleanCardText).filter(Boolean) : [];
@@ -3963,7 +4206,7 @@ function ratingMarkup(serviceId) {
   const rating = state.ratings.get(serviceId) || {};
   const average = Number(rating.average) || 0;
   const count = Math.max(0, Number(rating.count) || 0);
-  const countLabel = appLanguage === "zh" ? count + " 条评分" : appLanguage === "hi" ? count + " रेटिंग" : appLanguage === "en"
+  const countLabel = appLanguage === "zh" ? count + " 条评分" : appLanguage === "hi" ? count + " रेटिंग" : appLanguage === "id" ? count + " penilaian" : appLanguage === "pt" ? count + " avaliações" : appLanguage === "vi" ? count + " đánh giá" : appLanguage === "uk" ? count + " оцінок" : appLanguage === "en"
     ? (count === 1 ? "1 rating" : count + " ratings")
     : count + " " + (count % 10 === 1 && count % 100 !== 11 ? "оценка" : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? "оценки" : "оценок");
   const shown = count ? (Math.round(average * 10) / 10).toLocaleString(appLocale()) : "—";

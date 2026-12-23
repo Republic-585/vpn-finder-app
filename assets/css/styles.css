@@ -8083,3 +8083,47 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
   line-height:1.2!important;
   letter-spacing:0!important;
 }
+
+
+/* Final owner benefit CTA alignment: match the main promo button geometry and silk shine. */
+.owner-benefit-sheet-footer{
+  padding-left:18px!important;
+  padding-right:18px!important;
+}
+.owner-benefit-sheet-footer .owner-benefit-sheet-cta{
+  width:100%!important;
+  min-height:62px!important;
+  max-width:none!important;
+  margin:0!important;
+  border-radius:999px!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:390px){
+  .owner-benefit-sheet-footer .owner-benefit-sheet-cta{
+    min-height:58px!important;
+  }
+}
+.owner-benefit-sheet-footer .owner-benefit-sheet-cta::before{
+  content:""!important;
+  position:absolute!important;
+  z-index:0!important;
+  top:-65%!important;
+  bottom:-65%!important;
+  left:-75%!important;
+  width:78%!important;
+  pointer-events:none!important;
+  background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.025) 18%,rgba(255,255,255,.12) 34%,rgba(255,255,255,.48) 49%,rgba(255,255,255,.20) 61%,rgba(255,255,255,.045) 76%,transparent 100%)!important;
+  filter:blur(7px)!important;
+  transform:translate3d(-145%,0,0) skewX(-18deg)!important;
+  animation:finderCtaSilkShine 5.2s cubic-bezier(.22,.61,.36,1) infinite!important;
+}
+.owner-benefit-sheet-footer .owner-benefit-sheet-cta>span{
+  position:relative!important;
+  z-index:1!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .owner-benefit-sheet-footer .owner-benefit-sheet-cta::before{
+    animation:none!important;
+    display:none!important;
+  }
+}

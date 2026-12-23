@@ -5152,7 +5152,7 @@ loadServices();
   requestAnimationFrame(()=>requestAnimationFrame(returnToPromoTop));
  });
  function expand(value){const changed=sheet.classList.contains("is-expanded")!==value;sheet.classList.toggle("is-expanded",value);if(changed){try{tg?.HapticFeedback?.selectionChanged();}catch(_){}}}
- sheet.addEventListener("finder-benefit-back",()=>close(false,true));
+ sheet.addEventListener("finder-benefit-back",()=>{try{tg?.HapticFeedback?.impactOccurred?.("light");}catch(_){}close(false,true);});
  document.addEventListener("click",e=>{
   const trigger=e.target.closest("[data-owner-benefit]");
   if(trigger){e.preventDefault();open(trigger.dataset.ownerBenefit);return;}
@@ -5170,9 +5170,9 @@ loadServices();
  const handle=sheet.querySelector(".owner-benefit-sheet-grabber");
  handle.addEventListener("touchstart",e=>{startY=lastY=e.touches[0].clientY;dragging=true;sheet.style.transition="none";},{passive:true});
  handle.addEventListener("touchmove",e=>{if(!dragging)return;lastY=e.touches[0].clientY;},{passive:true});
- handle.addEventListener("touchend",()=>{if(!dragging)return;dragging=false;sheet.style.transition="";const delta=lastY-startY;if(delta < -28)expand(true);else if(delta>28)close(false,true);},{passive:true});
+ handle.addEventListener("touchend",()=>{if(!dragging)return;dragging=false;sheet.style.transition="";const delta=lastY-startY;if(delta < -28)expand(true);else if(delta>28){try{tg?.HapticFeedback?.impactOccurred?.("light");}catch(_){}close(false,true);}},{passive:true});
  sheet.addEventListener("touchstart",e=>{if(scroll.scrollTop===0){startY=e.touches[0].clientY;dragging=true;}},{passive:true});
- sheet.addEventListener("touchend",e=>{if(!dragging)return;dragging=false;const delta=e.changedTouches[0].clientY-startY;if(delta < -90)expand(true);else if(delta>90&&scroll.scrollTop<=0)close(false,true);},{passive:true});
+ sheet.addEventListener("touchend",e=>{if(!dragging)return;dragging=false;const delta=e.changedTouches[0].clientY-startY;if(delta < -90)expand(true);else if(delta>90&&scroll.scrollTop<=0){try{tg?.HapticFeedback?.impactOccurred?.("light");}catch(_){}close(false,true);}},{passive:true});
  sheet.addEventListener("touchcancel",()=>{dragging=false;},{passive:true});
  // Horizontal gestures switch presentation pages; browser/app back gestures stay contained.
  let horizontalStart=null,horizontalDelta=0,horizontalLocked=false;

@@ -8342,6 +8342,10 @@ body.language-screen-active .main-content{
 
 
 /* Support screen shares the Partners canvas and adaptive ink palette. */
+#screen-support .support-method-container{
+  background:var(--support-card)!important;
+  border-radius:30px!important;
+}
 html:has(#screen-support.active),
 body:has(#screen-support.active),
 body:has(#screen-support.active) .app-shell,

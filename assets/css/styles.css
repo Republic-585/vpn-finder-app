@@ -8067,3 +8067,9 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
   padding-top:calc(env(safe-area-inset-top) + 78px)!important;
   padding-bottom:calc(300px + env(safe-area-inset-bottom))!important;
 }
+
+
+/* Owner promo: keep the legal notice scrollable clear of the fixed CTA. */
+#screen-owner-promo .owner-promo-terms{
+  margin-bottom:220px!important;
+}

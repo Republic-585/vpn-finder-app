@@ -6895,7 +6895,7 @@ body:has(#screen-wallet.active) .bottom-nav-dock{display:none!important}
   right:0;
   height:calc(58px * var(--search-capsule-scale,1));
   box-sizing:border-box;
-  border:1px solid var(--line);
+  border:0;
   border-radius:999px;
   background:var(--panel);
   pointer-events:none;

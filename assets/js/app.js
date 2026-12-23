@@ -1788,7 +1788,7 @@ function applyAppLanguage(language) {
   renderCatalog();
   renderFavorites();
   renderCompare();
-  try { tg?.HapticFeedback?.selectionChanged(); } catch (_) {}
+  navHaptic();
 }
 const SUPPORTED_APP_LANGUAGES = [
   { code: "en", title: "English", native: "English", search: "english anglais español" },
@@ -1796,6 +1796,34 @@ const SUPPORTED_APP_LANGUAGES = [
   { code: "ru", title: "Russian", native: "Русский", search: "russian русский" },
   { code: "zh", title: "Chinese (Simplified)", native: "简体中文", search: "chinese simplified 简体中文 中文" }
 ];
+function animateLanguageSelection(option) {
+  const check = option?.querySelector(".language-option-check");
+  if (!check) return;
+  let scaleX = 1;
+  let scaleY = 1;
+  let velocityX = 0.12;
+  let velocityY = -0.045;
+  const stiffness = 0.15;
+  const damping = 0.75;
+  const animate = () => {
+    velocityX = (velocityX + (1 - scaleX) * stiffness) * damping;
+    velocityY = (velocityY + (1 - scaleY) * stiffness) * damping;
+    scaleX += velocityX;
+    scaleY += velocityY;
+    if (Math.abs(velocityX) < 0.00008 && Math.abs(velocityY) < 0.00008 &&
+        Math.abs(scaleX - 1) < 0.0003 && Math.abs(scaleY - 1) < 0.0003) {
+      scaleX = 1;
+      scaleY = 1;
+      check.style.setProperty("--language-check-scale-x", "1");
+      check.style.setProperty("--language-check-scale-y", "1");
+      return;
+    }
+    check.style.setProperty("--language-check-scale-x", scaleX.toFixed(4));
+    check.style.setProperty("--language-check-scale-y", scaleY.toFixed(4));
+    requestAnimationFrame(animate);
+  };
+  requestAnimationFrame(animate);
+}
 function renderLanguageOptions() {
   const list = byId("language-options");
   const input = byId("language-search");
@@ -1811,7 +1839,7 @@ function renderLanguageOptions() {
       '" type="button" data-language-choice="' + language.code + '" role="option" aria-selected="' + selected + '">' +
       '<span class="language-option-copy"><span class="language-option-title">' + esc(language.title) +
       '</span><span class="language-option-native">' + esc(language.native) +
-      '</span></span>' + (selected ? '<svg class="language-option-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"></path></svg>' : '') +
+      '</span></span><svg class="language-option-check' + (selected ? ' is-visible' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"></path></svg>' +
       '</button>';
   }).join("");
   const empty = byId("language-empty");
@@ -1851,8 +1879,9 @@ byId("language-options")?.addEventListener("click", event => {
   const option = event.target.closest("[data-language-choice]");
   if (!option) return;
   const language = option.dataset.languageChoice;
-  if (!SUPPORTED_APP_LANGUAGES.some(item => item.code === language)) return;
+  if (!SUPPORTED_APP_LANGUAGES.some(item => item.code === language) || language === appLanguage) return;
   applyAppLanguage(language);
+  animateLanguageSelection(byId("language-options")?.querySelector('[data-language-choice="' + language + '"]'));
 });
 byId("theme-selector")?.addEventListener("click", chooseTheme);
 

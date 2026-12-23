@@ -8198,27 +8198,11 @@ body.telegram-fullscreen:has(#screen-owner-promo.active) .main-content{
   height:1px!important;
   background:#38383a!important;
 }
+/* Promo tariff indicator: color changes smoothly; the whole control is driven by the nav spring in JS. */
 #screen-owner-promo .owner-promo-price-row .owner-promo-radio{
   transition:background-color .18s ease,border-color .18s ease!important;
   transform-origin:center!important;
-}
-#screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio{
-  animation:finderPromoRadioSpring 520ms cubic-bezier(.2,1.45,.32,1) both!important;
-}
-#screen-owner-promo .owner-promo-price-row.is-selected .owner-promo-radio::after{
-  animation:finderPromoCheckSpring 430ms cubic-bezier(.2,1.55,.32,1) both!important;
-  transform-origin:center!important;
-}
-@keyframes finderPromoRadioSpring{
-  0%{transform:scale(.72)}
-  55%{transform:scale(1.17)}
-  78%{transform:scale(.96)}
-  100%{transform:scale(1)}
-}
-@keyframes finderPromoCheckSpring{
-  0%{opacity:0;transform:rotate(45deg) scale(.25)}
-  62%{opacity:1;transform:rotate(45deg) scale(1.2)}
-  100%{opacity:1;transform:rotate(45deg) scale(1)}
+  will-change:transform;
 }
 @media(max-width:390px){
   #screen-owner-promo .owner-promo-art{

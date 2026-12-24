@@ -7885,14 +7885,8 @@ body.owner-benefit-sheet-open .main-content{
   display:block!important;
   width:22px!important;
   height:22px!important;
-  fill:none!important;
-  stroke:currentColor!important;
-  stroke-width:1.8!important;
-  stroke-linecap:round!important;
-  stroke-linejoin:round!important;
-}
-#screen-owner-promo .owner-promo-icon-catalog svg rect{
-  fill:none!important;
+  fill:currentColor!important;
+  stroke:none!important;
 }
 @media(max-width:390px){
   #screen-owner-promo .owner-promo-benefit+.owner-promo-benefit::before{

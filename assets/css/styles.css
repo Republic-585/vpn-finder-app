@@ -8407,11 +8407,14 @@ body:has(#screen-support.active)::before{
   color:var(--support-ink)!important;
 }
 
-/* Owner promo: keep the CTA fixed in its original position and reduce only the content clearance above it. */
+/* Owner promo: keep the CTA fixed and shorten only the scroll range so the final text settles closer to it. */
 #screen-owner-promo.owner-promo-screen{
   height:auto!important;
   min-height:100dvh!important;
   padding-bottom:calc(64px + env(safe-area-inset-bottom))!important;
+}
+#screen-owner-promo .owner-promo-content{
+  margin-bottom:-25svh!important;
 }
 body:has(#screen-owner-promo.active) .main-content{
   padding-bottom:0!important;

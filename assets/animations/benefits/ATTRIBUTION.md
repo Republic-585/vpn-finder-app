@@ -20,6 +20,8 @@ License: GNU General Public License v3.0 (see LICENSE-GPL-3.0.txt)
 
 The .tgs.txt files contain the original gzip-compressed TGS bytes encoded as Base64 so they can be stored as UTF-8 assets and decoded by the Mini App at runtime. The animations are rendered locally with the existing Lottie renderer; no third-party animation CDN is used.
 
-## Additional Lottie animation
+## Favorites heart animation
 
-The Finder `favorites` benefit uses **Heart Like Pulse Icon** by Tiana Poyi, sourced from LottieFiles: https://lottiefiles.com/free-animation/heart-like-pulse-icon-oK6s2UJOMU. The animation is bundled locally as `favorites-heart.json` (extracted from the published `.lottie` package) and is used under the Lottie Simple License: https://lottiefiles.com/page/license.
+The Finder `favorites` benefit uses the standard **Red Heart (❤, variant 1)** animation from the `saeedtahmtan/telemoji` repository: https://github.com/saeedtahmtan/telemoji. The bundled source is `tgs/animated/U+2764_1.tgs`, stored locally as `favorites-heart.tgs.txt` in Base64 form for the existing TGS loader.
+
+The Telemoji README credits Telegram's Animated Emoji pack as the source of its emoji animations and notes that use should comply with Telegram's terms and conditions. The repository does not declare a separate license for these original Telegram animation assets. Source file: https://github.com/saeedtahmtan/telemoji/blob/main/tgs/animated/U%2B2764_1.tgs.

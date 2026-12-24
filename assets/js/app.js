@@ -6014,6 +6014,9 @@ loadServices();
  }
  function open(key,trigger){
   returnFocus=trigger instanceof HTMLElement?trigger:(document.activeElement instanceof HTMLElement?document.activeElement:null);
+  const benefitCta=sheet.querySelector(".owner-benefit-sheet-cta span");
+  if(benefitCta)benefitCta.textContent=getOwnerPromoPlanLabel();
+  setNativeButton("hidden");
   setPage(key);backdrop.hidden=false;sheet.setAttribute("aria-hidden","false");
   requestAnimationFrame(()=>{
    backdrop.classList.add("is-visible");
@@ -6028,6 +6031,7 @@ loadServices();
   if(!sheet.classList.contains("is-open"))return;
   sheet.classList.remove("is-open","is-expanded");backdrop.classList.remove("is-visible");
   sheet.setAttribute("aria-hidden","true");document.body.classList.remove("owner-benefit-sheet-open");
+  if(document.getElementById("screen-owner-promo")?.classList.contains("active"))setNativeButton("owner-promo");
   window.setTimeout(()=>{
    if(sheet.classList.contains("is-open"))return;
    backdrop.hidden=true;
@@ -6242,6 +6246,8 @@ document.addEventListener("click", event => {
   const formattedPrice = price.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1 ");
   const label = screen.querySelector("#owner-promo-cta span");
   if (label) label.textContent = `Подключить за ${formattedPrice} ₽ на ${period}`;
+  const benefitLabel = document.querySelector("#owner-benefit-sheet .owner-benefit-sheet-cta span");
+  if (benefitLabel) benefitLabel.textContent = `Подключить за ${formattedPrice} ₽ на ${period}`;
   if (nativeButtonMode === "owner-promo") setNativeButton("owner-promo");
 });
 

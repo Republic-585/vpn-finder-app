@@ -8407,17 +8407,12 @@ body:has(#screen-support.active)::before{
   color:var(--support-ink)!important;
 }
 
-/* Owner promo: allow the document to grow so the fixed CTA never covers the final text. */
+/* Owner promo: keep the CTA fixed in its original position and reduce only the content clearance above it. */
 #screen-owner-promo.owner-promo-screen{
   height:auto!important;
   min-height:100dvh!important;
-  padding-bottom:calc(120px + env(safe-area-inset-bottom))!important;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom))!important;
 }
 body:has(#screen-owner-promo.active) .main-content{
   padding-bottom:0!important;
-}
-
-/* Owner promo: reduce the visual gap between the final text and the fixed CTA. */
-#screen-owner-promo .owner-promo-footer{
-  bottom:calc(env(safe-area-inset-bottom) + 120px)!important;
 }

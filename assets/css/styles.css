@@ -7964,14 +7964,14 @@ body.owner-benefit-sheet-open .main-content{
 }
 
 
-/* Owner promo benefit icons: explicit per-benefit gradient mapping, independent of DOM order. */
-#screen-owner-promo .owner-promo-benefit[data-owner-benefit="catalog"] .owner-promo-benefit-icon{background:linear-gradient(145deg,#ff9a4c 0%,#f0523b 100%)!important;}
-#screen-owner-promo .owner-promo-benefit[data-owner-benefit="audience"] .owner-promo-benefit-icon{background:linear-gradient(145deg,#ff8753 0%,#ed5b68 100%)!important;}
-#screen-owner-promo .owner-promo-benefit[data-owner-benefit="promotion"] .owner-promo-benefit-icon{background:linear-gradient(145deg,#ef7180 0%,#dc5eaa 100%)!important;}
-#screen-owner-promo .owner-promo-benefit[data-owner-benefit="stats"] .owner-promo-benefit-icon{background:linear-gradient(145deg,#d66ab9 0%,#b15fe0 100%)!important;}
-#screen-owner-promo .owner-promo-benefit[data-owner-benefit="partners"] .owner-promo-benefit-icon{background:linear-gradient(145deg,#ae68e7 0%,#9270f5 100%)!important;}
-#screen-owner-promo .owner-promo-benefit[data-owner-benefit="formats"] .owner-promo-benefit-icon{background:linear-gradient(145deg,#9270f5 0%,#745fe8 100%)!important;}
-#screen-owner-promo .owner-promo-benefit[data-owner-benefit="search"] .owner-promo-benefit-icon{background:linear-gradient(145deg,#9270f5 0%,#d66ab9 100%)!important;}
+/* Owner promo benefit icons: continuous orange-to-pink progression, mapped semantically. */
+#screen-owner-promo .owner-promo-benefit[data-owner-benefit="catalog"] .owner-promo-benefit-icon{background:linear-gradient(145deg,#ff9a4c 0%,#f9915b 100%)!important;}
+#screen-owner-promo .owner-promo-benefit[data-owner-benefit="audience"] .owner-promo-benefit-icon{background:linear-gradient(145deg,#f9915b 0%,#f4896b 100%)!important;}
+#screen-owner-promo .owner-promo-benefit[data-owner-benefit="promotion"] .owner-promo-benefit-icon{background:linear-gradient(145deg,#f4896b 0%,#ee807a 100%)!important;}
+#screen-owner-promo .owner-promo-benefit[data-owner-benefit="stats"] .owner-promo-benefit-icon{background:linear-gradient(145deg,#ee807a 0%,#e8788a 100%)!important;}
+#screen-owner-promo .owner-promo-benefit[data-owner-benefit="partners"] .owner-promo-benefit-icon{background:linear-gradient(145deg,#e8788a 0%,#e26f99 100%)!important;}
+#screen-owner-promo .owner-promo-benefit[data-owner-benefit="formats"] .owner-promo-benefit-icon{background:linear-gradient(145deg,#e26f99 0%,#dd67a9 100%)!important;}
+#screen-owner-promo .owner-promo-benefit[data-owner-benefit="search"] .owner-promo-benefit-icon{background:linear-gradient(145deg,#dd67a9 0%,#d75eb8 100%)!important;}
 #screen-owner-promo .owner-promo-benefit[data-owner-benefit="formats"] .owner-promo-benefit-copy small{display:-webkit-box!important;min-height:calc(2 * 1.4em)!important;max-height:calc(2 * 1.4em)!important;overflow:hidden!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-height:1.4!important;}
 
 /* Owner promo: remove the sticky translucent title and use the full Mini App viewport. */

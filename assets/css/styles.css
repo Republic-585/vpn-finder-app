@@ -1269,7 +1269,7 @@ body.support-native-cta .bottom-nav-dock .profile-nav-button{display:none!import
 }
 #screen-support .support-orb{
   position:relative;z-index:2;display:block;width:min(76%,260px)!important;height:100%!important;
-  max-width:260px!important;max-height:300px!important;object-fit:contain;margin:0;
+  max-width:620px!important;max-height:300px!important;object-fit:contain;margin:0;
   filter:drop-shadow(0 18px 20px rgba(0,0,0,.28))!important;
   transform:translate3d(0,0,0);animation:owner-gift-float 5.2s cubic-bezier(.42,0,.58,1) infinite;
   will-change:transform,filter;
@@ -8475,7 +8475,7 @@ body:has(#screen-owner-promo.active) .main-content{
 #owner-benefit-sheet .owner-benefit-sheet-footer > button.owner-benefit-sheet-cta{
   display:flex!important;
   box-sizing:border-box!important;
-  width:min(100%,260px)!important;
+  width:calc(100vw - 36px)!important;
   max-width:260px!important;
   min-width:0!important;
   height:62px!important;
@@ -8505,7 +8505,7 @@ body:has(#screen-owner-promo.active) .main-content{
 }
 @media(max-width:390px){
   #owner-benefit-sheet .owner-benefit-sheet-footer > button.owner-benefit-sheet-cta{
-    width:min(100%,260px)!important;
+    width:calc(100vw - 36px)!important;
     height:58px!important;
     min-height:58px!important;
     flex-basis:58px!important;

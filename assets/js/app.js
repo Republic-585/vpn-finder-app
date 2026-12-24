@@ -59,6 +59,7 @@ function setNativeButton(mode) {
     "support-payhot": t("Перейти к оплате")
   };
   if (!labels[mode]) {
+    try { applyNativeButtonParams({ is_active: false, is_visible: false }); } catch (_) {}
     ownerPromoNativeButton.hide?.();
     return;
   }
@@ -6033,7 +6034,7 @@ loadServices();
   if(!sheet.classList.contains("is-open"))return;
   sheet.classList.remove("is-open","is-expanded");backdrop.classList.remove("is-visible");
   sheet.setAttribute("aria-hidden","true");document.body.classList.remove("owner-benefit-sheet-open");
-  if(document.getElementById("screen-owner-promo")?.classList.contains("active"))window.finderSetNativeButton?.("owner-promo");
+  if(document.getElementById("screen-owner-promo")?.classList.contains("active"))window.finderSetNativeButton?.("hidden");
   window.setTimeout(()=>{
    if(sheet.classList.contains("is-open"))return;
    backdrop.hidden=true;
@@ -6250,7 +6251,7 @@ document.addEventListener("click", event => {
   if (label) label.textContent = `Подключить за ${formattedPrice} ₽ на ${period}`;
   const benefitLabel = document.querySelector("#owner-benefit-sheet .owner-benefit-sheet-cta span");
   if (benefitLabel) benefitLabel.textContent = `Подключить за ${formattedPrice} ₽ на ${period}`;
-  if (nativeButtonMode === "owner-promo") setNativeButton("owner-promo");
+  if (document.getElementById("screen-owner-promo")?.classList.contains("active")) setNativeButton("hidden");
 });
 
 

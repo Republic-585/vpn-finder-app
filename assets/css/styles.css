@@ -7920,6 +7920,15 @@ body.owner-benefit-sheet-open .main-content{
 #screen-owner-promo .owner-promo-benefit:nth-child(6) .owner-promo-benefit-icon{
   background:linear-gradient(145deg,#9270f5 0%,#745fe8 100%)!important;
 }
+#screen-owner-promo .owner-promo-benefit:nth-child(7) .owner-promo-benefit-icon{
+  background:linear-gradient(145deg,#648dff 0%,#527cf0 100%)!important;
+}
+#screen-owner-promo .owner-promo-benefit:nth-child(8) .owner-promo-benefit-icon{
+  background:linear-gradient(145deg,#9270f5 0%,#745fe8 100%)!important;
+}
+#screen-owner-promo .owner-promo-benefit:nth-child(9) .owner-promo-benefit-icon{
+  background:linear-gradient(145deg,#d05bd1 0%,#b84cc8 100%)!important;
+}
 
 
 /* Owner promo: remove the sticky translucent title and use the full Mini App viewport. */

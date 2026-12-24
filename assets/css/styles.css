@@ -8583,3 +8583,11 @@ body:has(#screen-owner-promo.active) .main-content{
 .owner-benefit-hero-lottie{
   filter:none!important;
 }
+
+
+/* Benefit carousel active point uses the same damped spring impulse as the navigation indicator. */
+#owner-benefit-sheet .owner-benefit-pagination button.is-active{
+  transform:scale(var(--benefit-dot-spring-x,1),var(--benefit-dot-spring-y,1));
+  transform-origin:center;
+  will-change:transform;
+}

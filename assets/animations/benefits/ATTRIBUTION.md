@@ -19,12 +19,6 @@ License: GNU General Public License v3.0 (see LICENSE-GPL-3.0.txt)
 
 The .tgs.txt files contain the original gzip-compressed TGS bytes encoded as Base64 so they can be stored as UTF-8 assets and decoded by the Mini App at runtime. The animations are rendered locally with the existing Lottie renderer; no third-party animation CDN is used.
 
-## Statistics animation
-
-The Finder `stats` benefit now uses Telegram Web K's **StatsEmoji** animation, the statistics-themed graph character used by Telegram Web's own statistics empty state. The original Lottie/TGS JSON is bundled locally without modification as `StatsEmoji.json`.
-
-Source asset: https://github.com/morethanwords/tweb/blob/e37907d1a27e39f07743571e68fbf13aa803f7c7/public/assets/tgs/StatsEmoji.json
-
 Telegram Web K source code is distributed under GPL-3.0; the animation is Telegram's original artwork. Attribution does not grant rights beyond the applicable upstream terms. Review upstream license notices before redistributing this project outside its current context.
 
 ## Favorites heart animation

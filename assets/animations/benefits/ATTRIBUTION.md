@@ -25,3 +25,20 @@ The .tgs.txt files contain the original gzip-compressed TGS bytes encoded as Bas
 The Finder `favorites` benefit uses the standard **Red Heart (❤, variant 1)** animation from the `saeedtahmtan/telemoji` repository: https://github.com/saeedtahmtan/telemoji. The bundled source is `tgs/animated/U+2764_1.tgs`, stored locally as `favorites-heart.tgs.txt` in Base64 form for the existing TGS loader.
 
 The Telemoji README credits Telegram's Animated Emoji pack as the source of its emoji animations and notes that use should comply with Telegram's terms and conditions. The repository does not declare a separate license for these original Telegram animation assets. Source file: https://github.com/saeedtahmtan/telemoji/blob/main/tgs/animated/U%2B2764_1.tgs.
+
+## Utya character scenes
+
+The following original Telegram Utya Lottie/TGS scene files are bundled locally and rendered with the existing Lottie renderer. The original JSON animation data is retained without modification.
+
+| Finder benefit page | Bundled file | Original source |
+|---|---|---|
+| catalog | utya-links.json | [Telegram Web K — UtyanLinks.json](https://github.com/morethanwords/tweb/blob/f1bbe3bf09b47c92d6c4c7375cfb902b1bdb61da/public/assets/tgs/UtyanLinks.json) |
+| traffic | utya-call.json | [Telegram Android — utyan_call.json](https://github.com/TelegramMessenger/Telegram-Android/blob/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7/TMessagesProj/src/main/res/raw/utyan_call.json) |
+| promotion | utya-megaphone.json | [Telegram Android — utyan_gigagroup.json](https://github.com/TelegramMessenger/Telegram-Android/blob/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7/TMessagesProj/src/main/res/raw/utyan_gigagroup.json) |
+| partners | utya-discussion.json | [Telegram Web K — UtyanDiscussion.json](https://github.com/morethanwords/tweb/blob/f1bbe3bf09b47c92d6c4c7375cfb902b1bdb61da/public/assets/tgs/UtyanDiscussion.json) |
+| formats | utya-stories.json | [Telegram Web K — UtyanStories.json](https://github.com/morethanwords/tweb/blob/8125029807ad94a6c35492229113d4386c3a8f52/public/assets/tgs/UtyanStories.json) |
+| search | utya-search.json | [Telegram Web K — UtyanSearch.json](https://github.com/morethanwords/tweb/blob/8125029807ad94a6c35492229113d4386c3a8f52/public/assets/tgs/UtyanSearch.json) |
+
+Telegram Web K source code is distributed under GPL-3.0; Telegram Android source code is distributed under GPL-2.0. The animation assets are Telegram's original artwork. Their inclusion here is attributed to the respective source repositories; attribution alone does not grant rights beyond the applicable upstream terms. Review the upstream license notices before redistributing this project outside its current context.
+
+The existing audience animation ("Новая аудитория") and favorites heart animation were intentionally left unchanged. The existing Telegram Desktop animation for stats was also left unchanged because no discovered Utya scene was a clear semantic match.

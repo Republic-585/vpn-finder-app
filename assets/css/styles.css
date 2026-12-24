@@ -7652,7 +7652,7 @@ body:has(#screen-owner-promo.active)::before{
 .owner-benefit-points>div:nth-child(3) .owner-benefit-point-icon{background:linear-gradient(145deg,#e15bbd,#8c59ef)}
 .owner-benefit-point-icon svg{width:22px;height:22px;display:block;fill:currentColor;stroke:none}
 .owner-benefit-points strong{display:block;font-size:17px;font-weight:600;line-height:1.25;color:inherit;margin:0 0 5px}
-.owner-benefit-points small{display:block;font-size:15px;line-height:1.42;color:var(--owner-promo-muted,#9999a1)}
+.owner-benefit-points small{display:-webkit-box;min-height:calc(2 * 1.42em);max-height:calc(2 * 1.42em);overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;line-height:1.42;color:var(--owner-promo-muted,#9999a1)}
 .owner-benefit-pagination{display:flex;justify-content:center;align-items:center;gap:12px;padding:16px 0 4px}
 .owner-benefit-pagination button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#66666d;opacity:.72}
 .owner-benefit-pagination button.is-active{width:10px;height:10px;background:#8066ff;opacity:1}

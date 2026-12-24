@@ -4692,7 +4692,8 @@ function renderSecondaryCatalogBlocks(visible = true, onlyType = null) {
     { type: "app", section: "catalog-apps", content: "catalog-apps-content", results: "catalog-apps-results", toggle: "toggle-catalog-apps", sort: "catalog-apps-sort" },
     { type: "website", section: "catalog-websites", content: "catalog-websites-content", results: "catalog-websites-results", toggle: "toggle-catalog-websites", sort: "catalog-websites-sort" }
   ].forEach(config => {
-    if (onlyType && config.type !== onlyType) return;
+    const requestedType = ({ channels: "channel", bots: "bot", apps: "app", websites: "website" })[onlyType] || onlyType;
+    if (onlyType && config.type !== requestedType) return;
     const section = byId(config.section);
     const content = byId(config.content);
     const results = byId(config.results);

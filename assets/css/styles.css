@@ -8475,7 +8475,7 @@ body:has(#screen-owner-promo.active) .main-content{
 #owner-benefit-sheet .owner-benefit-sheet-footer > button.owner-benefit-sheet-cta{
   display:flex!important;
   box-sizing:border-box!important;
-  width:calc(100vw - 36px)!important;
+  width:min(calc(100vw - 48px),620px)!important;
   max-width:620px!important;
   min-width:0!important;
   height:62px!important;

@@ -2474,7 +2474,7 @@ const ownerBenefitAnimationData = new Map();
 const ownerBenefitAnimationLoads = new Map();
 let ownerBenefitLottieInstance = null;
 let ownerBenefitActiveAnimation = null;
-async function loadOwnerBenefitTgs(key) {
+async function loadOwnerBenefitAnimation(key) {
   if (ownerBenefitAnimationData.has(key)) return ownerBenefitAnimationData.get(key);
   if (ownerBenefitAnimationLoads.has(key)) return ownerBenefitAnimationLoads.get(key);
   const filename = OWNER_BENEFIT_ANIMATIONS[key];
@@ -2508,7 +2508,7 @@ async function setOwnerBenefitHeroAnimation(key) {
   ownerBenefitLottieInstance?.pause();
   try {
     await ensureOwnerPromoLottie();
-    const animationData = await loadOwnerBenefitTgs(key);
+    const animationData = await loadOwnerBenefitAnimation(key);
     if (ownerBenefitActiveAnimation !== key || !container.isConnected) return;
     ownerBenefitLottieInstance?.destroy();
     container.replaceChildren();

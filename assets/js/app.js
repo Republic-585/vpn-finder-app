@@ -2470,7 +2470,7 @@ const OWNER_BENEFIT_ANIMATIONS = {
   stats: "stats-transitions.json",
   partners: "partners-program.json",
   formats: "utya-stories.json",
-  search: "utya-search.json",
+  search: "catalog-search.json",
   favorites: "favorites-heart.tgs.txt"
 };
 const ownerBenefitAnimationData = new Map();
@@ -2483,7 +2483,7 @@ async function loadOwnerBenefitAnimation(key) {
   const filename = OWNER_BENEFIT_ANIMATIONS[key];
   if (!filename) throw new Error("Unknown benefit animation: " + key);
   const loading = (async () => {
-    const animationVersion = key === "partners" ? "20261224-partners-program-v1" : "20261224-stats-transitions-v1";
+    const animationVersion = key === "partners" ? "20261224-partners-program-v1" : key === "search" ? "20261225-catalog-search-v1" : "20261224-stats-transitions-v1";
     const response = await fetch("./assets/animations/benefits/" + filename + "?v=" + animationVersion, { cache: "force-cache" });
     if (!response.ok) throw new Error("Benefit animation unavailable (" + key + ", " + response.status + ")");
     if (filename.endsWith(".json")) {

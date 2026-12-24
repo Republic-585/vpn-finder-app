@@ -676,9 +676,37 @@
 </div>
 </div>
 
-<script src="./assets/js/sf-symbols.js?v=20261224-sf-symbols-local-v3"></script>
+<script src="./assets/js/sf-symbols.js?v=20261224-sf-symbols-local-v4"></script>
 <script>
-(()=>{if(document.documentElement.dataset.sfSymbols!=="true")return;document.querySelectorAll("[data-sf-symbol]").forEach(node=>{const fallback=node.querySelector("svg");const saved=fallback?fallback.cloneNode(true):null;const raw=window.FinderSFSymbols?.[node.dataset.sfSymbol];if(!raw)return;const svg=raw.replace(/<svg width='(\d+(?:\.\d+)?)px' height='(\d+(?:\.\d+)?)px'/,'<svg viewBox="0 0 $1 $2"');const img=document.createElement("img");img.className="sf-symbol-image";img.alt="";img.decoding="async";img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);img.onerror=()=>{if(saved)node.replaceChildren(saved);};node.replaceChildren(img);});})();
+(()=>{
+ const apply=()=>{
+  if(document.documentElement.dataset.sfSymbols!=="true")return;
+  const symbols=window.FinderSFSymbols;
+  if(!symbols||typeof symbols!=="object")return;
+  document.querySelectorAll("[data-sf-symbol]").forEach(node=>{
+   if(node.querySelector(".sf-symbol-svg"))return;
+   const raw=symbols[node.dataset.sfSymbol];
+   if(typeof raw!=="string")return;
+   const template=document.createElement("template");
+   template.innerHTML=raw.trim();
+   const svg=template.content.querySelector("svg");
+   if(!svg)return;
+   if(!svg.hasAttribute("viewBox")){
+    const width=parseFloat(svg.getAttribute("width"))||24;
+    const height=parseFloat(svg.getAttribute("height"))||24;
+    svg.setAttribute("viewBox","0 0 "+width+" "+height);
+   }
+   svg.classList.add("sf-symbol-svg");
+   svg.setAttribute("aria-hidden","true");
+   svg.setAttribute("focusable","false");
+   node.replaceChildren(svg);
+   node.dataset.sfSymbolApplied="true";
+  });
+  document.documentElement.dataset.sfSymbolsApplied="true";
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply,{once:true});
+ else apply();
+})();
 </script>
 </body>
 </html>

@@ -8411,7 +8411,7 @@ body:has(#screen-support.active)::before{
 #screen-owner-promo.owner-promo-screen{
   height:auto!important;
   min-height:100dvh!important;
-  padding-bottom:calc(240px + env(safe-area-inset-bottom))!important;
+  padding-bottom:calc(120px + env(safe-area-inset-bottom))!important;
 }
 body:has(#screen-owner-promo.active) .main-content{
   padding-bottom:0!important;

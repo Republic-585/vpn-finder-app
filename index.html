@@ -11,7 +11,7 @@
 (()=>{try{const ua=navigator.userAgent||"";const platform=window.Telegram?.WebApp?.platform||"";if(platform==="ios"||/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.dataset.sfSymbols="true";const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";const theme=s==="light"?"light":"dark";const bg=theme==="light"?"#F2F3F5":"#202124";document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;document.documentElement.style.backgroundColor=bg;document.body&&(document.body.style.backgroundColor=bg);const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",bg);t?.setHeaderColor?.(bg);t?.setBackgroundColor?.(bg);t?.setBottomBarColor?.(bg);}catch(_){document.documentElement.dataset.theme="dark";document.documentElement.style.backgroundColor="#202124";}})();
 </script>
 <style id="startup-critical">body:not(.app-ready) .app-shell{visibility:hidden!important;opacity:0!important;pointer-events:none!important}body.app-ready .app-shell{visibility:visible!important;opacity:1!important;transition:opacity .24s ease}</style>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261224-portrait-guard-v1">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261224-screen-rotation-icon-v1">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261223-motion-policy-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261210-catalog-row-flat-v2">
@@ -22,13 +22,13 @@
 <script defer src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script defer src="./assets/js/ton-connect.js?v=20261223-promo-nav-spring-fix-v19"></script>
 <script defer src="./assets/js/ton-diamond.js?v=20261218-native-diamond-replay-v1"></script>
-<script defer src="./assets/js/app.js?v=20261224-portrait-guard-v1"></script>
+<script defer src="./assets/js/app.js?v=20261224-screen-rotation-icon-v1"></script>
 
 </head>
 <body>
 <div class="orientation-guard" role="status" aria-label="Поверните устройство вертикально">
   <div class="orientation-guard-content">
-    <svg class="orientation-guard-icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M41 38H7c-2.2 0-4-1.8-4-4V14c0-2.2 1.8-4 4-4h34c2.2 0 4 1.8 4 4v20c0 2.2-1.8 4-4 4Z"/><path fill="var(--bg,#202124)" d="M7 13h34c.6 0 1 .4 1 1v20c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V14c0-.6.4-1 1-1Z"/><polygon fill="#fff" points="26 15 20.1 22 31.9 22"/><path fill="#fff" d="M24 21v6c0 1.1-.9 2-2 2s-2-.9-2-2v-2h-4v2c0 3.3 2.7 6 6 6s6-2.7 6-6v-6h-4Z"/></svg>
+    <svg class="orientation-guard-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" d="M0 0h24v24h-24z"/><path fill="currentColor" d="M16.48 2.52c3.27 1.55 5.61 4.72 5.97 8.48h1.5c-.51-6.16-5.66-11-11.95-11l-.66.03 3.81 3.81 1.33-1.32zm-6.25-.77c-.59-.59-1.54-.59-2.12 0l-6.36 6.36c-.59.59-.59 1.54 0 2.12l12.02 12.02c.59.59 1.54.59 2.12 0l6.36-6.36c.59-.59.59-1.54 0-2.12l-12.02-12.02zm4.6 19.44l-12.02-12.02 6.36-6.36 12.02 12.02-6.36 6.36zm-7.31.29c-3.27-1.54-5.61-4.72-5.97-8.48h-1.5c.51 6.16 5.66 11 11.95 11l.66-.03-3.81-3.81-1.33 1.32z"/></svg>
     <p>Поверните устройство вертикально</p>
   </div>
 </div>

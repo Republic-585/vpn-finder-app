@@ -8426,8 +8426,13 @@ body:has(#screen-owner-promo.active) .main-content{
 
 
 /* Original SF Symbols on Apple platforms; non-Apple clients retain the local fallback glyphs. */
-#screen-owner-promo .owner-promo-benefit-icon .sf-symbol-image,
-.owner-benefit-point-icon .sf-symbol-image{
-  display:block;width:26px;height:26px;object-fit:contain;
+#screen-owner-promo .owner-promo-benefit-icon .sf-symbol-svg,
+.owner-benefit-point-icon .sf-symbol-svg{
+  display:block;width:26px!important;height:26px!important;object-fit:contain;
   filter:brightness(0) invert(1);
+}
+#screen-owner-promo .owner-promo-benefit-icon .sf-symbol-svg *,
+.owner-benefit-point-icon .sf-symbol-svg *{
+  fill:#000!important;stroke:#000!important;stroke-width:1!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
 }

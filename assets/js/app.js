@@ -3611,7 +3611,7 @@ toggleCatalog?.addEventListener("click", () => {
     requestAnimationFrame(restoreTogglePosition);
   });
 });
-["channels", "bots"].forEach(type => {
+["channels", "bots", "apps", "websites"].forEach(type => {
   const toggle = byId(`toggle-catalog-${type}`);
   const content = byId(`catalog-${type}-content`);
   const select = byId(`catalog-${type}-sort`);

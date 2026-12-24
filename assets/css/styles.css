@@ -8471,6 +8471,34 @@ body:has(#screen-owner-promo.active) .main-content{
   stroke-linecap:round!important;stroke-linejoin:round!important;
 }
 
+/* Benefit cards: show complete descriptions without line clamping. */
+#owner-benefit-sheet .owner-benefit-points small{
+  display:block!important;
+  min-height:0!important;
+  max-height:none!important;
+  height:auto!important;
+  overflow:visible!important;
+  -webkit-line-clamp:unset!important;
+  -webkit-box-orient:initial!important;
+  text-overflow:clip!important;
+  white-space:normal!important;
+}
+#owner-benefit-sheet .owner-benefit-pagination button,
+#owner-benefit-sheet .owner-benefit-pagination button:focus,
+#owner-benefit-sheet .owner-benefit-pagination button:focus-visible,
+#owner-benefit-sheet .owner-benefit-pagination button:active{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  -webkit-appearance:none!important;
+  appearance:none!important;
+}
+#owner-benefit-sheet .owner-benefit-pagination button::before,
+#owner-benefit-sheet .owner-benefit-pagination button::after{
+  content:none!important;
+  display:none!important;
+}
+
 /* Benefit-sheet CTA: center against the viewport, independent of footer flex sizing. */
 #owner-benefit-sheet .owner-benefit-sheet-footer > button.owner-benefit-sheet-cta{
   position:relative!important;

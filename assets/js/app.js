@@ -47,6 +47,7 @@ function getOwnerPromoPlanLabel() {
   const formattedPrice = price.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1 ");
   return `Подключить за ${formattedPrice} ₽ на ${period}`;
 }
+window.finderGetOwnerPromoPlanLabel = getOwnerPromoPlanLabel;
 function setNativeButton(mode) {
   nativeButtonMode = mode;
   if (!ownerPromoNativeButton) return;
@@ -74,6 +75,7 @@ function setNativeButton(mode) {
     console.error("[VPN Finder] Native button setup error:", error);
   }
 }
+window.finderSetNativeButton = setNativeButton;
 window.addEventListener("finder:wallet-status", () => {
   if (document.querySelector("#screen-wallet.active")) setNativeButton("hidden");
 });
@@ -6015,8 +6017,8 @@ loadServices();
  function open(key,trigger){
   returnFocus=trigger instanceof HTMLElement?trigger:(document.activeElement instanceof HTMLElement?document.activeElement:null);
   const benefitCta=sheet.querySelector(".owner-benefit-sheet-cta span");
-  if(benefitCta)benefitCta.textContent=getOwnerPromoPlanLabel();
-  setNativeButton("hidden");
+  if(benefitCta)benefitCta.textContent=window.finderGetOwnerPromoPlanLabel?.() || "Подключить сервис";
+  window.finderSetNativeButton?.("hidden");
   setPage(key);backdrop.hidden=false;sheet.setAttribute("aria-hidden","false");
   requestAnimationFrame(()=>{
    backdrop.classList.add("is-visible");
@@ -6031,7 +6033,7 @@ loadServices();
   if(!sheet.classList.contains("is-open"))return;
   sheet.classList.remove("is-open","is-expanded");backdrop.classList.remove("is-visible");
   sheet.setAttribute("aria-hidden","true");document.body.classList.remove("owner-benefit-sheet-open");
-  if(document.getElementById("screen-owner-promo")?.classList.contains("active"))setNativeButton("owner-promo");
+  if(document.getElementById("screen-owner-promo")?.classList.contains("active"))window.finderSetNativeButton?.("owner-promo");
   window.setTimeout(()=>{
    if(sheet.classList.contains("is-open"))return;
    backdrop.hidden=true;

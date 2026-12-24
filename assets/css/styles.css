@@ -8406,3 +8406,13 @@ body:has(#screen-support.active)::before{
   background:color-mix(in srgb,var(--support-ink) 7%,var(--owner-promo-canvas,#000))!important;
   color:var(--support-ink)!important;
 }
+
+/* Owner promo: allow the document to grow so the fixed CTA never covers the final text. */
+#screen-owner-promo.owner-promo-screen{
+  height:auto!important;
+  min-height:100dvh!important;
+  padding-bottom:calc(240px + env(safe-area-inset-bottom))!important;
+}
+body:has(#screen-owner-promo.active) .main-content{
+  padding-bottom:0!important;
+}

@@ -8476,7 +8476,7 @@ body:has(#screen-owner-promo.active) .main-content{
   display:flex!important;
   box-sizing:border-box!important;
   width:calc(100vw - 36px)!important;
-  max-width:260px!important;
+  max-width:620px!important;
   min-width:0!important;
   height:62px!important;
   min-height:62px!important;

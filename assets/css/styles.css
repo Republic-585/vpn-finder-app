@@ -7611,6 +7611,60 @@ body:has(#screen-owner-promo.active)::before{
   position:relative!important;
   z-index:1!important;
 }
+/* The benefit-sheet CTA is the same primary action as the owner promo CTA. */
+.owner-benefit-sheet .owner-promo-cta{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  width:100%!important;
+  min-height:62px!important;
+  max-width:none!important;
+  padding:0 18px!important;
+  border:0!important;
+  border-radius:999px!important;
+  background:linear-gradient(105deg,#648dff 0%,#9270f5 52%,#d05bd1 100%)!important;
+  color:#fff!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.32)!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  font-family:inherit!important;
+  font-size:clamp(16px,4.5vw,19px)!important;
+  font-weight:650!important;
+  line-height:1.2!important;
+  letter-spacing:0!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.owner-benefit-sheet .owner-promo-cta:active{transform:scale(.985)!important;filter:brightness(1.05)!important}
+.owner-benefit-sheet .owner-promo-cta::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  top:-65%;
+  bottom:-65%;
+  left:-75%;
+  width:78%;
+  pointer-events:none;
+  background:linear-gradient(105deg,
+    transparent 0%,
+    rgba(255,255,255,.025) 18%,
+    rgba(255,255,255,.12) 34%,
+    rgba(255,255,255,.48) 49%,
+    rgba(255,255,255,.20) 61%,
+    rgba(255,255,255,.045) 76%,
+    transparent 100%);
+  filter:blur(7px);
+  transform:translate3d(-145%,0,0) skewX(-18deg);
+  animation:finderCtaSilkShine 5.2s cubic-bezier(.22,.61,.36,1) infinite;
+}
+.owner-benefit-sheet .owner-promo-cta span{
+  position:relative!important;
+  z-index:1!important;
+}
+@media(max-width:390px){
+  .owner-benefit-sheet .owner-promo-cta{min-height:58px!important}
+}
+
 @keyframes finderCtaSilkShine{
   0%,24%{transform:translate3d(-145%,0,0) skewX(-18deg);opacity:0}
   31%{opacity:.9}

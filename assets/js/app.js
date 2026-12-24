@@ -2471,7 +2471,6 @@ const OWNER_BENEFIT_ANIMATIONS = {
   partners: "partners-program.json",
   formats: "utya-stories.json",
   search: "catalog-search.json",
-  favorites: "favorites-heart.tgs.txt"
 };
 const ownerBenefitAnimationData = new Map();
 const ownerBenefitAnimationLoads = new Map();

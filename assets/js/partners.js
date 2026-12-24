@@ -75,7 +75,7 @@
       const data = await api("dashboard");
       currentDashboard = data;
       const app = data.applications?.[0];
-      currentApplication = app?.status === "changes_requested" ? app : null;
+      currentApplication = ["changes_requested","draft"].includes(app?.status) ? app : null;
       if (data.memberships?.length) {
         showEntryState("member");
         const cabinetActive=(data.memberships||[]).some(group=>(group.links||[]).some(link=>link.status==="active"));
@@ -98,8 +98,8 @@
           $("partner-entry-application").innerHTML =
             '<strong>' + esc(app.service_name) + '</strong>' +
             '<span class="partner-status ' + statusClass(app.status) + '">' + esc(statusText(app.status)) + '</span>' +
-            '<p>' + esc(app.admin_note || (app.status === "changes_requested" ? "Нужно внести изменения." : "Мы проверяем заявку. Статус обновится здесь.")) + '</p>' +
-            (app.status === "changes_requested" ? '<button class="partner-secondary-button" type="button" data-action="partner-edit-application">Исправить заявку</button>' : "");
+            '<p>' + esc(app.admin_note || (app.status === "changes_requested" ? "Нужно внести изменения." : app.status === "draft" ? "Оплата не завершена. Продолжите заявку, чтобы открыть счёт." : "Мы проверяем заявку. Статус обновится здесь.")) + '</p>' +
+            (["changes_requested","draft"].includes(app.status) ? '<button class="partner-secondary-button" type="button" data-action="partner-edit-application">'+(app.status === "draft" ? "Продолжить заявку" : "Исправить заявку")+'</button>' : "");
         } else showEntryState("guest");
       }
     } catch (error) {
@@ -299,20 +299,42 @@
     return result.logo_url;
   }
   async function submitApplication(form) {
-    const button=$("partner-submit-button");button.disabled=true;feedback("partner-application-status","Отправляем…");
+    const button=$("partner-submit-button");button.disabled=true;feedback("partner-application-status","Сохраняем заявку…");
     try{
       const fd=new FormData(form),name=String(fd.get("service_name")||"").trim(),applicationId=String(fd.get("application_id")||"").trim();
       const payload=formPayload(form),logoFile=fd.get("logo_file");
       if(logoFile instanceof File&&logoFile.size){
         if(logoFile.size>2*1024*1024)throw new Error("Размер логотипа не должен превышать 2 МБ.");
-        feedback("partner-application-status","Загружаем логотип…");
-        payload.logo_url=await uploadLogo(logoFile);
+        feedback("partner-application-status","Загружаем логотип…");payload.logo_url=await uploadLogo(logoFile);
       }
-      await api("submit_application",{application_id:applicationId||null,service_name:name,payload});
-      form.reset();setLogoPreview("");currentApplication=null;setStep(1);feedback("partner-application-status","Заявка отправлена.");
-      setTimeout(()=>{if(document.querySelector('#screen-owners.active'))loadEntry();},350);
-      if(tg?.HapticFeedback?.notificationOccurred)tg.HapticFeedback.notificationOccurred("success");
-      setTimeout(()=>document.querySelector('[data-go="owners"]')?.click(),900);
+      const request={application_id:applicationId||null,service_name:name,payload};
+      if(!applicationId||currentApplication?.status==="draft"){
+        const selected=document.querySelector('#screen-owner-promo [data-owner-plan][aria-checked="true"]');
+        const planCode=String(selected?.dataset.ownerPlan||"");
+        if(!["30","180","365"].includes(planCode))throw new Error("Сначала выберите тариф размещения.");
+        request.plan_code=planCode;
+      }
+      const result=await api("submit_application",request);
+      if(result.invoice_url){
+        if(!tg||typeof tg.openInvoice!=="function")throw new Error("Откройте Finder через Telegram, чтобы оплатить размещение.");
+        const savedId=String(result.application?.id||"");if(savedId)form.elements.application_id.value=savedId;
+        feedback("partner-application-status","Открываем оплату…");
+        tg.openInvoice(result.invoice_url,status=>{
+          if(status==="paid"){
+            feedback("partner-application-status","Оплата прошла. Заявка отправлена на модерацию.");
+            form.reset();setLogoPreview("");currentApplication=null;setStep(1);
+            if(tg?.HapticFeedback?.notificationOccurred)tg.HapticFeedback.notificationOccurred("success");
+            setTimeout(()=>{loadEntry();document.querySelector('[data-go="owners"]')?.click();},900);
+          }else if(status==="cancelled")feedback("partner-application-status","Оплата отменена. Заявка сохранена.");
+          else if(status==="failed")feedback("partner-application-status","Не удалось открыть оплату. Повторите попытку.",true);
+          else if(status==="pending")feedback("partner-application-status","Ожидаем подтверждение оплаты…");
+        });
+      }else{
+        form.reset();setLogoPreview("");currentApplication=null;setStep(1);
+        feedback("partner-application-status","Заявка отправлена повторно.");
+        setTimeout(()=>{if(document.querySelector('#screen-owners.active'))loadEntry();},350);
+        setTimeout(()=>document.querySelector('[data-go="owners"]')?.click(),900);
+      }
     }catch(error){feedback("partner-application-status",error.message,true);}
     finally{button.disabled=false;}
   }

@@ -2344,7 +2344,7 @@ async function loadTelegramStarAnimation() {
       const url = attempt === 0 ? assetPath : assetPath + "&retry=" + Date.now();
       const response = await fetch(url, { cache: "no-store" });
       if (!response.ok) throw new Error("Utya kiss animation asset unavailable (" + response.status + ")");
-      const base64 = (await response.text()).replace(/\\s/g, "");
+      const base64 = (await response.text()).replace(/\s/g, "");
       const binary = atob(base64);
       const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
@@ -6075,6 +6075,7 @@ loadServices();
  function setPage(key){
   if(!pages.some(p=>p.dataset.benefitPage===key))return;
   activePage=key;
+  window.setOwnerBenefitHeroAnimation?.(key);
   pages.forEach(p=>p.classList.toggle("is-active",p.dataset.benefitPage===key));
   dots.forEach(d=>d.classList.toggle("is-active",d.dataset.benefitPageTo===key));
   const title=sheet.querySelector(".owner-benefit-page.is-active h2");
@@ -6100,6 +6101,7 @@ loadServices();
  function close(fromPop=false){
   if(!sheet.classList.contains("is-open"))return;
   sheet.classList.remove("is-open","is-expanded");backdrop.classList.remove("is-visible");
+  window.pauseOwnerBenefitHeroAnimation?.();
   sheet.setAttribute("aria-hidden","true");document.body.classList.remove("owner-benefit-sheet-open");
   if(document.getElementById("screen-owner-promo")?.classList.contains("active"))window.finderSetNativeButton?.("hidden");
   window.setTimeout(()=>{

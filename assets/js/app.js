@@ -3628,7 +3628,7 @@ toggleCatalog?.addEventListener("click", () => {
     const expanded = content.dataset.expanded !== "true";
     content.dataset.expanded = String(expanded);
     haptic();
-    renderSecondaryCatalogBlocks(true);
+    renderSecondaryCatalogBlocks(true, type);
     animateCatalogTransition(byId(`catalog-${type}-results`));
 
     const restoreTogglePosition = () => {
@@ -3655,7 +3655,7 @@ toggleCatalog?.addEventListener("click", () => {
   select?.addEventListener("change", () => {
     if (!CATALOG_SORT_OPTIONS.has(select.value)) return;
     try { localStorage.setItem(storageKey, select.value); } catch (_) {}
-    renderSecondaryCatalogBlocks(true);
+    renderSecondaryCatalogBlocks(true, type);
     haptic();
   });
 });
@@ -4684,7 +4684,7 @@ function goBackFromServiceDetail() {
   scrollWindowInstantly(serviceDetailReturnScrollTop);
   showScreen(target, null, true);
 }
-function renderSecondaryCatalogBlocks(visible = true) {
+function renderSecondaryCatalogBlocks(visible = true, onlyType = null) {
   const category = state.catalogCategory;
   [
     { type: "channel", section: "catalog-channels", content: "catalog-channels-content", results: "catalog-channels-results", toggle: "toggle-catalog-channels", sort: "catalog-channels-sort" },
@@ -4692,6 +4692,7 @@ function renderSecondaryCatalogBlocks(visible = true) {
     { type: "app", section: "catalog-apps", content: "catalog-apps-content", results: "catalog-apps-results", toggle: "toggle-catalog-apps", sort: "catalog-apps-sort" },
     { type: "website", section: "catalog-websites", content: "catalog-websites-content", results: "catalog-websites-results", toggle: "toggle-catalog-websites", sort: "catalog-websites-sort" }
   ].forEach(config => {
+    if (onlyType && config.type !== onlyType) return;
     const section = byId(config.section);
     const content = byId(config.content);
     const results = byId(config.results);

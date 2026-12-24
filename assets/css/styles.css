@@ -7478,7 +7478,7 @@ body:has(#screen-owner-promo.active) .app-shell{width:100%!important;max-width:n
 #screen-owner-promo .owner-promo-benefit-chevron{flex:0 0 auto!important;align-self:center!important;color:#65656a!important;font-size:32px!important;font-weight:300!important;line-height:1!important}
 #screen-owner-promo .owner-promo-about-card{padding:20px 17px!important;color:#f1f1f2!important;font-size:16px!important;line-height:1.48!important}
 #screen-owner-promo .owner-promo-about-card p{margin:0 0 18px!important}#screen-owner-promo .owner-promo-about-card p:last-child{margin-bottom:0!important}
-#screen-owner-promo .owner-promo-terms{margin:12px 16px 0!important;color:#92949a!important;font-size:13px!important;line-height:1.45!important}#screen-owner-promo .owner-promo-terms a{color:#3988f5!important;text-decoration:none!important}
+#screen-owner-promo .owner-promo-terms{margin:12px 16px 36px!important;color:#92949a!important;font-size:13px!important;line-height:1.45!important}#screen-owner-promo .owner-promo-terms a{color:#3988f5!important;text-decoration:none!important}
 #screen-owner-promo .owner-promo-scroll-title{position:sticky!important;top:0!important;z-index:8!important;height:54px!important;margin:0 0 -54px!important;display:flex!important;align-items:center!important;justify-content:center!important;color:#f5f5f7!important;font-size:18px!important;font-weight:650!important;opacity:0!important;pointer-events:none!important;background:rgba(0,0,0,.76)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 #screen-owner-promo.is-scrolled .owner-promo-scroll-title{opacity:1!important}
 #screen-owner-promo .owner-promo-footer{position:fixed!important;z-index:50!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 18px)!important;width:min(calc(100% - 48px),620px)!important;max-width:620px!important;padding:0!important;margin:0!important;transform:translateX(-50%)!important;text-align:center!important;pointer-events:none!important}
@@ -8192,6 +8192,7 @@ body.telegram-fullscreen:has(#screen-owner-promo.active) .main-content{
   margin-bottom:10px!important;
 }
 #screen-owner-promo .owner-promo-benefits h2{
+  margin-top:8px!important;
   margin-bottom:10px!important;
 }
 #screen-owner-promo .owner-promo-benefit{
@@ -8205,8 +8206,8 @@ body.telegram-fullscreen:has(#screen-owner-promo.active) .main-content{
   content:""!important;
   position:absolute!important;
   top:0!important;
-  left:70px!important;
-  right:20px!important;
+  left:52px!important;
+  right:0!important;
   height:1px!important;
   background:#38383a!important;
 }
@@ -8221,8 +8222,8 @@ body.telegram-fullscreen:has(#screen-owner-promo.active) .main-content{
     width:min(88vw,340px)!important;
   }
   #screen-owner-promo .owner-promo-benefit+.owner-promo-benefit::before{
-    left:70px!important;
-    right:20px!important;
+    left:52px!important;
+    right:0!important;
   }
 }
 @media(max-height:700px){

@@ -2458,6 +2458,73 @@ function setOwnerPromoAnimationActive(active) {
 initOwnerPromoAnimation();
 
 
+// Benefit carousel: one context-matched Telegram Desktop TGS animation per page.
+const OWNER_BENEFIT_TGS = {
+  catalog: "catalog.tgs.txt",
+  traffic: "traffic.tgs.txt",
+  audience: "audience.tgs.txt",
+  promotion: "promotion.tgs.txt",
+  stats: "stats.tgs.txt",
+  partners: "partners.tgs.txt",
+  formats: "formats.tgs.txt",
+  search: "search.tgs.txt",
+  favorites: "favorites.tgs.txt"
+};
+const ownerBenefitAnimationData = new Map();
+const ownerBenefitAnimationLoads = new Map();
+let ownerBenefitLottieInstance = null;
+let ownerBenefitActiveAnimation = null;
+async function loadOwnerBenefitTgs(key) {
+  if (ownerBenefitAnimationData.has(key)) return ownerBenefitAnimationData.get(key);
+  if (ownerBenefitAnimationLoads.has(key)) return ownerBenefitAnimationLoads.get(key);
+  const filename = OWNER_BENEFIT_TGS[key];
+  if (!filename) throw new Error("Unknown benefit animation: " + key);
+  const loading = (async () => {
+    const response = await fetch("./assets/animations/benefits/" + filename + "?v=20261224-benefit-tgs-v1", { cache: "force-cache" });
+    if (!response.ok) throw new Error("Benefit TGS unavailable (" + key + ", " + response.status + ")");
+    const encoded = (await response.text()).replace(/\\s/g, "");
+    const binary = atob(encoded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    if (!("DecompressionStream" in window)) throw new Error("Gzip decompression is not supported");
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const data = await new Response(stream).json();
+    ownerBenefitAnimationData.set(key, data);
+    return data;
+  })();
+  ownerBenefitAnimationLoads.set(key, loading);
+  try { return await loading; }
+  finally { ownerBenefitAnimationLoads.delete(key); }
+}
+async function setOwnerBenefitHeroAnimation(key) {
+  const container = byId("owner-benefit-hero-lottie");
+  if (!container || !OWNER_BENEFIT_TGS[key]) return;
+  ownerBenefitActiveAnimation = key;
+  ownerBenefitLottieInstance?.pause();
+  try {
+    await ensureOwnerPromoLottie();
+    const animationData = await loadOwnerBenefitTgs(key);
+    if (ownerBenefitActiveAnimation !== key || !container.isConnected) return;
+    ownerBenefitLottieInstance?.destroy();
+    container.replaceChildren();
+    const instance = window.lottie.loadAnimation({
+      container, renderer: "svg", loop: true, autoplay: false, animationData
+    });
+    ownerBenefitLottieInstance = instance;
+    instance.addEventListener("DOMLoaded", () => {
+      if (ownerBenefitActiveAnimation === key && ownerBenefitLottieInstance === instance) instance.play();
+    });
+  } catch (error) {
+    console.error("Benefit animation could not be loaded:", key, error);
+    if (ownerBenefitActiveAnimation === key) container.replaceChildren();
+  }
+}
+function pauseOwnerBenefitHeroAnimation() {
+  ownerBenefitActiveAnimation = null;
+  ownerBenefitLottieInstance?.pause();
+}
+
+
 let partnersModulePromise = null;
 function ensurePartnersModule() {
   if (partnersModulePromise) return partnersModulePromise;

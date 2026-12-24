@@ -8470,3 +8470,45 @@ body:has(#screen-owner-promo.active) .main-content{
   fill:#000!important;stroke:#000!important;stroke-width:1!important;
   stroke-linecap:round!important;stroke-linejoin:round!important;
 }
+
+/* Benefit-sheet CTA: final sizing and typography parity with the visible promo CTA. */
+#owner-benefit-sheet .owner-benefit-sheet-footer > button.owner-benefit-sheet-cta{
+  display:flex!important;
+  box-sizing:border-box!important;
+  width:min(100%,260px)!important;
+  max-width:260px!important;
+  min-width:0!important;
+  height:62px!important;
+  min-height:62px!important;
+  flex:0 0 62px!important;
+  margin:0 auto!important;
+  padding:0 18px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border:0!important;
+  border-radius:999px!important;
+  font-family:inherit!important;
+  font-size:clamp(16px,4.5vw,19px)!important;
+  font-weight:650!important;
+  line-height:1.2!important;
+  letter-spacing:0!important;
+}
+#owner-benefit-sheet .owner-benefit-sheet-footer > button.owner-benefit-sheet-cta > span{
+  display:block!important;
+  position:relative!important;
+  z-index:1!important;
+  font-family:inherit!important;
+  font-size:clamp(16px,4.5vw,19px)!important;
+  font-weight:650!important;
+  line-height:1.2!important;
+  letter-spacing:0!important;
+}
+@media(max-width:390px){
+  #owner-benefit-sheet .owner-benefit-sheet-footer > button.owner-benefit-sheet-cta{
+    width:min(100%,260px)!important;
+    height:58px!important;
+    min-height:58px!important;
+    flex-basis:58px!important;
+  }
+}
+

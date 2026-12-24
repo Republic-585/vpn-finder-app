@@ -158,6 +158,40 @@
         <div class="catalog-secondary-results" id="catalog-bots-results"></div>
       </div>
     </section>
+    <section class="catalog-channel-block" id="catalog-apps" aria-labelledby="catalog-apps-title">
+      <div class="catalog-section-heading catalog-secondary-heading">
+        <h2 id="catalog-apps-title">Приложения</h2>
+        <button class="catalog-secondary-toggle" id="toggle-catalog-apps" type="button" aria-expanded="false" aria-controls="catalog-apps-content">Раскрыть</button>
+      </div>
+      <div class="catalog-secondary-content" id="catalog-apps-content">
+        <div class="catalog-sort-row catalog-secondary-sort" hidden>
+          <svg class="catalog-sort-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M2 4H14M2 8H11M2 12H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <label class="catalog-sort-control">
+            <select id="catalog-apps-sort" aria-label="Сортировка: приложения">
+              <option value="recommended">Рекомендуемые</option><option value="rating">По рейтингу</option><option value="price-asc">Сначала дешевле</option><option value="price-desc">Сначала дороже</option><option value="newest">Сначала новые</option>
+            </select>
+          </label>
+        </div>
+        <div class="catalog-secondary-results" id="catalog-apps-results"></div>
+      </div>
+    </section>
+    <section class="catalog-channel-block" id="catalog-websites" aria-labelledby="catalog-websites-title">
+      <div class="catalog-section-heading catalog-secondary-heading">
+        <h2 id="catalog-websites-title">Сайты</h2>
+        <button class="catalog-secondary-toggle" id="toggle-catalog-websites" type="button" aria-expanded="false" aria-controls="catalog-websites-content">Раскрыть</button>
+      </div>
+      <div class="catalog-secondary-content" id="catalog-websites-content">
+        <div class="catalog-sort-row catalog-secondary-sort" hidden>
+          <svg class="catalog-sort-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M2 4H14M2 8H11M2 12H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <label class="catalog-sort-control">
+            <select id="catalog-websites-sort" aria-label="Сортировка: сайты">
+              <option value="recommended">Рекомендуемые</option><option value="rating">По рейтингу</option><option value="price-asc">Сначала дешевле</option><option value="price-desc">Сначала дороже</option><option value="newest">Сначала новые</option>
+            </select>
+          </label>
+        </div>
+        <div class="catalog-secondary-results" id="catalog-websites-results"></div>
+      </div>
+    </section>
   </section>
 
   <section class="screen service-detail-screen" id="screen-service-detail" data-screen="service-detail">

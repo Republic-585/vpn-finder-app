@@ -7845,10 +7845,22 @@ body.owner-benefit-sheet-open .main-content{
   flex:0 0 10px!important;
 }
 .owner-benefit-sheet-scroll{
-  padding-bottom:calc(64px + env(safe-area-inset-bottom))!important;
+  padding-bottom:calc(142px + env(safe-area-inset-bottom))!important;
 }
 
 
+/* Keep the selected tariff action visible inside the open benefit presentation. */
+.owner-benefit-sheet-footer .owner-benefit-sheet-cta{
+  display:flex!important;
+  width:100%!important;
+  min-height:54px!important;
+  flex:0 0 54px!important;
+  margin:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:999px!important;
+}
+.owner-benefit-sheet-footer{gap:20px!important}
 /* Owner promo benefits: pricing-matched typography and text-aligned separators. */
 #screen-owner-promo .owner-promo-benefit{
   position:relative!important;

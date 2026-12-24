@@ -2462,7 +2462,6 @@ initOwnerPromoAnimation();
 // Benefit carousel: one context-matched Telegram Desktop TGS animation per page.
 const OWNER_BENEFIT_ANIMATIONS = {
   catalog: "utya-links.json",
-  traffic: "utya-call.json",
   audience: "audience.tgs.txt",
   promotion: "utya-megaphone.json",
   stats: "stats.tgs.txt",

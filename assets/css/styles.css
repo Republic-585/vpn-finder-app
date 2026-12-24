@@ -8134,11 +8134,11 @@ body.telegram-fullscreen #screen-owner-promo.owner-promo-screen{
   min-height:100dvh!important;
   height:100dvh!important;
   padding-top:calc(env(safe-area-inset-top) + 18px)!important;
-  padding-bottom:calc(140px + env(safe-area-inset-bottom))!important;
+  padding-bottom:calc(200px + env(safe-area-inset-bottom))!important;
   overflow:visible!important;
 }
 body.telegram-fullscreen:has(#screen-owner-promo.active) .main-content{
-  padding:0 0 calc(140px + env(safe-area-inset-bottom))!important;
+  padding:0 0 calc(200px + env(safe-area-inset-bottom))!important;
 }
 #screen-owner-promo .owner-promo-content{
   width:100%!important;
@@ -8190,6 +8190,9 @@ body.telegram-fullscreen:has(#screen-owner-promo.active) .main-content{
 #screen-owner-promo .owner-promo-benefits h2,
 #screen-owner-promo .owner-promo-about h2{
   margin-bottom:10px!important;
+}
+#screen-owner-promo .owner-promo-benefits{
+  row-gap:0!important;
 }
 #screen-owner-promo .owner-promo-benefits h2{
   margin-top:8px!important;

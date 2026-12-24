@@ -6082,6 +6082,28 @@ loadServices();
  sheet.addEventListener("touchstart",e=>{if(scroll.scrollTop===0){startY=e.touches[0].clientY;dragging=true;}},{passive:true});
  sheet.addEventListener("touchend",e=>{if(!dragging)return;dragging=false;const delta=e.changedTouches[0].clientY-startY;if(delta < -90)expand(true);else if(delta>90&&scroll.scrollTop<=0){try{tg?.HapticFeedback?.impactOccurred?.("light");}catch(_){}close(false,true);}},{passive:true});
  sheet.addEventListener("touchcancel",()=>{dragging=false;},{passive:true});
+ // Contain vertical edge gestures inside the presentation when a page has no scroll range.
+ // This prevents short final pages from passing the same swipe to the screen underneath.
+ let verticalStart=null;
+ sheet.addEventListener("touchstart",e=>{
+  if(e.touches.length!==1){verticalStart=null;return;}
+  const t=e.touches[0];
+  verticalStart={x:t.clientX,y:t.clientY};
+ },{capture:true,passive:true});
+ sheet.addEventListener("touchmove",e=>{
+  if(!verticalStart||e.touches.length!==1)return;
+  const t=e.touches[0],dx=t.clientX-verticalStart.x,dy=t.clientY-verticalStart.y;
+  if(Math.abs(dy)<8||Math.abs(dy)<=Math.abs(dx)*1.15)return;
+  const target=e.target instanceof Element?e.target:null;
+  const inScroll=!!target?.closest(".owner-benefit-sheet-scroll");
+  const maxScroll=Math.max(0,scroll.scrollHeight-scroll.clientHeight);
+  const atTop=scroll.scrollTop<=0;
+  const atBottom=scroll.scrollTop>=maxScroll-1;
+  const blocked=!inScroll||maxScroll<=1||(dy>0&&atTop)||(dy<0&&atBottom);
+  if(blocked){e.preventDefault();e.stopPropagation();}
+ },{capture:true,passive:false});
+ sheet.addEventListener("touchend",()=>{verticalStart=null;},{capture:true,passive:true});
+ sheet.addEventListener("touchcancel",()=>{verticalStart=null;},{capture:true,passive:true});
  // Horizontal gestures switch presentation pages; browser/app back gestures stay contained.
  let horizontalStart=null,horizontalDelta=0,horizontalLocked=false;
  sheet.addEventListener("touchstart",e=>{

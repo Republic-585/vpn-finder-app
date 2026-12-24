@@ -11,7 +11,7 @@ License: GNU General Public License v3.0 (see LICENSE-GPL-3.0.txt)
 |---|---|---|
 | catalog | catalog.tgs.txt | chat_link.tgs |
 | traffic | traffic.tgs.txt | starref_link.tgs |
-| audience | audience.tgs.txt | discussion.tgs |
+| audience | utya-discussion.json | Telegram Web K UtyanDiscussion scene, shared with the partner-program benefit. |
 | promotion | promotion.tgs.txt | stats_boosts.tgs |
 | partners | partners.tgs.txt | stats_earn.tgs |
 | formats | formats.tgs.txt | filters.tgs |

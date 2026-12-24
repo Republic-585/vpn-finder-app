@@ -1582,6 +1582,7 @@ html.profile-screen-active #screen-profile .profile-view{padding-top:calc(8px + 
 #screen-profile .contact-tile{background:#31B65C}
 #screen-profile .owners-tile{background:#8B70D6}
 #screen-profile .support-tile{background:#E5A12B}
+#screen-profile .cabinet-tile{background:linear-gradient(145deg,#477FE8 0%,#665BD8 100%)}
 
 
 /* Profile menu spacing and Telegram-style right-to-left page entrance. */

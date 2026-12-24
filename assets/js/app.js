@@ -1860,6 +1860,7 @@ Object.assign(translations.en, {
   "Выберите удобную сумму и оплатите USDT в сети TRON на защищённой странице PayHot":"Choose an amount and pay in USDT on the TRON network via the secure PayHot page.",
   "Поддержка":"Support",
   "Добавить VPN-сервис в каталог Finder":"Add a VPN service to the Finder directory",
+  "Приложения":"Apps","Сайты":"Websites","Сортировка: приложения":"Sort apps","Сортировка: сайты":"Sort websites",
   "Кабинет":"Dashboard","Размещение в каталоге":"Directory listing","Аналитика переходов":"Click analytics",
   "Партнёрские выплаты":"Affiliate payouts","Уже есть приглашение?":"Already have an invitation?","Принять":"Accept",
   "Telegram-бот или канал":"Telegram bot or channel","Или загрузить изображение":"Or upload an image",
@@ -4687,7 +4688,9 @@ function renderSecondaryCatalogBlocks(visible = true) {
   const category = state.catalogCategory;
   [
     { type: "channel", section: "catalog-channels", content: "catalog-channels-content", results: "catalog-channels-results", toggle: "toggle-catalog-channels", sort: "catalog-channels-sort" },
-    { type: "bot", section: "catalog-bots", content: "catalog-bots-content", results: "catalog-bots-results", toggle: "toggle-catalog-bots", sort: "catalog-bots-sort" }
+    { type: "bot", section: "catalog-bots", content: "catalog-bots-content", results: "catalog-bots-results", toggle: "toggle-catalog-bots", sort: "catalog-bots-sort" },
+    { type: "app", section: "catalog-apps", content: "catalog-apps-content", results: "catalog-apps-results", toggle: "toggle-catalog-apps", sort: "catalog-apps-sort" },
+    { type: "website", section: "catalog-websites", content: "catalog-websites-content", results: "catalog-websites-results", toggle: "toggle-catalog-websites", sort: "catalog-websites-sort" }
   ].forEach(config => {
     const section = byId(config.section);
     const content = byId(config.content);
@@ -4705,8 +4708,9 @@ function renderSecondaryCatalogBlocks(visible = true) {
     if (!allOfType.length) {
       // Keep the Channels block and its controls available until channel listings are added.
       // Neutral placeholders avoid presenting bots or invented services as channels.
-      section.hidden = config.type !== "channel";
-      if (config.type === "channel") {
+      const hasPlaceholderBlock = ["channel", "app", "website"].includes(config.type);
+      section.hidden = !hasPlaceholderBlock;
+      if (hasPlaceholderBlock) {
         const expanded = content.dataset.expanded === "true";
         results.innerHTML = '<div class="popular-card catalog-secondary-card"><div class="popular-grid">' +
           '<span class="catalog-empty-avatar"></span>'.repeat(4) +

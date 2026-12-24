@@ -7856,7 +7856,6 @@ body.owner-benefit-sheet-open .main-content{
 
 /* Owner promo benefits: pricing-matched typography and text-aligned separators. */
 #screen-owner-promo .owner-promo-benefit{
-  align-items:center!important;
   position:relative!important;
   border-top:0!important;
 }

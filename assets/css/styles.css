@@ -7662,7 +7662,8 @@ body:has(#screen-owner-promo.active)::before{
   z-index:1!important;
 }
 @media(max-width:390px){
-  .owner-benefit-sheet .owner-promo-cta{min-height:58px!important}
+  .owner-benefit-sheet .owner-promo-cta,
+  .owner-benefit-sheet-footer .owner-benefit-sheet-cta{min-height:58px!important;height:58px!important;flex-basis:58px!important}
 }
 
 @keyframes finderCtaSilkShine{
@@ -7907,12 +7908,19 @@ body.owner-benefit-sheet-open .main-content{
 .owner-benefit-sheet-footer .owner-benefit-sheet-cta{
   display:flex!important;
   width:100%!important;
-  min-height:54px!important;
-  flex:0 0 54px!important;
+  min-height:62px!important;
+  height:62px!important;
+  flex:0 0 62px!important;
   margin:0!important;
+  padding:0 18px!important;
   align-items:center!important;
   justify-content:center!important;
   border-radius:999px!important;
+  font-family:inherit!important;
+  font-size:clamp(16px,4.5vw,19px)!important;
+  font-weight:650!important;
+  line-height:1.2!important;
+  letter-spacing:0!important;
 }
 .owner-benefit-sheet-footer{gap:20px!important}
 /* Owner promo benefits: pricing-matched typography and text-aligned separators. */

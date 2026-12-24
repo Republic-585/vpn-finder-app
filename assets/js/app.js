@@ -1490,6 +1490,7 @@ let appLanguage = (() => {
   } catch (_) { return "ru"; }
 })();
 Object.assign(translations.en, {
+  "Поверните устройство вертикально":"Rotate your device to portrait",
   "Мониторинг":"Monitoring","Обновить":"Refresh","Критическая проблема":"Critical issue","Есть предупреждения":"Warnings present","Серьёзных отклонений нет":"No significant issues",
   "Активные проблемы":"Active issues","События за час":"Events in the last hour","Ошибки за час":"Errors in the last hour","Переходы за 24 часа":"Clicks in 24 hours",
   "Состояние системы":"System status","Автоматические проверки":"Automated checks","Приём аналитических событий":"Analytics event intake","Проверка пройдена":"Check passed",

@@ -2450,6 +2450,9 @@ function setOwnerPromoAnimationActive(active) {
   if (active) {
     initOwnerPromoAnimation();
     ownerPromoLottieInstance?.play();
+    // Warm the benefit carousel while the partner screen is visible.
+    // The selected page and every next page then use already parsed animation data.
+    void preloadOwnerBenefitAnimations();
   } else {
     ownerPromoLottieInstance?.pause();
   }
@@ -2480,7 +2483,7 @@ async function loadOwnerBenefitAnimation(key) {
   const filename = OWNER_BENEFIT_ANIMATIONS[key];
   if (!filename) throw new Error("Unknown benefit animation: " + key);
   const loading = (async () => {
-    const response = await fetch("./assets/animations/benefits/" + filename + "?v=20261224-stats-emoji-v3", { cache: "force-cache" });
+    const response = await fetch("./assets/animations/benefits/" + filename + "?v=20261224-benefit-preload-v4", { cache: "force-cache" });
     if (!response.ok) throw new Error("Benefit animation unavailable (" + key + ", " + response.status + ")");
     if (filename.endsWith(".json")) {
       const data = await response.json();
@@ -2500,6 +2503,11 @@ async function loadOwnerBenefitAnimation(key) {
   ownerBenefitAnimationLoads.set(key, loading);
   try { return await loading; }
   finally { ownerBenefitAnimationLoads.delete(key); }
+}
+function preloadOwnerBenefitAnimations() {
+  return Promise.allSettled(
+    Object.keys(OWNER_BENEFIT_ANIMATIONS).map(key => loadOwnerBenefitAnimation(key))
+  );
 }
 async function setOwnerBenefitHeroAnimation(key) {
   const container = byId("owner-benefit-hero-lottie");

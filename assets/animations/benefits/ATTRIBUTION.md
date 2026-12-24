@@ -1,6 +1,6 @@
 # Telegram Desktop animation assets
 
-These nine original Telegram Desktop TGS animations are bundled for the Finder benefit carousel.
+These eight original Telegram Desktop TGS animations are bundled for the Finder benefit carousel.
 
 Source repository: https://github.com/telegramdesktop/tdesktop
 Source directory: Telegram/Resources/animations/

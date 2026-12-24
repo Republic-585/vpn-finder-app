@@ -8591,3 +8591,23 @@ body:has(#screen-owner-promo.active) .main-content{
   transform-origin:center;
   will-change:transform;
 }
+
+
+/* Keep the Mini App in portrait layout on phones; landscape shows a rotate prompt. */
+.orientation-guard{display:none}
+@media (orientation:landscape) and (max-height:600px){
+  html,body{width:100%;height:100%;min-height:100%;overflow:hidden!important}
+  .app-shell,.startup-splash{visibility:hidden!important;pointer-events:none!important}
+  .orientation-guard{
+    position:fixed;inset:0;z-index:2147483647;
+    display:grid;place-items:center;
+    padding:24px;
+    background:var(--bg,#202124);
+    color:var(--text,#fff);
+    text-align:center;
+    -webkit-text-size-adjust:100%;
+  }
+  .orientation-guard-content{display:flex;flex-direction:column;align-items:center;gap:22px}
+  .orientation-guard-icon{display:block;width:64px;height:80px;color:var(--text,#fff)}
+  .orientation-guard-content p{margin:0;max-width:280px;font-size:17px;font-weight:600;line-height:1.35}
+}

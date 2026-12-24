@@ -681,6 +681,5 @@
 <script>
 (()=>{if(document.documentElement.dataset.sfSymbols!=="true")return;document.querySelectorAll("[data-sf-symbol]").forEach(node=>{const fallback=node.querySelector("svg");const saved=fallback?fallback.cloneNode(true):null;const raw=window.FinderSFSymbols?.[node.dataset.sfSymbol];if(!raw)return;const svg=raw.replace(/<svg width='(\d+(?:\.\d+)?)px' height='(\d+(?:\.\d+)?)px'/,'<svg viewBox="0 0 $1 $2"');const img=document.createElement("img");img.className="sf-symbol-image";img.alt="";img.decoding="async";img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);img.onerror=()=>{if(saved)node.replaceChildren(saved);};node.replaceChildren(img);});})();
 </script>
-</script>
 </body>
 </html>

@@ -8471,6 +8471,13 @@ body:has(#screen-owner-promo.active) .main-content{
   stroke-linecap:round!important;stroke-linejoin:round!important;
 }
 
+/* Benefit-sheet CTA: center against the viewport, independent of footer flex sizing. */
+#owner-benefit-sheet .owner-benefit-sheet-footer > button.owner-benefit-sheet-cta{
+  position:relative!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+}
+
 /* Benefit-sheet CTA: final sizing and typography parity with the visible promo CTA. */
 #owner-benefit-sheet .owner-benefit-sheet-footer > button.owner-benefit-sheet-cta{
   display:flex!important;

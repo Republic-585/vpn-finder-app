@@ -7657,7 +7657,7 @@ body:has(#screen-owner-promo.active)::before{
 .owner-benefit-pagination button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#66666d;opacity:.72}
 .owner-benefit-pagination button.is-active{width:10px;height:10px;background:#8066ff;opacity:1}
 .owner-benefit-sheet-footer{flex:0 0 auto;padding:12px 24px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--benefit-sheet-bg) 22%)}
-.owner-benefit-sheet-cta{width:100%;min-height:58px;border:0;border-radius:30px;color:#fff;font-size:18px;font-weight:650;background:linear-gradient(105deg,#4c8fff,#8662f5 55%,#cf5ed2);box-shadow:0 8px 24px rgba(103,91,240,.2)}
+
 body.owner-benefit-sheet-open{overflow:hidden}
 @media(max-width:390px){.owner-benefit-sheet{min-height:490px;height:78dvh}.owner-benefit-hero{height:clamp(175px,25vh,220px)}.owner-benefit-page h2{font-size:25px}.owner-benefit-lead{font-size:16px;margin-bottom:28px}.owner-benefit-points{gap:22px}.owner-benefit-points small{font-size:14px}.owner-benefit-sheet-scroll{padding-left:20px;padding-right:20px}}
 

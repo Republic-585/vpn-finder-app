@@ -8569,3 +8569,17 @@ body:has(#screen-owner-promo.active) .main-content{
   max-height:100%!important;
   overflow:visible!important;
 }
+
+
+/* Benefit hero: show only the selected Telegram animation, without legacy artwork. */
+.owner-benefit-hero{
+  background:none!important;
+}
+.owner-benefit-orbit,
+.owner-benefit-spark,
+.owner-benefit-hero-mark{
+  display:none!important;
+}
+.owner-benefit-hero-lottie{
+  filter:none!important;
+}

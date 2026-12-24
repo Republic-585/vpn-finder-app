@@ -8423,3 +8423,11 @@ body:has(#screen-owner-promo.active) .main-content{
   fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;
   stroke-linecap:round!important;stroke-linejoin:round!important;
 }
+
+
+/* Original SF Symbols on Apple platforms; non-Apple clients retain the local fallback glyphs. */
+#screen-owner-promo .owner-promo-benefit-icon .sf-symbol-image,
+.owner-benefit-point-icon .sf-symbol-image{
+  display:block;width:26px;height:26px;object-fit:contain;
+  filter:brightness(0) invert(1);
+}

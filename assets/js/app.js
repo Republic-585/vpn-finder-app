@@ -38,11 +38,20 @@ function applyNativeButtonParams(params) {
   if (params.is_visible === true) ownerPromoNativeButton.show?.();
   else if (params.is_visible === false) ownerPromoNativeButton.hide?.();
 }
+function getOwnerPromoPlanLabel() {
+  const selected = document.querySelector('#screen-owner-promo [data-owner-plan][aria-checked="true"]');
+  if (!selected) return t("Подключить сервис");
+  const price = String(selected.dataset.price || "").trim();
+  const period = String(selected.dataset.period || "").trim();
+  if (!/^\\d+$/.test(price) || !period) return t("Подключить сервис");
+  const formattedPrice = price.replace(/(\\d)(?=(\\d{3})+(?!\\d))/g, "$1 ");
+  return `Подключить за ${formattedPrice} ₽ на ${period}`;
+}
 function setNativeButton(mode) {
   nativeButtonMode = mode;
   if (!ownerPromoNativeButton) return;
   const labels = {
-    "owner-promo": t("Подключить сервис"),
+    "owner-promo": getOwnerPromoPlanLabel(),
     "provider-submit": t("Отправить заявку"),
     "support-stars": t("Поддержать Stars"),
     "support-crypto": t("Скопировать адрес"),
@@ -6031,19 +6040,6 @@ loadServices();
   }catch(_){}
   if(!fromPop&&history.state?.ownerBenefitSheet){ignoreNextPop=true;history.back();}
  }
- const connectButton=sheet.querySelector(".owner-benefit-sheet-cta");
- connectButton?.addEventListener("click",event=>{
-  event.preventDefault();
-  close();
-  const returnToPricing=()=>{
-   const promo=document.getElementById("screen-owner-promo");
-   const pricing=promo?.querySelector(".owner-promo-pricing");
-   if(!promo||!pricing)return;
-   const top=window.scrollY+pricing.getBoundingClientRect().top-(parseFloat(getComputedStyle(promo).paddingTop)||0);
-   window.scrollTo({top:Math.max(0,top),left:0,behavior:"smooth"});
-  };
-  window.setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(returnToPricing)),80);
- });
  function expand(value){const changed=sheet.classList.contains("is-expanded")!==value;sheet.classList.toggle("is-expanded",value);if(changed){try{tg?.HapticFeedback?.selectionChanged();}catch(_){}}}
  sheet.addEventListener("finder-benefit-back",()=>{try{tg?.HapticFeedback?.impactOccurred?.("light");}catch(_){}close();});
  document.addEventListener("keydown",event=>{
@@ -6246,6 +6242,7 @@ document.addEventListener("click", event => {
   const formattedPrice = price.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1 ");
   const label = screen.querySelector("#owner-promo-cta span");
   if (label) label.textContent = `Подключить за ${formattedPrice} ₽ на ${period}`;
+  if (nativeButtonMode === "owner-promo") setNativeButton("owner-promo");
 });
 
 

@@ -2482,7 +2482,7 @@ async function loadOwnerBenefitTgs(key) {
   const loading = (async () => {
     const response = await fetch("./assets/animations/benefits/" + filename + "?v=20261224-benefit-tgs-v1", { cache: "force-cache" });
     if (!response.ok) throw new Error("Benefit TGS unavailable (" + key + ", " + response.status + ")");
-    const encoded = (await response.text()).replace(/\\s/g, "");
+    const encoded = (await response.text()).replace(/\s/g, "");
     const binary = atob(encoded);
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);

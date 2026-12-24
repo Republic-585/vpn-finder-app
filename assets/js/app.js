@@ -2480,7 +2480,7 @@ async function loadOwnerBenefitAnimation(key) {
   const filename = OWNER_BENEFIT_ANIMATIONS[key];
   if (!filename) throw new Error("Unknown benefit animation: " + key);
   const loading = (async () => {
-    const response = await fetch("./assets/animations/benefits/" + filename + "?v=20261224-utya-scenes-v1", { cache: "force-cache" });
+    const response = await fetch("./assets/animations/benefits/" + filename + "?v=20261224-benefit-dot-spring-v1", { cache: "force-cache" });
     if (!response.ok) throw new Error("Benefit animation unavailable (" + key + ", " + response.status + ")");
     if (filename.endsWith(".json")) {
       const data = await response.json();
@@ -6079,12 +6079,49 @@ loadServices();
  let activePage="catalog",startY=0,lastY=0,dragging=false,ignoreNextPop=false,returnFocus=null;
  const pages=[...sheet.querySelectorAll("[data-benefit-page]")];
  const dots=[...sheet.querySelectorAll("[data-benefit-page-to]")];
+ let dotSpringX=1,dotSpringY=1,dotSpringVelocityX=0,dotSpringVelocityY=0,dotSpringFrame=0,dotSpringTarget=null;
+ function animateBenefitDotSpring(){
+  if(dotSpringFrame)return;
+  const tick=()=>{
+   dotSpringVelocityX=(dotSpringVelocityX+(1-dotSpringX)*0.14)*0.72;
+   dotSpringVelocityY=(dotSpringVelocityY+(1-dotSpringY)*0.14)*0.72;
+   dotSpringX+=dotSpringVelocityX;
+   dotSpringY+=dotSpringVelocityY;
+   if(dotSpringTarget?.isConnected){
+    dotSpringTarget.style.setProperty("--benefit-dot-spring-x",dotSpringX.toFixed(4));
+    dotSpringTarget.style.setProperty("--benefit-dot-spring-y",dotSpringY.toFixed(4));
+   }
+   if(Math.abs(dotSpringVelocityX)<0.00008&&Math.abs(dotSpringVelocityY)<0.00008&&
+      Math.abs(dotSpringX-1)<0.0003&&Math.abs(dotSpringY-1)<0.0003){
+    dotSpringX=1;dotSpringY=1;dotSpringVelocityX=0;dotSpringVelocityY=0;
+    if(dotSpringTarget?.isConnected){
+     dotSpringTarget.style.setProperty("--benefit-dot-spring-x","1");
+     dotSpringTarget.style.setProperty("--benefit-dot-spring-y","1");
+    }
+    dotSpringFrame=0;
+    return;
+   }
+   dotSpringFrame=requestAnimationFrame(tick);
+  };
+  dotSpringFrame=requestAnimationFrame(tick);
+ }
  function setPage(key){
   if(!pages.some(p=>p.dataset.benefitPage===key))return;
+  const changed=key!==activePage;
   activePage=key;
   window.setOwnerBenefitHeroAnimation?.(key);
   pages.forEach(p=>p.classList.toggle("is-active",p.dataset.benefitPage===key));
   dots.forEach(d=>d.classList.toggle("is-active",d.dataset.benefitPageTo===key));
+  if(changed){
+   if(dotSpringTarget&&dotSpringTarget!==dots.find(d=>d.dataset.benefitPageTo===key)){
+    dotSpringTarget.style.removeProperty("--benefit-dot-spring-x");
+    dotSpringTarget.style.removeProperty("--benefit-dot-spring-y");
+   }
+   dotSpringTarget=dots.find(d=>d.dataset.benefitPageTo===key)||null;
+   dotSpringVelocityX+=0.12;
+   dotSpringVelocityY-=0.045;
+   animateBenefitDotSpring();
+  }
   const title=sheet.querySelector(".owner-benefit-page.is-active h2");
   sheet.querySelectorAll(".owner-benefit-page h2").forEach(heading=>heading.removeAttribute("id"));
   if(title)title.id="owner-benefit-title";

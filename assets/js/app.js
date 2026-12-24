@@ -43,8 +43,8 @@ function getOwnerPromoPlanLabel() {
   if (!selected) return t("Подключить сервис");
   const price = String(selected.dataset.price || "").trim();
   const period = String(selected.dataset.period || "").trim();
-  if (!/^\\d+$/.test(price) || !period) return t("Подключить сервис");
-  const formattedPrice = price.replace(/(\\d)(?=(\\d{3})+(?!\\d))/g, "$1 ");
+  if (!/^\d+$/.test(price) || !period) return t("Подключить сервис");
+  const formattedPrice = price.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1 ");
   return `Подключить за ${formattedPrice} ₽ на ${period}`;
 }
 function setNativeButton(mode) {

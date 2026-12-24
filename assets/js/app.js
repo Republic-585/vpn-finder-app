@@ -2459,7 +2459,7 @@ initOwnerPromoAnimation();
 
 
 // Benefit carousel: one context-matched Telegram Desktop TGS animation per page.
-const OWNER_BENEFIT_TGS = {
+const OWNER_BENEFIT_ANIMATIONS = {
   catalog: "catalog.tgs.txt",
   traffic: "traffic.tgs.txt",
   audience: "audience.tgs.txt",
@@ -2468,7 +2468,7 @@ const OWNER_BENEFIT_TGS = {
   partners: "partners.tgs.txt",
   formats: "formats.tgs.txt",
   search: "search.tgs.txt",
-  favorites: "favorites.tgs.txt"
+  favorites: "favorites-heart.json"
 };
 const ownerBenefitAnimationData = new Map();
 const ownerBenefitAnimationLoads = new Map();
@@ -2477,11 +2477,16 @@ let ownerBenefitActiveAnimation = null;
 async function loadOwnerBenefitTgs(key) {
   if (ownerBenefitAnimationData.has(key)) return ownerBenefitAnimationData.get(key);
   if (ownerBenefitAnimationLoads.has(key)) return ownerBenefitAnimationLoads.get(key);
-  const filename = OWNER_BENEFIT_TGS[key];
+  const filename = OWNER_BENEFIT_ANIMATIONS[key];
   if (!filename) throw new Error("Unknown benefit animation: " + key);
   const loading = (async () => {
-    const response = await fetch("./assets/animations/benefits/" + filename + "?v=20261224-benefit-tgs-v1", { cache: "force-cache" });
-    if (!response.ok) throw new Error("Benefit TGS unavailable (" + key + ", " + response.status + ")");
+    const response = await fetch("./assets/animations/benefits/" + filename + "?v=20261224-benefit-heart-v1", { cache: "force-cache" });
+    if (!response.ok) throw new Error("Benefit animation unavailable (" + key + ", " + response.status + ")");
+    if (filename.endsWith(".json")) {
+      const data = await response.json();
+      ownerBenefitAnimationData.set(key, data);
+      return data;
+    }
     const encoded = (await response.text()).replace(/\s/g, "");
     const binary = atob(encoded);
     const bytes = new Uint8Array(binary.length);
@@ -2498,7 +2503,7 @@ async function loadOwnerBenefitTgs(key) {
 }
 async function setOwnerBenefitHeroAnimation(key) {
   const container = byId("owner-benefit-hero-lottie");
-  if (!container || !OWNER_BENEFIT_TGS[key]) return;
+  if (!container || !OWNER_BENEFIT_ANIMATIONS[key]) return;
   ownerBenefitActiveAnimation = key;
   ownerBenefitLottieInstance?.pause();
   try {

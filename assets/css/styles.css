@@ -8416,3 +8416,8 @@ body:has(#screen-support.active)::before{
 body:has(#screen-owner-promo.active) .main-content{
   padding-bottom:0!important;
 }
+
+/* Owner promo: reduce the visual gap between the final text and the fixed CTA. */
+#screen-owner-promo .owner-promo-footer{
+  bottom:calc(env(safe-area-inset-bottom) + 120px)!important;
+}

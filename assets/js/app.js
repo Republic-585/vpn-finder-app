@@ -2467,7 +2467,7 @@ const OWNER_BENEFIT_ANIMATIONS = {
   catalog: "utya-links.json",
   audience: "utya-discussion.json",
   promotion: "utya-megaphone.json",
-  stats: "utya-call.json",
+  stats: "stats-transitions.json",
   partners: "utya-discussion.json",
   formats: "utya-stories.json",
   search: "utya-search.json",
@@ -2483,7 +2483,7 @@ async function loadOwnerBenefitAnimation(key) {
   const filename = OWNER_BENEFIT_ANIMATIONS[key];
   if (!filename) throw new Error("Unknown benefit animation: " + key);
   const loading = (async () => {
-    const response = await fetch("./assets/animations/benefits/" + filename + "?v=20261224-audience-partners-v6", { cache: "force-cache" });
+    const response = await fetch("./assets/animations/benefits/" + filename + "?v=20261224-stats-transitions-v1", { cache: "force-cache" });
     if (!response.ok) throw new Error("Benefit animation unavailable (" + key + ", " + response.status + ")");
     if (filename.endsWith(".json")) {
       const data = await response.json();

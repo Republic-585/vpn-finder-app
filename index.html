@@ -22,7 +22,7 @@
 <script defer src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script defer src="./assets/js/ton-connect.js?v=20261223-promo-nav-spring-fix-v19"></script>
 <script defer src="./assets/js/ton-diamond.js?v=20261218-native-diamond-replay-v1"></script>
-<script defer src="./assets/js/app.js?v=20261224-original-screen-rotation-v1"></script>
+<script defer src="./assets/js/app.js?v=20261224-remove-direct-transition-benefit-v1"></script>
 
 </head>
 <body>
@@ -438,7 +438,6 @@
         <h2>ПРЕИМУЩЕСТВА РАЗМЕЩЕНИЯ</h2>
         <div class="owner-promo-benefits-card">
           <button class="owner-promo-benefit" type="button" data-owner-benefit="catalog" aria-haspopup="dialog"><span class="owner-promo-benefit-icon owner-promo-icon-catalog" data-sf-symbol="square.grid.2x2" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></span><span class="owner-promo-benefit-copy"><strong>Присутствие в каталоге</strong><small>Покажите свой проект аудитории цифровых сервисов Finder.</small></span><span class="owner-promo-benefit-chevron" aria-hidden="true">›</span></button>
-          <button class="owner-promo-benefit" type="button" data-owner-benefit="traffic" aria-haspopup="dialog"><span class="owner-promo-benefit-icon owner-promo-icon-link" data-sf-symbol="arrow.up.right" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></span><span class="owner-promo-benefit-copy"><strong>Прямой переход к сервису</strong><small>Пользователь сможет открыть ваш ресурс прямо из карточки.</small></span><span class="owner-promo-benefit-chevron" aria-hidden="true">›</span></button>
           <button class="owner-promo-benefit" type="button" data-owner-benefit="audience" aria-haspopup="dialog"><span class="owner-promo-benefit-icon owner-promo-icon-audience" data-sf-symbol="person.2" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M17 11a3.5 3.5 0 1 0-1-6.85M21 20v-1.5a4 4 0 0 0-3-3.87"/></svg></span><span class="owner-promo-benefit-copy"><strong>Новая аудитория</strong><small>Находите пользователей, которые уже ищут подобные решения.</small></span><span class="owner-promo-benefit-chevron" aria-hidden="true">›</span></button>
           <button class="owner-promo-benefit" type="button" data-owner-benefit="promotion" aria-haspopup="dialog"><span class="owner-promo-benefit-icon owner-promo-icon-promotion" data-sf-symbol="megaphone" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 11 15-6v14L3 13z"/><path d="M7 14.5 9 21h4l-2-5.3M18 9a4 4 0 0 1 0 6"/></svg></span><span class="owner-promo-benefit-copy"><strong>Дополнительное продвижение</strong><small>Привлекайте внимание к сервису форматами продвижения.</small></span><span class="owner-promo-benefit-chevron" aria-hidden="true">›</span></button>
           <button class="owner-promo-benefit" type="button" data-owner-benefit="stats" aria-haspopup="dialog"><span class="owner-promo-benefit-icon owner-promo-icon-stats" data-sf-symbol="chart.line.uptrend.xyaxis" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/></svg></span><span class="owner-promo-benefit-copy"><strong>Статистика переходов</strong><small>Оценивайте интерес пользователей и результаты размещения.</small></span><span class="owner-promo-benefit-chevron" aria-hidden="true">›</span></button>
@@ -462,15 +461,6 @@
                 <div><span class="owner-benefit-point-icon" data-sf-symbol="rectangle.on.rectangle"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 14h4"/></svg></span><span><strong>Отдельная карточка</strong><small>Название, описание, логотип и важные сведения собраны в одной карточке сервиса.</small></span></div>
                 <div><span class="owner-benefit-point-icon" data-sf-symbol="tag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 13 13 20l-9-9V4h7z"/><circle cx="8" cy="8" r="1"/></svg></span><span><strong>Тематические категории</strong><small>Пользователи находят ваш проект среди предложений по нужной теме.</small></span></div>
                 <div><span class="owner-benefit-point-icon" data-sf-symbol="calendar.badge.checkmark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg></span><span><strong>Постоянное присутствие</strong><small>Карточка остаётся доступной пользователям весь выбранный период размещения.</small></span></div>
-              </div>
-            </article>
-            <article class="owner-benefit-page" data-benefit-page="traffic">
-              <h2>Прямой переход к сервису</h2>
-              <p class="owner-benefit-lead">Пользователь сможет открыть ваш официальный ресурс прямо из карточки.</p>
-              <div class="owner-benefit-points">
-                <div><span class="owner-benefit-point-icon" data-sf-symbol="arrow.up.right.square"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 5h6v6M19 5l-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg></span><span><strong>Переход из карточки</strong><small>Кнопка сразу открывает ваш сайт, приложение, бот или другой ресурс.</small></span></div>
-                <div><span class="owner-benefit-point-icon" data-sf-symbol="arrow.right"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H12a3 3 0 0 0 3-3V9a3 3 0 0 1 3-3"/></svg></span><span><strong>Меньше лишних шагов</strong><small>Пользователю не придётся искать нужную ссылку в других источниках.</small></span></div>
-                <div><span class="owner-benefit-point-icon" data-sf-symbol="hand.tap"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 3 14 10-7 1-3 7z"/></svg></span><span><strong>Прямой контакт</strong><small>После перехода пользователь знакомится с продуктом на вашей площадке.</small></span></div>
               </div>
             </article>
             <article class="owner-benefit-page" data-benefit-page="audience">
@@ -517,7 +507,6 @@
         <div class="owner-benefit-sheet-footer">
           <div class="owner-benefit-pagination" aria-label="Преимущества">
             <button type="button" data-benefit-page-to="catalog" aria-label="Присутствие в каталоге" class="is-active"></button>
-            <button type="button" data-benefit-page-to="traffic" aria-label="Прямой переход к сервису"></button>
             <button type="button" data-benefit-page-to="audience" aria-label="Новая аудитория"></button>
             <button type="button" data-benefit-page-to="promotion" aria-label="Дополнительное продвижение"></button>
             <button type="button" data-benefit-page-to="stats" aria-label="Статистика переходов"></button>

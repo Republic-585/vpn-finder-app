@@ -2468,7 +2468,7 @@ const OWNER_BENEFIT_ANIMATIONS = {
   partners: "partners.tgs.txt",
   formats: "formats.tgs.txt",
   search: "search.tgs.txt",
-  favorites: "favorites-heart.json"
+  favorites: "favorites-heart.tgs.txt"
 };
 const ownerBenefitAnimationData = new Map();
 const ownerBenefitAnimationLoads = new Map();
@@ -2480,7 +2480,7 @@ async function loadOwnerBenefitAnimation(key) {
   const filename = OWNER_BENEFIT_ANIMATIONS[key];
   if (!filename) throw new Error("Unknown benefit animation: " + key);
   const loading = (async () => {
-    const response = await fetch("./assets/animations/benefits/" + filename + "?v=20261224-benefit-heart-v1", { cache: "force-cache" });
+    const response = await fetch("./assets/animations/benefits/" + filename + "?v=20261224-telemoji-heart-v1", { cache: "force-cache" });
     if (!response.ok) throw new Error("Benefit animation unavailable (" + key + ", " + response.status + ")");
     if (filename.endsWith(".json")) {
       const data = await response.json();

@@ -7844,13 +7844,8 @@ body.owner-benefit-sheet-open .main-content{
 .owner-benefit-sheet-footer .owner-benefit-pagination button{
   flex:0 0 10px!important;
 }
-.owner-benefit-sheet-footer .owner-benefit-sheet-cta{
-  order:1!important;
-  flex:0 0 auto!important;
-  margin:0!important;
-}
 .owner-benefit-sheet-scroll{
-  padding-bottom:calc(154px + env(safe-area-inset-bottom))!important;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom))!important;
 }
 
 

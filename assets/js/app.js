@@ -2460,14 +2460,14 @@ initOwnerPromoAnimation();
 
 // Benefit carousel: one context-matched Telegram Desktop TGS animation per page.
 const OWNER_BENEFIT_ANIMATIONS = {
-  catalog: "catalog.tgs.txt",
-  traffic: "traffic.tgs.txt",
+  catalog: "utya-links.json",
+  traffic: "utya-call.json",
   audience: "audience.tgs.txt",
-  promotion: "promotion.tgs.txt",
+  promotion: "utya-megaphone.json",
   stats: "stats.tgs.txt",
-  partners: "partners.tgs.txt",
-  formats: "formats.tgs.txt",
-  search: "search.tgs.txt",
+  partners: "utya-discussion.json",
+  formats: "utya-stories.json",
+  search: "utya-search.json",
   favorites: "favorites-heart.tgs.txt"
 };
 const ownerBenefitAnimationData = new Map();
@@ -2480,7 +2480,7 @@ async function loadOwnerBenefitAnimation(key) {
   const filename = OWNER_BENEFIT_ANIMATIONS[key];
   if (!filename) throw new Error("Unknown benefit animation: " + key);
   const loading = (async () => {
-    const response = await fetch("./assets/animations/benefits/" + filename + "?v=20261224-telemoji-heart-v1", { cache: "force-cache" });
+    const response = await fetch("./assets/animations/benefits/" + filename + "?v=20261224-utya-scenes-v1", { cache: "force-cache" });
     if (!response.ok) throw new Error("Benefit animation unavailable (" + key + ", " + response.status + ")");
     if (filename.endsWith(".json")) {
       const data = await response.json();

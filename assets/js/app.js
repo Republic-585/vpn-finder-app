@@ -6079,7 +6079,6 @@ loadServices();
  let activePage="catalog",startY=0,lastY=0,dragging=false,ignoreNextPop=false,returnFocus=null;
  const pages=[...sheet.querySelectorAll("[data-benefit-page]")];
  const dots=[...sheet.querySelectorAll("[data-benefit-page-to]")];
- let pageTransitionId=0;
  let dotSpringX=1,dotSpringY=1,dotSpringVelocityX=0,dotSpringVelocityY=0,dotSpringFrame=0,dotSpringTarget=null;
  function animateBenefitDotSpring(){
   if(dotSpringFrame)return;
@@ -6107,30 +6106,11 @@ loadServices();
   dotSpringFrame=requestAnimationFrame(tick);
  }
  function setPage(key){
-  const nextIndex=pages.findIndex(p=>p.dataset.benefitPage===key);
-  const currentIndex=pages.findIndex(p=>p.dataset.benefitPage===activePage);
-  if(nextIndex<0)return;
+  if(!pages.some(p=>p.dataset.benefitPage===key))return;
   const changed=key!==activePage;
-  const direction=changed?(nextIndex>currentIndex?"left":"right"):null;
-  const previousPage=changed?pages[currentIndex]:null;
   activePage=key;
   window.setOwnerBenefitHeroAnimation?.(key);
-  if(changed){
-   const transitionId=++pageTransitionId;
-   pages.forEach(p=>p.classList.remove("is-leaving-left","is-leaving-right","is-entering-from-left","is-entering-from-right"));
-   if(previousPage){
-    previousPage.classList.add(direction==="left"?"is-leaving-left":"is-leaving-right");
-   }
-   const nextPage=pages[nextIndex];
-   nextPage.classList.add(direction==="left"?"is-entering-from-right":"is-entering-from-left");
-   pages.forEach(p=>p.classList.toggle("is-active",p===nextPage));
-   window.setTimeout(()=>{
-    if(transitionId!==pageTransitionId)return;
-    pages.forEach(p=>p.classList.remove("is-leaving-left","is-leaving-right","is-entering-from-left","is-entering-from-right"));
-   },380);
-  }else{
-   pages.forEach(p=>p.classList.toggle("is-active",p.dataset.benefitPage===key));
-  }
+  pages.forEach(p=>p.classList.toggle("is-active",p.dataset.benefitPage===key));
   dots.forEach(d=>d.classList.toggle("is-active",d.dataset.benefitPageTo===key));
   if(changed){
    if(dotSpringTarget&&dotSpringTarget!==dots.find(d=>d.dataset.benefitPageTo===key)){

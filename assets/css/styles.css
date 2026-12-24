@@ -8547,3 +8547,25 @@ body:has(#screen-owner-promo.active) .main-content{
   }
 }
 
+
+
+/* Benefit carousel hero: centered native Telegram TGS artwork. */
+.owner-benefit-hero-lottie{
+  position:relative!important;
+  z-index:2!important;
+  width:clamp(142px,42vw,184px)!important;
+  height:clamp(142px,42vw,184px)!important;
+  display:grid!important;
+  place-items:center!important;
+  overflow:visible!important;
+  pointer-events:none!important;
+  filter:drop-shadow(0 12px 28px rgba(112,91,255,.22));
+}
+.owner-benefit-hero-lottie svg{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  overflow:visible!important;
+}

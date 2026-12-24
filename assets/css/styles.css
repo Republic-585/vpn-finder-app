@@ -7901,35 +7901,16 @@ body.owner-benefit-sheet-open .main-content{
 }
 
 
-/* Owner promo benefit icons: warm-to-violet progression matching the CTA palette. */
-#screen-owner-promo .owner-promo-benefit:nth-child(1) .owner-promo-benefit-icon{
-  background:linear-gradient(145deg,#ff9a4c 0%,#f0523b 100%)!important;
-}
-#screen-owner-promo .owner-promo-benefit:nth-child(2) .owner-promo-benefit-icon{
-  background:linear-gradient(145deg,#ff8753 0%,#ed5b68 100%)!important;
-}
-#screen-owner-promo .owner-promo-benefit:nth-child(3) .owner-promo-benefit-icon{
-  background:linear-gradient(145deg,#ef7180 0%,#dc5eaa 100%)!important;
-}
-#screen-owner-promo .owner-promo-benefit:nth-child(4) .owner-promo-benefit-icon{
-  background:linear-gradient(145deg,#d66ab9 0%,#b15fe0 100%)!important;
-}
-#screen-owner-promo .owner-promo-benefit:nth-child(5) .owner-promo-benefit-icon{
-  background:linear-gradient(145deg,#ae68e7 0%,#9270f5 100%)!important;
-}
-#screen-owner-promo .owner-promo-benefit:nth-child(6) .owner-promo-benefit-icon{
-  background:linear-gradient(145deg,#9270f5 0%,#745fe8 100%)!important;
-}
-#screen-owner-promo .owner-promo-benefit:nth-child(7) .owner-promo-benefit-icon{
-  background:linear-gradient(145deg,#648dff 0%,#527cf0 100%)!important;
-}
-#screen-owner-promo .owner-promo-benefit:nth-child(8) .owner-promo-benefit-icon{
-  background:linear-gradient(145deg,#9270f5 0%,#745fe8 100%)!important;
-}
-#screen-owner-promo .owner-promo-benefit:nth-child(9) .owner-promo-benefit-icon{
-  background:linear-gradient(145deg,#d05bd1 0%,#b84cc8 100%)!important;
-}
-
+/* Owner promo benefit icons: one continuous orange-to-pink progression across all nine items. */
+#screen-owner-promo .owner-promo-benefit:nth-child(1) .owner-promo-benefit-icon{background:linear-gradient(145deg,#ff9a4c 0%,#f58b67 100%)!important;}
+#screen-owner-promo .owner-promo-benefit:nth-child(2) .owner-promo-benefit-icon{background:linear-gradient(145deg,#f58b67 0%,#eb7c82 100%)!important;}
+#screen-owner-promo .owner-promo-benefit:nth-child(3) .owner-promo-benefit-icon{background:linear-gradient(145deg,#eb7c82 0%,#e16d9d 100%)!important;}
+#screen-owner-promo .owner-promo-benefit:nth-child(4) .owner-promo-benefit-icon{background:linear-gradient(145deg,#e16d9d 0%,#d75eb8 100%)!important;}
+#screen-owner-promo .owner-promo-benefit:nth-child(5) .owner-promo-benefit-icon{background:linear-gradient(145deg,#d75eb8 0%,#cd5fd0 100%)!important;}
+#screen-owner-promo .owner-promo-benefit:nth-child(6) .owner-promo-benefit-icon{background:linear-gradient(145deg,#cd5fd0 0%,#c05bce 100%)!important;}
+#screen-owner-promo .owner-promo-benefit:nth-child(7) .owner-promo-benefit-icon{background:linear-gradient(145deg,#c05bce 0%,#b65acb 100%)!important;}
+#screen-owner-promo .owner-promo-benefit:nth-child(8) .owner-promo-benefit-icon{background:linear-gradient(145deg,#b65acb 0%,#ad53c9 100%)!important;}
+#screen-owner-promo .owner-promo-benefit:nth-child(9) .owner-promo-benefit-icon{background:linear-gradient(145deg,#d05bd1 0%,#b84cc8 100%)!important;}
 
 /* Owner promo: remove the sticky translucent title and use the full Mini App viewport. */
 #screen-owner-promo .owner-promo-scroll-title{

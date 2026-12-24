@@ -2523,6 +2523,8 @@ function pauseOwnerBenefitHeroAnimation() {
   ownerBenefitActiveAnimation = null;
   ownerBenefitLottieInstance?.pause();
 }
+window.setOwnerBenefitHeroAnimation = setOwnerBenefitHeroAnimation;
+window.pauseOwnerBenefitHeroAnimation = pauseOwnerBenefitHeroAnimation;
 
 
 let partnersModulePromise = null;

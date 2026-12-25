@@ -8740,3 +8740,22 @@ body:has(#screen-owner-promo.active) .main-content{
   border-radius:20px!important;
   clip-path:none!important;
 }
+
+
+/* Wallet-style carousel: finger-following drag and a live five-second progress segment. */
+#screen-catalog .catalog-promo-carousel{touch-action:pan-y!important;cursor:grab}
+#screen-catalog .catalog-promo-carousel.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+#screen-catalog .catalog-promo-track{will-change:transform;transition:transform .42s cubic-bezier(.22,.72,.24,1)}
+#screen-catalog .catalog-promo-carousel .catalog-promo-pagination{gap:6px!important}
+#screen-catalog .catalog-promo-carousel .catalog-promo-pagination button{
+ position:relative!important;flex:0 0 6px!important;width:6px!important;height:6px!important;
+ min-width:6px!important;min-height:6px!important;overflow:visible!important;border-radius:999px!important;
+ transition:background-color .18s ease!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-pagination button.is-active{
+ width:6px!important;background:rgba(255,255,255,.95)!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-pagination button.is-active::after{
+ content:"";position:absolute;left:12px;top:0;width:12px;height:6px;border-radius:999px;
+ background:rgba(255,255,255,.95);transform:scaleX(var(--promo-progress,0));transform-origin:left center;
+}

@@ -795,10 +795,15 @@ const DEFAULT_NOTIFICATION_PREFERENCES = {
 };
 let notificationPreferences = { ...DEFAULT_NOTIFICATION_PREFERENCES };
 let notificationSettingsBusy = false;
+let notificationSettingsLoading = false;
+let notificationTargetState = null;
+let persistedNotificationPreferences = { ...DEFAULT_NOTIFICATION_PREFERENCES };
+let persistedSupportSoundsEnabled = supportSoundsEnabled;
 function updateNotificationSwitch(button, enabled) {
   if (!button) return;
   button.setAttribute("aria-pressed", enabled ? "true" : "false");
   button.classList.toggle("is-muted", !enabled);
+  button.setAttribute("aria-busy", notificationSettingsBusy || notificationSettingsLoading ? "true" : "false");
 }
 function areAllNotificationsEnabled() {
   return Object.keys(DEFAULT_NOTIFICATION_PREFERENCES).every(key => notificationPreferences[key] === true) && supportSoundsEnabled;
@@ -806,68 +811,87 @@ function areAllNotificationsEnabled() {
 function renderNotificationSettings() {
   const toggle = byId("notifications-master-toggle");
   updateNotificationSwitch(toggle, areAllNotificationsEnabled());
-  if (toggle) toggle.disabled = notificationSettingsBusy;
+  // Keep the control tappable while requests are in flight; queued state changes are saved in order.
+  if (toggle) toggle.disabled = false;
   const status = byId("notification-settings-status");
   if (status) status.hidden = !status.textContent;
 }
 async function loadNotificationSettings() {
-  notificationSettingsBusy = true;
+  notificationSettingsLoading = true;
   renderNotificationSettings();
   const status = byId("notification-settings-status");
   if (status) { status.hidden = true; status.textContent = ""; }
   try {
     const result = await supportRequest("notification_settings_get");
-    notificationPreferences = { ...DEFAULT_NOTIFICATION_PREFERENCES, ...(result.preferences || {}) };
+    persistedNotificationPreferences = { ...DEFAULT_NOTIFICATION_PREFERENCES, ...(result.preferences || {}) };
+    if (notificationTargetState === null) {
+      notificationPreferences = { ...persistedNotificationPreferences };
+    }
   } catch (_) {
     if (status) {
       status.textContent = t("Не удалось загрузить настройки.");
       status.hidden = false;
     }
   } finally {
-    notificationSettingsBusy = false;
+    notificationSettingsLoading = false;
     renderNotificationSettings();
+    if (notificationTargetState !== null) persistNotificationSettings();
   }
 }
-async function toggleAllNotifications() {
-  if (notificationSettingsBusy) return;
-  haptic();
-  const previousPreferences = { ...notificationPreferences };
-  const previousSound = supportSoundsEnabled;
-  const enabled = !areAllNotificationsEnabled();
-  notificationPreferences = Object.fromEntries(
-    Object.keys(DEFAULT_NOTIFICATION_PREFERENCES).map(key => [key, enabled])
-  );
-  supportSoundsEnabled = enabled;
-  try { localStorage.setItem(SUPPORT_SOUND_KEY, enabled ? "1" : "0"); } catch (_) {}
+async function persistNotificationSettings() {
+  if (notificationSettingsBusy || notificationSettingsLoading || notificationTargetState === null) return;
   notificationSettingsBusy = true;
   renderNotificationSettings();
   const status = byId("notification-settings-status");
   if (status) { status.hidden = true; status.textContent = ""; }
   try {
-    for (const key of Object.keys(DEFAULT_NOTIFICATION_PREFERENCES)) {
-      const result = await supportRequest("notification_settings_update", { [key]: enabled });
-      notificationPreferences = { ...notificationPreferences, ...(result.preferences || {}), [key]: enabled };
-    }
-    if (enabled) playSupportNotificationSound();
-  } catch (_) {
-    for (const key of Object.keys(DEFAULT_NOTIFICATION_PREFERENCES)) {
+    while (notificationTargetState !== null) {
+      const target = notificationTargetState;
+      notificationTargetState = null;
       try {
-        await supportRequest("notification_settings_update", { [key]: previousPreferences[key] === true });
-      } catch (_) { /* Keep trying to restore the remaining notification categories. */ }
-    }
-    notificationPreferences = previousPreferences;
-    supportSoundsEnabled = previousSound;
-    try { localStorage.setItem(SUPPORT_SOUND_KEY, previousSound ? "1" : "0"); } catch (_) {}
-    if (status) {
-      status.textContent = t("Не удалось сохранить настройки. Попробуйте ещё раз.");
-      status.hidden = false;
+        for (const key of Object.keys(DEFAULT_NOTIFICATION_PREFERENCES)) {
+          await supportRequest("notification_settings_update", { [key]: target });
+        }
+        persistedNotificationPreferences = Object.fromEntries(
+          Object.keys(DEFAULT_NOTIFICATION_PREFERENCES).map(key => [key, target])
+        );
+        persistedSupportSoundsEnabled = target;
+        if (target) playSupportNotificationSound();
+      } catch (_) {
+        // If a newer tap arrived, finish by saving that newer state instead of reverting the UI.
+        if (notificationTargetState !== null) continue;
+        notificationPreferences = { ...persistedNotificationPreferences };
+        supportSoundsEnabled = persistedSupportSoundsEnabled;
+        try { localStorage.setItem(SUPPORT_SOUND_KEY, persistedSupportSoundsEnabled ? "1" : "0"); } catch (_) {}
+        if (status) {
+          status.textContent = t("Не удалось сохранить настройки. Попробуйте ещё раз.");
+          status.hidden = false;
+        }
+      }
     }
   } finally {
     notificationSettingsBusy = false;
     renderNotificationSettings();
   }
 }
-byId("notifications-master-toggle")?.addEventListener("click", toggleAllNotifications);
+function toggleAllNotifications() {
+  const enabled = !areAllNotificationsEnabled();
+  try { haptic(); } catch (_) { /* Haptics must never block the switch. */ }
+  notificationPreferences = Object.fromEntries(
+    Object.keys(DEFAULT_NOTIFICATION_PREFERENCES).map(key => [key, enabled])
+  );
+  supportSoundsEnabled = enabled;
+  notificationTargetState = enabled;
+  try { localStorage.setItem(SUPPORT_SOUND_KEY, enabled ? "1" : "0"); } catch (_) {}
+  const status = byId("notification-settings-status");
+  if (status) { status.hidden = true; status.textContent = ""; }
+  renderNotificationSettings();
+  persistNotificationSettings();
+}
+document.addEventListener("click", event => {
+  const toggle = event.target instanceof Element ? event.target.closest("#notifications-master-toggle") : null;
+  if (toggle) toggleAllNotifications();
+});
 
 
 const translations = {

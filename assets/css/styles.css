@@ -8951,3 +8951,25 @@ body:has(#screen-owner-promo.active) .main-content{
   min-width:20%!important;
   max-width:20%!important;
 }
+
+
+/* Keep each promo panel the same width as the Popular content card.
+   The carousel viewport remains full-bleed; the 18px inset on each side
+   creates a consistent 36px visual gap between consecutive banners. */
+#screen-catalog .catalog-promo-carousel .catalog-promo-slide{
+  display:flex!important;
+  justify-content:center!important;
+  align-items:flex-start!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-slide .catalog-promo-wrap.popular-card{
+  width:calc(100% - 36px)!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0 auto!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-slide .catalog-promo-placeholder{
+  width:100%!important;
+  height:134px!important;
+  min-height:134px!important;
+  aspect-ratio:auto!important;
+}

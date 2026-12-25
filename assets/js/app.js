@@ -2572,7 +2572,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
       savedProfileMenuScrollTop = window.scrollY || document.scrollingElement?.scrollTop || 0;
     }, { passive: true });
   }
-  if (name === "owner-promo" && previousScreenName && previousScreenName !== "owner-promo") {
+  if (name === "owner-promo" && previousScreenName && previousScreenName !== "owner-promo" && previousScreenName !== "partner-apply") {
     ownerPromoBackScreen = backScreen || previousScreenName;
   }
   if (previousScreenName && ((previousScreenName === "profile") !== (name === "profile"))) {
@@ -2585,7 +2585,8 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   if (previousScreenName === "profile" && name !== "profile") {
     savedProfileMenuScrollTop = window.scrollY || document.scrollingElement?.scrollTop || savedProfileMenuScrollTop || 0;
   }
-  if (!isHistoryBack && previousScreenName && previousScreenName !== name) {
+  const isPartnerApplicationReturn = previousScreenName === "partner-apply" && name === "owner-promo";
+  if (!isHistoryBack && !isPartnerApplicationReturn && previousScreenName && previousScreenName !== name) {
     if (BACK_SCREENS.has(name)) {
       const historyDestination = name === "owners" ? (backScreen || previousScreenName) : previousScreenName;
       if (screenNavigationHistory[screenNavigationHistory.length - 1] !== historyDestination) {
@@ -3016,7 +3017,8 @@ if (tg?.BackButton) {
     const currentName = activeScreen?.dataset.screen;
     if (currentName === "service-detail") { goBackFromServiceDetail(); return; }
     const partnerBack = { "partner-apply": "owner-promo", "partner-dashboard": "owners", "partner-admin": "profile" };
-    showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || (currentName === "owner-promo" ? (ownerPromoBackScreen || "catalog") : "profile"));
+    const destination = currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || (currentName === "owner-promo" ? (ownerPromoBackScreen || "catalog") : "profile");
+    showScreen(destination, null, currentName === "partner-apply");
   });
   try { tg.BackButton.hide(); } catch (_) {}
 }
@@ -3058,7 +3060,7 @@ document.addEventListener("touchend", event => {
     else if (activeScreen?.dataset.screen === "service-detail") goBackFromServiceDetail();
     else if (activeScreen?.dataset.screen === "owner-promo") showScreen(ownerPromoBackScreen || "catalog");
     else if (activeScreen?.dataset.screen === "support-inbox" && activeSupportThreadId !== null) loadSupportInbox();
-    else if (BACK_SCREENS.has(activeScreen?.dataset.screen)) { const currentName = activeScreen?.dataset.screen; const partnerBack = { "partner-apply": "owner-promo", "partner-dashboard": "owners", "partner-admin": "profile" }; showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || "profile"); }
+    else if (BACK_SCREENS.has(activeScreen?.dataset.screen)) { const currentName = activeScreen?.dataset.screen; const partnerBack = { "partner-apply": "owner-promo", "partner-dashboard": "owners", "partner-admin": "profile" }; showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || "profile", null, currentName === "partner-apply"); }
   }
 }, { passive: true });
 document.addEventListener("touchcancel", () => { backSwipeStart = null; }, { passive: true });

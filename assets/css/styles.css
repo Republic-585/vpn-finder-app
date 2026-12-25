@@ -8773,3 +8773,25 @@ body:has(#screen-owner-promo.active) .main-content{
  display:block!important;width:16px!important;height:16px!important;fill:none!important;
  stroke:currentColor!important;stroke-width:2.4!important;stroke-linecap:round!important;
 }
+
+
+/* Five neutral promo placeholders matching the catalogue Popular card surface. */
+#screen-catalog .catalog-promo-carousel .catalog-promo-wrap.popular-card{
+  padding:0!important;
+  margin:0 0 22px!important;
+  border:0!important;
+  border-radius:20px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-placeholder{
+  display:block!important;
+  width:100%!important;
+  aspect-ratio:2.33/1!important;
+  min-height:0!important;
+  border:0!important;
+  border-radius:20px!important;
+  background:var(--raised)!important;
+  box-shadow:none!important;
+}

@@ -83,9 +83,9 @@ await writeFile(entryPath, "import { attachDiamond } from \"./src/app/components
 
 await save("https://raw.githubusercontent.com/ton-connect/sdk/" + SDK_REF + "/packages/ui/LICENSE", join(ROOT, "assets/models/ton-diamond/LICENSE"));
 await writeFile(join(ROOT, "assets/models/ton-diamond/NOTICE.md"),
-  "The 3D diamond renderer, shaders, still image, and model data in this directory are adapted from TON Connect SDK.\\n" +
-  "Upstream: https://github.com/ton-connect/sdk/tree/" + SDK_REF + "/packages/ui/src/app/components/diamond\\n" +
-  "Upstream revision: " + SDK_REF + "\\nLicense: Apache License 2.0; see LICENSE in this directory.\\n"
+  "The 3D diamond renderer, shaders, still image, and model data in this directory are adapted from TON Connect SDK.\n" +
+  "Upstream: https://github.com/ton-connect/sdk/tree/" + SDK_REF + "/packages/ui/src/app/components/diamond\n" +
+  "Upstream revision: " + SDK_REF + "\nLicense: Apache License 2.0; see LICENSE in this directory.\n"
 );
 
 await build({
@@ -95,7 +95,7 @@ await build({
   plugins: [{
     name: "ton-connect-glsl-raw",
     setup(builder) {
-      builder.onResolve({ filter: /\\?raw$/ }, args => ({ path: args.path.slice(0, -4), resolveDir: args.resolveDir }));
+      builder.onResolve({ filter: /\?raw$/ }, args => ({ path: args.path.slice(0, -4), resolveDir: args.resolveDir }));
     }
   }]
 });

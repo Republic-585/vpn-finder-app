@@ -8713,3 +8713,30 @@ body:has(#screen-owner-promo.active) .main-content{
   max-width:100%!important;
   box-sizing:border-box!important;
 }
+
+
+/* Second catalog promo uses the supplied 1200x516 artwork without cropping. */
+#screen-catalog .catalog-promo-carousel .catalog-promo-slide:nth-child(2) .catalog-promo-image{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:100/43!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:20px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  clip-path:none!important;
+  line-height:0!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-slide:nth-child(2) .catalog-promo-image img{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:100/43!important;
+  object-fit:cover!important;
+  border:0!important;
+  border-radius:20px!important;
+  clip-path:none!important;
+}

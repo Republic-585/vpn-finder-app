@@ -799,9 +799,54 @@ let notificationSettingsLoading = false;
 let notificationTargetState = null;
 let persistedNotificationPreferences = { ...DEFAULT_NOTIFICATION_PREFERENCES };
 let persistedSupportSoundsEnabled = supportSoundsEnabled;
+let notificationThumbSpringPosition = null;
+let notificationThumbSpringTarget = 0;
+let notificationThumbSpringVelocity = 0;
+let notificationThumbSpringRunning = false;
+function animateNotificationThumb(button, enabled) {
+  const thumb = button?.querySelector(".notification-setting-switch i");
+  if (!thumb) return;
+  const target = enabled ? 22 : 0;
+  if (notificationThumbSpringPosition === null) {
+    notificationThumbSpringPosition = target;
+    notificationThumbSpringTarget = target;
+    thumb.style.transform = `translateX(${target}px)`;
+    return;
+  }
+  if (target === notificationThumbSpringTarget) return;
+  notificationThumbSpringTarget = target;
+  if (!notificationThumbSpringRunning) {
+    notificationThumbSpringRunning = true;
+    const tick = () => {
+      // Match the navigation lens' damped spring constants.
+      const stiffness = 0.15;
+      const damping = 0.75;
+      const force = (notificationThumbSpringTarget - notificationThumbSpringPosition) * stiffness;
+      notificationThumbSpringVelocity = (notificationThumbSpringVelocity + force) * damping;
+      notificationThumbSpringPosition += notificationThumbSpringVelocity;
+      if (Math.abs(notificationThumbSpringVelocity) < 0.1 &&
+          Math.abs(notificationThumbSpringTarget - notificationThumbSpringPosition) < 0.1) {
+        notificationThumbSpringPosition = notificationThumbSpringTarget;
+        notificationThumbSpringVelocity = 0;
+      }
+      thumb.style.transform = `translateX(${notificationThumbSpringPosition.toFixed(3)}px)`;
+      if (notificationThumbSpringVelocity !== 0 ||
+          Math.abs(notificationThumbSpringTarget - notificationThumbSpringPosition) >= 0.1) {
+        requestAnimationFrame(tick);
+      } else {
+        thumb.style.transform = `translateX(${notificationThumbSpringTarget}px)`;
+        notificationThumbSpringRunning = false;
+      }
+    };
+    requestAnimationFrame(tick);
+  }
+}
 function updateNotificationSwitch(button, enabled) {
   if (!button) return;
-  button.setAttribute("aria-pressed", enabled ? "true" : "false");
+  const nextState = enabled ? "true" : "false";
+  const previousState = button.getAttribute("aria-pressed");
+  button.setAttribute("aria-pressed", nextState);
+  if (previousState !== nextState) animateNotificationThumb(button, enabled);
   button.classList.toggle("is-muted", !enabled);
   button.setAttribute("aria-busy", notificationSettingsBusy || notificationSettingsLoading ? "true" : "false");
 }

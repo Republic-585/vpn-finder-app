@@ -5970,10 +5970,6 @@ html.support-screen-active #screen-support .support-method-container .support-ta
   -webkit-user-select:none;
   -webkit-tap-highlight-color:transparent;
 }
-#screen-compare .rating-diamond-stage:has(canvas.rating-diamond-canvas) .rating-diamond{
-  display:none!important;
-}
-
 /* Empty Channels and Bots sections, matching the featured catalogue block. */
 #screen-catalog .catalog-channel-block{width:100%;margin-top:22px}
 #screen-catalog .catalog-secondary-heading{margin-bottom:14px}

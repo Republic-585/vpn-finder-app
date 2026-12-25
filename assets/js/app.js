@@ -712,13 +712,12 @@ let supportSoundsEnabled = true;
 let supportSoundContext = null;
 try { supportSoundsEnabled = localStorage.getItem(SUPPORT_SOUND_KEY) !== "0"; } catch (_) {}
 function updateSupportSoundToggle() {
-  const toggle = byId("notification-sound-toggle");
-  const state = byId("profile-sounds-state");
+  const toggle = byId("notifications-master-toggle");
   if (toggle) {
-    toggle.setAttribute("aria-pressed", supportSoundsEnabled ? "true" : "false");
-    toggle.classList.toggle("is-muted", !supportSoundsEnabled);
+    const enabled = Object.keys(DEFAULT_NOTIFICATION_PREFERENCES || {}).every(key => notificationPreferences[key] === true) && supportSoundsEnabled;
+    updateNotificationSwitch(toggle, enabled);
+    toggle.disabled = notificationSettingsBusy;
   }
-  if (state) state.textContent = t(supportSoundsEnabled ? "Вкл." : "Выкл.");
 }
 function unlockSupportSound() {
   try {
@@ -801,22 +800,21 @@ function updateNotificationSwitch(button, enabled) {
   button.setAttribute("aria-pressed", enabled ? "true" : "false");
   button.classList.toggle("is-muted", !enabled);
 }
+function areAllNotificationsEnabled() {
+  return Object.keys(DEFAULT_NOTIFICATION_PREFERENCES).every(key => notificationPreferences[key] === true) && supportSoundsEnabled;
+}
 function renderNotificationSettings() {
-  document.querySelectorAll("[data-notification-setting]").forEach(button => {
-    updateNotificationSwitch(button, notificationPreferences[button.dataset.notificationSetting] === true);
-    button.disabled = notificationSettingsBusy;
-  });
-  const soundButton = byId("notification-sound-toggle");
-  if (soundButton) {
-    updateNotificationSwitch(soundButton, supportSoundsEnabled);
-    soundButton.disabled = notificationSettingsBusy;
-  }
+  const toggle = byId("notifications-master-toggle");
+  updateNotificationSwitch(toggle, areAllNotificationsEnabled());
+  if (toggle) toggle.disabled = notificationSettingsBusy;
+  const status = byId("notification-settings-status");
+  if (status) status.hidden = !status.textContent;
 }
 async function loadNotificationSettings() {
   notificationSettingsBusy = true;
   renderNotificationSettings();
   const status = byId("notification-settings-status");
-  if (status) status.hidden = true;
+  if (status) { status.hidden = true; status.textContent = ""; }
   try {
     const result = await supportRequest("notification_settings_get");
     notificationPreferences = { ...DEFAULT_NOTIFICATION_PREFERENCES, ...(result.preferences || {}) };
@@ -830,20 +828,33 @@ async function loadNotificationSettings() {
     renderNotificationSettings();
   }
 }
-async function changeNotificationPreference(key) {
-  if (!Object.prototype.hasOwnProperty.call(DEFAULT_NOTIFICATION_PREFERENCES, key) || notificationSettingsBusy) return;
+async function toggleAllNotifications() {
+  if (notificationSettingsBusy) return;
   haptic();
-  const previous = notificationPreferences[key];
-  notificationPreferences[key] = !previous;
+  const previousPreferences = { ...notificationPreferences };
+  const previousSound = supportSoundsEnabled;
+  const enabled = !areAllNotificationsEnabled();
+  notificationPreferences = Object.fromEntries(
+    Object.keys(DEFAULT_NOTIFICATION_PREFERENCES).map(key => [key, enabled])
+  );
+  supportSoundsEnabled = enabled;
+  try { localStorage.setItem(SUPPORT_SOUND_KEY, enabled ? "1" : "0"); } catch (_) {}
   notificationSettingsBusy = true;
   renderNotificationSettings();
   const status = byId("notification-settings-status");
-  if (status) status.hidden = true;
+  if (status) { status.hidden = true; status.textContent = ""; }
   try {
-    const result = await supportRequest("notification_settings_update", { [key]: notificationPreferences[key] });
+    const result = await supportRequest("notification_settings_update", {
+      support_replies_enabled: enabled,
+      news_enabled: enabled,
+      important_enabled: enabled
+    });
     notificationPreferences = { ...DEFAULT_NOTIFICATION_PREFERENCES, ...(result.preferences || notificationPreferences) };
+    if (enabled) playSupportNotificationSound();
   } catch (_) {
-    notificationPreferences[key] = previous;
+    notificationPreferences = previousPreferences;
+    supportSoundsEnabled = previousSound;
+    try { localStorage.setItem(SUPPORT_SOUND_KEY, previousSound ? "1" : "0"); } catch (_) {}
     if (status) {
       status.textContent = t("Не удалось сохранить настройки. Попробуйте ещё раз.");
       status.hidden = false;
@@ -853,17 +864,7 @@ async function changeNotificationPreference(key) {
     renderNotificationSettings();
   }
 }
-document.querySelectorAll("[data-notification-setting]").forEach(button => {
-  button.addEventListener("click", () => changeNotificationPreference(button.dataset.notificationSetting));
-});
-byId("notification-sound-toggle")?.addEventListener("click", () => {
-  haptic();
-  supportSoundsEnabled = !supportSoundsEnabled;
-  try { localStorage.setItem(SUPPORT_SOUND_KEY, supportSoundsEnabled ? "1" : "0"); } catch (_) {}
-  updateSupportSoundToggle();
-  renderNotificationSettings();
-  if (supportSoundsEnabled) playSupportNotificationSound();
-});
+byId("notifications-master-toggle")?.addEventListener("click", toggleAllNotifications);
 
 
 const translations = {
@@ -2687,7 +2688,6 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   if (name === "analytics") loadStatisticsDashboard();
   if (name === "monitoring") loadMonitoringDashboard();
   if (name === "review-moderation") loadReviewModeration();
-  if (name === "notifications") loadNotificationSettings();
   if (name === "contact") loadContactConversation();
   if (name === "support-inbox") loadSupportInbox();
   if (animateFromProfileMenu) {

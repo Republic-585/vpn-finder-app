@@ -95,7 +95,7 @@ await build({
   plugins: [{
     name: "ton-connect-glsl-raw",
     setup(builder) {
-      builder.onResolve({ filter: /\?raw$/ }, args => ({ path: args.path.slice(0, -4), resolveDir: args.resolveDir }));
+      builder.onResolve({ filter: /\?raw$/ }, args => ({ path: join(args.resolveDir, args.path.slice(0, -4)) }));
     }
   }]
 });

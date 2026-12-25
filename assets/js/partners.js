@@ -7,6 +7,7 @@
   const userId = Number(tg?.initDataUnsafe?.user?.id || 0);
   const isOwner = userId === 7838131644;
   let currentDashboard = null;
+  let dashboardTab = "services";
   let currentApplication = null;
   let currentAdmin = null;
   let entryLoading = false;
@@ -60,6 +61,8 @@
     $("partner-entry-application").hidden = state !== "application";
     const cabinetButton = $("partner-dashboard-open");
     const cabinetWrap = $("partner-header-cabinet");
+    const cabinetMenu = $("partner-cabinet-menu-row");
+    if (cabinetMenu) cabinetMenu.hidden = state !== "member";
     if (cabinetWrap) cabinetWrap.hidden = false;
     if (cabinetButton) {
       cabinetButton.hidden = false;
@@ -111,66 +114,57 @@
   function serviceStats(stats, id) {
     return (stats || []).find(x => x.service_id === id) || {views:0,clicks:0,unique_clicks:0,conversions:0};
   }
+  function dashboardTotals(groups) {
+    return (groups || []).reduce((total, group) => {
+      (group.stats || []).forEach(item => {
+        total.views += Number(item.views || 0); total.clicks += Number(item.clicks || 0);
+        total.unique += Number(item.unique_clicks || 0); total.conversions += Number(item.conversions || 0);
+      });
+      total.services += (group.services || []).length;
+      total.active += (group.links || []).filter(item => item.status === "active").length;
+      return total;
+    }, {services:0,active:0,views:0,clicks:0,unique:0,conversions:0});
+  }
+  function dashboardTabButton(key, label, count) {
+    return '<button type="button" class="partner-dashboard-tab'+(dashboardTab===key?' is-active':'')+'" data-action="partner-dashboard-tab" data-tab="'+key+'" aria-pressed="'+(dashboardTab===key?'true':'false')+'"><span>'+label+'</span>'+(count?'<span class="partner-dashboard-tab-count">'+fmt(count)+'</span>':'')+'</button>';
+  }
+  function renderDashboardContent() {
+    const root = $("partner-dashboard-content"), data = currentDashboard;
+    if (!root || !data) return;
+    const groups = data.memberships || [];
+    if (!groups.length) { root.innerHTML = '<div class="partner-empty">Кабинет пока недоступен.</div>'; return; }
+    const totals = dashboardTotals(groups), applications = data.applications || [];
+    const overview = '<div class="partner-dashboard-overview"><div class="partner-dashboard-overview-main"><span>Мои сервисы</span><strong>'+fmt(totals.services)+'</strong><small>'+fmt(totals.active)+' активных</small></div><div class="partner-dashboard-overview-side"><div><strong>'+fmt(applications.length)+'</strong><span>Заявки</span></div><div><strong>'+fmt(totals.views)+'</strong><span>Просмотры</span></div></div></div>';
+    const serviceGroups = groups.map(group => {
+      const cards = (group.services || []).map(service => {
+        const stat = serviceStats(group.stats, service.id), link = (group.links || []).find(x => x.service_id === service.id) || {};
+        const status = link.status === "active" ? "active" : "pending";
+        const logo = service.logo_url ? '<img class="partner-dashboard-service-logo" src="'+esc(service.logo_url)+'" alt="" loading="lazy">' : '<span class="partner-dashboard-service-logo partner-dashboard-service-fallback">'+esc((service.name || "F").trim().slice(0,1).toUpperCase())+'</span>';
+        const details = [service.min_price!==null&&service.min_price!==undefined?String(service.min_price)+" "+(service.price_currency||"RUB"):"",service.devices_limit?service.devices_limit+" устройств":"",service.countries_count?service.countries_count+" стран":""].filter(Boolean).join(" · ");
+        return '<article class="partner-dashboard-service"><div class="partner-dashboard-service-top">'+logo+'<div class="partner-dashboard-service-title"><strong>'+esc(service.name)+'</strong><span class="partner-status '+statusClass(status)+'">'+esc(statusText(status))+'</span></div></div><div class="partner-dashboard-service-metrics"><span><strong>'+fmt(stat.views)+'</strong> просмотров</span><span><strong>'+fmt(stat.clicks)+'</strong> переходов</span></div>'+(details?'<p class="partner-dashboard-service-meta">'+esc(details)+'</p>':"")+'<div class="partner-action-row"><button type="button" data-action="partner-edit" data-service-id="'+esc(service.id)+'" data-partner-id="'+esc(group.partner.id)+'">Изменить карточку</button></div></article>';
+      }).join("");
+      return '<section class="partner-dashboard-group"><h2>'+esc(group.partner.name)+'</h2>'+(cards||'<div class="partner-empty">Сервисов пока нет.</div>')+'<button class="connect-button partner-dashboard-add" type="button" data-go="partner-apply">Добавить сервис</button></section>';
+    }).join("");
+    const applicationRows = applications.length ? applications.map(app => '<article class="partner-dashboard-application"><div class="partner-dashboard-application-head"><strong>'+esc(app.service_name)+'</strong><span class="partner-status '+statusClass(app.status)+'">'+esc(statusText(app.status))+'</span></div><p>'+(app.admin_note?esc(app.admin_note):"Статус заявки обновляется по мере проверки.")+'</p><span class="partner-dashboard-application-date">'+new Date(app.created_at).toLocaleDateString(window.finderGetLanguage?.()==="en"?"en-US":"ru-RU")+'</span></article>').join("") : '<div class="partner-empty">Заявок пока нет.</div>';
+    const analyticsGroups = groups.map(group => {
+      const rows = (group.services || []).map(service => {
+        const stat = serviceStats(group.stats, service.id);
+        return '<div class="partner-analytics-row"><div><strong>'+esc(service.name)+'</strong><span>'+fmt(stat.unique_clicks)+' уникальных</span></div><div><strong>'+fmt(stat.views)+'</strong><span>просмотров</span></div><div><strong>'+fmt(stat.clicks)+'</strong><span>переходов</span></div></div>';
+      }).join("");
+      return '<section class="partner-dashboard-group"><h2>'+esc(group.partner.name)+'</h2>'+(rows||'<div class="partner-empty">Данные появятся после публикации сервиса.</div>')+'</section>';
+    }).join("");
+    const analyticsSummary = '<div class="partner-analytics-summary"><div><strong>'+fmt(totals.views)+'</strong><span>Просмотры</span></div><div><strong>'+fmt(totals.clicks)+'</strong><span>Переходы</span></div><div><strong>'+fmt(totals.unique)+'</strong><span>Уникальные</span></div></div>';
+    root.innerHTML = overview+'<nav class="partner-dashboard-tabs" aria-label="Разделы кабинета">'+dashboardTabButton("services","Мои сервисы",totals.services)+dashboardTabButton("applications","Заявки",applications.length)+dashboardTabButton("analytics","Аналитика",0)+'</nav><div class="partner-dashboard-panel" data-dashboard-panel="services"'+(dashboardTab!=="services"?' hidden':'')+'>'+(serviceGroups||'<div class="partner-empty">У вас пока нет сервисов.</div>')+'</div><div class="partner-dashboard-panel" data-dashboard-panel="applications"'+(dashboardTab!=="applications"?' hidden':'')+'><h2>Заявки</h2>'+applicationRows+'</div><div class="partner-dashboard-panel" data-dashboard-panel="analytics"'+(dashboardTab!=="analytics"?' hidden':'')+'><h2>Аналитика</h2>'+analyticsSummary+analyticsGroups+'</div>';
+    $("partner-dashboard-name").textContent = groups.length===1 ? groups[0].partner.name : "Ваши партнёрства";
+  }
   async function loadDashboard() {
     if (dashboardLoading) return;
     dashboardLoading = true;
     const root = $("partner-dashboard-content");
     if (root) root.innerHTML = '<div class="loading-state"><span class="loader"></span></div>';
-    try {
-      const data = await api("dashboard");
-      currentDashboard = data;
-      const groups = data.memberships || [];
-      if (!groups.length) {
-        root.innerHTML = '<div class="partner-empty">Кабинет пока недоступен.</div>';
-        return;
-      }
-      root.innerHTML = groups.map(group => {
-        const services = group.services || [];
-        const total = (group.stats || []).reduce((acc,x) => ({
-          views:acc.views+Number(x.views||0), clicks:acc.clicks+Number(x.clicks||0),
-          unique:acc.unique+Number(x.unique_clicks||0), conversions:acc.conversions+Number(x.conversions||0)
-        }),{views:0,clicks:0,unique:0,conversions:0});
-        const conversionsAvailable=total.conversions>0||(group.integrations||[]).some(x=>x.status==="active");
-        const conversionDisplay=conversionsAvailable?fmt(total.conversions):"Нет данных";
-        const cards = '<div class="partner-stat-grid">' +
-          [['Просмотры',total.views],['Переходы',total.clicks],['Уникальные',total.unique],['Подтверждённые',conversionDisplay]].map(x =>
-            '<div class="partner-stat"><strong>'+fmt(x[1])+'</strong><span>'+x[0]+'</span></div>').join("") + '</div>';
-        const serviceRows = services.length ? services.map(service => {
-          const stat=serviceStats(group.stats,service.id);
-          const program=(group.programs||[]).find(x=>x.service_id===service.id)||{};
-          const link=(group.links||[]).find(x=>x.service_id===service.id)||{};
-          const placement=(data.applications||[]).find(x=>x.service_id===service.id);
-          const placementStatus=placement?.status==="expired"?"expired":link.status;
-          const dateLocale=window.finderGetLanguage?.()==="en"?"en-US":"ru-RU";
-          const expiryDate=placement?.expires_at?new Date(placement.expires_at).toLocaleDateString(dateLocale):"";
-          const publishedDate=placement?.published_at?new Date(placement.published_at).toLocaleDateString(dateLocale):"";
-          const remainingDays=placement?.expires_at?Math.max(0,Math.ceil((new Date(placement.expires_at).getTime()-Date.now())/86400000)):null;
-          const planLabel=({"30":"30 дней","180":"6 месяцев","365":"1 год"})[String(placement?.plan_code||"")]||"";
-          const placementMeta=placement?.status==="expired"?'<div class="partner-service-meta">Срок размещения истёк · '+esc(expiryDate)+'</div>':placement?.status==="published"&&expiryDate?'<div class="partner-service-meta">'+(planLabel?'Тариф: '+esc(planLabel)+' · ':'')+(publishedDate?'Опубликован: '+esc(publishedDate)+' · ':'')+'До: '+esc(expiryDate)+' · Осталось: '+fmt(remainingDays)+' дн.</div>':placement?.status==="approved"&&placement?.paid_at?'<div class="partner-service-meta">Оплачено. Ожидает повторной публикации.</div>':"";
-          const renewalControls=placement&&["published","expired"].includes(placement.status)?'<div class="partner-renew-row"><label class="partner-publish-link">Срок продления<select class="partner-renew-select"><option value="30">30 дней · 199 ₽</option><option value="180">6 месяцев · 999 ₽</option><option value="365">1 год · 1 799 ₽</option></select></label><button type="button" data-action="partner-renew" data-service-id="'+esc(service.id)+'" data-partner-id="'+esc(group.partner.id)+'">Продлить размещение</button><span class="partner-renew-status" data-renew-status></span></div>':"";
-          const details=[service.min_price!==null&&service.min_price!==undefined?String(service.min_price)+" "+(service.price_currency||"RUB"):"",service.devices_limit?service.devices_limit+" устройств":"",service.countries_count?service.countries_count+" стран":"",service.trial_days!==null&&service.trial_days!==undefined?(Number(service.trial_days)>0?"Пробный период "+service.trial_days+" дн.":"Без теста"):"",service.traffic_limit||"",(service.platforms||[]).join(", "),service.whitelist_support?"Обход белых списков":"Без обхода белых списков"].filter(Boolean).join(" · ");
-          const plans=(service.plans||[]).map(p=>typeof p==="string"?p:[p.name,p.price_rub!==undefined?String(p.price_rub)+" ₽":p.price!==undefined?String(p.price)+" "+(p.currency||service.price_currency||""):"",p.duration_days?(p.duration_days+" дн."):p.duration_months?(p.duration_months+" мес."):p.period??""].filter(x=>x!==null&&x!==undefined&&x!=="").join(" · ")).filter(Boolean).join(" / ");
-          const commissionText=program.commission_model==="revshare"?(program.commission_value!==null&&program.commission_value!==undefined?String(program.commission_value)+"%":"RevShare"):program.commission_model==="cpa"?(program.commission_value!==null&&program.commission_value!==undefined?String(program.commission_value)+" "+(program.commission_currency||"RUB"):"CPA"):program.commission_model==="hybrid"?"Hybrid · условия согласуются":"По договорённости";
-          return '<div class="partner-service-row"><div class="partner-service-head"><strong>'+esc(service.name)+'</strong><span class="partner-status '+statusClass(placementStatus)+'">'+esc(statusText(placementStatus))+'</span></div>'+
-            '<div class="partner-service-meta">'+fmt(stat.views)+' просмотров · '+fmt(stat.clicks)+' переходов · '+fmt(stat.unique_clicks)+' уникальных</div>'+
-            (details?'<div class="partner-service-meta">'+esc(details)+'</div>':"")+
-            (plans?'<div class="partner-service-meta">Тарифы: '+esc(plans)+'</div>':"")+
-            placementMeta+
-            '<div class="partner-service-meta">Комиссия: '+esc(commissionText)+'</div>'+
-            '<div class="partner-service-meta">Подтверждение: '+esc(program.confirmation_method==="api"?"API":program.confirmation_method==="webhook"?"Webhook":program.confirmation_method==="import"?"Импорт":"Вручную")+'</div>'+
-            '<div class="partner-action-row">'+(program.referral_url?'<button type="button" data-action="partner-copy-ref" data-url="'+esc(program.referral_url)+'">Скопировать ссылку</button>':"")+
-            '<button type="button" data-action="partner-edit" data-service-id="'+esc(service.id)+'" data-partner-id="'+esc(group.partner.id)+'">Предложить изменения</button></div>'+
-            renewalControls+'</div>';
-        }).join("") : '<div class="partner-empty">Сервис ещё не добавлен.</div><button class="connect-button" type="button" data-go="partner-apply">Добавить сервис</button>';
-        const versions=(group.versions||[]).slice(0,5).map(v=>'<div class="partner-service-row"><div class="partner-service-head"><strong>Изменение №'+fmt(v.version_number)+'</strong><span class="partner-status '+statusClass(v.status)+'">'+esc(statusText(v.status))+'</span></div><div class="partner-service-meta">'+(v.moderator_note?esc(v.moderator_note):"Ожидает решения команды")+'</div></div>').join("");
-        return '<section><h2>'+esc(group.partner.name)+'</h2>'+cards+
-          '<div><h2>Мои сервисы</h2>'+serviceRows+'<button class="connect-button" type="button" data-go="partner-apply">Добавить сервис</button></div>'+
-          '<div><h2>История изменений</h2>'+(versions||'<div class="partner-empty">Изменений пока нет.</div>')+'</div></section>';
-      }).join("");
-      $("partner-dashboard-name").textContent = groups.length===1 ? groups[0].partner.name : "Ваши партнёрства";
-    } catch(error) {
-      root.innerHTML='<div class="partner-empty">'+esc(error.message)+'</div>';
-    } finally { dashboardLoading=false; }
+    try { currentDashboard = await api("dashboard"); renderDashboardContent(); }
+    catch(error) { if (root) root.innerHTML='<div class="partner-empty">'+esc(error.message)+'</div>'; }
+    finally { dashboardLoading=false; }
   }
   async function createRenewal(button) {
     const row=button.closest(".partner-renew-row"),select=row?.querySelector(".partner-renew-select"),status=row?.querySelector("[data-renew-status]");
@@ -514,6 +508,7 @@
         tg?.showPopup?.({message:"Сначала добавьте сервис, чтобы открыть кабинет.",buttons:[{type:"ok"}]});
       }
     }
+    else if(action==="partner-dashboard-tab"){dashboardTab=button.dataset.tab||"services";renderDashboardContent();}
     else if(action==="partner-accept-invite"){acceptInvite();}
     else if(action==="partner-edit-application"){openApplicationEdit();}
     else if(action==="partner-edit"){openEdit(button.dataset.serviceId,button.dataset.partnerId);}

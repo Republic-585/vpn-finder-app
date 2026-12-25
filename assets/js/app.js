@@ -4926,8 +4926,8 @@ function refreshCatalogPromoCarousel(carousel, activeIndex = 0) {
   const dots=[...(pagination?.querySelectorAll("[data-promo-slide]")||[])];
   if(!slides.length){carousel.remove();return;}
   const active=Math.max(0,Math.min(activeIndex,slides.length-1));
-  if(track){track.style.width="100%";track.style.transform=`translate3d(-${active*100}%,0,0)`;}
-  slides.forEach(slide=>{slide.style.flex="0 0 100%";});
+  if(track){track.style.width="500%";track.style.transform=`translate3d(-${active*(100/slides.length)}%,0,0)`;}
+  slides.forEach(slide=>{slide.style.flex="0 0 20%";});
   dots.forEach((dot,index)=>{
     const visible=index<slides.length;dot.hidden=!visible;
     dot.classList.toggle("is-active",visible&&index===active);
@@ -4980,7 +4980,7 @@ document.querySelectorAll(".catalog-promo-carousel").forEach(carousel=>{
   const render=offset=>{
     const n=carousel.querySelectorAll(".catalog-promo-slide").length||1;
     const active=Number(carousel.dataset.activeSlide||0);
-    track.style.transform=`translate3d(calc(-${active*100}% + ${offset}px),0,0)`;
+    track.style.transform=`translate3d(calc(-${active*(100/n)}% + ${offset}px),0,0)`;
   };
   carousel.addEventListener("pointerdown",event=>{
     if(!event.isPrimary||(event.pointerType==="mouse"&&event.button!==0)||event.target.closest("button,a,input,select,textarea"))return;

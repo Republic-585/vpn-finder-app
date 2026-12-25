@@ -4173,6 +4173,7 @@ const serviceAvatars = {
   "VPN-014": "https://cdn4.telesco.pe/file/Mq3__E3IpYaBtp30auVdicluM52X1iGGkwaK5KVQL2xS-UWAr1sSZTtfHz9WgF9qNRtCuv9NTQLmQHyk4RhpAzZ8LuYOmiU6hmBganVkH1ey4pwG0YALk6CaS5J5XeJ--yPgvVXDaPkzhKfiJgvA-XTHdsZ5MVelzHdJzJwoOkoInVmk5YPZqfOcnr7E1Np06zE25tXok3_6zxrfD2Bkj-sFStCJ_FNKqUt488ONL7mynTTHQrcvKPrncp6PwvR5x5oL8GUjV-o4D7zVubnh1TWZnaft25E-y0i3CBL3WfghpLML8HUT5ogGN2U1oON_51HlE_-1_LtfToEcdKNkug.jpg",
 };
 let avatarPreloadPromise = null;
+const avatarPreloadedIds = new Set();
 function preloadAvatarAssets() {
   if (avatarPreloadPromise) return avatarPreloadPromise;
   const assets = window.VPN_AVATAR_ASSETS && typeof window.VPN_AVATAR_ASSETS === "object"
@@ -4185,7 +4186,10 @@ function preloadAvatarAssets() {
     image.fetchPriority = "low";
     image.onload = () => {
       const decoded = typeof image.decode === "function" ? image.decode().catch(() => {}) : Promise.resolve();
-      decoded.then(() => resolve({ id, ok: true }));
+      decoded.then(() => {
+        avatarPreloadedIds.add(id);
+        resolve({ id, ok: true });
+      });
     };
     image.onerror = () => resolve({ id, ok: false });
     image.src = url;
@@ -4203,8 +4207,9 @@ function serviceAvatar(service, className = "service-avatar", prioritize = false
   const localUrl = window.VPN_AVATAR_ASSETS?.[service.id] || "";
   const defaultUrl = "./assets/avatars/default.svg";
   const url = localUrl && !window.VPN_AVATAR_FAILED?.has(service.id) ? localUrl : defaultUrl;
+  const isPreloaded = avatarPreloadedIds.has(service.id) || (!localUrl && avatarPreloadedIds.has("__default__"));
   return `<span class="${className} avatar-frame" aria-hidden="true">
-    <img class="avatar-image" src="${esc(url)}" alt="" width="64" height="64"
+    <img class="avatar-image${isPreloaded ? " is-loaded" : ""}" src="${esc(url)}" alt="" width="64" height="64"
       loading="eager" fetchpriority="${prioritize ? "high" : "low"}" decoding="async"
       onload="this.classList.add('is-loaded')"
       onerror="this.onerror=null;this.src='./assets/avatars/default.svg';this.classList.add('is-loaded')">
@@ -5270,7 +5275,6 @@ async function loadCatalogPopularity(services) {
       featured_by_category_type: byCategoryType
     };
     state.featuredIds = state.catalogPopularity.featured_ids;
-    if (!state.query && state.filter === "all") renderCatalog();
   } catch (_) {
     // Popularity is an enhancement; the catalog remains usable if statistics are unavailable.
   }
@@ -5288,13 +5292,15 @@ async function loadServices() {
     }
     if (!response.ok) throw new Error("Catalog request failed");
     state.services = await response.json();
-    await avatarAssetsReady;
     state.featuredIds = [];
     state.catalogPopularity = { featured_ids: [], featured_by_category: {}, featured_by_type: {}, featured_by_category_type: {} };
+    await Promise.all([
+      avatarAssetsReady,
+      loadCatalogPopularity(state.services)
+    ]);
     renderCatalog();
     updateCounts();
     loadServiceRatings();
-    loadCatalogPopularity(state.services);
   } catch (_) {
     list.innerHTML = `<div class="empty-state"><h3>${t("Не удалось загрузить")}</h3><button class="primary-button" type="button" id="retry-load">${t("Повторить")}</button></div>`;
     byId("retry-load")?.addEventListener("click", loadServices);

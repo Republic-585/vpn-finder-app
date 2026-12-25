@@ -4916,50 +4916,101 @@ document.addEventListener("focusout", event => {
 }, true);
 
 
+const catalogPromoTimers = new WeakMap();
+const catalogPromoProgressFrames = new WeakMap();
 function refreshCatalogPromoCarousel(carousel, activeIndex = 0) {
   if (!carousel) return;
-  const track = carousel.querySelector(".catalog-promo-track");
-  const slides = [...carousel.querySelectorAll(".catalog-promo-slide")];
-  const pagination = carousel.querySelector(".catalog-promo-pagination");
-  const dots = [...(pagination?.querySelectorAll("[data-promo-slide]") || [])];
-  if (!slides.length) { carousel.remove(); return; }
-  const active = Math.max(0, Math.min(activeIndex, slides.length - 1));
-  if (track) {
-    track.style.width = `${slides.length * 100}%`;
-    track.style.transform = `translate3d(-${active * 100 / slides.length}%,0,0)`;
-  }
-  slides.forEach(slide => { slide.style.flex = `0 0 ${100 / slides.length}%`; });
-  dots.forEach((dot, index) => {
-    const visible = index < slides.length;
-    dot.hidden = !visible;
-    dot.classList.toggle("is-active", visible && index === active);
-    dot.setAttribute("aria-current", visible && index === active ? "true" : "false");
-    dot.dataset.promoSlide = String(index);
+  const track=carousel.querySelector(".catalog-promo-track");
+  const slides=[...carousel.querySelectorAll(".catalog-promo-slide")];
+  const pagination=carousel.querySelector(".catalog-promo-pagination");
+  const dots=[...(pagination?.querySelectorAll("[data-promo-slide]")||[])];
+  if(!slides.length){carousel.remove();return;}
+  const active=Math.max(0,Math.min(activeIndex,slides.length-1));
+  if(track){track.style.width=`${slides.length*100}%`;track.style.transform=`translate3d(-${active*100/slides.length}%,0,0)`;}
+  slides.forEach(slide=>{slide.style.flex=`0 0 ${100/slides.length}%`;});
+  dots.forEach((dot,index)=>{
+    const visible=index<slides.length;dot.hidden=!visible;
+    dot.classList.toggle("is-active",visible&&index===active);
+    dot.setAttribute("aria-current",visible&&index===active?"true":"false");
+    dot.dataset.promoSlide=String(index);dot.style.setProperty("--promo-progress","0");
   });
-  if (pagination) pagination.hidden = slides.length < 2;
-  carousel.dataset.activeSlide = String(active);
+  if(pagination)pagination.hidden=slides.length<2;
+  carousel.dataset.activeSlide=String(active);
 }
-const catalogPromoTimers = new WeakMap();
-function resetCatalogPromoAutoplay(carousel) {
-  if (!carousel) return;
-  const previousTimer = catalogPromoTimers.get(carousel);
-  if (previousTimer) window.clearInterval(previousTimer);
-  const slideCount = carousel.querySelectorAll(".catalog-promo-slide").length;
-  if (slideCount < 2) return;
-  const timer = window.setInterval(() => {
-    if (document.hidden || !document.querySelector("#screen-catalog.active")) return;
-    const count = carousel.querySelectorAll(".catalog-promo-slide").length;
-    if (count < 2) return;
-    const current = Number(carousel.dataset.activeSlide || 0);
-    refreshCatalogPromoCarousel(carousel, (current + 1) % count);
-  }, 5000);
-  catalogPromoTimers.set(carousel, timer);
+function stopCatalogPromoProgress(carousel){
+  const frame=catalogPromoProgressFrames.get(carousel);
+  if(frame)cancelAnimationFrame(frame);
+  catalogPromoProgressFrames.delete(carousel);
 }
-document.querySelectorAll(".catalog-promo-carousel").forEach(carousel => {
-  refreshCatalogPromoCarousel(carousel, 0);
-  resetCatalogPromoAutoplay(carousel);
+function resetCatalogPromoAutoplay(carousel){
+  if(!carousel)return;
+  const old=catalogPromoTimers.get(carousel);if(old)clearTimeout(old);
+  stopCatalogPromoProgress(carousel);
+  const dots=[...carousel.querySelectorAll("[data-promo-slide]")];
+  dots.forEach(dot=>dot.style.setProperty("--promo-progress","0"));
+  const count=carousel.querySelectorAll(".catalog-promo-slide").length;if(count<2)return;
+  const started=performance.now(),active=Number(carousel.dataset.activeSlide||0),activeDot=dots[active];
+  const progress=now=>{
+    if(!carousel.isConnected)return;
+    if(!document.hidden&&document.querySelector("#screen-catalog.active")&&activeDot?.isConnected)
+      activeDot.style.setProperty("--promo-progress",String(Math.min(1,(now-started)/5000)));
+    catalogPromoProgressFrames.set(carousel,requestAnimationFrame(progress));
+  };
+  catalogPromoProgressFrames.set(carousel,requestAnimationFrame(progress));
+  catalogPromoTimers.set(carousel,setTimeout(()=>{
+    if(!carousel.isConnected)return;
+    if(document.hidden||!document.querySelector("#screen-catalog.active")){resetCatalogPromoAutoplay(carousel);return;}
+    const n=carousel.querySelectorAll(".catalog-promo-slide").length;if(n<2)return;
+    const current=Number(carousel.dataset.activeSlide||0);
+    refreshCatalogPromoCarousel(carousel,(current+1)%n);resetCatalogPromoAutoplay(carousel);
+  },5000));
+}
+document.querySelectorAll(".catalog-promo-carousel").forEach(carousel=>{refreshCatalogPromoCarousel(carousel,0);resetCatalogPromoAutoplay(carousel);});
+document.addEventListener("click",event=>{
+  if(Date.now()<(window.finderPromoSuppressClickUntil||0)&&event.target.closest(".catalog-promo-carousel")){
+    event.preventDefault();event.stopPropagation();return;
+  }
+  const dot=event.target.closest("[data-promo-slide]");if(!dot)return;
+  const carousel=dot.closest(".catalog-promo-carousel");
+  if(carousel){refreshCatalogPromoCarousel(carousel,Number(dot.dataset.promoSlide||0));resetCatalogPromoAutoplay(carousel);}
 });
-document.addEventListener("click", event => {
+document.querySelectorAll(".catalog-promo-carousel").forEach(carousel=>{
+  const track=carousel.querySelector(".catalog-promo-track");
+  let pointerId=null,startX=0,startY=0,dragX=0,locked=false;
+  const render=offset=>{
+    const n=carousel.querySelectorAll(".catalog-promo-slide").length||1;
+    const active=Number(carousel.dataset.activeSlide||0);
+    track.style.transform=`translate3d(calc(-${active*100/n}% + ${offset}px),0,0)`;
+  };
+  carousel.addEventListener("pointerdown",event=>{
+    if(!event.isPrimary||(event.pointerType==="mouse"&&event.button!==0)||event.target.closest("button,a,input,select,textarea"))return;
+    pointerId=event.pointerId;startX=event.clientX;startY=event.clientY;dragX=0;locked=false;
+    track.style.transition="none";
+    try{carousel.setPointerCapture(pointerId);}catch(_){}
+  });
+  carousel.addEventListener("pointermove",event=>{
+    if(pointerId===null||event.pointerId!==pointerId)return;
+    const dx=event.clientX-startX,dy=event.clientY-startY;
+    if(!locked&&Math.abs(dx)>7&&Math.abs(dx)>Math.abs(dy)*1.12)locked=true;
+    if(!locked)return;
+    event.preventDefault();dragX=dx;render(dragX);
+  });
+  const finish=event=>{
+    if(pointerId===null||(event&&event.pointerId!==pointerId))return;
+    const dragged=locked,delta=dragX;pointerId=null;locked=false;track.style.transition="";
+    if(dragged){
+      window.finderPromoSuppressClickUntil=Date.now()+350;
+      const threshold=Math.max(36,carousel.clientWidth*.16),current=Number(carousel.dataset.activeSlide||0);
+      const n=carousel.querySelectorAll(".catalog-promo-slide").length||1;
+      const next=Math.abs(delta)>=threshold?current+(delta<0?1:-1):current;
+      refreshCatalogPromoCarousel(carousel,(next+n)%n);resetCatalogPromoAutoplay(carousel);
+    }else render(0);
+    dragX=0;
+  };
+  carousel.addEventListener("pointerup",finish);
+  carousel.addEventListener("pointercancel",finish);
+  carousel.addEventListener("lostpointercapture",finish);
+});document.addEventListener("click", event => {
   const dot = event.target.closest("[data-promo-slide]");
   if (!dot) return;
   const carousel = dot.closest(".catalog-promo-carousel");

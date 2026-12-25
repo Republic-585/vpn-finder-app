@@ -495,3 +495,57 @@
 .partner-renew-select{width:100%;min-height:42px;padding:9px 11px;border:0;border-radius:11px;background:var(--raised);color:var(--text);font:inherit;font-size:16px;line-height:1.4}
 .partner-renew-row>button{min-height:42px;padding:0 14px;border:0;border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-size:var(--type-caption);font-weight:var(--weight-medium)}
 .partner-renew-status{flex:1 0 100%;color:var(--muted);font-size:var(--type-caption);line-height:1.4}
+
+
+/* Owner cabinet — compact overview with dedicated service, application and analytics views. */
+.partner-dashboard-content{gap:16px}
+.partner-dashboard-overview{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:17px;border-radius:18px;background:var(--panel)}
+.partner-dashboard-overview-main{display:grid;align-content:center;gap:3px}
+.partner-dashboard-overview-main>span,.partner-dashboard-overview-side span{color:var(--muted);font-size:var(--type-caption)}
+.partner-dashboard-overview-main>strong{color:var(--text);font-size:34px;line-height:1.05;font-weight:var(--weight-semibold);font-variant-numeric:tabular-nums}
+.partner-dashboard-overview-main>small{color:var(--secondary);font-size:var(--type-caption)}
+.partner-dashboard-overview-side{display:grid;gap:12px;align-content:center}
+.partner-dashboard-overview-side>div{display:grid;gap:2px}
+.partner-dashboard-overview-side strong{color:var(--text);font-size:20px;line-height:1.1;font-weight:var(--weight-semibold);font-variant-numeric:tabular-nums}
+.partner-dashboard-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px;border-radius:999px;background:var(--panel)}
+.partner-dashboard-tab{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:40px;padding:0 7px;border:0;border-radius:999px;background:transparent;color:var(--secondary);font:inherit;font-size:var(--type-caption);font-weight:var(--weight-medium);white-space:nowrap}
+.partner-dashboard-tab.is-active{background:var(--raised);color:var(--text);font-weight:var(--weight-semibold)}
+.partner-dashboard-tab-count{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.partner-dashboard-panel{display:grid;gap:15px}
+.partner-dashboard-panel[hidden]{display:none!important}
+.partner-dashboard-group{display:grid;gap:10px}
+.partner-dashboard-group h2,.partner-dashboard-panel>h2{margin:2px 0 0;color:var(--text);font-size:var(--type-card-title);font-weight:var(--weight-semibold)}
+.partner-dashboard-service{display:grid;gap:12px;padding:14px;border-radius:17px;background:var(--panel)}
+.partner-dashboard-service-top{display:flex;align-items:center;gap:11px;min-width:0}
+.partner-dashboard-service-logo{width:46px;height:46px;flex:0 0 46px;object-fit:cover;border-radius:13px;background:var(--raised)}
+.partner-dashboard-service-fallback{display:grid;place-items:center;color:var(--secondary);font-size:19px;font-weight:var(--weight-semibold)}
+.partner-dashboard-service-title{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;flex:1}
+.partner-dashboard-service-title>strong{min-width:0;color:var(--text);font-size:var(--type-control);font-weight:var(--weight-semibold);overflow-wrap:anywhere}
+.partner-dashboard-service-metrics{display:flex;gap:18px;color:var(--muted);font-size:var(--type-caption)}
+.partner-dashboard-service-metrics strong{color:var(--text);font-weight:var(--weight-semibold);font-variant-numeric:tabular-nums}
+.partner-dashboard-service-meta{margin:0;color:var(--muted);font-size:var(--type-caption);line-height:1.4}
+.partner-dashboard-service .partner-action-row button{min-height:38px;border:0;background:var(--raised);color:var(--bright);font-size:var(--type-caption);font-weight:var(--weight-semibold)}
+.partner-dashboard-add{margin-top:3px}
+.partner-dashboard-application{display:grid;gap:7px;padding:13px 0;border-bottom:1px solid var(--line)}
+.partner-dashboard-application:first-child{border-top:1px solid var(--line)}
+.partner-dashboard-application-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.partner-dashboard-application-head strong{min-width:0;color:var(--text);font-size:var(--type-control);font-weight:var(--weight-semibold)}
+.partner-dashboard-application p{margin:0;color:var(--secondary);font-size:var(--type-secondary);line-height:1.4}
+.partner-dashboard-application-date{color:var(--muted);font-size:var(--type-caption)}
+.partner-analytics-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px;border-radius:16px;background:var(--panel)}
+.partner-analytics-summary>div{display:grid;gap:5px;min-width:0}
+.partner-analytics-summary strong{color:var(--text);font-size:20px;line-height:1.1;font-weight:var(--weight-semibold);font-variant-numeric:tabular-nums}
+.partner-analytics-summary span{color:var(--muted);font-size:var(--type-caption)}
+.partner-analytics-row{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,.8fr));gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.partner-analytics-row>div{display:grid;gap:4px;min-width:0}
+.partner-analytics-row>div:first-child strong{overflow-wrap:anywhere}
+.partner-analytics-row strong{color:var(--text);font-size:var(--type-control);font-weight:var(--weight-semibold);font-variant-numeric:tabular-nums}
+.partner-analytics-row span{color:var(--muted);font-size:11px;line-height:1.3}
+@media(max-width:360px){
+  .partner-dashboard-overview{gap:9px;padding:14px}
+  .partner-dashboard-overview-main>strong{font-size:30px}
+  .partner-dashboard-tab{font-size:11px}
+  .partner-dashboard-service{padding:12px}
+  .partner-dashboard-service-metrics{gap:12px}
+  .partner-analytics-row{grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,.75fr));gap:5px}
+}

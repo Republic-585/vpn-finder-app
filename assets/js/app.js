@@ -4834,7 +4834,7 @@ function renderCompare() {
   if (root) {
     window.parkFinderTonDiamond?.();
     root.innerHTML = '<div class="rating-diamond-stage" data-no-tab-swipe aria-label="Анимированный алмаз TON Connect">' +
-        '<img class="rating-diamond" src="https://raw.githubusercontent.com/ton-connect/sdk/85fd33190cc372df59a29f26495fb5d1f614d369/packages/ui/src/app/components/diamond/diamond.webp" alt="" draggable="false" fetchpriority="high">' +
+        '<img class="rating-diamond" src="./assets/models/ton-diamond/diamond.webp" alt="" draggable="false" fetchpriority="high">' +
       '</div>';
   }
   updateCounts();

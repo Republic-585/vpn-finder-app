@@ -5932,14 +5932,13 @@ html.support-screen-active #screen-support .support-method-container .support-ta
 #screen-wallet .wallet-muted-state{padding:14px 0;font-size:var(--type-body);line-height:1.4;text-align:left}
 
 
-/* TON Connect diamond preview on the Top tab */
+/* Original TON Connect WebGL diamond rendered locally in the Top tab */
 #screen-compare .rating-page-heading{padding-bottom:0}
 #screen-compare .rating-diamond-stage{
   min-height:min(58vh,520px);
   display:grid;
   place-items:center;
   overflow:hidden;
-  perspective:900px;
   -webkit-tap-highlight-color:transparent;
 }
 #screen-compare .rating-diamond{
@@ -5949,27 +5948,6 @@ html.support-screen-active #screen-support .support-method-container .support-ta
   object-fit:contain;
   user-select:none;
   pointer-events:none;
-  transform-style:preserve-3d;
-  filter:drop-shadow(0 18px 34px rgba(34,153,255,.16));
-  animation:rating-diamond-turn 8s ease-in-out infinite;
-}
-@keyframes rating-diamond-turn{
-  0%,100%{transform:translateY(0) rotateZ(-5deg) rotateY(-12deg) scale(1)}
-  25%{transform:translateY(-9px) rotateZ(2deg) rotateY(8deg) scale(1.025)}
-  50%{transform:translateY(0) rotateZ(5deg) rotateY(12deg) scale(1)}
-  75%{transform:translateY(-9px) rotateZ(-2deg) rotateY(-8deg) scale(1.025)}
-}
-
-
-
-/* Original TON Connect WebGL diamond mounted in the Top tab */
-/* Hide the complete SDK overlay (backdrop + sheet), not just its inner wallet panel. */
-body.finder-diamond-capture [data-tc-modal="true"],
-body.finder-diamond-capture [data-tc-wallets-modal-container="true"]{
-  display:none!important;
-  visibility:hidden!important;
-  opacity:0!important;
-  pointer-events:none!important;
 }
 #screen-compare .rating-diamond-stage canvas.rating-diamond-canvas{
   display:block!important;

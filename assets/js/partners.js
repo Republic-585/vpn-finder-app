@@ -150,10 +150,10 @@
             '<div class="partner-service-meta">Подтверждение: '+esc(program.confirmation_method==="api"?"API":program.confirmation_method==="webhook"?"Webhook":program.confirmation_method==="import"?"Импорт":"Вручную")+'</div>'+
             '<div class="partner-action-row">'+(program.referral_url?'<button type="button" data-action="partner-copy-ref" data-url="'+esc(program.referral_url)+'">Скопировать ссылку</button>':"")+
             '<button type="button" data-action="partner-edit" data-service-id="'+esc(service.id)+'" data-partner-id="'+esc(group.partner.id)+'">Предложить изменения</button></div></div>';
-        }).join("") : '<div class="partner-empty">Сервис ещё не добавлен.</div><button class="connect-button" type="button" data-go="partner-apply">Добавить VPN-сервис</button>';
+        }).join("") : '<div class="partner-empty">Сервис ещё не добавлен.</div><button class="connect-button" type="button" data-go="partner-apply">Добавить сервис</button>';
         const versions=(group.versions||[]).slice(0,5).map(v=>'<div class="partner-service-row"><div class="partner-service-head"><strong>Изменение №'+fmt(v.version_number)+'</strong><span class="partner-status '+statusClass(v.status)+'">'+esc(statusText(v.status))+'</span></div><div class="partner-service-meta">'+(v.moderator_note?esc(v.moderator_note):"Ожидает решения команды")+'</div></div>').join("");
         return '<section><h2>'+esc(group.partner.name)+'</h2>'+cards+
-          '<div><h2>Мой VPN</h2>'+serviceRows+'<button class="connect-button" type="button" data-go="partner-apply">Добавить VPN-сервис</button></div>'+
+          '<div><h2>Мои сервисы</h2>'+serviceRows+'<button class="connect-button" type="button" data-go="partner-apply">Добавить сервис</button></div>'+
           '<div><h2>История изменений</h2>'+(versions||'<div class="partner-empty">Изменений пока нет.</div>')+'</div></section>';
       }).join("");
       $("partner-dashboard-name").textContent = groups.length===1 ? groups[0].partner.name : "Ваши партнёрства";
@@ -274,18 +274,25 @@
     }).filter(Boolean).slice(0,12);
   }
   function formPayload(form) {
-    const f=new FormData(form),get=n=>String(f.get(n)||"").trim();
+    const f=new FormData(form),get=n=>String(f.get(n)||"").trim(),type=get("type_slug"),link=get("service_url");
+    const isTelegramFormat=["bot","channel"].includes(type);
     return {
-      website_url:get("website_url"),telegram_url:get("telegram_url"),description:get("description"),logo_url:get("logo_url"),
-      contact_telegram:get("contact_telegram"),platforms:get("platforms").split(",").map(x=>x.trim()).filter(Boolean),
+      category_slug:get("category_slug"),type_slug:type,
+      website_url:isTelegramFormat?"":link,telegram_url:isTelegramFormat?link:"",
+      description:get("description"),logo_url:get("logo_url"),contact_telegram:get("contact_telegram"),
+      platforms:get("platforms").split(",").map(x=>x.trim()).filter(Boolean),
       min_price:get("min_price"),price_currency:get("price_currency")||"RUB",devices_limit:get("devices_limit"),
       countries_count:get("countries_count"),trial_days:get("trial_days"),traffic_limit:get("traffic_limit"),
       plans:parsePlans(get("plans"),get("price_currency")||"RUB"),
       features:get("features").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),
       whitelist_support:get("whitelist_support")==="true",refund_policy:get("refund_policy"),
-      commission_model:get("commission_model")||"manual",commission_value:get("commission_value"),
-      commission_currency:get("commission_currency")||"RUB",confirmation_method:get("confirmation_method")||"manual"
+      commission_model:"manual",commission_value:"",commission_currency:"RUB",confirmation_method:"manual"
     };
+  }
+  function updateCategoryFields(form) {
+    const category=form.elements.category_slug?.value||"";
+    const vpnFields=form.querySelector("[data-partner-category='vpn']");
+    if(vpnFields)vpnFields.hidden=category!=="vpn";
   }
   let logoPreviewObjectUrl="";
   function setLogoPreview(url,label="Логотип") {
@@ -309,7 +316,7 @@
       if(!blob||blob.type!=="image/webp")blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
       if(!blob||blob.size>2*1024*1024)throw new Error("Не удалось подготовить логотип в допустимом размере.");
       const ext=blob.type==="image/webp"?"webp":"png";
-      return new File([blob],"vpn-logo."+ext,{type:blob.type});
+      return new File([blob],"service-logo."+ext,{type:blob.type});
     }finally{bitmap.close?.();}
   }
   async function uploadLogo(file) {
@@ -331,7 +338,8 @@
         feedback("partner-application-status","Загружаем логотип…");payload.logo_url=await uploadLogo(logoFile);
       }
       const request={application_id:applicationId||null,service_name:name,payload};
-      if(!applicationId||currentApplication?.status==="draft"){
+      const isDraft=currentApplication?.status==="draft"||form.dataset.applicationStatus==="draft";
+      if(!applicationId||isDraft){
         const selected=document.querySelector('#screen-owner-promo [data-owner-plan][aria-checked="true"]');
         const planCode=String(selected?.dataset.ownerPlan||"");
         if(!["30","180","365"].includes(planCode))throw new Error("Сначала выберите тариф размещения.");
@@ -340,12 +348,12 @@
       const result=await api("submit_application",request);
       if(result.invoice_url){
         if(!tg||typeof tg.openInvoice!=="function")throw new Error("Откройте Finder через Telegram, чтобы оплатить размещение.");
-        const savedId=String(result.application?.id||"");if(savedId)form.elements.application_id.value=savedId;
+        const savedId=String(result.application?.id||"");if(savedId){form.elements.application_id.value=savedId;form.dataset.applicationStatus="draft";}
         feedback("partner-application-status","Открываем оплату…");
         tg.openInvoice(result.invoice_url,status=>{
           if(status==="paid"){
             feedback("partner-application-status","Оплата прошла. Заявка отправлена на модерацию.");
-            form.reset();setLogoPreview("");currentApplication=null;setStep(1);
+            form.reset();delete form.dataset.applicationStatus;setLogoPreview("");currentApplication=null;setStep(1);
             if(tg?.HapticFeedback?.notificationOccurred)tg.HapticFeedback.notificationOccurred("success");
             setTimeout(()=>{loadEntry();document.querySelector('[data-go="owners"]')?.click();},900);
           }else if(status==="cancelled")feedback("partner-application-status","Оплата отменена. Заявка сохранена.");
@@ -428,8 +436,11 @@
     const app=currentApplication;if(!app)return;
     const form=$("partner-application-form"),f=form.elements,p=app.payload||{};
     f.application_id.value=app.id;f.service_name.value=app.service_name||"";
-    f.website_url.value=p.website_url||"";f.telegram_url.value=p.telegram_url||"";
+    f.category_slug.value=p.category_slug||"vpn";f.type_slug.value=p.type_slug||(p.telegram_url?"bot":"website");
+    f.service_url.value=p.telegram_url||p.website_url||"";
     f.description.value=p.description||"";f.logo_url.value=p.logo_url||"";setLogoPreview(p.logo_url||"","Текущий логотип");
+    form.dataset.applicationStatus=app.status||"";
+    updateCategoryFields(form);
     f.min_price.value=p.min_price??"";f.price_currency.value=p.price_currency||"RUB";
     f.devices_limit.value=p.devices_limit??"";f.countries_count.value=p.countries_count??"";
     f.trial_days.value=p.trial_days??"";f.traffic_limit.value=p.traffic_limit||"";
@@ -472,7 +483,7 @@
       if(!active){
         event.preventDefault();
         event.stopPropagation();
-        tg?.showPopup?.({message:"Сначала добавьте VPN-сервис, чтобы открыть кабинет.",buttons:[{type:"ok"}]});
+        tg?.showPopup?.({message:"Сначала добавьте сервис, чтобы открыть кабинет.",buttons:[{type:"ok"}]});
       }
     }
     else if(action==="partner-accept-invite"){acceptInvite();}
@@ -504,6 +515,10 @@
     logoPreviewObjectUrl=URL.createObjectURL(file);setLogoPreview(logoPreviewObjectUrl,file.name||"Логотип выбран");
     feedback("partner-application-status","");
   });
+  $("partner-application-form")?.addEventListener("change",event=>{
+    if(event.target.name==="category_slug")updateCategoryFields(event.currentTarget);
+  });
+  if($("partner-application-form"))updateCategoryFields($("partner-application-form"));
   $("partner-application-form")?.addEventListener("submit",event=>{event.preventDefault();event.stopImmediatePropagation();if(!validateApplicationForm())return;submitApplication(event.currentTarget);},true);
   $("partner-edit-form")?.addEventListener("submit",event=>{event.preventDefault();event.stopImmediatePropagation();submitEdit(event.currentTarget);},true);
   $("partner-invite-form")?.addEventListener("submit",event=>{event.preventDefault();event.stopImmediatePropagation();createInvite(event.currentTarget);},true);

@@ -2546,7 +2546,7 @@ function ensurePartnersModule() {
   if (partnersModulePromise) return partnersModulePromise;
   partnersModulePromise = new Promise(resolve => {
     const script = document.createElement("script");
-    script.src = "./assets/js/partners.js?v=20261225-partner-card-editor-v4";
+    script.src = "./assets/js/partners.js?v=20261225-universal-application-v1";
     script.onload = () => resolve(true);
     script.onerror = () => {
       partnersModulePromise = null;
@@ -3015,7 +3015,7 @@ if (tg?.BackButton) {
     }
     const currentName = activeScreen?.dataset.screen;
     if (currentName === "service-detail") { goBackFromServiceDetail(); return; }
-    const partnerBack = { "partner-apply": "owners", "partner-dashboard": "owners", "partner-admin": "profile" };
+    const partnerBack = { "partner-apply": "owner-promo", "partner-dashboard": "owners", "partner-admin": "profile" };
     showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || (currentName === "owner-promo" ? (ownerPromoBackScreen || "catalog") : "profile"));
   });
   try { tg.BackButton.hide(); } catch (_) {}
@@ -3058,7 +3058,7 @@ document.addEventListener("touchend", event => {
     else if (activeScreen?.dataset.screen === "service-detail") goBackFromServiceDetail();
     else if (activeScreen?.dataset.screen === "owner-promo") showScreen(ownerPromoBackScreen || "catalog");
     else if (activeScreen?.dataset.screen === "support-inbox" && activeSupportThreadId !== null) loadSupportInbox();
-    else if (BACK_SCREENS.has(activeScreen?.dataset.screen)) { const currentName = activeScreen?.dataset.screen; const partnerBack = { "partner-apply": "owners", "partner-dashboard": "owners", "partner-admin": "profile" }; showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || "profile"); }
+    else if (BACK_SCREENS.has(activeScreen?.dataset.screen)) { const currentName = activeScreen?.dataset.screen; const partnerBack = { "partner-apply": "owner-promo", "partner-dashboard": "owners", "partner-admin": "profile" }; showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || "profile"); }
   }
 }, { passive: true });
 document.addEventListener("touchcancel", () => { backSwipeStart = null; }, { passive: true });

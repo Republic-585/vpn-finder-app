@@ -844,14 +844,17 @@ async function toggleAllNotifications() {
   const status = byId("notification-settings-status");
   if (status) { status.hidden = true; status.textContent = ""; }
   try {
-    const result = await supportRequest("notification_settings_update", {
-      support_replies_enabled: enabled,
-      news_enabled: enabled,
-      important_enabled: enabled
-    });
-    notificationPreferences = { ...DEFAULT_NOTIFICATION_PREFERENCES, ...(result.preferences || notificationPreferences) };
+    for (const key of Object.keys(DEFAULT_NOTIFICATION_PREFERENCES)) {
+      const result = await supportRequest("notification_settings_update", { [key]: enabled });
+      notificationPreferences = { ...notificationPreferences, ...(result.preferences || {}), [key]: enabled };
+    }
     if (enabled) playSupportNotificationSound();
   } catch (_) {
+    for (const key of Object.keys(DEFAULT_NOTIFICATION_PREFERENCES)) {
+      try {
+        await supportRequest("notification_settings_update", { [key]: previousPreferences[key] === true });
+      } catch (_) { /* Keep trying to restore the remaining notification categories. */ }
+    }
     notificationPreferences = previousPreferences;
     supportSoundsEnabled = previousSound;
     try { localStorage.setItem(SUPPORT_SOUND_KEY, previousSound ? "1" : "0"); } catch (_) {}

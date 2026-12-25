@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T22:53:11.557Z",
+  "generatedAt": "2026-12-25T18:00:49.090Z",
   "count": 36,
   "avatars": [
     {
@@ -95,11 +95,11 @@
     {
       "id": "VPN-011",
       "name": "Adrenaline VPN",
-      "file": "VPN-011.jpg",
-      "bytes": 19943,
-      "sha256": "163ef6488c8217eaa660376ca26dda8a17e664a51aa68325f076ce2a5e6fb608",
-      "sourceHost": "cdn4.telesco.pe",
-      "finalHost": "cdn4.telesco.pe"
+      "file": "VPN-011.svg",
+      "bytes": 16346,
+      "sha256": "fa854af4a70b54b02a6a42926f0ad30a621668dddf050950221fa298507dacf5",
+      "sourceHost": "adrnet.su",
+      "finalHost": "adrnet.su"
     },
     {
       "id": "VPN-012",

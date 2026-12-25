@@ -8918,13 +8918,13 @@ body:has(#screen-owner-promo.active) .main-content{
 }
 
 
-/* Keep the track exactly one viewport wide; each slide is one viewport wide. */
+/* Use a five-panel track; each panel occupies exactly one carousel viewport. */
 #screen-catalog .catalog-promo-carousel .catalog-promo-track{
-  width:100%!important;
+  width:500%!important;
 }
 #screen-catalog .catalog-promo-carousel .catalog-promo-slide{
-  flex:0 0 100%!important;
-  width:100%!important;
-  min-width:100%!important;
-  max-width:100%!important;
+  flex:0 0 20%!important;
+  width:20%!important;
+  min-width:20%!important;
+  max-width:20%!important;
 }

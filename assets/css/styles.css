@@ -8653,5 +8653,6 @@ body:has(#screen-owner-promo.active) .main-content{
    Decorative artwork extending above and below that panel is intentionally excluded. */
 #screen-catalog .catalog-promo-carousel .catalog-promo-slide .catalog-promo-wrap.popular-card .catalog-promo-banner.catalog-project-art{
   aspect-ratio:2.33/1!important;
-  background:linear-gradient(to bottom,transparent 10.5%,var(--raised) 10.5%)!important;
+  background:var(--raised)!important;
+  clip-path:inset(10.5% 0 0 round 20px)!important;
 }

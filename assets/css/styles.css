@@ -8611,3 +8611,39 @@ body:has(#screen-owner-promo.active) .main-content{
   .orientation-guard-icon{display:block;width:64px;height:64px;object-fit:contain;filter:invert(1)}html[data-theme="light"] .orientation-guard-icon{filter:none}
   .orientation-guard-content p{margin:0;max-width:280px;font-size:17px;font-weight:600;line-height:1.35}
 }
+
+
+/* Finder promo carousel: the empty slide matches the banner's flat left-side panel area. */
+#screen-catalog .catalog-promo-track{
+  transition:transform .42s cubic-bezier(.22,.72,.24,1);
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-slide .catalog-promo-wrap.popular-card .catalog-project-art{
+  display:block!important;
+  width:100%!important;
+  aspect-ratio:2.28/1!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:20px!important;
+  background:var(--raised)!important;
+  box-shadow:none!important;
+  line-height:0!important;
+}
+#screen-catalog .catalog-promo-pagination{
+  position:relative!important;
+  inset:auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  padding:10px 0 0!important;
+  pointer-events:auto!important;
+}
+#screen-catalog .catalog-promo-pagination button{
+  background:rgba(150,155,165,.38)!important;
+}
+#screen-catalog .catalog-promo-pagination button.is-active{
+  background:var(--blue)!important;
+}

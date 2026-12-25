@@ -338,13 +338,10 @@
         feedback("partner-application-status","Загружаем логотип…");payload.logo_url=await uploadLogo(logoFile);
       }
       const request={application_id:applicationId||null,service_name:name,payload};
-      const isDraft=currentApplication?.status==="draft"||form.dataset.applicationStatus==="draft";
-      if(!applicationId||isDraft){
-        const selected=document.querySelector('#screen-owner-promo [data-owner-plan][aria-checked="true"]');
-        const planCode=String(selected?.dataset.ownerPlan||"");
-        if(!["30","180","365"].includes(planCode))throw new Error("Сначала выберите тариф размещения.");
-        request.plan_code=planCode;
-      }
+      const selected=document.querySelector('#screen-owner-promo [data-owner-plan][aria-checked="true"]');
+      const planCode=String(selected?.dataset.ownerPlan||"");
+      if(["30","180","365"].includes(planCode))request.plan_code=planCode;
+      if(!applicationId&&!request.plan_code)throw new Error("Сначала выберите тариф размещения.");
       const result=await api("submit_application",request);
       if(result.invoice_url){
         if(!tg||typeof tg.openInvoice!=="function")throw new Error("Откройте Finder через Telegram, чтобы оплатить размещение.");
@@ -418,7 +415,7 @@
     finally{button.disabled=false;}
   }
   async function adminAction(action,id,decision) {
-    if(!window.confirm(decision==="approved"?"Одобрить изменения?":decision==="rejected"?"Отклонить?":decision==="publish"?"Опубликовать VPN в каталоге?":"Запросить изменения?"))return;
+    if(!window.confirm(decision==="approved"?"Одобрить изменения?":decision==="rejected"?"Отклонить?":decision==="publish"?"Опубликовать сервис в каталоге?":"Запросить изменения?"))return;
     try{
       const note=document.querySelector('.partner-admin-note[data-note-id="'+CSS.escape(id)+'"]')?.value.trim()||"";
       if(["changes_requested","rejected"].includes(decision)&&!note){tg?.showAlert?.(decision==="rejected"?"Укажите причину отклонения.":"Добавьте комментарий для владельца.");return;}

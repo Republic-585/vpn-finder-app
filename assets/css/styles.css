@@ -8680,3 +8680,36 @@ body:has(#screen-owner-promo.active) .main-content{
   width:100%!important;
   box-sizing:border-box!important;
 }
+
+/* Full-bleed promo carousel: extend both slides to the device edges, without exposing the neighboring slide. */
+#screen-catalog .catalog-promo-carousel{
+  width:calc(100% + 36px)!important;
+  max-width:none!important;
+  margin-left:-18px!important;
+  margin-right:-18px!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+#screen-catalog .catalog-promo-track{
+  width:100%!important;
+  gap:0!important;
+  flex-wrap:nowrap!important;
+}
+#screen-catalog .catalog-promo-slide{
+  flex:0 0 100%!important;
+  width:100%!important;
+  min-width:100%!important;
+  box-sizing:border-box!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-slide .catalog-promo-wrap.popular-card{
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-slide .catalog-promo-wrap.popular-card .catalog-promo-banner{
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}

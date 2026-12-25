@@ -2619,7 +2619,7 @@ function ensurePartnersModule() {
   if (partnersModulePromise) return partnersModulePromise;
   partnersModulePromise = new Promise(resolve => {
     const script = document.createElement("script");
-    script.src = "./assets/js/partners.js?v=20261226-cache-refresh-v2";
+    script.src = "./assets/js/partners.js?v=20261226-cabinet-open-fix-v1";
     script.onload = () => resolve(true);
     script.onerror = () => {
       partnersModulePromise = null;

@@ -8908,3 +8908,11 @@ body:has(#screen-owner-promo.active) .main-content{
 #screen-catalog .catalog-promo-carousel .catalog-promo-pagination[hidden]{
   display:none!important;
 }
+
+
+/* Match the placeholder banner height to the compact Popular service block. */
+#screen-catalog .catalog-promo-carousel .catalog-promo-placeholder{
+  height:76px!important;
+  min-height:76px!important;
+  aspect-ratio:auto!important;
+}

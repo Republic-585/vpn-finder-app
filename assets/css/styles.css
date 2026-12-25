@@ -8647,3 +8647,10 @@ body:has(#screen-owner-promo.active) .main-content{
 #screen-catalog .catalog-promo-pagination button.is-active{
   background:var(--blue)!important;
 }
+
+
+/* Match the empty carousel slide to the flat banner panel height on its left edge.
+   Decorative artwork extending above and below that panel is intentionally excluded. */
+#screen-catalog .catalog-promo-carousel .catalog-promo-slide .catalog-promo-wrap.popular-card .catalog-promo-banner.catalog-project-art{
+  aspect-ratio:2.62/1!important;
+}

@@ -549,6 +549,7 @@
 
   if(isOwner&&$("partners-admin-menu-row"))$("partners-admin-menu-row").hidden=false;
   const observer=new MutationObserver(()=>{
+    if($("screen-profile")?.classList.contains("active"))loadEntry();
     if($("screen-owners")?.classList.contains("active"))loadEntry();
     if($("screen-partner-dashboard")?.classList.contains("active"))loadDashboard();
     if($("screen-partner-admin")?.classList.contains("active"))loadAdmin();

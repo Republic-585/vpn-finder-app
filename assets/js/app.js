@@ -4986,6 +4986,9 @@ document.addEventListener("click", event => {
     return;
   }
   if (button.dataset.go) {
+    if (button.classList.contains("owner-benefit-sheet-cta")) {
+      document.getElementById("owner-benefit-sheet")?.dispatchEvent(new Event("finder-benefit-back"));
+    }
     showScreen(button.dataset.go, button.dataset.backScreen || null);
     return;
   }

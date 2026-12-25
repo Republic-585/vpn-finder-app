@@ -2546,7 +2546,7 @@ function ensurePartnersModule() {
   if (partnersModulePromise) return partnersModulePromise;
   partnersModulePromise = new Promise(resolve => {
     const script = document.createElement("script");
-    script.src = "./assets/js/partners.js?v=20261225-stars-application-payment-v1";
+    script.src = "./assets/js/partners.js?v=20261225-partner-card-editor-v2";
     script.onload = () => resolve(true);
     script.onerror = () => {
       partnersModulePromise = null;

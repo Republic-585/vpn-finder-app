@@ -22,7 +22,7 @@
   const statusText = value => ({
     draft:"Черновик",submitted:"Отправлена",reviewing:"На проверке",
     changes_requested:"Нужны изменения",approved:"Одобрена",published:"Опубликована",
-    rejected:"Отклонена",pending:"На модерации",active:"Активен",paused:"Приостановлен",
+    rejected:"Отклонена",pending:"На модерации",active:"Активен",paused:"Приостановлен",expired:"Срок истёк",
     suspended:"Приостановлен",invited:"Приглашение",revoked:"Отозвано"
   }[value] || "В обработке");
   const statusClass = value => ["active","published"].includes(value) ? "is-active" : ["pending","submitted","reviewing","approved","changes_requested"].includes(value) ? "is-pending" : "";
@@ -78,7 +78,7 @@
       currentApplication = ["changes_requested","draft"].includes(app?.status) ? app : null;
       if (data.memberships?.length) {
         showEntryState("member");
-        const cabinetActive=(data.memberships||[]).some(group=>(group.links||[]).some(link=>link.status==="active"));
+        const cabinetActive=(data.memberships||[]).length>0;
         const cabinetButton=$("partner-dashboard-open");
         if(cabinetButton){
           cabinetButton.hidden=false;
@@ -139,17 +139,24 @@
           const stat=serviceStats(group.stats,service.id);
           const program=(group.programs||[]).find(x=>x.service_id===service.id)||{};
           const link=(group.links||[]).find(x=>x.service_id===service.id)||{};
+          const placement=(data.applications||[]).find(x=>x.service_id===service.id);
+          const placementStatus=placement?.status==="expired"?"expired":link.status;
+          const expiryDate=placement?.expires_at?new Date(placement.expires_at).toLocaleDateString(window.finderGetLanguage?.()==="en"?"en-US":"ru-RU"):"";
+          const placementMeta=placement?.status==="expired"?'<div class="partner-service-meta">Срок размещения истёк</div>':placement?.status==="published"&&expiryDate?'<div class="partner-service-meta">Размещение до '+esc(expiryDate)+'</div>':placement?.status==="approved"&&placement?.paid_at?'<div class="partner-service-meta">Оплачено. Ожидает повторной публикации.</div>':"";
+          const renewalControls=placement&&["published","expired"].includes(placement.status)?'<div class="partner-renew-row"><label class="partner-publish-link">Срок продления<select class="partner-renew-select"><option value="30">30 дней · 199 ₽</option><option value="180">6 месяцев · 999 ₽</option><option value="365">1 год · 1 799 ₽</option></select></label><button type="button" data-action="partner-renew" data-service-id="'+esc(service.id)+'" data-partner-id="'+esc(group.partner.id)+'">Продлить размещение</button><span class="partner-renew-status" data-renew-status></span></div>':"";
           const details=[service.min_price!==null&&service.min_price!==undefined?String(service.min_price)+" "+(service.price_currency||"RUB"):"",service.devices_limit?service.devices_limit+" устройств":"",service.countries_count?service.countries_count+" стран":"",service.trial_days!==null&&service.trial_days!==undefined?(Number(service.trial_days)>0?"Пробный период "+service.trial_days+" дн.":"Без теста"):"",service.traffic_limit||"",(service.platforms||[]).join(", "),service.whitelist_support?"Обход белых списков":"Без обхода белых списков"].filter(Boolean).join(" · ");
           const plans=(service.plans||[]).map(p=>typeof p==="string"?p:[p.name,p.price_rub!==undefined?String(p.price_rub)+" ₽":p.price!==undefined?String(p.price)+" "+(p.currency||service.price_currency||""):"",p.duration_days?(p.duration_days+" дн."):p.duration_months?(p.duration_months+" мес."):p.period??""].filter(x=>x!==null&&x!==undefined&&x!=="").join(" · ")).filter(Boolean).join(" / ");
           const commissionText=program.commission_model==="revshare"?(program.commission_value!==null&&program.commission_value!==undefined?String(program.commission_value)+"%":"RevShare"):program.commission_model==="cpa"?(program.commission_value!==null&&program.commission_value!==undefined?String(program.commission_value)+" "+(program.commission_currency||"RUB"):"CPA"):program.commission_model==="hybrid"?"Hybrid · условия согласуются":"По договорённости";
-          return '<div class="partner-service-row"><div class="partner-service-head"><strong>'+esc(service.name)+'</strong><span class="partner-status '+statusClass(link.status)+'">'+esc(statusText(link.status))+'</span></div>'+
+          return '<div class="partner-service-row"><div class="partner-service-head"><strong>'+esc(service.name)+'</strong><span class="partner-status '+statusClass(placementStatus)+'">'+esc(statusText(placementStatus))+'</span></div>'+
             '<div class="partner-service-meta">'+fmt(stat.views)+' просмотров · '+fmt(stat.clicks)+' переходов · '+fmt(stat.unique_clicks)+' уникальных</div>'+
             (details?'<div class="partner-service-meta">'+esc(details)+'</div>':"")+
             (plans?'<div class="partner-service-meta">Тарифы: '+esc(plans)+'</div>':"")+
+            placementMeta+
             '<div class="partner-service-meta">Комиссия: '+esc(commissionText)+'</div>'+
             '<div class="partner-service-meta">Подтверждение: '+esc(program.confirmation_method==="api"?"API":program.confirmation_method==="webhook"?"Webhook":program.confirmation_method==="import"?"Импорт":"Вручную")+'</div>'+
             '<div class="partner-action-row">'+(program.referral_url?'<button type="button" data-action="partner-copy-ref" data-url="'+esc(program.referral_url)+'">Скопировать ссылку</button>':"")+
-            '<button type="button" data-action="partner-edit" data-service-id="'+esc(service.id)+'" data-partner-id="'+esc(group.partner.id)+'">Предложить изменения</button></div></div>';
+            '<button type="button" data-action="partner-edit" data-service-id="'+esc(service.id)+'" data-partner-id="'+esc(group.partner.id)+'">Предложить изменения</button></div>'+
+            renewalControls+'</div>';
         }).join("") : '<div class="partner-empty">Сервис ещё не добавлен.</div><button class="connect-button" type="button" data-go="partner-apply">Добавить сервис</button>';
         const versions=(group.versions||[]).slice(0,5).map(v=>'<div class="partner-service-row"><div class="partner-service-head"><strong>Изменение №'+fmt(v.version_number)+'</strong><span class="partner-status '+statusClass(v.status)+'">'+esc(statusText(v.status))+'</span></div><div class="partner-service-meta">'+(v.moderator_note?esc(v.moderator_note):"Ожидает решения команды")+'</div></div>').join("");
         return '<section><h2>'+esc(group.partner.name)+'</h2>'+cards+
@@ -160,6 +167,28 @@
     } catch(error) {
       root.innerHTML='<div class="partner-empty">'+esc(error.message)+'</div>';
     } finally { dashboardLoading=false; }
+  }
+  async function createRenewal(button) {
+    const row=button.closest(".partner-renew-row"),select=row?.querySelector(".partner-renew-select"),status=row?.querySelector("[data-renew-status]");
+    const planCode=String(select?.value||"30");
+    button.disabled=true;
+    if(status)status.textContent="Создаём счёт…";
+    try{
+      const result=await api("create_renewal_invoice",{partner_id:button.dataset.partnerId,service_id:button.dataset.serviceId,plan_code:planCode});
+      if(!tg||typeof tg.openInvoice!=="function")throw new Error("Откройте Finder через Telegram, чтобы оплатить размещение.");
+      if(status)status.textContent="Открываем оплату…";
+      tg.openInvoice(result.invoice_url,paymentStatus=>{
+        if(!status)return;
+        if(paymentStatus==="paid"){
+          status.textContent="Оплата прошла. Обновляем срок…";
+          setTimeout(()=>loadDashboard(),1500);
+          if(tg?.HapticFeedback?.notificationOccurred)tg.HapticFeedback.notificationOccurred("success");
+        }else if(paymentStatus==="cancelled")status.textContent="Оплата отменена.";
+        else if(paymentStatus==="failed")status.textContent="Не удалось открыть оплату.";
+        else if(paymentStatus==="pending")status.textContent="Ожидаем подтверждение оплаты…";
+      });
+    }catch(error){if(status)status.textContent=error.message;}
+    finally{button.disabled=false;}
   }
   function renderApplication(app) {
     const p=app.payload||{},id=esc(app.id);
@@ -474,7 +503,7 @@
     if(!button)return;
     const action=button.dataset.action;
     if(action==="partner-open-cabinet"){
-      const active=(currentDashboard?.memberships||[]).some(group=>(group.links||[]).some(link=>link.status==="active"));
+      const active=(currentDashboard?.memberships||[]).length>0;
       if(!active){
         event.preventDefault();
         event.stopPropagation();
@@ -488,6 +517,7 @@
     else if(action==="partner-copy-code"){copyCode();}
     else if(action==="partner-logo-clear"){const input=$("partner-logo-file");if(input)input.value="";setLogoPreview("");}
     else if(action==="partner-copy-ref"){copyValue(button.dataset.url||"");}
+    else if(action==="partner-renew"){createRenewal(button);}
     else if(action==="partner-admin-save-card"){saveAdminCard(button.dataset.id,button);}
     else if(action==="partner-admin-review"){adminAction("application",button.dataset.id,button.dataset.decision);}
     else if(action==="partner-admin-publish"){adminAction("publish",button.dataset.id,"publish");}

@@ -8681,12 +8681,12 @@ body:has(#screen-owner-promo.active) .main-content{
   box-sizing:border-box!important;
 }
 
-/* Full-bleed promo carousel: extend both slides to the device edges, without exposing the neighboring slide. */
+/* Keep both promo slides aligned to the catalogue content column with its normal side gutters. */
 #screen-catalog .catalog-promo-carousel{
-  width:calc(100% + 36px)!important;
-  max-width:none!important;
-  margin-left:-18px!important;
-  margin-right:-18px!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin-left:0!important;
+  margin-right:0!important;
   overflow:hidden!important;
   box-sizing:border-box!important;
 }

@@ -9024,9 +9024,10 @@ body:has(#screen-owner-promo.active) .main-content{
   margin:0!important;
 }
 #screen-compare .rating-diamond-stage canvas.rating-diamond-canvas{
-  width:min(76vw,280px)!important;
-  height:min(76vw,280px)!important;
-  max-width:280px!important;
-  max-height:280px!important;
+  /* Keep the SDK WebGL surface at its original render scale to avoid resampling artifacts. */
+  width:min(66vw,230px)!important;
+  height:min(66vw,230px)!important;
+  max-width:230px!important;
+  max-height:230px!important;
   margin:0!important;
 }

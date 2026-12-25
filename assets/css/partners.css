@@ -1,4 +1,4 @@
-/* VPN Finder Partners — existing typography, colors and controls. */
+/* Finder Partners — existing typography, colors and controls. */
 .partner-screen{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .partner-screen .page-heading{margin-bottom:18px}
 .partner-screen .page-heading p{margin:7px 0 0;color:var(--muted);font-size:var(--type-secondary);line-height:1.4}
@@ -313,7 +313,9 @@
 }
 
 
-/* Single-page partner application form. */
+/* Single-page universal partner application form. */
+#screen-partner-apply .partner-vpn-only{display:grid;gap:14px}
+#screen-partner-apply .partner-vpn-only[hidden]{display:none!important}
 #screen-partner-apply .partner-form{display:grid;gap:26px}
 #screen-partner-apply .partner-progress{display:none!important}
 #screen-partner-apply .partner-step,

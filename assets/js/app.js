@@ -2604,6 +2604,8 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   if (name === "news") markNewsAsRead();
   document.documentElement.classList.toggle("profile-screen-active", name === "profile");
   document.body.classList.toggle("profile-screen-active", name === "profile");
+  document.documentElement.classList.toggle("compare-screen-active", name === "compare");
+  document.body.classList.toggle("compare-screen-active", name === "compare");
   document.documentElement.classList.toggle("language-screen-active", name === "language");
   document.body.classList.toggle("language-screen-active", name === "language");
   document.documentElement.classList.toggle("contact-screen-active", name === "contact");

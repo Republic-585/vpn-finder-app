@@ -413,7 +413,7 @@
     if(!window.confirm(decision==="approved"?"Одобрить изменения?":decision==="rejected"?"Отклонить?":decision==="publish"?"Опубликовать VPN в каталоге?":"Запросить изменения?"))return;
     try{
       const note=document.querySelector('.partner-admin-note[data-note-id="'+CSS.escape(id)+'"]')?.value.trim()||"";
-      if(decision==="changes_requested"&&!note){tg?.showAlert?.("Добавьте комментарий для владельца.");return;}
+      if(["changes_requested","rejected"].includes(decision)&&!note){tg?.showAlert?.(decision==="rejected"?"Укажите причину отклонения.":"Добавьте комментарий для владельца.");return;}
       if(action==="application")await api("admin_review",{application_id:id,decision,note});
       if(action==="publish"){
         const referralUrl=document.querySelector('[data-affiliate-url="'+CSS.escape(id)+'"]')?.value.trim()||"";

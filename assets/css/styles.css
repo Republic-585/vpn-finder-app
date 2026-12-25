@@ -3188,7 +3188,7 @@ html.profile-screen-active .bottom-nav-dock{
 #screen-profile .notification-setting-switch i{width:44px;height:26px;display:block;border-radius:9999px!important;background:#fff;box-shadow:none;transform:translateX(0);transition:transform 180ms cubic-bezier(.2,.8,.2,1)}
 #screen-profile .profile-notifications-toggle[aria-pressed="true"] .notification-setting-switch{background:#34C759}
 #screen-profile .profile-notifications-toggle[aria-pressed="true"] .notification-setting-switch i{transform:translateX(22px)}
-#screen-profile .profile-notifications-toggle.is-muted .profile-menu-leading>span:last-child{color:var(--secondary)}
+
 #screen-profile .profile-notification-status{margin:8px 4px 0;color:var(--secondary);font-size:var(--type-caption);line-height:1.4}
 #screen-profile .profile-notification-status[hidden]{display:none}
 #screen-profile .notifications-tile{background:#D99A32!important}

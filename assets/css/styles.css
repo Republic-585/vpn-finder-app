@@ -8696,9 +8696,9 @@ body:has(#screen-owner-promo.active) .main-content{
   flex-wrap:nowrap!important;
 }
 #screen-catalog .catalog-promo-slide{
-  flex:0 0 100%!important;
-  width:100%!important;
-  min-width:100%!important;
+  flex:0 0 50%!important;
+  width:50%!important;
+  min-width:50%!important;
   box-sizing:border-box!important;
 }
 #screen-catalog .catalog-promo-carousel .catalog-promo-slide .catalog-promo-wrap.popular-card{

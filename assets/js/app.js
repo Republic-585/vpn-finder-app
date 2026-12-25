@@ -845,6 +845,12 @@ function updateNotificationSwitch(button, enabled) {
   if (!button) return;
   const nextState = enabled ? "true" : "false";
   const previousState = button.getAttribute("aria-pressed");
+  if (notificationThumbSpringPosition === null) {
+    notificationThumbSpringPosition = previousState === "true" ? 22 : 0;
+    notificationThumbSpringTarget = notificationThumbSpringPosition;
+    const initialThumb = button.querySelector(".notification-setting-switch i");
+    if (initialThumb) initialThumb.style.transform = `translateX(${notificationThumbSpringPosition}px)`;
+  }
   button.setAttribute("aria-pressed", nextState);
   if (previousState !== nextState) animateNotificationThumb(button, enabled);
   button.classList.toggle("is-muted", !enabled);

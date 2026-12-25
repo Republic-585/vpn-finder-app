@@ -5935,6 +5935,7 @@ html.support-screen-active #screen-support .support-method-container .support-ta
 /* Original TON Connect WebGL diamond rendered locally in the Top tab */
 #screen-compare .rating-page-heading{padding-bottom:0}
 #screen-compare .rating-diamond-stage{
+  position:relative;
   min-height:min(58vh,520px);
   display:grid;
   place-items:center;
@@ -5942,10 +5943,15 @@ html.support-screen-active #screen-support .support-method-container .support-ta
   -webkit-tap-highlight-color:transparent;
 }
 #screen-compare .rating-diamond{
+  position:absolute;
+  top:50%;
+  left:50%;
+  z-index:1;
   display:block;
-  width:min(58vw,230px);
-  height:auto;
+  width:min(66vw,230px);
+  height:min(66vw,230px);
   object-fit:contain;
+  transform:translate(-50%,-50%);
   user-select:none;
   pointer-events:none;
 }
@@ -5955,6 +5961,8 @@ html.support-screen-active #screen-support .support-method-container .support-ta
   height:min(66vw,230px)!important;
   max-width:230px;
   max-height:230px;
+  position:relative;
+  z-index:0;
   margin:auto;
   object-fit:contain;
   touch-action:none;

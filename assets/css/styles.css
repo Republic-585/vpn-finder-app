@@ -8910,10 +8910,10 @@ body:has(#screen-owner-promo.active) .main-content{
 }
 
 
-/* Match the placeholder banner height to the compact Popular service block. */
+/* Match the full Popular featured card height: card padding + avatar + label row. */
 #screen-catalog .catalog-promo-carousel .catalog-promo-placeholder{
-  height:76px!important;
-  min-height:76px!important;
+  height:134px!important;
+  min-height:134px!important;
   aspect-ratio:auto!important;
 }
 

@@ -89,8 +89,9 @@
         }
         const update=$("partner-entry-member-update");
         if(currentApplication&&update){
+          const draft=app.status==="draft";
           update.hidden=false;
-          update.innerHTML='<strong>'+esc(app.service_name)+'</strong><span class="partner-status is-pending">Нужны изменения</span><p>'+esc(app.admin_note||"Нужно внести изменения.")+'</p><button class="partner-secondary-button" type="button" data-action="partner-edit-application">Исправить заявку</button>';
+          update.innerHTML='<strong>'+esc(app.service_name)+'</strong><span class="partner-status is-pending">'+esc(statusText(app.status))+'</span><p>'+esc(app.admin_note||(draft?"Оплата не завершена. Продолжите заявку, чтобы открыть счёт.":"Нужно внести изменения."))+'</p><button class="partner-secondary-button" type="button" data-action="partner-edit-application">'+(draft?"Продолжить заявку":"Исправить заявку")+'</button>';
         }else if(update){update.hidden=true;update.innerHTML="";}
       } else {
         if (app) {

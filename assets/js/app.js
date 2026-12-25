@@ -2632,7 +2632,7 @@ function ensurePartnersModule() {
 }
 
 function showScreen(name, backScreen = null, isHistoryBack = false) {
-  if (["owners", "partner-apply", "partner-dashboard", "partner-admin"].includes(name)) {
+  if (["profile", "owners", "partner-apply", "partner-dashboard", "partner-admin"].includes(name)) {
     ensurePartnersModule();
   }
   screens.forEach(screen => screen.classList.remove("swipe-back-no-entry"));

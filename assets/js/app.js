@@ -4939,14 +4939,34 @@ function refreshCatalogPromoCarousel(carousel, activeIndex = 0) {
   if (pagination) pagination.hidden = slides.length < 2;
   carousel.dataset.activeSlide = String(active);
 }
+const catalogPromoTimers = new WeakMap();
+function resetCatalogPromoAutoplay(carousel) {
+  if (!carousel) return;
+  const previousTimer = catalogPromoTimers.get(carousel);
+  if (previousTimer) window.clearInterval(previousTimer);
+  const slideCount = carousel.querySelectorAll(".catalog-promo-slide").length;
+  if (slideCount < 2) return;
+  const timer = window.setInterval(() => {
+    if (document.hidden || !document.querySelector("#screen-catalog.active")) return;
+    const count = carousel.querySelectorAll(".catalog-promo-slide").length;
+    if (count < 2) return;
+    const current = Number(carousel.dataset.activeSlide || 0);
+    refreshCatalogPromoCarousel(carousel, (current + 1) % count);
+  }, 5000);
+  catalogPromoTimers.set(carousel, timer);
+}
 document.querySelectorAll(".catalog-promo-carousel").forEach(carousel => {
   refreshCatalogPromoCarousel(carousel, 0);
+  resetCatalogPromoAutoplay(carousel);
 });
 document.addEventListener("click", event => {
   const dot = event.target.closest("[data-promo-slide]");
   if (!dot) return;
   const carousel = dot.closest(".catalog-promo-carousel");
-  if (carousel) refreshCatalogPromoCarousel(carousel, Number(dot.dataset.promoSlide || 0));
+  if (carousel) {
+    refreshCatalogPromoCarousel(carousel, Number(dot.dataset.promoSlide || 0));
+    resetCatalogPromoAutoplay(carousel);
+  }
 });
 document.querySelectorAll(".catalog-promo-carousel").forEach(carousel => {
   let touchStartX = 0;
@@ -4957,6 +4977,7 @@ document.querySelectorAll(".catalog-promo-carousel").forEach(carousel => {
     if (Math.abs(delta) < 42) return;
     const current = Number(carousel.dataset.activeSlide || 0);
     refreshCatalogPromoCarousel(carousel, current + (delta < 0 ? 1 : -1));
+    resetCatalogPromoAutoplay(carousel);
   }, {passive:true});
 });
 document.addEventListener("click", event => {

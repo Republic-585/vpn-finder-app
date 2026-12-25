@@ -2586,6 +2586,9 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
     savedProfileMenuScrollTop = window.scrollY || document.scrollingElement?.scrollTop || savedProfileMenuScrollTop || 0;
   }
   const isPartnerApplicationReturn = previousScreenName === "partner-apply" && name === "owner-promo";
+  if (isPartnerApplicationReturn && screenNavigationHistory[screenNavigationHistory.length - 1] === "owner-promo") {
+    screenNavigationHistory.pop();
+  }
   if (!isHistoryBack && !isPartnerApplicationReturn && previousScreenName && previousScreenName !== name) {
     if (BACK_SCREENS.has(name)) {
       const historyDestination = name === "owners" ? (backScreen || previousScreenName) : previousScreenName;

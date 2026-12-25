@@ -8916,3 +8916,15 @@ body:has(#screen-owner-promo.active) .main-content{
   min-height:76px!important;
   aspect-ratio:auto!important;
 }
+
+
+/* Keep the track exactly one viewport wide; each slide is one viewport wide. */
+#screen-catalog .catalog-promo-carousel .catalog-promo-track{
+  width:100%!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-slide{
+  flex:0 0 100%!important;
+  width:100%!important;
+  min-width:100%!important;
+  max-width:100%!important;
+}

@@ -496,17 +496,23 @@
     tg?.showPopup?.({title:"Готово",message:"Код приглашения скопирован.",buttons:[{type:"ok"}]});
   }
 
-  document.addEventListener("click",event=>{
+  document.addEventListener("click",async event=>{
     const button=event.target.closest("[data-action^='partner-']");
     if(!button)return;
     const action=button.dataset.action;
     if(action==="partner-open-cabinet"){
-      const active=(currentDashboard?.memberships||[]).length>0;
-      if(!active){
-        event.preventDefault();
-        event.stopPropagation();
-        tg?.showPopup?.({message:"Сначала добавьте сервис, чтобы открыть кабинет.",buttons:[{type:"ok"}]});
-      }
+      event.preventDefault();event.stopPropagation();
+      try{
+        if(!currentDashboard)currentDashboard=await api("dashboard");
+        const active=(currentDashboard?.memberships||[]).length>0;
+        if(!active){
+          tg?.showPopup?.({message:"Сначала добавьте сервис, чтобы открыть кабинет.",buttons:[{type:"ok"}]});
+          return;
+        }
+        if(typeof window.showFinderScreen==="function")window.showFinderScreen("partner-dashboard");
+        else throw new Error("Не удалось открыть кабинет. Перезапустите Finder.");
+      }catch(error){tg?.showAlert?.(error.message);}
+      return;
     }
     else if(action==="partner-dashboard-tab"){dashboardTab=button.dataset.tab||"services";renderDashboardContent();}
     else if(action==="partner-accept-invite"){acceptInvite();}

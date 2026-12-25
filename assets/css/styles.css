@@ -8657,3 +8657,26 @@ body:has(#screen-owner-promo.active) .main-content{
   clip-path:inset(10.5% 0 0 round 20px)!important;
 }
 
+/* Keep the promo carousel on a single visible slide and size the blank slide to the catalog column. */
+#screen-catalog .catalog-promo-carousel{
+  overflow:hidden!important;
+}
+#screen-catalog .catalog-promo-track{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  gap:0!important;
+}
+#screen-catalog .catalog-promo-slide{
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+#screen-catalog .catalog-promo-slide:nth-child(2) .catalog-promo-wrap.popular-card{
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+#screen-catalog .catalog-promo-slide:nth-child(2) .catalog-promo-wrap.popular-card .catalog-project-art{
+  width:100%!important;
+  box-sizing:border-box!important;
+}

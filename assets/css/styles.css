@@ -9004,3 +9004,43 @@ body:has(#screen-owner-promo.active) .main-content{
   max-width:280px;
   max-height:280px;
 }
+
+
+/* Center the Top diamond against the actual device viewport, not the content area. */
+.main-content:has(#screen-compare.active){
+  padding-bottom:0!important;
+  overflow:hidden!important;
+}
+#screen-compare.active{
+  position:relative!important;
+  height:100dvh!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  animation:none!important;
+  transform:none!important;
+}
+#screen-compare #compare-list{
+  width:100%;
+  height:100%;
+}
+#screen-compare .rating-diamond-stage{
+  position:fixed!important;
+  inset:0!important;
+  z-index:1;
+  display:grid!important;
+  width:100vw!important;
+  height:100dvh!important;
+  min-height:0!important;
+  place-items:center!important;
+  overflow:hidden!important;
+  pointer-events:none;
+}
+#screen-compare .rating-diamond-stage .rating-diamond,
+#screen-compare .rating-diamond-stage canvas.rating-diamond-canvas{
+  width:min(76vw,280px)!important;
+  height:min(76vw,280px)!important;
+  max-width:280px!important;
+  max-height:280px!important;
+  margin:0!important;
+  pointer-events:auto;
+}

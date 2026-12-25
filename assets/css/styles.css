@@ -3184,10 +3184,10 @@ html.profile-screen-active .bottom-nav-dock{
 
 /* Single master notification switch in the profile settings menu. */
 #screen-profile .profile-notifications-toggle{min-height:56px}
-#screen-profile .notification-setting-switch{width:54px;height:28px;padding:5px 4px;display:inline-flex;align-items:center;flex:0 0 auto;border-radius:999px;background:#8E8E93;transition:background-color 180ms ease}
-#screen-profile .notification-setting-switch i{width:26px;height:18px;display:block;border-radius:999px;background:#fff;box-shadow:none;transform:translateX(0);transition:transform 180ms cubic-bezier(.2,.8,.2,1)}
+#screen-profile .notification-setting-switch{width:64px;height:34px;padding:2px;display:inline-flex;align-items:center;flex:0 0 auto;border-radius:999px;background:#8E8E93;transition:background-color 180ms ease}
+#screen-profile .notification-setting-switch i{width:34px;height:30px;display:block;border-radius:999px;background:#fff;box-shadow:none;transform:translateX(0);transition:transform 180ms cubic-bezier(.2,.8,.2,1)}
 #screen-profile .profile-notifications-toggle[aria-pressed="true"] .notification-setting-switch{background:#34C759}
-#screen-profile .profile-notifications-toggle[aria-pressed="true"] .notification-setting-switch i{transform:translateX(20px)}
+#screen-profile .profile-notifications-toggle[aria-pressed="true"] .notification-setting-switch i{transform:translateX(26px)}
 #screen-profile .profile-notifications-toggle.is-muted .profile-menu-leading>span:last-child{color:var(--secondary)}
 #screen-profile .profile-notification-status{margin:8px 4px 0;color:var(--secondary);font-size:var(--type-caption);line-height:1.4}
 #screen-profile .profile-notification-status[hidden]{display:none}

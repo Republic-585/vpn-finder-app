@@ -3185,7 +3185,7 @@ html.profile-screen-active .bottom-nav-dock{
 /* Single master notification switch in the profile settings menu. */
 #screen-profile .profile-notifications-toggle{min-height:56px}
 #screen-profile .notification-setting-switch{width:62px;height:28px;padding:2px;display:inline-flex;align-items:center;flex:0 0 auto;border-radius:9999px!important;background:#8E8E93;overflow:hidden;transition:background-color 180ms ease}
-#screen-profile .notification-setting-switch i{width:36px;height:24px;display:block;border-radius:9999px!important;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 0.5px 0 rgba(255,255,255,.7);transform:translateX(0);transition:transform .48s cubic-bezier(.34,1.56,.64,1)}
+#screen-profile .notification-setting-switch i{width:36px;height:24px;display:block;border-radius:9999px!important;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 0.5px 0 rgba(255,255,255,.7);transform:translateX(0);transition:none}
 #screen-profile .profile-notifications-toggle[aria-pressed="true"] .notification-setting-switch{background:#34C759}
 #screen-profile .profile-notifications-toggle[aria-pressed="true"] .notification-setting-switch i{transform:translateX(22px)}
 

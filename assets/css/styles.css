@@ -8980,3 +8980,27 @@ body:has(#screen-owner-promo.active) .main-content{
 #screen-catalog .catalog-promo-carousel.is-dragging .catalog-promo-track{
   transition:none!important;
 }
+
+
+/* Keep the Top diamond fixed in the available screen area without vertical scrolling. */
+.main-content:has(#screen-compare.active){padding-bottom:0!important;overflow:hidden!important}
+#screen-compare.active{
+  height:calc(100dvh - 130px - env(safe-area-inset-bottom));
+  min-height:0!important;
+  overflow:hidden!important;
+}
+#screen-compare #compare-list,
+#screen-compare .rating-diamond-stage{
+  width:100%;
+  height:100%;
+  min-height:0!important;
+}
+#screen-compare .rating-diamond{
+  width:min(70vw,280px);
+}
+#screen-compare .rating-diamond-stage canvas.rating-diamond-canvas{
+  width:min(76vw,280px)!important;
+  height:min(76vw,280px)!important;
+  max-width:280px;
+  max-height:280px;
+}

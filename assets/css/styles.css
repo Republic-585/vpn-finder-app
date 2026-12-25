@@ -8759,3 +8759,17 @@ body:has(#screen-owner-promo.active) .main-content{
  content:"";position:absolute;left:6px;top:0;width:12px;height:6px;border-radius:999px;
  background:rgba(255,255,255,.95);transform:scaleX(var(--promo-progress,0));transform-origin:left center;
 }
+
+
+/* Dismiss control shared by every Finder promo slide. */
+#screen-catalog .catalog-promo-carousel .catalog-promo-wrap .catalog-promo-dismiss{
+ display:grid!important;place-items:center!important;position:absolute!important;
+ z-index:50!important;top:8px!important;right:8px!important;width:30px!important;height:30px!important;
+ padding:0!important;border:0!important;border-radius:50%!important;
+ background:rgba(15,18,24,.34)!important;color:#fff!important;
+ box-shadow:none!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-wrap .catalog-promo-dismiss svg{
+ display:block!important;width:16px!important;height:16px!important;fill:none!important;
+ stroke:currentColor!important;stroke-width:2.4!important;stroke-linecap:round!important;
+}

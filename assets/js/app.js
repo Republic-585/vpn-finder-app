@@ -4985,26 +4985,39 @@ document.querySelectorAll(".catalog-promo-carousel").forEach(carousel=>{
   carousel.addEventListener("pointerdown",event=>{
     if(!event.isPrimary||(event.pointerType==="mouse"&&event.button!==0)||event.target.closest("button,a,input,select,textarea"))return;
     pointerId=event.pointerId;startX=event.clientX;startY=event.clientY;dragX=0;locked=false;
-    track.style.transition="none";
+    const timer=catalogPromoTimers.get(carousel);if(timer)clearTimeout(timer);
+    catalogPromoTimers.delete(carousel);stopCatalogPromoProgress(carousel);
     try{carousel.setPointerCapture(pointerId);}catch(_){}
   });
   carousel.addEventListener("pointermove",event=>{
     if(pointerId===null||event.pointerId!==pointerId)return;
     const dx=event.clientX-startX,dy=event.clientY-startY;
-    if(!locked&&Math.abs(dx)>7&&Math.abs(dx)>Math.abs(dy)*1.12)locked=true;
+    if(!locked){
+      if(Math.abs(dy)>Math.abs(dx)*1.12&&Math.abs(dy)>8){pointerId=null;return;}
+      if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.12){
+        locked=true;
+        carousel.classList.add("is-dragging");
+        track.style.transition="none";
+      }
+    }
     if(!locked)return;
     event.preventDefault();dragX=dx;render(dragX);
   });
   const finish=event=>{
     if(pointerId===null||(event&&event.pointerId!==pointerId))return;
-    const dragged=locked,delta=dragX;pointerId=null;locked=false;track.style.transition="";
+    const dragged=locked,delta=dragX;
+    pointerId=null;locked=false;
+    carousel.classList.remove("is-dragging");
+    track.style.transition="";
     if(dragged){
       window.finderPromoSuppressClickUntil=Date.now()+350;
       const threshold=Math.max(36,carousel.clientWidth*.16),current=Number(carousel.dataset.activeSlide||0);
       const n=carousel.querySelectorAll(".catalog-promo-slide").length||1;
       const next=Math.abs(delta)>=threshold?current+(delta<0?1:-1):current;
       refreshCatalogPromoCarousel(carousel,(next+n)%n);resetCatalogPromoAutoplay(carousel);
-    }else render(0);
+    }else{
+      render(0);resetCatalogPromoAutoplay(carousel);
+    }
     dragX=0;
   };
   carousel.addEventListener("pointerup",finish);

@@ -161,38 +161,60 @@
     } finally { dashboardLoading=false; }
   }
   function renderApplication(app) {
-    const p=app.payload||{};
-    const facts=[
-      p.min_price!==null&&p.min_price!==undefined&&p.min_price!=="" ? "от "+p.min_price+" "+(p.price_currency||"RUB") : "",
-      p.devices_limit ? p.devices_limit+" устройств" : "",
-      p.countries_count ? p.countries_count+" стран" : "",
-      p.trial_days!==null&&p.trial_days!==undefined&&p.trial_days!=="" ? (Number(p.trial_days)>0 ? "Тест "+p.trial_days+" дн." : "Без теста") : "",
-      p.traffic_limit||"",
-      Array.isArray(p.platforms)?p.platforms.join(", "):"",
-      p.whitelist_support===true?"Обход белых списков":p.whitelist_support===false?"Без обхода белых списков":""
-    ].filter(Boolean);
+    const p=app.payload||{},id=esc(app.id);
+    const facts=[p.min_price!==null&&p.min_price!==undefined&&p.min_price!==""?"от "+p.min_price+" "+(p.price_currency||"RUB"):"",p.devices_limit?p.devices_limit+" устройств":"",p.countries_count?p.countries_count+" стран":"",p.trial_days!==null&&p.trial_days!==undefined&&p.trial_days!==""?(Number(p.trial_days)>0?"Тест "+p.trial_days+" дн.":"Без теста"):"",p.traffic_limit||"",Array.isArray(p.platforms)?p.platforms.join(", "):"",p.whitelist_support===true?"Обход белых списков":p.whitelist_support===false?"Без обхода белых списков":""].filter(Boolean);
     const plans=(p.plans||[]).map(x=>typeof x==="string"?x:[x.name,x.price_rub!==undefined?x.price_rub+" ₽":x.price!==undefined?x.price+" "+(x.currency||p.price_currency||""):"",x.duration_days?x.duration_days+" дн.":x.duration_months?x.duration_months+" мес.":x.period||""].filter(Boolean).join(" · ")).filter(Boolean).join(" / ");
     const features=Array.isArray(p.features)?p.features.join(" · "):"";
+    const categories=(currentAdmin?.categories||[]).map(x=>'<option value="'+esc(x.slug)+'"'+(x.slug===(p.category_slug||"vpn")?" selected":"")+'>'+esc(x.name_ru||x.slug)+'</option>').join("");
+    const types=(currentAdmin?.types||[]).map(x=>'<option value="'+esc(x.slug)+'"'+(x.slug===(p.type_slug||(p.telegram_url?"bot":"website"))?" selected":"")+'>'+esc(x.name_ru||x.slug)+'</option>').join("");
+    const platforms=Array.isArray(p.platforms)?p.platforms.join(", "):"";
+    const planLines=(p.plans||[]).map(x=>typeof x==="string"?x:[x.name,x.price_rub??x.price??"",x.duration_days?(x.duration_days+" дней"):x.duration_months?(x.duration_months+" мес."):x.period??""].filter(y=>y!==null&&y!==undefined&&y!=="").join(" — ")).join("\n");
+    const featureLines=Array.isArray(p.features)?p.features.join("\n"):"";
     return '<div class="partner-admin-row"><div class="partner-admin-head"><strong>'+esc(app.service_name)+'</strong><span class="partner-status '+statusClass(app.status)+'">'+esc(statusText(app.status))+'</span></div>'+
-      '<div class="partner-admin-meta">Заявка '+esc(app.id)+' · Telegram ID '+esc(app.applicant_telegram_id)+'</div>'+
-      '<div class="partner-admin-meta">Сайт: '+esc(p.website_url||"не указан")+' · Telegram: '+esc(p.telegram_url||"не указан")+'</div>'+
-      '<div class="partner-admin-meta">Контакт: '+esc(p.contact_telegram||"не указан")+'</div>'+
-      '<div class="partner-admin-meta">'+esc(p.description||"Описание не указано")+'</div>'+
-      (facts.length?'<div class="partner-admin-meta">'+esc(facts.join(" · "))+'</div>':"")+
-      (plans?'<div class="partner-admin-meta">Тарифы: '+esc(plans)+'</div>':"")+
-      (features?'<div class="partner-admin-meta">Возможности: '+esc(features)+'</div>':"")+
-      '<div class="partner-admin-meta">Партнёрство: '+esc(p.commission_model||"manual")+' · Подтверждение: '+esc(p.confirmation_method||"manual")+'</div>'+
+      '<div class="partner-admin-meta">Заявка '+id+' · Telegram ID '+esc(app.applicant_telegram_id)+'</div>'+
       (app.admin_note?'<div class="partner-admin-meta">Комментарий: '+esc(app.admin_note)+'</div>':"")+
-      '<textarea class="partner-admin-note" data-note-id="'+esc(app.id)+'" rows="2" maxlength="1000" placeholder="Комментарий владельцу"></textarea>'+
+      '<form class="profile-form partner-form partner-admin-edit-card" id="partner-admin-card-'+id+'" data-admin-card-form="'+id+'">'+
+      '<label>Название<input name="service_name" maxlength="120" required value="'+esc(app.service_name)+'"></label>'+
+      '<label>Описание<textarea name="description" rows="3" maxlength="1500">'+esc(p.description||"")+'</textarea></label>'+
+      '<label>Официальный сайт<input name="website_url" type="url" maxlength="300" value="'+esc(p.website_url||"")+'"></label>'+
+      '<label>Telegram-ссылка<input name="telegram_url" maxlength="300" value="'+esc(p.telegram_url||"")+'"></label>'+
+      '<label>Логотип · URL<input name="logo_url" type="url" maxlength="500" value="'+esc(p.logo_url||"")+'"></label>'+
+      '<label>Категория<select name="category_slug">'+categories+'</select></label>'+
+      '<label>Формат<select name="type_slug">'+types+'</select></label>'+
+      '<label>Минимальная цена<input name="min_price" type="number" min="0" step="0.01" value="'+esc(p.min_price??"")+'"></label>'+
+      '<label>Валюта<select name="price_currency"><option value="RUB"'+((p.price_currency||"RUB")==="RUB"?" selected":"")+'>RUB</option><option value="USD"'+(p.price_currency==="USD"?" selected":"")+'>USD</option><option value="EUR"'+(p.price_currency==="EUR"?" selected":"")+'>EUR</option></select></label>'+
+      '<label>Количество устройств<input name="devices_limit" type="number" min="1" max="1000" step="1" value="'+esc(p.devices_limit??"")+'"></label>'+
+      '<label>Количество стран<input name="countries_count" type="number" min="1" max="250" step="1" value="'+esc(p.countries_count??"")+'"></label>'+
+      '<label>Пробный период, дней<input name="trial_days" type="number" min="0" max="365" step="1" value="'+esc(p.trial_days??"")+'"></label>'+
+      '<label>Лимит трафика<input name="traffic_limit" maxlength="120" value="'+esc(p.traffic_limit||"")+'"></label>'+
+      '<label>Платформы · через запятую<input name="platforms" maxlength="240" value="'+esc(platforms)+'"></label>'+
+      '<label>Тарифы · название — цена — срок<textarea name="plans" rows="3" maxlength="1200">'+esc(planLines)+'</textarea></label>'+
+      '<label>Возможности · по одной на строку<textarea name="features" rows="3" maxlength="1200">'+esc(featureLines)+'</textarea></label>'+
+      '<label>Обход белых списков<select name="whitelist_support"><option value="true"'+(p.whitelist_support===true?" selected":"")+'>Поддерживается</option><option value="false"'+(p.whitelist_support!==true?" selected":"")+'>Не поддерживается</option></select></label>'+
+      '<label>Условия возврата<textarea name="refund_policy" rows="2" maxlength="500">'+esc(p.refund_policy||"")+'</textarea></label>'+
+      '<div class="partner-admin-preview"><img data-preview-logo src="'+esc(p.logo_url||"")+'" alt=""'+(!p.logo_url?' hidden':'')+'><div><strong data-preview-name>'+esc(app.service_name)+'</strong><p data-preview-description>'+esc(p.description||"")+'</p><span data-preview-url>'+esc(p.website_url||"")+'</span></div></div>'+
+      '<div class="partner-action-row"><button type="button" class="is-primary" data-action="partner-admin-save-card" data-id="'+id+'">Сохранить карточку</button></div>'+
+      '<p class="profile-form-status" id="partner-admin-card-status-'+id+'" role="status"></p></form>'+
+      '<div class="partner-admin-meta">Партнёрство: '+esc(p.commission_model||"manual")+' · Подтверждение: '+esc(p.confirmation_method||"manual")+'</div>'+
+      '<textarea class="partner-admin-note" data-note-id="'+id+'" rows="2" maxlength="1000" placeholder="Комментарий владельцу"></textarea>'+
       '<div class="partner-action-row">'+
       (app.status==="submitted"||app.status==="reviewing"||app.status==="changes_requested"?
-        '<button class="is-primary" type="button" data-action="partner-admin-review" data-id="'+esc(app.id)+'" data-decision="approved">Одобрить</button>'+
-        '<button type="button" data-action="partner-admin-review" data-id="'+esc(app.id)+'" data-decision="changes_requested">Запросить изменения</button>'+
-        '<button type="button" data-action="partner-admin-review" data-id="'+esc(app.id)+'" data-decision="rejected">Отклонить</button>':"")+
+        '<button class="is-primary" type="button" data-action="partner-admin-review" data-id="'+id+'" data-decision="approved">Одобрить</button>'+
+        '<button type="button" data-action="partner-admin-review" data-id="'+id+'" data-decision="changes_requested">Запросить изменения</button>'+
+        '<button type="button" data-action="partner-admin-review" data-id="'+id+'" data-decision="rejected">Отклонить</button>':"")+
       (app.status==="approved"?
-        '<label class="partner-publish-link">Партнёрская ссылка для каталога<input type="url" maxlength="2048" required data-affiliate-url="'+esc(app.id)+'" placeholder="https://..."></label>'+
-        '<button class="is-primary" type="button" data-action="partner-admin-publish" data-id="'+esc(app.id)+'">Опубликовать</button>':"")+
+        '<label class="partner-publish-link">Партнёрская ссылка для каталога<input type="url" maxlength="2048" required data-affiliate-url="'+id+'" placeholder="https://..."></label>'+
+        '<button class="is-primary" type="button" data-action="partner-admin-publish" data-id="'+id+'">Опубликовать</button>':"")+
       '</div></div>';
+  }
+  async function saveAdminCard(id,button) {
+    const form=$("partner-admin-card-"+id);if(!form)return;
+    const f=new FormData(form),get=n=>String(f.get(n)||"").trim(),number=n=>get(n)===""?null:Number(get(n)),currency=get("price_currency")||"RUB";
+    const payload={description:get("description"),website_url:get("website_url"),telegram_url:get("telegram_url"),logo_url:get("logo_url"),category_slug:get("category_slug"),type_slug:get("type_slug"),min_price:number("min_price"),price_currency:currency,devices_limit:number("devices_limit"),countries_count:number("countries_count"),trial_days:number("trial_days"),traffic_limit:get("traffic_limit"),platforms:get("platforms").split(",").map(x=>x.trim()).filter(Boolean),plans:parsePlans(get("plans"),currency),features:get("features").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),whitelist_support:get("whitelist_support")==="true",refund_policy:get("refund_policy")};
+    button.disabled=true;feedback("partner-admin-card-status-"+id,"Сохраняем карточку…");
+    try{await api("admin_update_application",{application_id:id,service_name:get("service_name"),payload});feedback("partner-admin-card-status-"+id,"Карточка сохранена.");await loadAdmin();}
+    catch(error){feedback("partner-admin-card-status-"+id,error.message,true);}
+    finally{button.disabled=false;}
   }
   async function loadAdmin() {
     if (!isOwner || adminLoading) return;
@@ -459,12 +481,20 @@
     else if(action==="partner-copy-code"){copyCode();}
     else if(action==="partner-logo-clear"){const input=$("partner-logo-file");if(input)input.value="";setLogoPreview("");}
     else if(action==="partner-copy-ref"){copyValue(button.dataset.url||"");}
+    else if(action==="partner-admin-save-card"){saveAdminCard(button.dataset.id,button);}
     else if(action==="partner-admin-review"){adminAction("application",button.dataset.id,button.dataset.decision);}
     else if(action==="partner-admin-publish"){adminAction("publish",button.dataset.id,"publish");}
     else if(action==="partner-version-review"){adminAction("version",button.dataset.id,button.dataset.decision);}
     else return;
     event.preventDefault();event.stopPropagation();
   },true);
+  document.addEventListener("input",event=>{
+    const form=event.target.closest("[data-admin-card-form]");if(!form)return;
+    const value=name=>String(new FormData(form).get(name)||"");
+    const name=form.querySelector("[data-preview-name]"),description=form.querySelector("[data-preview-description]"),url=form.querySelector("[data-preview-url]"),logo=form.querySelector("[data-preview-logo]");
+    if(name)name.textContent=value("service_name");if(description)description.textContent=value("description");if(url)url.textContent=value("website_url");
+    if(logo){const src=value("logo_url");logo.hidden=!src;if(src)logo.src=src;else logo.removeAttribute("src");}
+  });
   $("partner-logo-file")?.addEventListener("change",event=>{
     const file=event.currentTarget.files?.[0];if(!file){setLogoPreview("");return;}
     const allowed=["image/png","image/jpeg","image/webp"];

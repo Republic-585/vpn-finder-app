@@ -335,3 +335,59 @@
 .partner-admin-preview>div{min-width:0;display:grid;gap:5px}
 .partner-admin-preview strong{color:var(--text);font-size:var(--type-control);font-weight:var(--weight-semibold);overflow-wrap:anywhere}
 .partner-admin-preview p,.partner-admin-preview span{margin:0;color:var(--muted);font-size:var(--type-secondary);line-height:1.4;overflow-wrap:anywhere}
+
+
+/* Application form polish: flat controls, shared Finder typography, required fields. */
+#screen-partner-apply .partner-form{
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;gap:24px!important;
+}
+#screen-partner-apply .partner-form label{
+  display:grid;gap:8px;color:var(--secondary);
+  font-size:var(--type-control)!important;line-height:1.35;
+  font-weight:var(--weight-medium)!important;letter-spacing:normal;
+}
+#screen-partner-apply .partner-field-label{display:block}
+#screen-partner-apply .partner-required-mark,
+#screen-partner-apply .partner-required-legend>span{color:var(--bright);font-weight:var(--weight-semibold)}
+#screen-partner-apply .partner-required-legend{
+  margin:0;color:var(--muted);font-size:var(--type-secondary);
+  line-height:1.4;font-weight:var(--weight-regular);
+}
+#screen-partner-apply .partner-form input:not([type=file]),
+#screen-partner-apply .partner-form textarea,
+#screen-partner-apply .partner-form select,
+#screen-partner-apply .partner-logo-file-label input[type=file]{
+  width:100%;min-height:46px;padding:11px 13px;
+  border:0!important;outline:0!important;box-shadow:none!important;
+  border-radius:12px;background:var(--raised);color:var(--text);
+  font-family:var(--font-family);font-size:16px!important;line-height:1.45;
+  font-weight:var(--weight-regular);-webkit-appearance:none;appearance:none;
+}
+#screen-partner-apply .partner-form textarea{min-height:104px;resize:vertical}
+#screen-partner-apply .partner-form input:focus,
+#screen-partner-apply .partner-form textarea:focus,
+#screen-partner-apply .partner-form select:focus,
+#screen-partner-apply .partner-logo-file-label input[type=file]:focus{
+  border:0!important;outline:0!important;box-shadow:none!important;
+  background:color-mix(in srgb,var(--raised) 86%,var(--text) 14%);
+}
+#screen-partner-apply .partner-form input::placeholder,
+#screen-partner-apply .partner-form textarea::placeholder{color:var(--muted);opacity:1}
+#screen-partner-apply .partner-form select{padding-right:36px}
+#screen-partner-apply .partner-logo-file-label input[type=file]{
+  padding:7px 10px;font-size:var(--type-secondary)!important;
+}
+#screen-partner-apply .partner-logo-preview{
+  border:0!important;border-radius:14px;background:var(--raised);box-shadow:none!important;
+}
+#screen-partner-apply .partner-step{gap:16px}
+#screen-partner-apply .partner-form-section-title{
+  font-size:var(--type-section);line-height:1.25;
+  font-weight:var(--weight-semibold);letter-spacing:-.025em;
+}
+#screen-partner-apply .partner-logo-upload-hint,
+#screen-partner-apply .partner-review-note{
+  font-size:var(--type-secondary);line-height:1.45;font-weight:var(--weight-regular);
+}
+#screen-partner-apply .profile-form-status{font-size:var(--type-secondary);line-height:1.4}

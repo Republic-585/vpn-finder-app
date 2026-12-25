@@ -8918,6 +8918,29 @@ body:has(#screen-owner-promo.active) .main-content{
 }
 
 
+/* Full-bleed carousel: escape the horizontal content gutters so panels reach the Mini App screen edges. */
+#screen-catalog .catalog-promo-carousel{
+  width:calc(100% + 36px)!important;
+  max-width:none!important;
+  margin-left:-18px!important;
+  margin-right:-18px!important;
+  overflow:hidden!important;
+}
+@media(min-width:700px){
+  #screen-catalog .catalog-promo-carousel{
+    width:calc(100% + 56px)!important;
+    margin-left:-28px!important;
+    margin-right:-28px!important;
+  }
+}
+@media(max-width:360px){
+  #screen-catalog .catalog-promo-carousel{
+    width:calc(100% + 28px)!important;
+    margin-left:-14px!important;
+    margin-right:-14px!important;
+  }
+}
+
 /* Use a five-panel track; each panel occupies exactly one carousel viewport. */
 #screen-catalog .catalog-promo-carousel .catalog-promo-track{
   width:500%!important;

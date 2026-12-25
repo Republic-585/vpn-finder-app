@@ -8973,3 +8973,10 @@ body:has(#screen-owner-promo.active) .main-content{
   min-height:134px!important;
   aspect-ratio:auto!important;
 }
+
+
+/* Disable the snap animation only while the user's finger directly drags the track.
+   The !important override is required because the carousel transition is also !important. */
+#screen-catalog .catalog-promo-carousel.is-dragging .catalog-promo-track{
+  transition:none!important;
+}

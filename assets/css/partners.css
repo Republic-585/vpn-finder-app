@@ -489,3 +489,9 @@
 #screen-partner-apply .profile-form-status{
   margin:0;padding:0;border:0;font-size:14px;line-height:1.4;
 }
+
+.partner-renew-row{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:10px}
+.partner-renew-row .partner-publish-link{flex:1 1 160px}
+.partner-renew-select{width:100%;min-height:42px;padding:9px 11px;border:0;border-radius:11px;background:var(--raised);color:var(--text);font:inherit;font-size:16px;line-height:1.4}
+.partner-renew-row>button{min-height:42px;padding:0 14px;border:0;border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-size:var(--type-caption);font-weight:var(--weight-medium)}
+.partner-renew-status{flex:1 0 100%;color:var(--muted);font-size:var(--type-caption);line-height:1.4}

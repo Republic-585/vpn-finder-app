@@ -15,14 +15,14 @@
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261223-motion-policy-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261210-catalog-row-flat-v2">
-<link rel="stylesheet" href="./assets/css/partners.css?v=20261225-admin-card-editor-v1">
+<link rel="stylesheet" href="./assets/css/partners.css?v=20261225-universal-application-v1">
 <script src="./assets/avatars/manifest.js?v=20261219-avatar-preload-v1"></script>
 
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script defer src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script defer src="./assets/js/ton-connect.js?v=20261223-promo-nav-spring-fix-v19"></script>
 <script defer src="./assets/js/ton-diamond.js?v=20261218-native-diamond-replay-v1"></script>
-<script defer src="./assets/js/app.js?v=20261225-partner-card-editor-v4"></script>
+<script defer src="./assets/js/app.js?v=20261225-universal-application-v1"></script>
 
 </head>
 <body>
@@ -559,12 +559,12 @@
         <p class="owner-promo-terms">Подключая сервис, вы соглашаетесь с <a href="#" data-go="terms">условиями размещения</a>.</p>
       </section>
     </div>
-    <div class="owner-promo-footer"><button class="owner-promo-cta" id="owner-promo-cta" type="button" data-go="owners" data-back-screen="owner-promo"><span>Подключить за 1 799 ₽ на 1 год</span></button></div>
+    <div class="owner-promo-footer"><button class="owner-promo-cta" id="owner-promo-cta" type="button" data-go="partner-apply" data-back-screen="owner-promo"><span>Подключить за 1 799 ₽ на 1 год</span></button></div>
   </section>
 
   <section class="screen partner-screen" id="screen-owners" data-screen="owners">
     <div class="page-heading partner-page-heading">
-      <h1>Добавить VPN-сервис в каталог Finder</h1>
+      <h1>Добавить сервис в каталог Finder</h1>
       <div id="partner-header-cabinet" class="partner-header-cabinet">
         <button id="partner-dashboard-open" class="partner-cabinet-button" type="button" data-action="partner-open-cabinet" aria-label="Открыть кабинет">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"></rect><path d="M8 8h8M8 12h3M8 16h8"></path></svg>
@@ -578,7 +578,7 @@
         <div class="partner-platform-benefit"><strong>Аналитика переходов</strong></div>
         <div class="partner-platform-benefit"><strong>Партнёрские выплаты</strong></div>
       </section>
-      <button class="connect-button partner-primary" type="button" data-go="partner-apply">Добавить VPN-сервис</button>
+      <button class="connect-button partner-primary" type="button" data-go="partner-apply">Добавить сервис</button>
       <div class="partner-invite-box">
         <label for="partner-invite-code">Уже есть приглашение?</label>
         <div class="partner-inline-field"><input id="partner-invite-code" type="text" autocomplete="off"><button type="button" class="partner-small-button" data-action="partner-accept-invite">Принять</button></div>
@@ -594,14 +594,19 @@
   </section>
 
   <section class="screen partner-screen" id="screen-partner-apply" data-screen="partner-apply">
-    <div class="page-heading"><h1>Добавить VPN-сервис в каталог Finder</h1></div>
+    <div class="page-heading"><h1>Добавить сервис в каталог Finder</h1></div>
     <form class="profile-form partner-form" id="partner-application-form" novalidate>
       <input type="hidden" name="application_id">
       <div class="partner-step is-active" data-partner-step="1">
-        <h2 class="partner-form-section-title">Сервис</h2>
-        <label>Название VPN<input name="service_name" maxlength="120" required></label>
-        <label>Официальный сайт<input name="website_url" type="url" maxlength="300" required></label>
-        <label>Telegram-бот или канал<input name="telegram_url" maxlength="300"></label>
+        <h2 class="partner-form-section-title">О сервисе</h2>
+        <label>Название сервиса<input name="service_name" maxlength="120" required></label>
+        <label>Категория<select name="category_slug" required>
+          <option value="vpn">VPN</option><option value="ai">ИИ</option><option value="tools">Инструменты</option><option value="media">Медиа</option><option value="finance">Финансы</option><option value="learning">Обучение</option><option value="shopping">Покупки</option><option value="games">Игры</option>
+        </select></label>
+        <label>Формат<select name="type_slug" required>
+          <option value="bot">Бот</option><option value="channel">Канал</option><option value="app">Приложение</option><option value="website">Сайт</option><option value="other">Другое</option>
+        </select></label>
+        <label>Ссылка на сервис<input name="service_url" type="url" maxlength="300" placeholder="https://" required></label>
         <label>Описание<textarea name="description" rows="3" maxlength="1500"></textarea></label>
         <label>Логотип · ссылка<input name="logo_url" type="url" maxlength="500" placeholder="https://"></label>
         <label class="partner-logo-file-label">Или загрузить изображение<input id="partner-logo-file" name="logo_file" type="file" accept="image/png,image/jpeg,image/webp"></label>
@@ -616,26 +621,22 @@
         <h2 class="partner-form-section-title">Характеристики</h2>
         <label>Минимальная цена<input name="min_price" type="number" min="0" step="0.01" inputmode="decimal"></label>
         <label>Валюта<select name="price_currency"><option value="RUB">RUB</option><option value="USD">USD</option><option value="EUR">EUR</option></select></label>
-        <label>Количество устройств<input name="devices_limit" type="number" min="1" max="1000" step="1" inputmode="numeric"></label>
-        <label>Количество стран<input name="countries_count" type="number" min="1" max="250" step="1" inputmode="numeric"></label>
-        <label>Пробный период, дней<input name="trial_days" type="number" min="0" max="365" step="1" inputmode="numeric"></label>
-        <label>Лимит трафика<input name="traffic_limit" maxlength="120"></label>
         <label>Платформы · через запятую<input name="platforms" maxlength="240"></label>
         <label>Тарифы · название — цена — срок<textarea name="plans" rows="3" maxlength="1200"></textarea></label>
         <label>Возможности · по одной на строку<textarea name="features" rows="3" maxlength="1200"></textarea></label>
-        <label>Обход белых списков<select name="whitelist_support"><option value="true">Поддерживается</option><option value="false">Не поддерживается</option></select></label>
-        <label>Условия возврата<textarea name="refund_policy" rows="2" maxlength="500"></textarea></label>
+        <div class="partner-vpn-only" data-partner-category="vpn">
+          <h2 class="partner-form-section-title">Параметры VPN</h2>
+          <label>Количество устройств<input name="devices_limit" type="number" min="1" max="1000" step="1" inputmode="numeric"></label>
+          <label>Количество стран<input name="countries_count" type="number" min="1" max="250" step="1" inputmode="numeric"></label>
+          <label>Пробный период, дней<input name="trial_days" type="number" min="0" max="365" step="1" inputmode="numeric"></label>
+          <label>Лимит трафика<input name="traffic_limit" maxlength="120"></label>
+          <label>Обход белых списков<select name="whitelist_support"><option value="true">Поддерживается</option><option value="false">Не поддерживается</option></select></label>
+          <label>Условия возврата<textarea name="refund_policy" rows="2" maxlength="500"></textarea></label>
+        </div>
       </div>
       <div class="partner-step" data-partner-step="3">
-        <h2 class="partner-form-section-title">Партнёрство</h2>
-        <label>Модель вознаграждения<select name="commission_model"><option value="manual">По договорённости</option><option value="cpa">CPA</option><option value="revshare">RevShare</option><option value="hybrid">Hybrid</option></select></label>
-        <label>Предлагаемый размер комиссии<input name="commission_value" type="number" min="0" step="0.01" inputmode="decimal"></label>
-        <label>Валюта комиссии<select name="commission_currency"><option value="RUB">RUB</option><option value="USD">USD</option><option value="EUR">EUR</option></select></label>
-        <label>Способ подтверждения<select name="confirmation_method"><option value="manual">Вручную</option><option value="api">API</option><option value="webhook">Webhook</option><option value="import">Импорт отчёта</option></select></label>
-      </div>
-      <div class="partner-step" data-partner-step="4">
         <h2 class="partner-form-section-title">Контакт</h2>
-        <label>Telegram для связи<input name="contact_telegram" maxlength="80" required></label>
+        <label>Telegram для связи<input name="contact_telegram" maxlength="80" placeholder="@username" required></label>
       </div>
       <button class="connect-button partner-submit-button" type="submit" id="partner-submit-button">Отправить заявку и оплатить</button>
       <p class="profile-form-status" id="partner-application-status" role="status"></p>

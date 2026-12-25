@@ -131,7 +131,7 @@
           unique:acc.unique+Number(x.unique_clicks||0), conversions:acc.conversions+Number(x.conversions||0)
         }),{views:0,clicks:0,unique:0,conversions:0});
         const conversionsAvailable=total.conversions>0||(group.integrations||[]).some(x=>x.status==="active");
-        const conversionDisplay=conversionsAvailable?fmt(total.conversions):"—";
+        const conversionDisplay=conversionsAvailable?fmt(total.conversions):"Нет данных";
         const cards = '<div class="partner-stat-grid">' +
           [['Просмотры',total.views],['Переходы',total.clicks],['Уникальные',total.unique],['Подтверждённые',conversionDisplay]].map(x =>
             '<div class="partner-stat"><strong>'+fmt(x[1])+'</strong><span>'+x[0]+'</span></div>').join("") + '</div>';
@@ -169,7 +169,7 @@
     const categories=(currentAdmin?.categories||[]).map(x=>'<option value="'+esc(x.slug)+'"'+(x.slug===(p.category_slug||"vpn")?" selected":"")+'>'+esc(x.name_ru||x.slug)+'</option>').join("");
     const types=(currentAdmin?.types||[]).map(x=>'<option value="'+esc(x.slug)+'"'+(x.slug===(p.type_slug||(p.telegram_url?"bot":"website"))?" selected":"")+'>'+esc(x.name_ru||x.slug)+'</option>').join("");
     const platforms=Array.isArray(p.platforms)?p.platforms.join(", "):"";
-    const planLines=(p.plans||[]).map(x=>typeof x==="string"?x:[x.name,x.price_rub??x.price??"",x.duration_days?(x.duration_days+" дней"):x.duration_months?(x.duration_months+" мес."):x.period??""].filter(y=>y!==null&&y!==undefined&&y!=="").join(" — ")).join("\n");
+    const planLines=(p.plans||[]).map(x=>typeof x==="string"?x:[x.name,x.price_rub??x.price??"",x.duration_days?(x.duration_days+" дней"):x.duration_months?(x.duration_months+" мес."):x.period??""].filter(y=>y!==null&&y!==undefined&&y!=="").join(" · ")).join("\n");
     const featureLines=Array.isArray(p.features)?p.features.join("\n"):"";
     return '<div class="partner-admin-row"><div class="partner-admin-head"><strong>'+esc(app.service_name)+'</strong><span class="partner-status '+statusClass(app.status)+'">'+esc(statusText(app.status))+'</span></div>'+
       '<div class="partner-admin-meta">Заявка '+id+' · Telegram ID '+esc(app.applicant_telegram_id)+'</div>'+
@@ -189,7 +189,7 @@
       '<label>Пробный период, дней<input name="trial_days" type="number" min="0" max="365" step="1" value="'+esc(p.trial_days??"")+'"></label>'+
       '<label>Лимит трафика<input name="traffic_limit" maxlength="120" value="'+esc(p.traffic_limit||"")+'"></label>'+
       '<label>Платформы · через запятую<input name="platforms" maxlength="240" value="'+esc(platforms)+'"></label>'+
-      '<label>Тарифы · название — цена — срок<textarea name="plans" rows="3" maxlength="1200">'+esc(planLines)+'</textarea></label>'+
+      '<label>Тарифы · название, цена, срок<textarea name="plans" rows="3" maxlength="1200">'+esc(planLines)+'</textarea></label>'+
       '<label>Возможности · по одной на строку<textarea name="features" rows="3" maxlength="1200">'+esc(featureLines)+'</textarea></label>'+
       '<label>Обход белых списков<select name="whitelist_support"><option value="true"'+(p.whitelist_support===true?" selected":"")+'>Поддерживается</option><option value="false"'+(p.whitelist_support!==true?" selected":"")+'>Не поддерживается</option></select></label>'+
       '<label>Условия возврата<textarea name="refund_policy" rows="2" maxlength="500">'+esc(p.refund_policy||"")+'</textarea></label>'+
@@ -378,7 +378,7 @@
     f.trial_days.value=service.trial_days??"";f.traffic_limit.value=service.traffic_limit||"";
     f.platforms.value=(service.platforms||[]).join(", ");f.features.value=(service.features||[]).join("\n");
     f.whitelist_support.value=service.whitelist_support===false?"false":"true";f.refund_policy.value=service.refund_policy||"";
-    f.plans.value=(service.plans||[]).map(p=>typeof p==="string"?p:[p.name,p.price_rub??p.price??"",p.duration_days?(p.duration_days+" дней"):p.duration_months?(p.duration_months+" мес."):p.period??""].filter(x=>x!==null&&x!==undefined&&x!=="").join(" — ")).join("\n");
+    f.plans.value=(service.plans||[]).map(p=>typeof p==="string"?p:[p.name,p.price_rub??p.price??"",p.duration_days?(p.duration_days+" дней"):p.duration_months?(p.duration_months+" мес."):p.period??""].filter(x=>x!==null&&x!==undefined&&x!=="").join(" · ")).join("\n");
     $("partner-edit-section").hidden=false;
     $("partner-edit-section").scrollIntoView({behavior:"smooth",block:"start"});
   }
@@ -443,7 +443,7 @@
     f.trial_days.value=p.trial_days??"";f.traffic_limit.value=p.traffic_limit||"";
     f.platforms.value=(p.platforms||[]).join(", ");f.features.value=(p.features||[]).join("\n");
     f.whitelist_support.value=p.whitelist_support===false?"false":"true";
-    f.plans.value=(p.plans||[]).map(x=>typeof x==="string"?x:[x.name,x.price_rub??x.price??"",x.duration_days?(x.duration_days+" дней"):x.duration_months?(x.duration_months+" мес."):x.period??""].filter(y=>y!==null&&y!==undefined&&y!=="").join(" — ")).join("\n");
+    f.plans.value=(p.plans||[]).map(x=>typeof x==="string"?x:[x.name,x.price_rub??x.price??"",x.duration_days?(x.duration_days+" дней"):x.duration_months?(x.duration_months+" мес."):x.period??""].filter(y=>y!==null&&y!==undefined&&y!=="").join(" · ")).join("\n");
     f.refund_policy.value=p.refund_policy||"";
     f.commission_model.value=p.commission_model||"manual";f.commission_value.value=p.commission_value??"";
     f.commission_currency.value=p.commission_currency||"RUB";

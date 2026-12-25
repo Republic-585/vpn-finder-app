@@ -62,7 +62,9 @@
     const cabinetButton = $("partner-dashboard-open");
     const cabinetWrap = $("partner-header-cabinet");
     const cabinetMenu = $("partner-cabinet-menu-row");
+    const cabinetGroup = $("profile-cabinet-group");
     if (cabinetMenu) cabinetMenu.hidden = state !== "member";
+    if (cabinetGroup) cabinetGroup.hidden = state !== "member";
     if (cabinetWrap) cabinetWrap.hidden = false;
     if (cabinetButton) {
       cabinetButton.hidden = false;

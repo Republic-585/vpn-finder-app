@@ -8795,3 +8795,116 @@ body:has(#screen-owner-promo.active) .main-content{
   background:var(--raised)!important;
   box-shadow:none!important;
 }
+
+
+/* FINAL carousel layout: one full-width card per slide, with no legacy sizing leaks. */
+#screen-catalog .catalog-promo-carousel{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0 0 20px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  touch-action:pan-y!important;
+  overscroll-behavior-x:contain!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-track{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:stretch!important;
+  gap:0!important;
+  width:500%!important;
+  margin:0!important;
+  padding:0!important;
+  transition:transform .42s cubic-bezier(.22,.72,.24,1)!important;
+  will-change:transform;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-slide{
+  display:block!important;
+  flex:0 0 20%!important;
+  width:20%!important;
+  min-width:20%!important;
+  max-width:20%!important;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-wrap.popular-card{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  box-sizing:border-box!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-placeholder{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:2.33/1!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:20px!important;
+  background:var(--raised)!important;
+  box-shadow:none!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-pagination{
+  position:relative!important;
+  inset:auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  width:100%!important;
+  margin:0!important;
+  padding:10px 0 0!important;
+  pointer-events:auto!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-pagination button{
+  position:relative!important;
+  display:block!important;
+  flex:0 0 6px!important;
+  width:6px!important;
+  height:6px!important;
+  min-width:6px!important;
+  min-height:6px!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:999px!important;
+  background:rgba(150,155,165,.42)!important;
+  box-shadow:none!important;
+  transition:width .2s ease,background-color .2s ease!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-pagination button.is-active{
+  flex-basis:18px!important;
+  width:18px!important;
+  background:rgba(255,255,255,.24)!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-pagination button.is-active::after{
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:100%;
+  height:100%;
+  border-radius:inherit;
+  background:rgba(255,255,255,.96);
+  transform:scaleX(var(--promo-progress,0));
+  transform-origin:left center;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-pagination button[hidden],
+#screen-catalog .catalog-promo-carousel .catalog-promo-pagination[hidden]{
+  display:none!important;
+}

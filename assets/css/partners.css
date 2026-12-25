@@ -391,3 +391,17 @@
   font-size:var(--type-secondary);line-height:1.45;font-weight:var(--weight-regular);
 }
 #screen-partner-apply .profile-form-status{font-size:var(--type-secondary);line-height:1.4}
+
+#screen-partner-apply .partner-form select{
+  -webkit-appearance:auto!important;
+  appearance:auto!important;
+}
+#screen-partner-apply .partner-logo-file-label input[type=file]{
+  -webkit-appearance:auto!important;
+  appearance:auto!important;
+}
+#screen-partner-apply .partner-logo-file-label input[type=file]::file-selector-button{
+  min-height:32px;margin-right:10px;padding:5px 10px;
+  border:0;border-radius:8px;background:var(--panel);
+  color:var(--text);font:inherit;
+}

@@ -312,11 +312,9 @@
       const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Не удалось обработать изображение.");
       const scale=Math.min(448/bitmap.width,448/bitmap.height),width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale));
       ctx.clearRect(0,0,512,512);ctx.drawImage(bitmap,Math.round((512-width)/2),Math.round((512-height)/2),width,height);
-      let blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.92));
-      if(!blob||blob.type!=="image/webp")blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
-      if(!blob||blob.size>2*1024*1024)throw new Error("Не удалось подготовить логотип в допустимом размере.");
-      const ext=blob.type==="image/webp"?"webp":"png";
-      return new File([blob],"service-logo."+ext,{type:blob.type});
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+      if(!blob||blob.type!=="image/png"||blob.size>2*1024*1024)throw new Error("Не удалось подготовить логотип в допустимом размере.");
+      return new File([blob],"service-logo.png",{type:"image/png"});
     }finally{bitmap.close?.();}
   }
   async function uploadLogo(file) {

@@ -8713,30 +8713,3 @@ body:has(#screen-owner-promo.active) .main-content{
   max-width:100%!important;
   box-sizing:border-box!important;
 }
-
-/* Match the search field's exact content-column width on both carousel slides. */
-#screen-catalog .catalog-promo-carousel,
-#screen-catalog .catalog-promo-carousel .catalog-promo-track,
-#screen-catalog .catalog-promo-carousel .catalog-promo-slide,
-#screen-catalog .catalog-promo-carousel .catalog-promo-slide .catalog-promo-wrap.popular-card,
-#screen-catalog .catalog-promo-carousel .catalog-promo-slide .catalog-promo-banner,
-#screen-catalog .catalog-promo-carousel .catalog-promo-slide .catalog-promo-banner > img{
-  box-sizing:border-box!important;
-  max-width:100%!important;
-}
-#screen-catalog .catalog-promo-carousel{
-  width:100%!important;
-  margin-left:0!important;
-  margin-right:0!important;
-  padding-left:0!important;
-  padding-right:0!important;
-}
-#screen-catalog .catalog-promo-carousel .catalog-promo-slide .catalog-promo-wrap.popular-card,
-#screen-catalog .catalog-promo-carousel .catalog-promo-slide .catalog-promo-banner,
-#screen-catalog .catalog-promo-carousel .catalog-promo-slide .catalog-promo-banner > img{
-  width:100%!important;
-  min-width:0!important;
-  margin-left:0!important;
-  margin-right:0!important;
-  display:block!important;
-}

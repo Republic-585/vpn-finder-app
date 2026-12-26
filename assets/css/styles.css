@@ -9045,7 +9045,8 @@ html.compare-screen-active #screen-compare .rating-diamond-stage{height:100%;min
 #screen-profile .language-tile{background:linear-gradient(145deg,#D58BFF 0%,#BF5AF2 55%,#9238D0 100%)!important}
 #screen-profile .theme-tile{background:linear-gradient(145deg,#A7A7AD 0%,#77777F 55%,#55555D 100%)!important}
 #screen-profile .notifications-tile{background:linear-gradient(145deg,#FFC45C 0%,#FF9500 55%,#D96B00 100%)!important}
-#screen-profile .wallet-tile{background:linear-gradient(145deg,#58D5FF 0%,#29B6F6 52%,#1677D2 100%)!important}
+#screen-profile .wallet-tile{background:linear-gradient(145deg,#8B8AFF 0%,#5E5CE6 54%,#3730A3 100%)!important}
+#screen-profile .wallet-tile svg{width:27px!important;height:27px!important;fill:none!important;stroke:none!important}
 #screen-profile .news-tile{background:linear-gradient(145deg,#73D8FF 0%,#32ADE6 55%,#1685C4 100%)!important}
 #screen-profile .contact-tile{background:linear-gradient(145deg,#73E89A 0%,#34C759 55%,#209B45 100%)!important}
 #screen-profile .terms-tile{background:linear-gradient(145deg,#FF6B91 0%,#FF2D55 54%,#D91F4D 100%)!important}

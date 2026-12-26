@@ -30,15 +30,17 @@ float field(vec3 p){
  vec3 q=p;
  q.xz=rot(.38*sin(t*.21))*q.xz;
  q.xy=rot(.22*cos(t*.17))*q.xy;
- float shape=ellipsoid(q,vec3(.34,.32,.37));
- // Five unequal living lobes grow from the core, giving the entity a distinct asymmetric silhouette.
+ // A compact asymmetric nucleus; the silhouette is formed by five separated radial lobes.
+ float shape=ellipsoid(q,vec3(.205,.225,.245));
  for(int i=0;i<5;i++){
-  float a=float(i)*1.25663706+t*.10;
-  vec3 c=vec3(cos(a)*.37,sin(a)*.37,.13*sin(a*2.0+t*.22));
+  float fi=float(i);
+  float a=fi*1.25663706+t*.075+.12*sin(t*.19+fi);
+  vec3 c=vec3(cos(a)*.435,sin(a)*.435,.12*sin(a*2.0+t*.28));
   vec3 v=q-c;
-  v.xy=rot(.13*sin(t*.3+float(i)))*v.xy;
-  float petal=ellipsoid(v,vec3(.265+.025*sin(t*.45+float(i)),.19,.235));
-  shape=smin(shape,petal,.19);
+  v.xy=rot(-a+.12*sin(t*.24+fi))*v.xy;
+  v.z+=.035*sin(t*.38+fi*1.7);
+  float petal=ellipsoid(v,vec3(.305+.018*sin(t*.42+fi),.165,.205));
+  shape=smin(shape,petal,.075);
  }
  shape+=.025*organic+.018*sin(q.y*8.0+t*.55)+uPulse*.075*exp(-length(q)*1.7);
  // Three fine orbital filaments cross the organic body at different angles.

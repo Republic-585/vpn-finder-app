@@ -2653,10 +2653,10 @@ function ensureEntityModule() {
   entityModulePromise = new Promise(resolve => {
     const stylesheet = document.createElement("link");
     stylesheet.rel = "stylesheet";
-    stylesheet.href = "./assets/css/finder-entity.css?v=20261226-entity-pearl-bioluminescent-v7";
+    stylesheet.href = "./assets/css/finder-entity.css?v=20261226-entity-silent-touch-v8";
     stylesheet.onload = () => {
       const script = document.createElement("script");
-      script.src = "./assets/js/finder-entity.js?v=20261226-entity-pearl-bioluminescent-v7";
+      script.src = "./assets/js/finder-entity.js?v=20261226-entity-silent-touch-v8";
       script.onload = () => resolve(true);
       script.onerror = () => {
         entityModulePromise = null;

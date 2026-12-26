@@ -2653,10 +2653,10 @@ function ensureEntityModule() {
   entityModulePromise = new Promise(resolve => {
     const stylesheet = document.createElement("link");
     stylesheet.rel = "stylesheet";
-    stylesheet.href = "./assets/css/finder-entity.css?v=20261226-entity-pearl-membrane-v9";
+    stylesheet.href = "./assets/css/finder-entity.css?v=20261226-entity-soft-avatar-v10";
     stylesheet.onload = () => {
       const script = document.createElement("script");
-      script.src = "./assets/js/finder-entity.js?v=20261226-entity-pearl-membrane-v9";
+      script.src = "./assets/js/finder-entity.js?v=20261226-entity-soft-avatar-v10";
       script.onload = () => resolve(true);
       script.onerror = () => {
         entityModulePromise = null;
@@ -3254,6 +3254,8 @@ function renderTelegramProfile(profile) {
   const fallback = byId("profile-avatar-fallback");
   const navPhoto = byId("profile-nav-photo");
   const navFallback = byId("profile-nav-fallback");
+  const entityPhoto = byId("entity-avatar-photo");
+  const entityFallback = byId("entity-avatar-fallback");
   name.textContent = profile.display_name || t("Пользователь");
   const telegramUsername = String(profile.username || "").replace(/^@/, "");
   if (username) {
@@ -3274,12 +3276,18 @@ function renderTelegramProfile(profile) {
   const initial = (profile.first_name || "V").slice(0, 1).toLocaleUpperCase("ru-RU");
   fallback.textContent = initial;
   if (navFallback) navFallback.textContent = initial;
+  if (entityFallback) entityFallback.textContent = initial;
 
   if (profile.photo_url) {
     if (navPhoto) {
       navPhoto.onerror = () => { navPhoto.hidden = true; if (navFallback) navFallback.hidden = false; };
       navPhoto.onload = () => { navPhoto.hidden = false; if (navFallback) navFallback.hidden = true; };
       navPhoto.src = profile.photo_url;
+    }
+    if (entityPhoto) {
+      entityPhoto.onerror = () => { entityPhoto.hidden = true; if (entityFallback) entityFallback.hidden = false; };
+      entityPhoto.onload = () => { entityPhoto.hidden = false; if (entityFallback) entityFallback.hidden = true; };
+      entityPhoto.src = profile.photo_url;
     }
     photo.onerror = () => {
       photo.hidden = true;
@@ -3296,6 +3304,8 @@ function renderTelegramProfile(profile) {
     fallback.hidden = false;
     if (navPhoto) { navPhoto.removeAttribute("src"); navPhoto.hidden = true; }
     if (navFallback) navFallback.hidden = false;
+    if (entityPhoto) { entityPhoto.removeAttribute("src"); entityPhoto.hidden = true; }
+    if (entityFallback) entityFallback.hidden = false;
   }
 
 }

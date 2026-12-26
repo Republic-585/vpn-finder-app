@@ -9020,7 +9020,7 @@ html.compare-screen-active #screen-compare .rating-diamond-stage{height:100%;min
   isolation:isolate;
   overflow:hidden;
   border-radius:12px;
-  background:conic-gradient(from 210deg,#48E6D0 0%,#6DE7A7 22%,#20C9B5 46%,#55DDBF 68%,#32DCC8 84%,#48E6D0 100%)!important;
+  background:conic-gradient(from 210deg,#238F83 0%,#267F69 22%,#08756F 46%,#167D70 68%,#126F78 84%,#238F83 100%)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.34),0 1px 2px rgba(0,0,0,.12)!important
 }
 #screen-profile .entity-entry-tile::before{

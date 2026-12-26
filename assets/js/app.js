@@ -2653,10 +2653,10 @@ function ensureEntityModule() {
   entityModulePromise = new Promise(resolve => {
     const stylesheet = document.createElement("link");
     stylesheet.rel = "stylesheet";
-    stylesheet.href = "./assets/css/finder-entity.css?v=20261226-isolated-v2";
+    stylesheet.href = "./assets/css/finder-entity.css?v=20261226-fluid-body-v3";
     stylesheet.onload = () => {
       const script = document.createElement("script");
-      script.src = "./assets/js/finder-entity.js?v=20261226-isolated-v2";
+      script.src = "./assets/js/finder-entity.js?v=20261226-fluid-body-v3";
       script.onload = () => resolve(true);
       script.onerror = () => {
         entityModulePromise = null;
@@ -2680,6 +2680,7 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
     if (!syncFinderEntityVisibility()) return;
     ensureEntityModule();
   }
+  document.body.classList.toggle("entity-screen-active", name === "entity");
   if (["profile", "owners", "partner-apply", "partner-dashboard", "partner-admin"].includes(name)) {
     ensurePartnersModule();
   }
@@ -3157,6 +3158,7 @@ document.addEventListener("touchstart", event => {
     return;
   }
   const activeScreen = document.querySelector(".screen.active");
+  if (activeScreen?.dataset.screen === "entity") { backSwipeStart = null; return; }
   const walletExplorerBack = activeScreen?.dataset.screen === "wallet" && window.finderWalletExplorerOpen;
   if (!BACK_SCREENS.has(activeScreen?.dataset.screen) && !walletExplorerBack) {
     backSwipeStart = null;
@@ -3212,6 +3214,7 @@ document.addEventListener("touchstart", event => {
     return;
   }
   const active = document.querySelector(".screen.active")?.dataset.screen;
+  if (active === "entity") { tabSwipeStart = null; return; }
   const touch = event.touches[0];
   if (!primarySwipeScreens.includes(active) || event.target.closest(tabSwipeExcluded)) {
     tabSwipeStart = null;

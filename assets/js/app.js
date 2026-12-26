@@ -2656,7 +2656,7 @@ function ensureEntityModule() {
     stylesheet.href = "./assets/css/finder-entity.css?v=20261227-entity-no-avatar-v14";
     stylesheet.onload = () => {
       const script = document.createElement("script");
-      script.src = "./assets/js/finder-entity.js?v=20261226-entity-living-greeting-v13";
+      script.src = "./assets/js/finder-entity.js?v=20261227-ai-brain-v1";
       script.onload = () => resolve(true);
       script.onerror = () => {
         entityModulePromise = null;

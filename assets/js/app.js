@@ -2656,7 +2656,7 @@ function ensureEntityModule() {
     stylesheet.href = "./assets/css/finder-entity.css?v=20261227-ai-status-v16";
     stylesheet.onload = () => {
       const script = document.createElement("script");
-      script.src = "./assets/js/finder-entity.js?v=20261227-organic-plasma-v2";
+      script.src = "./assets/js/finder-entity.js?v=20261227-organic-shape-v3";
       script.onload = () => resolve(true);
       script.onerror = () => {
         entityModulePromise = null;

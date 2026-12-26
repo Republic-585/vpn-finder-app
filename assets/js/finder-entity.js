@@ -4,7 +4,7 @@ const canvas=screen?.querySelector("#finder-entity-canvas");
 if(!screen||!canvas)return;
 
 // A single continuous body with a cool, mineral-water palette.
-const palette=[ [.075,.34,.43], [.28,.66,.70], [.80,.87,.96] ];
+const palette=[ [67/255,209/255,139/255], [57/255,214/255,184/255], [67/255,185/255,242/255] ];
 let gl=null,program=null,uniforms={},raf=0,lastFrame=0;
 let morph=[0,0,0,0],targetMorph=[0,0,0,0],pulse=0,lastFrameTime=0,morphUntil=0;
 let rotation=[0,0],targetRotation=[0,0],pointer=null,dragged=false;
@@ -17,28 +17,17 @@ uniform vec4 uMorph;uniform float uPulse;uniform vec2 uRotation;
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float field(vec3 p){
  float t=uTime;
- // One smooth, continuous membrane. Deformation is broad and low-frequency,
- // so the silhouette never develops sharp folds, pinches or detached fragments.
  vec3 q=p;
- q.xz=rot(uRotation.x)*q.xz;
- q.yz=rot(uRotation.y)*q.yz;
- float slow=t*.16;
- q+=.018*vec3(
-   sin(q.y*1.65+slow)+sin(q.z*1.45-slow*.8),
-   sin(q.z*1.55-slow*.75)+sin(q.x*1.5+slow*.65),
-   sin(q.x*1.6+slow*.7)+sin(q.y*1.5-slow*.6)
- );
- q+=uMorph.x*.024*vec3(
-   sin(q.y*1.55+uMorph.z),sin(q.z*1.65+uMorph.w),sin(q.x*1.5-uMorph.z)
- );
- q+=uMorph.y*.018*vec3(
-   cos(q.z*1.65+slow),sin(q.x*1.5-slow),cos(q.y*1.55+slow)
- );
- float asym=.018*sin(q.x*1.35+q.y*1.05+slow)+.014*cos(q.z*1.55-q.x*1.1-slow*.7);
- float folds=.012*sin(q.x*1.75+q.z*1.05+slow*.8)*sin(q.y*1.6-slow*.7);
- float gentlePulse=uPulse*.018*sin(q.x*2.0+q.y*1.7+q.z*1.5+slow)*exp(-abs(length(q)-.68)*1.8);
- float radius=.682+asym+folds+gentlePulse+uMorph.w*.012*cos(q.y*1.6-q.x*1.25+slow);
- return length(q*vec3(1.0,.985,.96))-radius;
+ // A single, continuous toroidal membrane gently orbiting the avatar.
+ q.xz=rot(.34+sin(t*.11)*.075)*q.xz;
+ q.yz=rot(.16+cos(t*.09)*.055)*q.yz;
+ q.xy=rot(t*.19)*q.xy;
+ float angle=atan(q.y,q.x);
+ float breathing=sin(angle*2.0-t*.28)*.0022+sin(angle*3.0+t*.17)*.0011;
+ float touch=uMorph.x*.0018*sin(angle+uMorph.z)+uMorph.y*.0015*cos(angle*2.0+uMorph.w);
+ float majorRadius=.207+breathing+touch;
+ float tubeRadius=.0145+.0012*sin(angle*2.0-t*.22);
+ return length(vec2(length(q.xy)-majorRadius,q.z))-tubeRadius;
 }
 vec3 normalAt(vec3 p){
  vec2 e=vec2(.0028,0.);
@@ -79,10 +68,10 @@ void main(){
  float facing=max(dot(n,view),0.);
  float fresnel=pow(1.0-facing,2.25);
  float sweep=.5+.5*sin(p.y*2.2-p.x*1.5+p.z*1.2+uTime*.13);
- vec3 body=mix(uA,uB,smoothstep(-.48,.58,p.y+sweep*.16));
- body=mix(body,uC,smoothstep(-.42,.72,p.x*.55+p.z*.42));
- float flow=.5+.5*sin(p.x*2.4+p.y*1.9-p.z*2.0+uTime*.15);
- body=mix(body,mix(uB,uC,flow),.12);
+ float ringAngle=atan(p.y,p.x);
+ float colorFlow=.5+.5*sin(ringAngle-uTime*.19);
+ vec3 body=mix(uA,uB,smoothstep(.02,.98,colorFlow));
+ body=mix(body,uC,.5+.5*sin(ringAngle+uTime*.19)*.22);
 
  // Fine, low-contrast nacre grain: visible only in the light, never as noisy speckles.
  float grain=softNoise(p*vec3(76.,92.,76.)+vec3(uTime*.012,0.,uTime*.009));
@@ -100,17 +89,17 @@ void main(){
 
  // Subsurface light and delicate inner filaments remain embedded in the single body.
  float backLight=pow(max(dot(-n,key),0.),1.7);
- float depthTint=exp(-abs(length(p)-.39)*4.0);
- float filaments=.5+.5*sin(p.x*5.2+p.y*3.8-p.z*4.6+uTime*.11);
- filaments*=.5+.5*sin(p.z*3.7-p.y*4.4+p.x*2.8-uTime*.08);
+ float depthTint=exp(-abs(length(p.xy)-.207)*16.0);
+ float filaments=.5+.5*sin(ringAngle*3.0+uTime*.16);
+ filaments*=.5+.5*sin(ringAngle*2.0-uTime*.12);
  float innerVeil=smoothstep(.58,.94,filaments)*depthTint;
- vec3 color=body*(.43+.58*diffuse);
- color+=mix(uB,uC,.42)*backLight*.13;
- color+=mix(vec3(.36,.78,.82),vec3(.58,.54,.82),film)*fresnel*.23;
- color+=vec3(.72,.91,.96)*broadSpec*.19;
- color+=vec3(.82,.88,1.0)*satinSpec*.10;
- color+=mix(uB,uC,.36)*innerVeil*.095;
- color+=mix(uB,uC,.5)*depthTint*.045;
+ vec3 color=body*(.50+.62*diffuse);
+ color+=mix(uB,uC,.42)*backLight*.10;
+ color+=mix(uB,uC,film)*fresnel*.20;
+ color+=vec3(.82,.96,.98)*broadSpec*.17;
+ color+=vec3(.86,.96,1.0)*satinSpec*.08;
+ color+=mix(uB,uC,.36)*innerVeil*.07;
+ color+=mix(uB,uC,.5)*depthTint*.035;
  color=color/(1.0+color*.19);
  color=pow(max(color,0.0),vec3(.96));
  float alpha=.90+.10*fresnel;
@@ -166,9 +155,9 @@ function init(){
 }
 function touchMorph(){
  const random=()=>Math.random()*2-1;
- targetMorph=[random()*.42,random()*.42,Math.random()*Math.PI*2,Math.random()*Math.PI*2];
+ targetMorph=[random()*.12,random()*.12,Math.random()*Math.PI*2,Math.random()*Math.PI*2];
  morphUntil=performance.now()+900;
- pulse=.72;
+ pulse=.28;
  // Touch deformation is intentionally silent; no haptic feedback.
 }
 // Drag with one finger/mouse to rotate the entire continuous body.

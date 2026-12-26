@@ -181,6 +181,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--bright);outline
 /* Keep the owner-only analytics menu item hidden despite .profile-menu-row display:flex. */
 #analytics-menu-row[hidden]{display:none!important}
 
+/* Owner-only Finder Entity group must remain hidden despite profile menu display rules. */
+#screen-profile .entity-entry-group[hidden],
+#screen-profile #finder-entity-menu-row[hidden]{display:none!important}
+
 /* Borderless card surfaces across the app; separators and form controls remain intact. */
 #screen-catalog .search-box,
 #screen-catalog .popular-card,

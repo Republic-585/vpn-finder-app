@@ -1677,6 +1677,9 @@ html.profile-screen-active #screen-profile .profile-view{padding-top:calc(8px + 
 #screen-profile .language-tile{background:#2481F3!important}
 #screen-profile .news-tile{background:#22A6E8!important}
 #screen-profile .contact-tile{background:#34C759!important}
+#screen-profile .terms-tile{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#FF625A 0%,#FF3B30 54%,#E92B22 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -2px 3px rgba(150,0,0,.14),0 1px 2px rgba(0,0,0,.12)!important}
+#screen-profile .terms-tile::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(155deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.08) 28%,transparent 58%);pointer-events:none;z-index:0}
+#screen-profile .terms-tile svg{position:relative;z-index:1;width:36px;height:36px;flex:0 0 36px}
 #screen-profile .contact-tile svg{width:36px;height:36px;flex:0 0 36px}
 #screen-profile .owners-tile{background:#9B59D0!important}
 #screen-profile .support-tile{background:#F0A323!important}

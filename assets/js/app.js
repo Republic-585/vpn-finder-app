@@ -2383,7 +2383,7 @@ function messageSentHaptic() {
 }
 let moveIndicator = () => {};
 let triggerProfileJelly = () => {};
-const BACK_SCREENS = new Set(["language", "news", "terms", "contact", "cabinet", "owners", "owner-promo", "analytics", "monitoring", "review-moderation", "support", "support-inbox", "partner-apply", "partner-dashboard", "partner-admin", "service-detail", "wallet"]);
+const BACK_SCREENS = new Set(["entity", "language", "news", "terms", "contact", "cabinet", "owners", "owner-promo", "analytics", "monitoring", "review-moderation", "support", "support-inbox", "partner-apply", "partner-dashboard", "partner-admin", "service-detail", "wallet"]);
 let activeServiceDetailId = null;
 let serviceDetailReturnScrollTop = 0;
 let ownersBackScreen = "catalog";

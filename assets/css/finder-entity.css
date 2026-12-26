@@ -7,8 +7,10 @@
 .entity-stage{position:relative;height:min(54vh,460px);min-height:310px;margin:8px -8px 0;border-radius:28px;overflow:hidden;touch-action:pan-y;background:radial-gradient(ellipse at 50% 48%,rgba(89,66,163,.22),rgba(32,33,36,0) 68%)}
 .entity-stage canvas{display:block;width:100%;height:100%;touch-action:none}
 .entity-stage-fallback{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
-.entity-stage-fallback-core{width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9d8ff 0,#a18bff 22%,#6253c7 48%,#23223c 75%);filter:blur(.2px);box-shadow:0 0 55px #806bff66,0 0 110px #5a4cc744;animation:entity-breathe 5s ease-in-out infinite}
-@keyframes entity-breathe{50%{transform:scale(1.08);filter:hue-rotate(22deg)}}
+.entity-stage-fallback-core{position:relative;width:230px;height:230px;border-radius:44% 56% 61% 39% / 48% 39% 61% 52%;background:radial-gradient(ellipse at 50% 50%,#f0d9ff 0,#b59aff 12%,transparent 34%),radial-gradient(ellipse at 50% 9%,#65e2f2 0,transparent 31%),radial-gradient(ellipse at 89% 35%,#9c75ff 0,transparent 32%),radial-gradient(ellipse at 78% 88%,#ff7ac5 0,transparent 31%),radial-gradient(ellipse at 18% 82%,#ffad72 0,transparent 31%),radial-gradient(ellipse at 8% 30%,#7d9dff 0,transparent 30%);filter:drop-shadow(0 0 20px #9a7aff88) drop-shadow(0 0 52px #6b5bdf66);animation:entity-breathe 7s ease-in-out infinite}
+.entity-stage-fallback-core:before,.entity-stage-fallback-core:after{content:"";position:absolute;inset:10px -17px;border:1px solid #bba8ff88;border-radius:50%;transform:rotate(38deg)}
+.entity-stage-fallback-core:after{inset:-12px 22px;border-color:#65dce988;transform:rotate(-52deg)}
+@keyframes entity-breathe{0%,100%{transform:rotate(-5deg) scale(.96);border-radius:44% 56% 61% 39% / 48% 39% 61% 52%}50%{transform:rotate(7deg) scale(1.04);border-radius:58% 42% 43% 57% / 38% 57% 43% 62%}}
 .entity-stage-hint{position:absolute;bottom:15px;left:0;right:0;text-align:center;color:#aaa9b8;font-size:12px;pointer-events:none}
 .entity-identity{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 18px}
 .entity-name{font-size:17px;font-weight:700;letter-spacing:-.02em}

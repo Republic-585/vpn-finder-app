@@ -36,15 +36,18 @@ float field(vec3 p){
  float r=max(length(q),.0001);
  float az=atan(q.y,q.x);
  float el=acos(clamp(q.z/r,-1.0,1.0));
- float waveA=sin(az+uMorph.z)*sin(el);
- float waveB=cos(2.0*az+uMorph.w)*sin(el)*sin(el);
- float waveC=cos(2.0*el+uMorph.z*.7);
+ float waveA=sin(az+uMorph.w*.55)*sin(el);
+ float waveB=cos(2.0*az-uMorph.w*.7)*sin(el)*sin(el);
+ float waveC=cos(2.0*el+uMorph.w*.35);
  float waveD=sin(az*1.5+el*2.0+t*.12);
+ float asymmetry=sin(az*.85+uMorph.w*.4)*sin(el*.8);
  float breathing=.012*sin(az*2.0-t*.22)+.008*sin(el*3.0+t*.16);
- float globalShape=.135*uMorph.x*waveA+.105*uMorph.y*waveB+.095*uMorph.z*waveC;
- float livingRipple=.018*waveD+.009*sin(az*3.0-el*2.0+t*.19);
- float pulseShape=uPulse*.045*(.5+.5*sin(az*2.0+el*2.0+uMorph.w));
- float radius=.405+breathing+globalShape+livingRipple+pulseShape;
+ // Uneven radial deformation creates a visibly changing soft body, never a hollow ring.
+ float naturalShape=.045*waveA+.032*waveB+.026*waveC+.018*asymmetry;
+ float globalShape=.205*uMorph.x*waveA+.175*uMorph.y*waveB+.145*uMorph.z*waveC+.075*uMorph.x*asymmetry;
+ float livingRipple=.016*waveD+.008*sin(az*3.0-el*2.0+t*.19);
+ float pulseShape=uPulse*.035*(.5+.5*sin(az*2.0+el*2.0+uMorph.w));
+ float radius=max(.17,.365+breathing+naturalShape+globalShape+livingRipple+pulseShape);
  return r-radius;
 }
 vec3 normalAt(vec3 p){
@@ -107,18 +110,14 @@ void main(){
 
  // Subsurface light and delicate inner filaments remain embedded in the single body.
  float backLight=pow(max(dot(-n,key),0.),1.7);
- float depthTint=exp(-abs(length(p.xy)-.207)*16.0);
- float filaments=.5+.5*sin(ringAngle*3.0+uTime*.16);
- filaments*=.5+.5*sin(ringAngle*2.0-uTime*.12);
- float innerVeil=smoothstep(.58,.94,filaments)*depthTint;
+ float innerGlow=exp(-dot(p.xy,p.xy)*2.8)*(.45+.55*backLight);
  vec3 color=body*(.78+.78*diffuse);
  color+=body*.20;
  color+=mix(uB,uC,.42)*backLight*.16;
  color+=mix(uB,uC,film)*fresnel*.20;
  color+=vec3(.82,.96,.98)*broadSpec*.17;
  color+=vec3(.86,.96,1.0)*satinSpec*.08;
- color+=mix(uB,uC,.36)*innerVeil*.07;
- color+=mix(uB,uC,.5)*depthTint*.035;
+ color+=mix(uB,uC,.5)*innerGlow*.075;
  color+=mix(uB,uC,.5)*uGlow*.12;
  color=color/(1.0+color*.19);
  color=pow(max(color,0.0),vec3(.96));
@@ -190,7 +189,7 @@ function applyBrainCommand(command){
  if(palettes[mood])palette=palettes[mood];
  const motion=String(command.motion||"").toLowerCase();
  // AI-selected motion controls the complete body's morphology.
- const shapes=[[.98,-.78,.62,.35],[-.82,.94,-.55,1.15],[.72,.88,.92,2.1],[-.96,-.62,.82,2.8],[.88,-.96,-.74,4.0],[-.68,.72,1.0,5.1]];
+ const shapes=[[1,-.92,.88,.35],[-.94,1,-.82,1.15],[.96,.94,1,2.1],[-1,-.86,.94,2.8],[1,-1,-.92,4.0],[-.9,.92,1,5.1]];
  let shapeIndex=0;
  if(/stretch|elongat|length|вытян/.test(motion))shapeIndex=0;
  else if(/bend|curve|lean|изгиб/.test(motion))shapeIndex=1;
@@ -230,7 +229,7 @@ async function askEntityBrain(eventName){
 }
 function touchMorph(){
  // Immediate visible whole-body change while the AI chooses its own motion.
- const shapes=[[.98,-.78,.62,.35],[-.82,.94,-.55,1.15],[.72,.88,.92,2.1],[-.96,-.62,.82,2.8],[.88,-.96,-.74,4.0],[-.68,.72,1.0,5.1]];
+ const shapes=[[1,-.92,.88,.35],[-.94,1,-.82,1.15],[.96,.94,1,2.1],[-1,-.86,.94,2.8],[1,-1,-.92,4.0],[-.9,.92,1,5.1]];
  const shape=shapes[Math.floor(Math.random()*shapes.length)];
  targetMorph=[shape[0],shape[1],shape[2],shape[3]];
  morphUntil=performance.now()+6200;

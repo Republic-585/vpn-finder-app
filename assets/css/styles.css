@@ -8989,3 +8989,11 @@ html.compare-screen-active #screen-compare .rating-diamond-stage{height:100%;min
 #screen-profile .news-tile svg{fill:none;stroke:none}
 #screen-profile .news-tile svg path:first-child{fill:#FFFFFF;stroke:none}
 #screen-profile .news-tile svg path:last-child{fill:none;stroke:#32ADE6;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+
+
+/* News tile: match the approved enlarged white newspaper glyph. */
+#screen-profile .news-tile{background:#32ADE6!important}
+#screen-profile .news-tile svg{width:27px;height:27px;fill:none;stroke:none}
+#screen-profile .news-tile svg path:first-child{fill:#FFFFFF;stroke:none}
+#screen-profile .news-tile svg path:last-of-type{fill:none;stroke:#32ADE6;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+#screen-profile .news-tile svg rect{fill:#32ADE6;stroke:none}

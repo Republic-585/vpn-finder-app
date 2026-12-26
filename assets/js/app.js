@@ -2656,7 +2656,7 @@ function ensureEntityModule() {
     stylesheet.href = "./assets/css/finder-entity.css?v=20261227-ai-orbit-v17";
     stylesheet.onload = () => {
       const script = document.createElement("script");
-      script.src = "./assets/js/finder-entity.js?v=20261227-ai-orbit-v17";
+      script.src = "./assets/js/finder-entity.js?v=20261227-ai-orbit-v18";
       script.onload = () => resolve(true);
       script.onerror = () => {
         entityModulePromise = null;

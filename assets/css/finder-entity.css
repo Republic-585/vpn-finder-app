@@ -17,28 +17,8 @@ body.entity-screen-active .main-content{padding:0!important;overflow:hidden!impo
  background:transparent!important;border:0;border-radius:0;outline:0;box-shadow:none;
  pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;
 }
-/* The profile avatar is the stable center; the living membrane is tuned around it. */
-#screen-entity .entity-avatar-anchor{
- position:absolute;z-index:2;left:50%;top:50%;
- width:132px;height:132px;transform:translate(-50%,-50%);
- overflow:hidden;border-radius:50%;background:#D9DDE2;
- pointer-events:none;isolation:isolate;
-}
-#screen-entity .entity-avatar-anchor img,
-#screen-entity .entity-avatar-anchor .entity-avatar-fallback{
- display:block;width:132px;height:132px;border:0;border-radius:50%;
- object-fit:cover;
-}
-#screen-entity .entity-avatar-fallback{
- display:block;background:#D9DDE2;
- color:transparent;font-size:0;font-weight:400;
-}
-#screen-entity .entity-avatar-anchor [hidden]{display:none!important}
-
-html[data-theme="light"] #screen-entity .entity-avatar-anchor{background:#D9DDE2}
-html[data-theme="light"] #screen-entity .entity-avatar-fallback{background:#D9DDE2}
-
-/* A visible, broad nacre membrane embraces the avatar; the greeting lives in its upper arc. */
+/* The greeting appears briefly above the living form. */
+/* A brief greeting appears above the entity. */
 #screen-entity #entity-greeting{
  position:absolute;z-index:3;left:50%;top:calc(50% - 106px);
  transform:translate(-50%,8px) scale(.92);

@@ -22,13 +22,32 @@ const fragment=`precision highp float;
 uniform vec2 uResolution;uniform float uTime;uniform vec2 uRotation;uniform float uPulse;uniform vec3 uA;uniform vec3 uB;uniform vec3 uC;
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float sdTorus(vec3 p,vec2 t){return length(vec2(length(p.xz)-t.x,p.y))-t.y;}
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.0)/k;return min(a,b)-h*h*k*.25;}
+float ellipsoid(vec3 p,vec3 r){float k0=length(p/r);float k1=length(p/(r*r));return k0*(k0-1.0)/max(k1,.0001);}
 float field(vec3 p){
- float n=sin(p.x*5.2+uTime*.52)*sin(p.y*4.4-uTime*.36)*sin(p.z*4.8+uTime*.28);
- float r=.66+.055*n+.035*sin(p.y*8.0+uTime*.6)+uPulse*.12*exp(-length(p)*2.0);
- float body=length(p)-r;
- vec3 q=p;q.xz=rot(.85+uTime*.13)*q.xz;q.xy=rot(.35+uTime*.08)*q.xy;
- float ring=sdTorus(q,vec2(.91,.014+uPulse*.012));
- return min(body,ring);
+ float t=uTime;
+ float organic=sin(p.x*5.2+t*.42)*sin(p.y*4.4-t*.31)*sin(p.z*4.8+t*.25);
+ vec3 q=p;
+ q.xz=rot(.38*sin(t*.21))*q.xz;
+ q.xy=rot(.22*cos(t*.17))*q.xy;
+ float shape=ellipsoid(q,vec3(.34,.32,.37));
+ // Five unequal living lobes grow from the core, giving the entity a distinct asymmetric silhouette.
+ for(int i=0;i<5;i++){
+  float a=float(i)*1.25663706+t*.10;
+  vec3 c=vec3(cos(a)*.37,sin(a)*.37,.13*sin(a*2.0+t*.22));
+  vec3 v=q-c;
+  v.xy=rot(.13*sin(t*.3+float(i)))*v.xy;
+  float petal=ellipsoid(v,vec3(.265+.025*sin(t*.45+float(i)),.19,.235));
+  shape=smin(shape,petal,.19);
+ }
+ shape+=.025*organic+.018*sin(q.y*8.0+t*.55)+uPulse*.075*exp(-length(q)*1.7);
+ // Three fine orbital filaments cross the organic body at different angles.
+ vec3 r1=q;r1.xz=rot(.72+t*.11)*r1.xz;r1.xy=rot(.48)*r1.xy;
+ vec3 r2=q;r2.yz=rot(1.05-t*.08)*r2.yz;r2.xz=rot(-.62)*r2.xz;
+ vec3 r3=q;r3.xy=rot(1.12+t*.07)*r3.xy;r3.yz=rot(.72)*r3.yz;
+ float threads=min(sdTorus(r1,vec2(.78,.009+uPulse*.006)),sdTorus(r2,vec2(.69,.008)));
+ threads=min(threads,sdTorus(r3,vec2(.57,.007)));
+ return min(shape,threads);
 }
 vec3 normalAt(vec3 p){vec2 e=vec2(.002,0.);return normalize(vec3(field(p+e.xyy)-field(p-e.xyy),field(p+e.yxy)-field(p-e.yxy),field(p+e.yyx)-field(p-e.yyx)));}
 void main(){

@@ -5,7 +5,16 @@ if(!screen||!canvas)return;
 
 // A single continuous body with a cool, mineral-water palette.
 let palette=[ [67/255,209/255,139/255], [57/255,214/255,184/255], [67/255,185/255,242/255] ];
-let aiGlow=.35,brainRequestAt=0,brainRequestId=0;
+let aiGlow=.35,brainRequestAt=0,brainRequestId=0,brainStatusTimer=0;
+const brainStatus=document.getElementById("entity-ai-status");
+function setBrainStatus(state,label,resetToOnline=false){
+ if(!brainStatus)return;
+ brainStatus.dataset.state=state;
+ brainStatus.textContent=label;
+ brainStatus.hidden=false;
+ clearTimeout(brainStatusTimer);
+ if(resetToOnline)brainStatusTimer=setTimeout(()=>setBrainStatus("online","ИИ на связи"),3200);
+}
 const ENTITY_BRAIN_URL="https://januqesxribuqzmmmdun.supabase.co/functions/v1/entity-brain";
 let gl=null,program=null,uniforms={},raf=0,lastFrame=0;
 let morph=[0,0,0,0],targetMorph=[0,0,0,0],pulse=0,lastFrameTime=0,morphUntil=0;
@@ -198,7 +207,9 @@ function applyBrainCommand(command){
 async function askEntityBrain(eventName){
  const initData=window.Telegram?.WebApp?.initData;
  const now=Date.now();
- if(!initData||(eventName!=="user_touched_entity"&&now-brainRequestAt<4500))return;
+ if(!initData){setBrainStatus("error","Нет связи с Telegram");return;}
+ if(eventName!=="user_touched_entity"&&now-brainRequestAt<4500)return;
+ setBrainStatus("loading",eventName==="user_touched_entity"?"ИИ анализирует касание…":"Проверяю связь с ИИ…");
  brainRequestAt=now;
  const requestId=++brainRequestId;
  try{
@@ -208,9 +219,14 @@ async function askEntityBrain(eventName){
   });
   if(!response.ok)throw new Error("Entity brain HTTP "+response.status);
   const payload=await response.json();
-  if(requestId!==brainRequestId||!screen.classList.contains("active")||payload?.ok!==true)return;
+  if(requestId!==brainRequestId||!screen.classList.contains("active"))return;
+  if(payload?.ok!==true||!payload.command||typeof payload.command.motion!=="string")throw new Error("Invalid AI command payload");
   applyBrainCommand(payload.command);
- }catch(error){console.warn("[Finder Entity] AI reaction unavailable; local animation remains active.",error);}
+  setBrainStatus("success",eventName==="user_touched_entity"?"ИИ изменил форму":"ИИ на связи",true);
+ }catch(error){
+  console.warn("[Finder Entity] AI reaction unavailable; local animation remains active.",error);
+  if(requestId===brainRequestId)setBrainStatus("error","ИИ не ответил");
+ }
 }
 function touchMorph(){
  // Immediate visible whole-body change while the AI chooses its own motion.

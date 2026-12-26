@@ -3,8 +3,8 @@ const screen=document.getElementById("screen-entity");
 const canvas=screen?.querySelector("#finder-entity-canvas");
 if(!screen||!canvas)return;
 
-// A single continuous body with a cool, mineral-water palette.
-let palette=[ [.075,.34,.43], [.28,.66,.70], [.80,.87,.96] ];
+// A single continuous organic plasma body with living internal light.
+let palette=[ [.035,.18,.28], [.12,.72,.78], [.42,.28,.82] ];
 let aiGlow=.35,brainRequestAt=0,brainRequestId=0,brainStatusTimer=0,brainOpenRequested=false;
 const BRAIN_COOLDOWN_MS=30_000;
 const brainStatus=document.getElementById("entity-ai-status");
@@ -45,8 +45,8 @@ float field(vec3 p){
  float breathing=.009*sin(q.y*1.7-t*.16)+.006*sin(q.x*1.5+q.z*1.25+t*.12);
  float naturalShape=.024*waveA+.017*waveB+.014*waveC+.009*asymmetry;
  // Keep AI/touch deformations broad and restrained: no sharp folds or narrow tips.
- float globalShape=.082*uMorph.x*waveA+.068*uMorph.y*waveB+.052*uMorph.z*waveC+.026*uMorph.x*asymmetry;
- float livingRipple=.008*waveD+.004*sin(q.x*2.2-q.y*1.6+q.z*1.4+t*.12);
+ float globalShape=.105*uMorph.x*waveA+.086*uMorph.y*waveB+.068*uMorph.z*waveC+.034*uMorph.x*asymmetry;
+ float livingRipple=.012*waveD+.007*sin(q.x*2.2-q.y*1.6+q.z*1.4+t*.12);
  float pulseShape=uPulse*.012*(.5+.5*sin(q.x*1.8+q.y*1.7+q.z*1.5+uMorph.w));
  float radius=max(.24,.365+breathing+naturalShape+globalShape+livingRipple+pulseShape);
  return r-radius;
@@ -89,41 +89,36 @@ void main(){
  float diffuse=max(dot(n,key),0.);
  float facing=max(dot(n,view),0.);
  float fresnel=pow(1.0-facing,2.25);
- float sweep=.5+.5*sin(p.y*2.2-p.x*1.5+p.z*1.2+uTime*.13);
- float ringAngle=atan(p.y,p.x);
- float colorFlow=.5+.5*sin(ringAngle-uTime*.19);
- vec3 body=mix(uA,uB,smoothstep(.02,.98,colorFlow));
- body=mix(body,uC,.5+.5*sin(ringAngle+uTime*.19)*.22);
-
- // Calm, stationary nacre: no animated high-frequency sparkle or pixel shimmer.
- float grain=softNoise(p*vec3(34.,38.,34.));
- float grainMask=smoothstep(.12,.88,diffuse+.12*fresnel);
- body*=.996+.012*(grain-.5)*grainMask;
- body+=vec3(.006,.012,.016)*(grain-.5)*grainMask;
-
- // Pearlescent interference shifts gently from aqua to opal-violet with viewing angle.
- float film=.5+.5*sin(2.4*facing+p.x*1.15-p.y*.72+p.z*.88+uTime*.045);
- vec3 pearl=mix(vec3(.72,.91,.94),vec3(.76,.72,.91),film);
- body=mix(body,pearl,.13+.10*sweep);
- float broadSpec=pow(max(dot(reflect(-key,n),view),0.),8.0);
- float satinSpec=pow(max(dot(reflect(-key,n),view),0.),18.0);
-
- // Subsurface light and delicate inner filaments remain embedded in the single body.
- float backLight=pow(max(dot(-n,key),0.),1.7);
- float depthTint=exp(-abs(length(p)-.39)*4.0);
- float filaments=.5+.5*sin(p.x*5.2+p.y*3.8-p.z*4.6+uTime*.11);
- filaments*=.5+.5*sin(p.z*3.7-p.y*4.4+p.x*2.8-uTime*.08);
- float innerVeil=smoothstep(.58,.94,filaments)*depthTint;
- vec3 color=body*(.43+.58*diffuse);
- color+=mix(uB,uC,.42)*backLight*.13;
- color+=mix(vec3(.36,.78,.82),vec3(.58,.54,.82),film)*fresnel*.23;
- color+=vec3(.72,.91,.96)*broadSpec*.12;
- color+=vec3(.82,.88,1.0)*satinSpec*.045;
- color+=mix(uB,uC,.36)*innerVeil*.095;
- color+=mix(uB,uC,.5)*depthTint*.045;
- color+=mix(uB,uC,.5)*uGlow*.035;
- color=color/(1.0+color*.19);
- color=pow(max(color,0.0),vec3(.96));
+ // Organic plasma: layered subsurface energy, not a pearlescent hard shell.
+ float depth=clamp(1.0-length(p)*.92,0.0,1.0);
+ float flowA=.5+.5*sin(p.x*3.1-p.y*2.4+p.z*2.7-uTime*.22);
+ float flowB=.5+.5*sin(p.z*3.8+p.y*2.1-p.x*1.7+uTime*.17);
+ float flowC=.5+.5*sin(p.x*1.8+p.y*3.2+p.z*2.4-uTime*.13);
+ float plasmaFlow=smoothstep(.12,.9,.42*flowA+.34*flowB+.24*flowC);
+ vec3 deep=vec3(.025,.12,.22),cyan=vec3(.12,.72,.78),violet=vec3(.38,.24,.78),rose=vec3(.72,.30,.68);
+ vec3 body=mix(deep,cyan,smoothstep(.05,.88,plasmaFlow));
+ body=mix(body,violet,smoothstep(.48,.96,flowB)*.58);
+ body=mix(body,rose,smoothstep(.76,.99,flowC)*.22);
+ float diffuse=max(dot(n,key),0.);
+ float facing=max(dot(n,view),0.);
+ float fresnel=pow(1.0-facing,2.1),rim=pow(1.0-facing,1.45);
+ float broadSpec=pow(max(dot(reflect(-key,n),view),0.),5.0);
+ float current1=.5+.5*sin(p.x*7.0-p.y*4.4+p.z*5.2-uTime*.31);
+ float current2=.5+.5*sin(p.z*6.2+p.y*5.1-p.x*4.3+uTime*.24);
+ float currents=smoothstep(.58,.94,current1*.56+current2*.44);
+ float innerCore=exp(-length(p*vec3(1.0,1.12,.92))*3.25);
+ float innerGlow=innerCore*(.45+.55*plasmaFlow);
+ float subsurface=depth*(.35+.65*flowC);
+ vec3 color=body*(.34+.42*diffuse);
+ color+=mix(cyan,violet,flowB)*currents*.22;
+ color+=mix(cyan,rose,flowC)*subsurface*.18;
+ color+=mix(violet,cyan,flowA)*innerGlow*.42;
+ color+=mix(cyan,violet,rim)*fresnel*.42;
+ color+=vec3(.38,.88,1.0)*broadSpec*.16;
+ color+=vec3(.08,.38,.55)*uGlow*.10;
+ color+=vec3(.08,.34,.48)*innerCore*.18;
+ color=color/(1.0+color*.12);
+ color=pow(max(color,0.0),vec3(.88));
  float alpha=.90+.10*fresnel;
  gl_FragColor=vec4(color,alpha);
 }`;
@@ -182,11 +177,11 @@ function applyBrainCommand(command){
  aiGlow=Math.max(.68,Math.min(1,Number(command.glow)||.82));
  const mood=String(command.mood||"").toLowerCase();
  const palettes={
-  delighted_curiosity:[[.26,.82,.67],[.22,.84,.78],[.26,.72,.94]],
-  curious:[[.28,.82,.72],[.24,.78,.9],[.58,.72,.96]],
-  calm:[[.66,.82,.84],[.48,.78,.8],[.72,.76,.9]],
-  playful:[[.56,.68,.94],[.42,.82,.86],[.8,.66,.92]],
-  attentive:[[.3,.7,.9],[.28,.82,.78],[.64,.78,.92]]
+  delighted_curiosity:[[.035,.2,.3],[.12,.78,.78],[.48,.26,.82]],
+  curious:[[.025,.16,.28],[.1,.66,.86],[.44,.32,.88]],
+  calm:[[.04,.2,.28],[.16,.62,.7],[.38,.34,.72]],
+  playful:[[.08,.16,.34],[.24,.66,.88],[.72,.28,.68]],
+  attentive:[[.025,.18,.32],[.1,.72,.82],[.4,.28,.8]]
  };
  if(palettes[mood])palette=palettes[mood];
  const motion=String(command.motion||"").toLowerCase();

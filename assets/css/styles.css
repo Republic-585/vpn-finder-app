@@ -1677,7 +1677,7 @@ html.profile-screen-active #screen-profile .profile-view{padding-top:calc(8px + 
 #screen-profile .language-tile{background:#2481F3!important}
 #screen-profile .news-tile{background:#22A6E8!important}
 #screen-profile .contact-tile{background:#34C759!important}
-#screen-profile .contact-tile svg{width:34px;height:34px;flex:0 0 34px}
+#screen-profile .contact-tile svg{width:36px;height:36px;flex:0 0 36px}
 #screen-profile .owners-tile{background:#9B59D0!important}
 #screen-profile .support-tile{background:#F0A323!important}
 #screen-profile .analytics-tile{background:#E85D75!important}

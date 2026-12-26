@@ -8986,4 +8986,6 @@ html.compare-screen-active #screen-compare .rating-diamond-stage{height:100%;min
 #screen-profile .language-tile svg{fill:none;stroke:#FFFFFF;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 #screen-profile .theme-tile svg{fill:none;stroke:#FFFFFF;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
 #screen-profile .notifications-tile svg{fill:#FFFFFF;stroke:none}
-#screen-profile .news-tile svg{fill:none;stroke:#FFFFFF;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+#screen-profile .news-tile svg{fill:none;stroke:none}
+#screen-profile .news-tile svg path:first-child{fill:#FFFFFF;stroke:none}
+#screen-profile .news-tile svg path:last-child{fill:none;stroke:#32ADE6;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}

@@ -4,7 +4,9 @@ const canvas=screen?.querySelector("#finder-entity-canvas");
 if(!screen||!canvas)return;
 
 // A single continuous body with a cool, mineral-water palette.
-const palette=[ [67/255,209/255,139/255], [57/255,214/255,184/255], [67/255,185/255,242/255] ];
+let palette=[ [67/255,209/255,139/255], [57/255,214/255,184/255], [67/255,185/255,242/255] ];
+let aiGlow=.35,brainRequestAt=0,brainRequestId=0;
+const ENTITY_BRAIN_URL="https://januqesxribuqzmmmdun.supabase.co/functions/v1/entity-brain";
 let gl=null,program=null,uniforms={},raf=0,lastFrame=0;
 let morph=[0,0,0,0],targetMorph=[0,0,0,0],pulse=0,lastFrameTime=0,morphUntil=0;
 let rotation=[0,0],targetRotation=[0,0],pointer=null,dragged=false;
@@ -13,7 +15,7 @@ const fragment=`precision highp float;
 uniform vec2 uResolution;
 uniform float uTime;
 uniform vec3 uA;uniform vec3 uB;uniform vec3 uC;
-uniform vec4 uMorph;uniform float uPulse;uniform vec2 uRotation;
+uniform vec4 uMorph;uniform float uPulse;uniform float uGlow;uniform vec2 uRotation;
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float field(vec3 p){
  float t=uTime;
@@ -101,6 +103,7 @@ void main(){
  color+=vec3(.86,.96,1.0)*satinSpec*.08;
  color+=mix(uB,uC,.36)*innerVeil*.07;
  color+=mix(uB,uC,.5)*depthTint*.035;
+ color+=mix(uB,uC,.5)*uGlow*.12;
  color=color/(1.0+color*.19);
  color=pow(max(color,0.0),vec3(.96));
  float alpha=.96+.04*fresnel;
@@ -132,7 +135,7 @@ function draw(now){
  gl.uniform2f(uniforms.uResolution,canvas.width,canvas.height);
  gl.uniform1f(uniforms.uTime,now*.001);
  gl.uniform3fv(uniforms.uA,palette[0]);gl.uniform3fv(uniforms.uB,palette[1]);gl.uniform3fv(uniforms.uC,palette[2]);
- gl.uniform4fv(uniforms.uMorph,morph);gl.uniform1f(uniforms.uPulse,pulse);
+ gl.uniform4fv(uniforms.uMorph,morph);gl.uniform1f(uniforms.uPulse,pulse);gl.uniform1f(uniforms.uGlow,aiGlow);
  gl.uniform2fv(uniforms.uRotation,rotation);
  gl.drawArrays(gl.TRIANGLES,0,6);
 }
@@ -150,7 +153,7 @@ function init(){
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
   const position=gl.getAttribLocation(program,"aPosition");
   gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
-  ["uResolution","uTime","uA","uB","uC","uMorph","uPulse","uRotation"].forEach(name=>uniforms[name]=gl.getUniformLocation(program,name));
+  ["uResolution","uTime","uA","uB","uC","uMorph","uPulse","uGlow","uRotation"].forEach(name=>uniforms[name]=gl.getUniformLocation(program,name));
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   resize();if(!raf)raf=requestAnimationFrame(draw);
  }catch(error){console.warn("[Finder Entity] Renderer unavailable:",error);canvas.hidden=true;}
@@ -158,6 +161,47 @@ function init(){
 let greetingIndex=0;
 const greeting=document.getElementById("entity-greeting");
 const greetings=["Привет","Я здесь","Слушаю тебя"];
+function applyBrainCommand(command){
+ if(!command||typeof command!=="object")return;
+ const intensity=Math.max(0,Math.min(1,Number(command.intensity)||0));
+ aiGlow=Math.max(0,Math.min(1,Number(command.glow)||0));
+ const mood=String(command.mood||"").toLowerCase();
+ const palettes={
+  delighted_curiosity:[[.26,.82,.67],[.22,.84,.78],[.26,.72,.94]],
+  curious:[[.28,.82,.72],[.24,.78,.9],[.58,.72,.96]],
+  calm:[[.66,.82,.84],[.48,.78,.8],[.72,.76,.9]],
+  playful:[[.56,.68,.94],[.42,.82,.86],[.8,.66,.92]],
+  attentive:[[.3,.7,.9],[.28,.82,.78],[.64,.78,.92]]
+ };
+ if(palettes[mood])palette=palettes[mood];
+ const motion=String(command.motion||"").toLowerCase();
+ const energy=motion.includes("pulse")||motion.includes("lean")?1:.72;
+ const random=()=>Math.random()*2-1;
+ targetMorph=[random()*.42*intensity,random()*.42*intensity,Math.random()*Math.PI*2,Math.random()*Math.PI*2];
+ morphUntil=performance.now()+Math.max(900,2200*intensity);
+ pulse=Math.max(pulse,intensity*energy);
+ if(greeting&&intensity>.25){
+  greeting.textContent=mood.includes("curious")||mood.includes("delighted")?"Привет":"Я здесь";
+  greeting.classList.remove("is-visible");void greeting.offsetWidth;greeting.classList.add("is-visible");
+ }
+}
+async function askEntityBrain(eventName){
+ const initData=window.Telegram?.WebApp?.initData;
+ const now=Date.now();
+ if(!initData||now-brainRequestAt<4500)return;
+ brainRequestAt=now;
+ const requestId=++brainRequestId;
+ try{
+  const response=await fetch(ENTITY_BRAIN_URL,{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({initData,event:eventName,context:"Finder Entity is a single continuous pearlescent living form. Return a subtle high-level reaction."})
+  });
+  if(!response.ok)throw new Error("Entity brain HTTP "+response.status);
+  const payload=await response.json();
+  if(requestId!==brainRequestId||!screen.classList.contains("active")||payload?.ok!==true)return;
+  applyBrainCommand(payload.command);
+ }catch(error){console.warn("[Finder Entity] AI reaction unavailable; local animation remains active.",error);}
+}
 function touchMorph(){
  const random=()=>Math.random()*2-1;
  targetMorph=[random()*.85,random()*.85,Math.random()*Math.PI*2,Math.random()*Math.PI*2];

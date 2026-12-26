@@ -33,23 +33,23 @@ float field(vec3 p){
  vec3 q=p;
  q.xz=rot(uRotation.x+.12*sin(t*.08))*q.xz;
  q.yz=rot(uRotation.y+.08*cos(t*.07))*q.yz;
- q.xy=rot(t*.035)*q.xy;
+ // No autonomous spin: pointer rotation controls the body's orientation directly.
  float r=max(length(q),.0001);
  vec3 d=q/r;
  // Cartesian harmonics avoid angular seams and fractional-frequency pinching.
  float waveA=d.y;
  float waveB=d.x*d.z*2.0;
  float waveC=d.z*d.z-d.x*d.x*.5-d.y*d.y*.5;
- float waveD=sin(q.x*2.0+q.y*1.65-q.z*1.8+t*.10);
- float asymmetry=sin(q.x*1.35+q.z*1.1-q.y*.7+t*.055);
- float breathing=.009*sin(q.y*1.7-t*.16)+.006*sin(q.x*1.5+q.z*1.25+t*.12);
- float slowDrift=.008*sin(q.x*1.05+q.y*.72+t*.13)+.006*cos(q.z*.95-q.y*.68-t*.095);
- float naturalShape=.024*waveA+.017*waveB+.014*waveC+.009*asymmetry+slowDrift;
- // Keep AI/touch deformations broad and restrained: no sharp folds or narrow tips.
- float globalShape=.105*uMorph.x*waveA+.086*uMorph.y*waveB+.068*uMorph.z*waveC+.034*uMorph.x*asymmetry;
- float livingRipple=.012*waveD+.007*sin(q.x*2.2-q.y*1.6+q.z*1.4+t*.12);
- float pulseShape=uPulse*.012*(.5+.5*sin(q.x*1.8+q.y*1.7+q.z*1.5+uMorph.w));
- float radius=max(.24,.365+breathing+naturalShape+globalShape+livingRipple+pulseShape);
+ float waveD=d.x*d.y*d.z*3.0;
+ float asymmetry=.58*d.x+.32*d.z+.24*d.y*d.z;
+ float breathing=.004*sin(d.y*1.4-t*.13)+.003*sin(d.x*1.2+d.z*.9+t*.10);
+ float slowDrift=.0035*sin(d.x*.9+d.y*.7+t*.09)+.003*cos(d.z*.8-d.y*.6-t*.075);
+ float naturalShape=.027*waveA+.018*waveB+.014*waveC+.012*asymmetry+.009*waveD+slowDrift;
+ // Four smooth spherical fields produce broad, connected deformations without local bumps.
+ float globalShape=.039*uMorph.x*waveA+.034*uMorph.y*waveB+.029*uMorph.z*waveC+.026*uMorph.w*waveD;
+ float livingRipple=.0045*waveD+.003*sin(d.x*1.4-d.y*1.1+d.z*.9+t*.08);
+ float pulseShape=uPulse*.006*(.5+.5*sin(d.x*1.1+d.y*.9+d.z*1.2+t*.18));
+ float radius=max(.27,.365+breathing+naturalShape+globalShape+livingRipple+pulseShape);
  return r-radius;
 }
 vec3 normalAt(vec3 p){
@@ -188,18 +188,17 @@ function applyBrainCommand(command){
  if(palettes[mood])palette=palettes[mood];
  const motion=String(command.motion||"").toLowerCase();
  // AI-selected motion controls the complete body's morphology.
- const shapes=[[1,-.92,.88,.35],[-.94,1,-.82,1.15],[.96,.94,1,2.1],[-1,-.86,.94,2.8],[1,-1,-.92,4.0],[-.9,.92,1,5.1]];
- let shapeIndex=0;
- if(/stretch|elongat|length|вытян/.test(motion))shapeIndex=0;
- else if(/bend|curve|lean|изгиб/.test(motion))shapeIndex=1;
- else if(/expand|bloom|open|расшир/.test(motion))shapeIndex=2;
- else if(/fold|curl|coil|сверн/.test(motion))shapeIndex=3;
- else if(/wave|flow|ripple|вол|тек/.test(motion))shapeIndex=4;
- else if(/twist|turn|spiral|скрут/.test(motion))shapeIndex=5;
- else shapeIndex=Math.abs(mood.split("").reduce((n,c)=>n+c.charCodeAt(0),0))%shapes.length;
- const shape=shapes[shapeIndex];
- targetMorph=[shape[0]*intensity,shape[1]*intensity,shape[2],shape[3]];
- morphUntil=performance.now()+6200;
+ const motion=String(command.motion||"").toLowerCase();
+ // AI gently biases a fresh shape instead of selecting one of six repeated presets.
+ const motionBias=/stretch|elongat|length|вытян/.test(motion)?[.9,-.35,.2,.4]:
+  /bend|curve|lean|изгиб/.test(motion)?[-.35,.85,.25,-.4]:
+  /expand|bloom|open|расшир/.test(motion)?[.35,.25,.9,.45]:
+  /fold|curl|coil|сверн/.test(motion)?[-.7,-.2,.35,.8]:
+  /wave|flow|ripple|вол|тек/.test(motion)?[.25,-.65,.3,.85]:
+  /twist|turn|spiral|скрут/.test(motion)?[-.25,.4,-.8,.7]:[0,0,0,0];
+ const variation=()=>Math.random()*1.1-.55;
+ targetMorph=motionBias.map(v=>Math.max(-1,Math.min(1,v*.45+variation())));
+ morphUntil=performance.now()+4300;
  pulse=Math.max(pulse,1);
 }
 async function askEntityBrain(eventName){
@@ -234,10 +233,10 @@ async function askEntityBrain(eventName){
 }
 function touchMorph(){
  // Immediate visible whole-body change while the AI chooses its own motion.
- const shapes=[[1,-.92,.88,.35],[-.94,1,-.82,1.15],[.96,.94,1,2.1],[-1,-.86,.94,2.8],[1,-1,-.92,4.0],[-.9,.92,1,5.1]];
- const shape=shapes[Math.floor(Math.random()*shapes.length)];
- targetMorph=[shape[0],shape[1],shape[2],shape[3]];
- morphUntil=performance.now()+6200;
+ // Each touch creates a fresh combination of gentle, low-frequency shape fields.
+ const variation=()=>Math.random()*1.6-.8;
+ targetMorph=[variation(),variation(),variation(),variation()];
+ morphUntil=performance.now()+4300;
  pulse=1;
  aiGlow=Math.max(aiGlow,.82);
  // No greeting text and no haptic feedback on the entity screen.
@@ -246,18 +245,17 @@ function touchMorph(){
 // A stationary tap still triggers the existing random soft deformation.
 screen.addEventListener("pointerdown",event=>{
  if(!screen.classList.contains("active")||event.isPrimary===false)return;
- pointer={id:event.pointerId,x:event.clientX,y:event.clientY,lastX:event.clientX,lastY:event.clientY};
+ pointer={id:event.pointerId,x:event.clientX,y:event.clientY,lastX:event.clientX,lastY:event.clientY,rotationX:targetRotation[0],rotationY:targetRotation[1]};
  dragged=false;
  try{screen.setPointerCapture(event.pointerId);}catch(_){}
 },{passive:true});
 screen.addEventListener("pointermove",event=>{
  if(!pointer||event.pointerId!==pointer.id)return;
- const dx=event.clientX-pointer.lastX,dy=event.clientY-pointer.lastY;
- if(Math.abs(event.clientX-pointer.x)+Math.abs(event.clientY-pointer.y)>5)dragged=true;
+ const totalX=event.clientX-pointer.x,totalY=event.clientY-pointer.y;
+ if(Math.abs(totalX)+Math.abs(totalY)>5)dragged=true;
  if(dragged){
-  targetRotation[0]+=dx*.012;
-  targetRotation[1]+=dy*.012;
-  targetRotation[1]=Math.max(-1.15,Math.min(1.15,targetRotation[1]));
+  targetRotation[0]=pointer.rotationX+totalX*.009;
+  targetRotation[1]=Math.max(-1.25,Math.min(1.25,pointer.rotationY+totalY*.009));
  }
  pointer.lastX=event.clientX;pointer.lastY=event.clientY;
 },{passive:true});

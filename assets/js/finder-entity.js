@@ -38,7 +38,6 @@ function recordActivity(name){
  setStatus("Откликнулась");
  persist();
 }
-window.addEventListener("finder:activity",event=>recordActivity(String(event.detail?.eventName||"")));
 const vertex="attribute vec2 aPosition;void main(){gl_Position=vec4(aPosition,0.0,1.0);}";
 const fragment=`precision highp float;
 uniform vec2 uResolution;uniform float uTime;uniform vec2 uRotation;uniform float uPulse;
@@ -74,7 +73,7 @@ void main(){
  ro.xz=rot(uRotation.y)*ro.xz;rd.xz=rot(uRotation.y)*rd.xz;
  ro.yz=rot(uRotation.x)*ro.yz;rd.yz=rot(uRotation.x)*rd.yz;
  float travel=0.,d=0.;bool hit=false;vec3 p=ro;
- for(int i=0;i<76;i++){p=ro+rd*travel;d=field(p);if(d<.0015){hit=true;break;}travel+=max(d*.72,.002);if(travel>5.)break;}
+ for(int i=0;i<44;i++){p=ro+rd*travel;d=field(p);if(d<.0015){hit=true;break;}travel+=max(d*.72,.002);if(travel>5.)break;}
  vec3 col=vec3(.018,.02,.034);
  float halo=exp(-abs(length(uv)-.39)*11.)*.025;
  col+=mix(uA,uB,.5)*halo;
@@ -123,10 +122,10 @@ function init(){
   resize();if(!started){started=true;raf=requestAnimationFrame(draw);}
  }catch(err){console.warn("[Finder Entity] WebGL fallback:",err);if(fallback)fallback.hidden=false;}
 }
-function resize(){if(!gl||!canvas)return;const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.15),w=Math.max(1,Math.floor(rect.width*dpr)),h=Math.max(1,Math.floor(rect.height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}}
+function resize(){if(!gl||!canvas)return;const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,.85),w=Math.max(1,Math.floor(rect.width*dpr)),h=Math.max(1,Math.floor(rect.height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}}
 function draw(now){
  if(!gl||document.hidden||!screen.classList.contains("active")){raf=0;return;}
- raf=requestAnimationFrame(draw);if(now-lastFrame<33)return;lastFrame=now;resize();
+ raf=requestAnimationFrame(draw);if(now-lastFrame<50)return;lastFrame=now;resize();
  const palette=palettes[data.type],traits=normalizedTraits();
  gl.useProgram(program);
  gl.uniform2f(uniforms.uResolution,canvas.width,canvas.height);

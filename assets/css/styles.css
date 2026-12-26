@@ -8966,19 +8966,24 @@ html.compare-screen-active #screen-compare .rating-diamond-stage{height:100%;min
 #screen-profile .cabinet-tile,
 #screen-profile .language-tile,
 #screen-profile .theme-tile,
-#screen-profile .notifications-tile{position:relative;isolation:isolate;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.48),inset 0 -1px 0 rgba(17,45,104,.16)}
+#screen-profile .notifications-tile,
+#screen-profile .news-tile{position:relative;isolation:isolate;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.48),inset 0 -1px 0 rgba(17,45,104,.16)}
 #screen-profile .cabinet-tile{background:#0B6BF5}
 #screen-profile .language-tile{background:#BF5AF2!important}
 #screen-profile .notifications-tile{background:#FF9500!important}
+#screen-profile .news-tile{background:#32ADE6!important}
 #screen-profile .cabinet-tile::before,
 #screen-profile .language-tile::before,
 #screen-profile .theme-tile::before,
-#screen-profile .notifications-tile::before{content:none;display:none}
+#screen-profile .notifications-tile::before,
+#screen-profile .news-tile::before{content:none;display:none}
 #screen-profile .cabinet-tile svg,
 #screen-profile .language-tile svg,
 #screen-profile .theme-tile svg,
-#screen-profile .notifications-tile svg{display:block;width:27px;height:27px;overflow:visible;filter:none}
+#screen-profile .notifications-tile svg,
+#screen-profile .news-tile svg{display:block;width:27px;height:27px;overflow:visible;filter:none}
 #screen-profile .cabinet-tile svg{fill:initial;stroke:none}
 #screen-profile .language-tile svg{fill:none;stroke:#FFFFFF;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 #screen-profile .theme-tile svg{fill:none;stroke:#FFFFFF;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
 #screen-profile .notifications-tile svg{fill:#FFFFFF;stroke:none}
+#screen-profile .news-tile svg{fill:none;stroke:#FFFFFF;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}

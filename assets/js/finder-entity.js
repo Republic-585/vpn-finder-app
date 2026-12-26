@@ -4,7 +4,7 @@ const canvas=screen?.querySelector("#finder-entity-canvas");
 if(!screen||!canvas)return;
 
 // A single continuous body with a cool, mineral-water palette.
-const palette=[ [.055,.48,.56], [.20,.78,.77], [.66,.84,.94] ];
+const palette=[ [.045,.40,.49], [.20,.72,.72], [.72,.83,.94] ];
 let gl=null,program=null,uniforms={},raf=0,lastFrame=0;
 let morph=[0,0,0,0],targetMorph=[0,0,0,0],pulse=0,lastFrameTime=0,morphUntil=0;
 let rotation=[0,0],targetRotation=[0,0],pointer=null,dragged=false;
@@ -22,19 +22,19 @@ float field(vec3 p){
  q.xz=rot(uRotation.x)*q.xz;
  q.yz=rot(uRotation.y)*q.yz;
  // Layered deformation from the earlier organic form, kept at one continuous scale.
- q+=.052*vec3(sin(q.y*3.1+t*.31)+sin(q.z*2.7-t*.23),
-              sin(q.z*3.4-t*.27)+sin(q.x*2.6+t*.19),
-              sin(q.x*3.0+t*.22)+sin(q.y*2.8-t*.17));
- q+=.026*vec3(sin(q.z*4.2-t*.32),sin(q.x*3.8+t*.27),sin(q.y*4.0-t*.24));
+ q+=.036*vec3(sin(q.y*2.8+t*.24)+sin(q.z*2.4-t*.19),
+              sin(q.z*2.9-t*.21)+sin(q.x*2.3+t*.16),
+              sin(q.x*2.6+t*.18)+sin(q.y*2.5-t*.15));
+ q+=.014*vec3(sin(q.z*3.4-t*.25),sin(q.x*3.1+t*.21),sin(q.y*3.3-t*.19));
  q+=uMorph.x*.092*vec3(sin(q.y*2.7+t*.18+uMorph.z),sin(q.z*3.1-t*.16+uMorph.w),sin(q.x*2.4+t*.21-uMorph.z));
  q+=uMorph.y*.062*vec3(cos(q.z*3.1+t*.13),sin(q.x*2.8-t*.17),cos(q.y*3.3+t*.12));
  // Broad folds create changing shoulders and valleys, never detached beads.
- float asym=.052*sin(q.x*2.4+q.y*1.7+t*.18)+.042*cos(q.z*3.0-q.x*1.8-t*.14);
- float folds=.052*sin(q.x*3.5+q.z*1.8+t*.22)*sin(q.y*3.0-t*.2);
- float randomFold=uMorph.z*.075*sin(q.x*3.6+q.y*2.7-q.z*3.1+uMorph.w);
- float pulseFold=uPulse*.095*sin(q.x*4.8+q.y*3.7+q.z*3.2+t*.8)*exp(-abs(length(q)-.67)*2.4);
- float radius=.665+asym+folds+randomFold+pulseFold+uMorph.w*.048*cos(q.y*4.0-q.x*2.8+t*.24);
- return length(q*vec3(1.0,.98,.95))-radius;
+ float asym=.038*sin(q.x*2.1+q.y*1.5+t*.16)+.028*cos(q.z*2.6-q.x*1.6-t*.12);
+ float folds=.034*sin(q.x*3.0+q.z*1.5+t*.18)*sin(q.y*2.7-t*.16);
+ float randomFold=uMorph.z*.052*sin(q.x*3.0+q.y*2.3-q.z*2.7+uMorph.w);
+ float pulseFold=uPulse*.078*sin(q.x*4.0+q.y*3.2+q.z*2.8+t*.65)*exp(-abs(length(q)-.68)*2.2);
+ float radius=.682+asym+folds+randomFold+pulseFold+uMorph.w*.036*cos(q.y*3.5-q.x*2.4+t*.20);
+ return length(q*vec3(1.0,.985,.96))-radius;
 }
 vec3 normalAt(vec3 p){
  vec2 e=vec2(.0018,0.);
@@ -54,22 +54,24 @@ void main(){
  vec3 n=normalAt(p),view=normalize(ro-p);
  vec3 key=normalize(vec3(-.48,.78,1.15));
  float diffuse=max(dot(n,key),0.);
- float fresnel=pow(1.0-max(dot(n,view),0.0),3.0);
- float sweep=.5+.5*sin(p.y*2.8-p.x*1.8+p.z*1.5+uTime*.19);
+ float fresnel=pow(1.0-max(dot(n,view),0.0),2.6);
+ float sweep=.5+.5*sin(p.y*2.2-p.x*1.5+p.z*1.2+uTime*.16);
  vec3 body=mix(uA,uB,smoothstep(-.48,.58,p.y+sweep*.16));
  body=mix(body,uC,smoothstep(-.42,.72,p.x*.55+p.z*.42));
  // Broad internal color flow, never hard bands or separate-looking droplets.
- float flow=.5+.5*sin(p.x*3.0+p.y*2.3-p.z*2.4+uTime*.24);
- body=mix(body,mix(uB,uC,flow),.20);
- float spec=pow(max(dot(reflect(-key,n),view),0.0),48.0);
- float softSpec=pow(max(dot(reflect(-key,n),view),0.0),12.0);
- vec3 color=body*(.34+.72*diffuse);
- color+=uC*fresnel*.42;
- color+=vec3(.72,.94,1.0)*spec*.72;
- color+=uB*softSpec*.13;
- // Slight depth tint gives the body a wet, glassy volume.
- float depthTint=exp(-abs(length(p)-.38)*5.0);
- color=mix(color,color*uB*1.25,.10*depthTint);
+ float flow=.5+.5*sin(p.x*2.4+p.y*1.9-p.z*2.0+uTime*.18);
+ body=mix(body,mix(uB,uC,flow),.14);
+ float spec=pow(max(dot(reflect(-key,n),view),0.0),32.0);
+ float softSpec=pow(max(dot(reflect(-key,n),view),0.0),9.0);
+ vec3 color=body*(.38+.66*diffuse);
+ float innerLight=pow(max(dot(-n,key),0.0),2.0);
+ color+=mix(uB,uC,.45)*innerLight*.16;
+ color+=uC*fresnel*.34;
+ color+=mix(vec3(.76,.94,1.0),vec3(.66,.62,.92),.20+.18*sweep)*spec*.58;
+ color+=uB*softSpec*.16;
+ // Subtle inner radiance suggests depth without adding separate geometry.
+ float depthTint=exp(-abs(length(p)-.40)*4.2);
+ color=mix(color,color*mix(uB,uC,.28)*1.18,.13*depthTint);
  color=color/(1.0+color*.22);
  color=pow(max(color,0.0),vec3(.92));
  float alpha=.88+.12*fresnel;

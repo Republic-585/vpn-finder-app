@@ -7,8 +7,10 @@ document.addEventListener("touchmove", event => {
 const tg = window.Telegram?.WebApp;
 const FINDER_ENTITY_OWNER_ID = 7838131644;
 function syncFinderEntityVisibility() {
+  const group = document.getElementById("finder-entity-menu-group");
   const row = document.getElementById("finder-entity-menu-row");
   const allowed = Number(tg?.initDataUnsafe?.user?.id || 0) === FINDER_ENTITY_OWNER_ID;
+  if (group) group.hidden = !allowed;
   if (row) row.hidden = !allowed;
   return allowed;
 }

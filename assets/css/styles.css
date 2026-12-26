@@ -9007,13 +9007,26 @@ html.compare-screen-active #screen-compare .rating-diamond-stage{height:100%;min
 /* Tight newspaper viewBox: remove internal SVG whitespace so the glyph matches Cabinet scale. */
 #screen-profile .news-tile svg{width:26px;height:26px;overflow:visible}
 
-/* Unified dimensional finish for every profile-menu icon tile. */
+/* Unified dimensional finish and individual brand gradients for every profile-menu icon tile. */
 #screen-profile .profile-icon-tile{
   position:relative;
   isolation:isolate;
   overflow:hidden;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -2px 3px rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.12)!important
 }
+#screen-profile .cabinet-tile{background:linear-gradient(145deg,#4D9BFF 0%,#0B6BF5 58%,#0754C7 100%)!important}
+#screen-profile .entity-entry-tile{background:linear-gradient(145deg,#C5B7FF 0%,#9077F2 52%,#6650C9 100%)!important}
+#screen-profile .language-tile{background:linear-gradient(145deg,#D58BFF 0%,#BF5AF2 55%,#9238D0 100%)!important}
+#screen-profile .theme-tile{background:linear-gradient(145deg,#A7A7AD 0%,#77777F 55%,#55555D 100%)!important}
+#screen-profile .notifications-tile{background:linear-gradient(145deg,#FFC45C 0%,#FF9500 55%,#D96B00 100%)!important}
+#screen-profile .wallet-tile{background:linear-gradient(145deg,#58D5FF 0%,#29B6F6 52%,#1677D2 100%)!important}
+#screen-profile .news-tile{background:linear-gradient(145deg,#73D8FF 0%,#32ADE6 55%,#1685C4 100%)!important}
+#screen-profile .contact-tile{background:linear-gradient(145deg,#73E89A 0%,#34C759 55%,#209B45 100%)!important}
+#screen-profile .terms-tile{background:linear-gradient(145deg,#FF625A 0%,#FF3B30 54%,#E92B22 100%)!important}
+#screen-profile .owners-tile{background:linear-gradient(145deg,#C58AEF 0%,#9B59D0 55%,#7137A8 100%)!important}
+#screen-profile .support-tile{background:linear-gradient(145deg,#FF9BC8 0%,#E66BA6 55%,#BE477F 100%)!important}
+#screen-profile .analytics-tile{background:linear-gradient(145deg,#FF8D9F 0%,#E85D75 55%,#BE3F5C 100%)!important}
+#screen-profile .messages-tile{background:linear-gradient(145deg,#65E0D0 0%,#20B8A6 55%,#128778 100%)!important}
 #screen-profile .profile-icon-tile::before{
   content:"";
   position:absolute;

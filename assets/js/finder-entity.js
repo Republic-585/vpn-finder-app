@@ -93,8 +93,9 @@ void main(){
  float filaments=.5+.5*sin(ringAngle*3.0+uTime*.16);
  filaments*=.5+.5*sin(ringAngle*2.0-uTime*.12);
  float innerVeil=smoothstep(.58,.94,filaments)*depthTint;
- vec3 color=body*(.50+.62*diffuse);
- color+=mix(uB,uC,.42)*backLight*.10;
+ vec3 color=body*(.78+.78*diffuse);
+ color+=body*.20;
+ color+=mix(uB,uC,.42)*backLight*.16;
  color+=mix(uB,uC,film)*fresnel*.20;
  color+=vec3(.82,.96,.98)*broadSpec*.17;
  color+=vec3(.86,.96,1.0)*satinSpec*.08;

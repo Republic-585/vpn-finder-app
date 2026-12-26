@@ -31,8 +31,8 @@ float field(vec3 p){
  float t=uTime;
  // Rotate one continuous volume; all shape changes use smooth, low-frequency fields.
  vec3 q=p;
- q.xz=rot(uRotation.x+.12*sin(t*.08))*q.xz;
- q.yz=rot(uRotation.y+.08*cos(t*.07))*q.yz;
+ q.xz=rot(uRotation.x)*q.xz;
+ q.yz=rot(uRotation.y)*q.yz;
  // No autonomous spin: pointer rotation controls the body's orientation directly.
  float r=max(length(q),.0001);
  vec3 d=q/r;

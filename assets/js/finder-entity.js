@@ -241,7 +241,26 @@ async function askEntityBrain(eventName){
    body:JSON.stringify({initData,event:eventName})
   });
   if(response.status===429){
-   if(requestId===brainRequestId)setBrainStatus("online","ИИ бережёт ресурс");
+   if(requestId===brainRequestId){
+    if(eventName==="user_touched_circle"){
+     const variation=()=>Math.random();
+     applyBrainCommand({
+      mood:"curious",motion:"organic_free_orbit",
+      orbit_speed:.28+variation()*.28,
+      orbit_radius:.36+variation()*.07,
+      wrap_amount:.42+variation()*.38,
+      direction:variation()<.5?-1:1,
+      approach_seconds:1.1+variation()*.65,
+      orbit_wobble:.025+variation()*.035,
+      morph_strength:.48+variation()*.32,
+      glow:.84
+     },eventName);
+     setBrainStatus("online","ИИ бережёт ресурс · локальный режим");
+    }else{
+     touchMorph();
+     setBrainStatus("online","ИИ бережёт ресурс");
+    }
+   }
    return;
   }
   if(!response.ok)throw new Error("Entity brain HTTP "+response.status);

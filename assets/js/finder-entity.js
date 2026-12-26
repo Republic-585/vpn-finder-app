@@ -23,10 +23,10 @@ float field(vec3 p){
  q.yz=rot(.16+cos(t*.09)*.055)*q.yz;
  q.xy=rot(t*.19)*q.xy;
  float angle=atan(q.y,q.x);
- float breathing=sin(angle*2.0-t*.28)*.0022+sin(angle*3.0+t*.17)*.0011;
- float touch=uMorph.x*.0018*sin(angle+uMorph.z)+uMorph.y*.0015*cos(angle*2.0+uMorph.w);
- float majorRadius=.207+breathing+touch;
- float tubeRadius=.0145+.0012*sin(angle*2.0-t*.22);
+ float breathing=sin(angle*2.0-t*.28)*.009+sin(angle*3.0+t*.17)*.005;
+ float touch=uMorph.x*.018*sin(angle+uMorph.z)+uMorph.y*.013*cos(angle*2.0+uMorph.w);
+ float majorRadius=.275+breathing+touch+uPulse*.014*sin(angle*2.0-t*.8);
+ float tubeRadius=.047+.009*sin(angle*2.0-t*.22)+uPulse*.018*(.5+.5*sin(angle*3.0+uMorph.z));
  return length(vec2(length(q.xy)-majorRadius,q.z))-tubeRadius;
 }
 vec3 normalAt(vec3 p){
@@ -102,7 +102,8 @@ void main(){
  color+=mix(uB,uC,.5)*depthTint*.035;
  color=color/(1.0+color*.19);
  color=pow(max(color,0.0),vec3(.96));
- float alpha=.90+.10*fresnel;
+ float alpha=.96+.04*fresnel;
+ color+=mix(uB,uC,.5)*uPulse*.10;
  gl_FragColor=vec4(color,alpha);
 }`;
 function compile(kind,source){
@@ -124,7 +125,7 @@ function draw(now){
  if(now>morphUntil)targetMorph=[0,0,0,0];
  for(let i=0;i<4;i++)morph[i]+=(targetMorph[i]-morph[i])*(1-Math.exp(-dt*2.35));
  for(let i=0;i<2;i++)rotation[i]+=(targetRotation[i]-rotation[i])*(1-Math.exp(-dt*7.5));
- pulse=Math.max(0,pulse-dt*.72);
+ pulse=Math.max(0,pulse-dt*.48);
  lastFrame=now;resize();
  gl.useProgram(program);
  gl.uniform2f(uniforms.uResolution,canvas.width,canvas.height);
@@ -153,11 +154,21 @@ function init(){
   resize();if(!raf)raf=requestAnimationFrame(draw);
  }catch(error){console.warn("[Finder Entity] Renderer unavailable:",error);canvas.hidden=true;}
 }
+let greetingIndex=0;
+const greeting=document.getElementById("entity-greeting");
+const greetings=["Привет","Я здесь","Слушаю тебя"];
 function touchMorph(){
  const random=()=>Math.random()*2-1;
- targetMorph=[random()*.12,random()*.12,Math.random()*Math.PI*2,Math.random()*Math.PI*2];
- morphUntil=performance.now()+900;
- pulse=.28;
+ targetMorph=[random()*.85,random()*.85,Math.random()*Math.PI*2,Math.random()*Math.PI*2];
+ morphUntil=performance.now()+1800;
+ pulse=1;
+ if(greeting){
+  greeting.textContent=greetings[greetingIndex%greetings.length];
+  greetingIndex++;
+  greeting.classList.remove("is-visible");
+  void greeting.offsetWidth;
+  greeting.classList.add("is-visible");
+ }
  // Touch deformation is intentionally silent; no haptic feedback.
 }
 // Drag with one finger/mouse to rotate the entire continuous body.

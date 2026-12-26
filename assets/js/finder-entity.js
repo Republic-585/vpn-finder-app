@@ -4,7 +4,7 @@ const canvas=screen?.querySelector("#finder-entity-canvas");
 if(!screen||!canvas)return;
 
 // A single continuous body with a cool, mineral-water palette.
-let palette=[ [67/255,209/255,139/255], [57/255,214/255,184/255], [67/255,185/255,242/255] ];
+let palette=[ [.075,.34,.43], [.28,.66,.70], [.80,.87,.96] ];
 let aiGlow=.35,brainRequestAt=0,brainRequestId=0,brainStatusTimer=0,brainOpenRequested=false;
 const BRAIN_COOLDOWN_MS=30_000;
 const brainStatus=document.getElementById("entity-ai-status");
@@ -111,19 +111,21 @@ void main(){
 
  // Subsurface light and delicate inner filaments remain embedded in the single body.
  float backLight=pow(max(dot(-n,key),0.),1.7);
- float innerGlow=exp(-dot(p.xy,p.xy)*2.8)*(.45+.55*backLight);
- vec3 color=body*(.78+.78*diffuse);
- color+=body*.20;
- color+=mix(uB,uC,.42)*backLight*.16;
- color+=mix(uB,uC,film)*fresnel*.20;
- color+=vec3(.82,.96,.98)*broadSpec*.17;
- color+=vec3(.86,.96,1.0)*satinSpec*.08;
- color+=mix(uB,uC,.5)*innerGlow*.075;
- color+=mix(uB,uC,.5)*uGlow*.12;
+ float depthTint=exp(-abs(length(p)-.39)*4.0);
+ float filaments=.5+.5*sin(p.x*5.2+p.y*3.8-p.z*4.6+uTime*.11);
+ filaments*=.5+.5*sin(p.z*3.7-p.y*4.4+p.x*2.8-uTime*.08);
+ float innerVeil=smoothstep(.58,.94,filaments)*depthTint;
+ vec3 color=body*(.43+.58*diffuse);
+ color+=mix(uB,uC,.42)*backLight*.13;
+ color+=mix(vec3(.36,.78,.82),vec3(.58,.54,.82),film)*fresnel*.23;
+ color+=vec3(.72,.91,.96)*broadSpec*.19;
+ color+=vec3(.82,.88,1.0)*satinSpec*.10;
+ color+=mix(uB,uC,.36)*innerVeil*.095;
+ color+=mix(uB,uC,.5)*depthTint*.045;
+ color+=mix(uB,uC,.5)*uGlow*.035;
  color=color/(1.0+color*.19);
  color=pow(max(color,0.0),vec3(.96));
- float alpha=.96+.04*fresnel;
- color+=mix(uB,uC,.5)*uPulse*.10;
+ float alpha=.90+.10*fresnel;
  gl_FragColor=vec4(color,alpha);
 }`;
 function compile(kind,source){

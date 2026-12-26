@@ -8997,3 +8997,7 @@ html.compare-screen-active #screen-compare .rating-diamond-stage{height:100%;min
 #screen-profile .news-tile svg path:first-child{fill:#FFFFFF;stroke:none}
 #screen-profile .news-tile svg path:last-of-type{fill:none;stroke:#32ADE6;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
 #screen-profile .news-tile svg rect{fill:#32ADE6;stroke:none}
+
+
+/* Tight newspaper viewBox: remove internal SVG whitespace so the glyph matches Cabinet scale. */
+#screen-profile .news-tile svg{width:30px;height:30px;overflow:visible}

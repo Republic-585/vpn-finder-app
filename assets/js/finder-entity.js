@@ -46,14 +46,19 @@ float field(vec3 p){
  float waveC=d.z*d.z-d.x*d.x*.35-d.y*d.y*.65;
  float waveD=d.x*d.y*d.z*2.0;
  float asymmetry=.72*d.x+.38*d.z+.22*d.y*d.z;
- float breathing=.0035*sin(d.y*1.4-t*.13)+.0025*sin(d.x*1.2+d.z*.9+t*.10);
- float slowDrift=.0025*sin(d.x*.9+d.y*.7+t*.09)+.002*cos(d.z*.8-d.y*.6-t*.075);
- float naturalShape=.030*asymmetry+.018*shoulderA-.012*shoulderB+.012*waveA+.009*waveB+.007*waveC+.005*waveD+slowDrift;
- // Touch changes the whole silhouette, but cannot collapse it into a flat capsule.
- float globalShape=.018*uMorph.x*waveA+.016*uMorph.y*waveB+.014*uMorph.z*waveC+.012*uMorph.w*waveD;
- float livingRipple=.0028*waveD+.002*sin(d.x*1.4-d.y*1.1+d.z*.9+t*.08);
- float pulseShape=uPulse*.004*(.5+.5*sin(d.x*1.1+d.y*.9+d.z*1.2+t*.18));
- float radius=max(.30,.365+breathing+naturalShape+globalShape+livingRipple+pulseShape);
+ float breathing=.0045*sin(d.y*1.15-t*.13)+.0035*sin(d.x*.95+d.z*.8+t*.10);
+ float slowDrift=.004*sin(d.x*.75+d.y*.6+t*.09)+.003*cos(d.z*.7-d.y*.5-t*.075);
+ // Directional base profile creates a coherent asymmetric body instead of a round sphere.
+ float baseProfile=.345+.052*d.x-.031*d.y+.024*d.z
+   +.018*d.x*d.y-.014*d.y*d.z;
+ float naturalShape=.027*asymmetry+.020*shoulderA-.015*shoulderB
+   +.020*waveA+.016*waveB+.012*waveC+.010*waveD+slowDrift;
+ // Touch redistributes volume in several directions; no single axis can create a pill.
+ float globalShape=.052*uMorph.x*waveA+.047*uMorph.y*waveB
+   +.043*uMorph.z*waveC+.038*uMorph.w*waveD;
+ float livingRipple=.0035*waveD+.0025*sin(d.x*1.2-d.y*.9+d.z*.8+t*.08);
+ float pulseShape=uPulse*.006*(.5+.5*sin(d.x*.9+d.y*.8+d.z*1.0+t*.18));
+ float radius=clamp(baseProfile+breathing+naturalShape+globalShape+livingRipple+pulseShape,.275,.455);
  return r-radius;
 }
 vec3 normalAt(vec3 p){

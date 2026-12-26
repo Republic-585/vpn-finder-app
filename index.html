@@ -22,7 +22,7 @@
 <script defer src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script defer src="./assets/js/ton-connect.js?v=20261223-promo-nav-spring-fix-v19"></script>
 <script defer src="./assets/js/ton-diamond-local.js?v=20261226-local-diamond-v2"></script>
-<script defer src="./assets/js/app.js?v=20261226-entity-pearl-membrane-v9"></script>
+<script defer src="./assets/js/app.js?v=20261226-entity-soft-avatar-v10"></script>
 
 </head>
 <body>
@@ -302,9 +302,9 @@
 
   <section class="screen entity-screen" id="screen-entity" data-screen="entity" aria-label="Моя сущность">
     <canvas id="finder-entity-canvas" aria-label="Живая текучая сущность"></canvas>
-  </section>
-      <button class="entity-action" id="entity-react" type="button">Коснуться сущности</button>
-      <div class="entity-memory"><span>Последняя реакция</span><strong id="entity-memory-value">Ожидает взаимодействия</strong></div>
+    <div class="entity-avatar-anchor" aria-label="Аватар профиля">
+      <img id="entity-avatar-photo" alt="" hidden referrerpolicy="no-referrer">
+      <div class="entity-avatar-fallback" id="entity-avatar-fallback">V</div>
     </div>
   </section>
   <section class="screen" id="screen-cabinet" data-screen="cabinet"></section>

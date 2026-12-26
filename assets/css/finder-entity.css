@@ -20,17 +20,20 @@ body.entity-screen-active .main-content{padding:0!important;overflow:hidden!impo
 /* The profile avatar is the stable center; the living membrane is tuned around it. */
 #screen-entity .entity-avatar-anchor{
  position:absolute;z-index:2;left:50%;top:50%;
- width:96px;height:96px;transform:translate(-50%,-50%);
- overflow:hidden;border-radius:50%;background:var(--raised);
+ width:132px;height:132px;transform:translate(-50%,-50%);
+ overflow:hidden;border-radius:50%;background:#F2F4F7;
  pointer-events:none;isolation:isolate;
 }
 #screen-entity .entity-avatar-anchor img,
 #screen-entity .entity-avatar-anchor .entity-avatar-fallback{
- display:block;width:96px;height:96px;border:0;border-radius:50%;
+ display:block;width:132px;height:132px;border:0;border-radius:50%;
  object-fit:cover;
 }
 #screen-entity .entity-avatar-fallback{
- display:grid;place-items:center;background:var(--raised);
- color:var(--bright);font-size:32px;font-weight:700;
+ display:block;background:#F2F4F7;
+ color:transparent;font-size:0;font-weight:400;
 }
 #screen-entity .entity-avatar-anchor [hidden]{display:none!important}
+
+html[data-theme="light"] #screen-entity .entity-avatar-anchor{background:#202124}
+html[data-theme="light"] #screen-entity .entity-avatar-fallback{background:#202124}

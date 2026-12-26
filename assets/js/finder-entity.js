@@ -188,14 +188,14 @@ function applyBrainCommand(command){
  if(palettes[mood])palette=palettes[mood];
  const motion=String(command.motion||"").toLowerCase();
  // AI-selected motion controls the complete body's morphology.
- const motion=String(command.motion||"").toLowerCase();
+ const motionText=String(command.motionText||"").toLowerCase();
  // AI gently biases a fresh shape instead of selecting one of six repeated presets.
- const motionBias=/stretch|elongat|length|вытян/.test(motion)?[.9,-.35,.2,.4]:
-  /bend|curve|lean|изгиб/.test(motion)?[-.35,.85,.25,-.4]:
-  /expand|bloom|open|расшир/.test(motion)?[.35,.25,.9,.45]:
-  /fold|curl|coil|сверн/.test(motion)?[-.7,-.2,.35,.8]:
-  /wave|flow|ripple|вол|тек/.test(motion)?[.25,-.65,.3,.85]:
-  /twist|turn|spiral|скрут/.test(motion)?[-.25,.4,-.8,.7]:[0,0,0,0];
+ const motionBias=/stretch|elongat|length|вытян/.test(motionText)?[.9,-.35,.2,.4]:
+  /bend|curve|lean|изгиб/.test(motionText)?[-.35,.85,.25,-.4]:
+  /expand|bloom|open|расшир/.test(motionText)?[.35,.25,.9,.45]:
+  /fold|curl|coil|сверн/.test(motionText)?[-.7,-.2,.35,.8]:
+  /wave|flow|ripple|вол|тек/.test(motionText)?[.25,-.65,.3,.85]:
+  /twist|turn|spiral|скрут/.test(motionText)?[-.25,.4,-.8,.7]:[0,0,0,0];
  const variation=()=>Math.random()*1.1-.55;
  targetMorph=motionBias.map(v=>Math.max(-1,Math.min(1,v*.45+variation())));
  morphUntil=performance.now()+4300;

@@ -4,7 +4,7 @@ const canvas=screen?.querySelector("#finder-entity-canvas");
 if(!screen||!canvas)return;
 
 // A single continuous body with a cool, mineral-water palette.
-const palette=[ [.045,.40,.49], [.20,.72,.72], [.72,.83,.94] ];
+const palette=[ [.075,.34,.43], [.28,.66,.70], [.80,.87,.96] ];
 let gl=null,program=null,uniforms={},raf=0,lastFrame=0;
 let morph=[0,0,0,0],targetMorph=[0,0,0,0],pulse=0,lastFrameTime=0,morphUntil=0;
 let rotation=[0,0],targetRotation=[0,0],pointer=null,dragged=false;
@@ -40,6 +40,24 @@ vec3 normalAt(vec3 p){
  vec2 e=vec2(.0018,0.);
  return normalize(vec3(field(p+e.xyy)-field(p-e.xyy),field(p+e.yxy)-field(p-e.yxy),field(p+e.yyx)-field(p-e.yyx)));
 }
+float hash31(vec3 p){
+ p=fract(p*.1031);
+ p+=dot(p,p.yzx+33.33);
+ return fract((p.x+p.y)*p.z);
+}
+float noise3(vec3 x){
+ vec3 i=floor(x),f=fract(x);
+ f=f*f*(3.0-2.0*f);
+ float a=hash31(i),b=hash31(i+vec3(1.,0.,0.));
+ float c=hash31(i+vec3(0.,1.,0.)),d=hash31(i+vec3(1.,1.,0.));
+ float e=hash31(i+vec3(0.,0.,1.)),f1=hash31(i+vec3(1.,0.,1.));
+ float g=hash31(i+vec3(0.,1.,1.)),h=hash31(i+vec3(1.,1.,1.));
+ return mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),
+            mix(mix(e,f1,f.x),mix(g,h,f.x),f.y),f.z);
+}
+float softNoise(vec3 p){
+ return .58*noise3(p)+.28*noise3(p*2.03+7.1)+.14*noise3(p*4.07-3.4);
+}
 void main(){
  vec2 uv=(gl_FragCoord.xy-.5*uResolution)/min(uResolution.x,uResolution.y);
  vec3 ro=vec3(0.,0.,2.45),rd=normalize(vec3(uv,-1.72));
@@ -54,27 +72,44 @@ void main(){
  vec3 n=normalAt(p),view=normalize(ro-p);
  vec3 key=normalize(vec3(-.48,.78,1.15));
  float diffuse=max(dot(n,key),0.);
- float fresnel=pow(1.0-max(dot(n,view),0.0),2.6);
- float sweep=.5+.5*sin(p.y*2.2-p.x*1.5+p.z*1.2+uTime*.16);
+ float facing=max(dot(n,view),0.);
+ float fresnel=pow(1.0-facing,2.25);
+ float sweep=.5+.5*sin(p.y*2.2-p.x*1.5+p.z*1.2+uTime*.13);
  vec3 body=mix(uA,uB,smoothstep(-.48,.58,p.y+sweep*.16));
  body=mix(body,uC,smoothstep(-.42,.72,p.x*.55+p.z*.42));
- // Broad internal color flow, never hard bands or separate-looking droplets.
- float flow=.5+.5*sin(p.x*2.4+p.y*1.9-p.z*2.0+uTime*.18);
- body=mix(body,mix(uB,uC,flow),.14);
- float spec=pow(max(dot(reflect(-key,n),view),0.0),32.0);
- float softSpec=pow(max(dot(reflect(-key,n),view),0.0),9.0);
- vec3 color=body*(.38+.66*diffuse);
- float innerLight=pow(max(dot(-n,key),0.0),2.0);
- color+=mix(uB,uC,.45)*innerLight*.16;
- color+=uC*fresnel*.34;
- color+=mix(vec3(.76,.94,1.0),vec3(.66,.62,.92),.20+.18*sweep)*spec*.58;
- color+=uB*softSpec*.16;
- // Subtle inner radiance suggests depth without adding separate geometry.
- float depthTint=exp(-abs(length(p)-.40)*4.2);
- color=mix(color,color*mix(uB,uC,.28)*1.18,.13*depthTint);
- color=color/(1.0+color*.22);
- color=pow(max(color,0.0),vec3(.92));
- float alpha=.88+.12*fresnel;
+ float flow=.5+.5*sin(p.x*2.4+p.y*1.9-p.z*2.0+uTime*.15);
+ body=mix(body,mix(uB,uC,flow),.12);
+
+ // Fine, low-contrast nacre grain: visible only in the light, never as noisy speckles.
+ float grain=softNoise(p*vec3(76.,92.,76.)+vec3(uTime*.012,0.,uTime*.009));
+ float micro=softNoise(p*vec3(148.,162.,148.)-vec3(0.,uTime*.008,0.));
+ float grainMask=smoothstep(.12,.88,diffuse+.16*fresnel);
+ body*=.982+.035*(grain-.5)*grainMask;
+ body+=vec3(.018,.032,.045)*(micro-.5)*grainMask;
+
+ // Pearlescent interference shifts gently from aqua to opal-violet with viewing angle.
+ float film=.5+.5*sin(2.4*facing+p.x*1.15-p.y*.72+p.z*.88+uTime*.045);
+ vec3 pearl=mix(vec3(.72,.91,.94),vec3(.76,.72,.91),film);
+ body=mix(body,pearl,.13+.10*sweep);
+ float broadSpec=pow(max(dot(reflect(-key,n),view),0.),10.0);
+ float satinSpec=pow(max(dot(reflect(-key,n),view),0.),24.0);
+
+ // Subsurface light and delicate inner filaments remain embedded in the single body.
+ float backLight=pow(max(dot(-n,key),0.),1.7);
+ float depthTint=exp(-abs(length(p)-.39)*4.0);
+ float filaments=.5+.5*sin(p.x*5.2+p.y*3.8-p.z*4.6+uTime*.11);
+ filaments*=.5+.5*sin(p.z*3.7-p.y*4.4+p.x*2.8-uTime*.08);
+ float innerVeil=smoothstep(.58,.94,filaments)*depthTint;
+ vec3 color=body*(.43+.58*diffuse);
+ color+=mix(uB,uC,.42)*backLight*.13;
+ color+=mix(vec3(.36,.78,.82),vec3(.58,.54,.82),film)*fresnel*.23;
+ color+=vec3(.72,.91,.96)*broadSpec*.19;
+ color+=vec3(.82,.88,1.0)*satinSpec*.10;
+ color+=mix(uB,uC,.36)*innerVeil*.095;
+ color+=mix(uB,uC,.5)*depthTint*.045;
+ color=color/(1.0+color*.19);
+ color=pow(max(color,0.0),vec3(.96));
+ float alpha=.90+.10*fresnel;
  gl_FragColor=vec4(color,alpha);
 }`;
 function compile(kind,source){

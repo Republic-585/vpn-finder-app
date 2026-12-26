@@ -6,7 +6,7 @@ if(!screen||!canvas)return;
 // A single continuous body with a cool, mineral-water palette.
 const palette=[ [.055,.48,.56], [.20,.78,.77], [.66,.84,.94] ];
 let gl=null,program=null,uniforms={},raf=0,lastFrame=0;
-let morph=[0,0,0,0],targetMorph=[0,0,0,0],pulse=0,lastFrameTime=0;
+let morph=[0,0,0,0],targetMorph=[0,0,0,0],pulse=0,lastFrameTime=0,morphUntil=0;
 let rotation=[0,0],targetRotation=[0,0],pointer=null,dragged=false;
 const vertex="attribute vec2 aPosition;void main(){gl_Position=vec4(aPosition,0.0,1.0);}";
 const fragment=`precision highp float;
@@ -21,14 +21,20 @@ float field(vec3 p){
  vec3 q=p;
  q.xz=rot(uRotation.x)*q.xz;
  q.yz=rot(uRotation.y)*q.yz;
- // Broad, slow deformations keep the silhouette cohesive.
- q+=.018*vec3(sin(q.y*2.0+t*.22),sin(q.z*2.1-t*.18),sin(q.x*1.9+t*.16));
- q+=uMorph.x*.022*vec3(sin(q.y*1.7+uMorph.z),sin(q.z*1.8+uMorph.w),sin(q.x*1.6-uMorph.z));
- q+=uMorph.y*.014*vec3(cos(q.z*2.0),sin(q.x*1.9),cos(q.y*2.1));
- float broad=.018*sin(q.x*2.2+q.y*1.5+t*.2)+.014*cos(q.z*2.0-q.x*1.4-t*.16);
- float touch=uPulse*.025*sin(q.x*3.0+q.y*2.2+q.z*2.0+t*.5);
- float radius=.675+broad+touch+uMorph.w*.012*cos(q.y*2.5-q.x*1.8);
- return length(q*vec3(1.0,.94,.91))-radius;
+ // Layered deformation from the earlier organic form, kept at one continuous scale.
+ q+=.052*vec3(sin(q.y*3.1+t*.31)+sin(q.z*2.7-t*.23),
+              sin(q.z*3.4-t*.27)+sin(q.x*2.6+t*.19),
+              sin(q.x*3.0+t*.22)+sin(q.y*2.8-t*.17));
+ q+=.026*vec3(sin(q.z*4.2-t*.32),sin(q.x*3.8+t*.27),sin(q.y*4.0-t*.24));
+ q+=uMorph.x*.092*vec3(sin(q.y*2.7+t*.18+uMorph.z),sin(q.z*3.1-t*.16+uMorph.w),sin(q.x*2.4+t*.21-uMorph.z));
+ q+=uMorph.y*.062*vec3(cos(q.z*3.1+t*.13),sin(q.x*2.8-t*.17),cos(q.y*3.3+t*.12));
+ // Broad folds create changing shoulders and valleys, never detached beads.
+ float asym=.052*sin(q.x*2.4+q.y*1.7+t*.18)+.042*cos(q.z*3.0-q.x*1.8-t*.14);
+ float folds=.052*sin(q.x*3.5+q.z*1.8+t*.22)*sin(q.y*3.0-t*.2);
+ float randomFold=uMorph.z*.075*sin(q.x*3.6+q.y*2.7-q.z*3.1+uMorph.w);
+ float pulseFold=uPulse*.095*sin(q.x*4.8+q.y*3.7+q.z*3.2+t*.8)*exp(-abs(length(q)-.67)*2.4);
+ float radius=.665+asym+folds+randomFold+pulseFold+uMorph.w*.048*cos(q.y*4.0-q.x*2.8+t*.24);
+ return length(q*vec3(1.0,.98,.95))-radius;
 }
 vec3 normalAt(vec3 p){
  vec2 e=vec2(.0018,0.);
@@ -85,9 +91,10 @@ function draw(now){
  raf=requestAnimationFrame(draw);
  if(now-lastFrame<33)return;
  const dt=Math.min(.08,(now-(lastFrameTime||now))*.001);lastFrameTime=now;
- for(let i=0;i<4;i++)morph[i]+=(targetMorph[i]-morph[i])*(1-Math.exp(-dt*2.0));
+ if(now>morphUntil)targetMorph=[0,0,0,0];
+ for(let i=0;i<4;i++)morph[i]+=(targetMorph[i]-morph[i])*(1-Math.exp(-dt*1.65));
  for(let i=0;i<2;i++)rotation[i]+=(targetRotation[i]-rotation[i])*(1-Math.exp(-dt*7.5));
- pulse=Math.max(0,pulse-dt*1.15);
+ pulse=Math.max(0,pulse-dt*.72);
  lastFrame=now;resize();
  gl.useProgram(program);
  gl.uniform2f(uniforms.uResolution,canvas.width,canvas.height);
@@ -119,7 +126,8 @@ function init(){
 function touchMorph(){
  const random=()=>Math.random()*2-1;
  targetMorph=[random(),random(),Math.random()*Math.PI*2,Math.random()*Math.PI*2];
- pulse=1;
+ morphUntil=performance.now()+1150;
+ pulse=1.35;
  try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.("light");}catch(_){}
 }
 // Drag with one finger/mouse to rotate the entire continuous body.
@@ -135,8 +143,8 @@ screen.addEventListener("pointermove",event=>{
  const dx=event.clientX-pointer.lastX,dy=event.clientY-pointer.lastY;
  if(Math.abs(event.clientX-pointer.x)+Math.abs(event.clientY-pointer.y)>5)dragged=true;
  if(dragged){
-  targetRotation[0]+=dx*.009;
-  targetRotation[1]+=dy*.009;
+  targetRotation[0]+=dx*.012;
+  targetRotation[1]+=dy*.012;
   targetRotation[1]=Math.max(-1.15,Math.min(1.15,targetRotation[1]));
  }
  pointer.lastX=event.clientX;pointer.lastY=event.clientY;

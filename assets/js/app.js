@@ -5,6 +5,14 @@ document.addEventListener("touchmove", event => {
   if (event.touches.length > 1) event.preventDefault();
 }, { passive: false, capture: true });
 const tg = window.Telegram?.WebApp;
+const FINDER_ENTITY_OWNER_ID = 7838131644;
+function syncFinderEntityVisibility() {
+  const row = document.getElementById("finder-entity-menu-row");
+  const allowed = Number(tg?.initDataUnsafe?.user?.id || 0) === FINDER_ENTITY_OWNER_ID;
+  if (row) row.hidden = !allowed;
+  return allowed;
+}
+syncFinderEntityVisibility();
 const THEME_KEY = "vpn-finder-theme";
 let themePreference = (() => {
   try {
@@ -2666,7 +2674,10 @@ function ensureEntityModule() {
 }
 
 function showScreen(name, backScreen = null, isHistoryBack = false) {
-  if (name === "entity") ensureEntityModule();
+  if (name === "entity") {
+    if (!syncFinderEntityVisibility()) return;
+    ensureEntityModule();
+  }
   if (["profile", "owners", "partner-apply", "partner-dashboard", "partner-admin"].includes(name)) {
     ensurePartnersModule();
   }

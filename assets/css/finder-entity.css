@@ -21,7 +21,7 @@ body.entity-screen-active .main-content{padding:0!important;overflow:hidden!impo
 #screen-entity .entity-avatar-anchor{
  position:absolute;z-index:2;left:50%;top:50%;
  width:132px;height:132px;transform:translate(-50%,-50%);
- overflow:hidden;border-radius:50%;background:#F2F4F7;
+ overflow:hidden;border-radius:50%;background:#D9DDE2;
  pointer-events:none;isolation:isolate;
 }
 #screen-entity .entity-avatar-anchor img,
@@ -30,10 +30,23 @@ body.entity-screen-active .main-content{padding:0!important;overflow:hidden!impo
  object-fit:cover;
 }
 #screen-entity .entity-avatar-fallback{
- display:block;background:#F2F4F7;
+ display:block;background:#D9DDE2;
  color:transparent;font-size:0;font-weight:400;
 }
 #screen-entity .entity-avatar-anchor [hidden]{display:none!important}
 
-html[data-theme="light"] #screen-entity .entity-avatar-anchor{background:#202124}
-html[data-theme="light"] #screen-entity .entity-avatar-fallback{background:#202124}
+html[data-theme="light"] #screen-entity .entity-avatar-anchor{background:#D9DDE2}
+html[data-theme="light"] #screen-entity .entity-avatar-fallback{background:#D9DDE2}
+
+/* A visible, broad nacre membrane embraces the avatar; the greeting lives in its upper arc. */
+#screen-entity #entity-greeting{
+ position:absolute;z-index:3;left:50%;top:calc(50% - 106px);
+ transform:translate(-50%,8px) scale(.92);
+ opacity:0;pointer-events:none;white-space:nowrap;
+ color:#F4FFFF;font-size:19px;font-weight:600;letter-spacing:.015em;
+ text-shadow:0 1px 5px rgba(20,65,82,.48),0 0 18px rgba(91,225,222,.62);
+ transition:opacity .42s ease,transform .58s cubic-bezier(.2,.8,.2,1);
+}
+#screen-entity #entity-greeting.is-visible{
+ opacity:1;transform:translate(-50%,0) scale(1);
+}

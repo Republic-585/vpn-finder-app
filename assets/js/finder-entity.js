@@ -43,7 +43,8 @@ float field(vec3 p){
  float waveD=sin(q.x*2.0+q.y*1.65-q.z*1.8+t*.10);
  float asymmetry=sin(q.x*1.35+q.z*1.1-q.y*.7+t*.055);
  float breathing=.009*sin(q.y*1.7-t*.16)+.006*sin(q.x*1.5+q.z*1.25+t*.12);
- float naturalShape=.024*waveA+.017*waveB+.014*waveC+.009*asymmetry;
+ float slowDrift=.008*sin(q.x*1.05+q.y*.72+t*.13)+.006*cos(q.z*.95-q.y*.68-t*.095);
+ float naturalShape=.024*waveA+.017*waveB+.014*waveC+.009*asymmetry+slowDrift;
  // Keep AI/touch deformations broad and restrained: no sharp folds or narrow tips.
  float globalShape=.105*uMorph.x*waveA+.086*uMorph.y*waveB+.068*uMorph.z*waveC+.034*uMorph.x*asymmetry;
  float livingRipple=.012*waveD+.007*sin(q.x*2.2-q.y*1.6+q.z*1.4+t*.12);
@@ -95,7 +96,10 @@ void main(){
  float flowB=.5+.5*sin(p.z*3.8+p.y*2.1-p.x*1.7+uTime*.17);
  float flowC=.5+.5*sin(p.x*1.8+p.y*3.2+p.z*2.4-uTime*.13);
  float plasmaFlow=smoothstep(.12,.9,.42*flowA+.34*flowB+.24*flowC);
- vec3 deep=vec3(.025,.12,.22),cyan=vec3(.12,.72,.78),violet=vec3(.38,.24,.78),rose=vec3(.72,.30,.68);
+ vec3 deep=mix(vec3(.012,.035,.095),uA,.42);
+ vec3 cyan=uB;
+ vec3 violet=uC;
+ vec3 rose=mix(uC,vec3(.86,.24,.52),.42);
  vec3 body=mix(deep,cyan,smoothstep(.05,.88,plasmaFlow));
  body=mix(body,violet,smoothstep(.48,.96,flowB)*.58);
  body=mix(body,rose,smoothstep(.76,.99,flowC)*.22);

@@ -237,14 +237,14 @@ screen.addEventListener("pointermove",event=>{
 },{passive:true});
 function finishPointer(event){
  if(!pointer||event.pointerId!==pointer.id)return;
- if(!dragged)touchMorph();
+ if(!dragged){touchMorph();askEntityBrain("user_touched_entity");}
  pointer=null;dragged=false;
 }
 screen.addEventListener("pointerup",finishPointer,{passive:true});
 screen.addEventListener("pointercancel",event=>{if(pointer?.id===event.pointerId){pointer=null;dragged=false;}},{passive:true});
 screen.addEventListener("contextmenu",event=>event.preventDefault());
 const observer=new MutationObserver(()=>{
- if(screen.classList.contains("active")){if(!gl)init();else if(!raf)raf=requestAnimationFrame(draw);}
+ if(screen.classList.contains("active")){if(!gl)init();else if(!raf)raf=requestAnimationFrame(draw);askEntityBrain("user_opened_entity");}
  else{cancelAnimationFrame(raf);raf=0;pointer=null;}
 });
 observer.observe(screen,{attributes:true,attributeFilter:["class"]});

@@ -17,27 +17,31 @@ uniform vec4 uMorph;uniform float uPulse;uniform vec2 uRotation;
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float field(vec3 p){
  float t=uTime;
- // Rotate the whole volume, not detached pieces or surface particles.
+ // One smooth, continuous membrane. Deformation is broad and low-frequency,
+ // so the silhouette never develops sharp folds, pinches or detached fragments.
  vec3 q=p;
  q.xz=rot(uRotation.x)*q.xz;
  q.yz=rot(uRotation.y)*q.yz;
- // Layered deformation from the earlier organic form, kept at one continuous scale.
- q+=.036*vec3(sin(q.y*2.8+t*.24)+sin(q.z*2.4-t*.19),
-              sin(q.z*2.9-t*.21)+sin(q.x*2.3+t*.16),
-              sin(q.x*2.6+t*.18)+sin(q.y*2.5-t*.15));
- q+=.014*vec3(sin(q.z*3.4-t*.25),sin(q.x*3.1+t*.21),sin(q.y*3.3-t*.19));
- q+=uMorph.x*.092*vec3(sin(q.y*2.7+t*.18+uMorph.z),sin(q.z*3.1-t*.16+uMorph.w),sin(q.x*2.4+t*.21-uMorph.z));
- q+=uMorph.y*.062*vec3(cos(q.z*3.1+t*.13),sin(q.x*2.8-t*.17),cos(q.y*3.3+t*.12));
- // Broad folds create changing shoulders and valleys, never detached beads.
- float asym=.038*sin(q.x*2.1+q.y*1.5+t*.16)+.028*cos(q.z*2.6-q.x*1.6-t*.12);
- float folds=.034*sin(q.x*3.0+q.z*1.5+t*.18)*sin(q.y*2.7-t*.16);
- float randomFold=uMorph.z*.052*sin(q.x*3.0+q.y*2.3-q.z*2.7+uMorph.w);
- float pulseFold=uPulse*.078*sin(q.x*4.0+q.y*3.2+q.z*2.8+t*.65)*exp(-abs(length(q)-.68)*2.2);
- float radius=.682+asym+folds+randomFold+pulseFold+uMorph.w*.036*cos(q.y*3.5-q.x*2.4+t*.20);
+ float slow=t*.16;
+ q+=.018*vec3(
+   sin(q.y*1.65+slow)+sin(q.z*1.45-slow*.8),
+   sin(q.z*1.55-slow*.75)+sin(q.x*1.5+slow*.65),
+   sin(q.x*1.6+slow*.7)+sin(q.y*1.5-slow*.6)
+ );
+ q+=uMorph.x*.024*vec3(
+   sin(q.y*1.55+uMorph.z),sin(q.z*1.65+uMorph.w),sin(q.x*1.5-uMorph.z)
+ );
+ q+=uMorph.y*.018*vec3(
+   cos(q.z*1.65+slow),sin(q.x*1.5-slow),cos(q.y*1.55+slow)
+ );
+ float asym=.018*sin(q.x*1.35+q.y*1.05+slow)+.014*cos(q.z*1.55-q.x*1.1-slow*.7);
+ float folds=.012*sin(q.x*1.75+q.z*1.05+slow*.8)*sin(q.y*1.6-slow*.7);
+ float gentlePulse=uPulse*.018*sin(q.x*2.0+q.y*1.7+q.z*1.5+slow)*exp(-abs(length(q)-.68)*1.8);
+ float radius=.682+asym+folds+gentlePulse+uMorph.w*.012*cos(q.y*1.6-q.x*1.25+slow);
  return length(q*vec3(1.0,.985,.96))-radius;
 }
 vec3 normalAt(vec3 p){
- vec2 e=vec2(.0018,0.);
+ vec2 e=vec2(.0028,0.);
  return normalize(vec3(field(p+e.xyy)-field(p-e.xyy),field(p+e.yxy)-field(p-e.yxy),field(p+e.yyx)-field(p-e.yyx)));
 }
 float hash31(vec3 p){
@@ -65,7 +69,7 @@ void main(){
  for(int i=0;i<72;i++){
   p=ro+rd*travel;d=field(p);
   if(d<.0012){hit=true;break;}
-  travel+=max(d*.78,.0015);
+  travel+=max(d*.62,.0012);
   if(travel>4.8)break;
  }
  if(!hit){gl_FragColor=vec4(0.);return;}
@@ -129,7 +133,7 @@ function draw(now){
  if(now-lastFrame<33)return;
  const dt=Math.min(.08,(now-(lastFrameTime||now))*.001);lastFrameTime=now;
  if(now>morphUntil)targetMorph=[0,0,0,0];
- for(let i=0;i<4;i++)morph[i]+=(targetMorph[i]-morph[i])*(1-Math.exp(-dt*1.65));
+ for(let i=0;i<4;i++)morph[i]+=(targetMorph[i]-morph[i])*(1-Math.exp(-dt*2.35));
  for(let i=0;i<2;i++)rotation[i]+=(targetRotation[i]-rotation[i])*(1-Math.exp(-dt*7.5));
  pulse=Math.max(0,pulse-dt*.72);
  lastFrame=now;resize();
@@ -162,9 +166,9 @@ function init(){
 }
 function touchMorph(){
  const random=()=>Math.random()*2-1;
- targetMorph=[random(),random(),Math.random()*Math.PI*2,Math.random()*Math.PI*2];
- morphUntil=performance.now()+1150;
- pulse=1.35;
+ targetMorph=[random()*.42,random()*.42,Math.random()*Math.PI*2,Math.random()*Math.PI*2];
+ morphUntil=performance.now()+900;
+ pulse=.72;
  // Touch deformation is intentionally silent; no haptic feedback.
 }
 // Drag with one finger/mouse to rotate the entire continuous body.

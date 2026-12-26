@@ -2641,15 +2641,26 @@ let entityModulePromise = null;
 function ensureEntityModule() {
   if (entityModulePromise) return entityModulePromise;
   entityModulePromise = new Promise(resolve => {
-    const script = document.createElement("script");
-    script.src = "./assets/js/finder-entity.js?v=20261226-isolated-v1";
-    script.onload = () => resolve(true);
-    script.onerror = () => {
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = "./assets/css/finder-entity.css?v=20261226-isolated-v2";
+    stylesheet.onload = () => {
+      const script = document.createElement("script");
+      script.src = "./assets/js/finder-entity.js?v=20261226-isolated-v2";
+      script.onload = () => resolve(true);
+      script.onerror = () => {
+        entityModulePromise = null;
+        console.error("[VPN Finder] Entity experiment could not be loaded.");
+        resolve(false);
+      };
+      document.head.appendChild(script);
+    };
+    stylesheet.onerror = () => {
       entityModulePromise = null;
-      console.error("[VPN Finder] Entity experiment could not be loaded.");
+      console.error("[VPN Finder] Entity styles could not be loaded.");
       resolve(false);
     };
-    document.head.appendChild(script);
+    document.head.appendChild(stylesheet);
   });
   return entityModulePromise;
 }

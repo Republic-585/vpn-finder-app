@@ -8962,7 +8962,7 @@ html.compare-screen-active #screen-compare #compare-list{height:100%;min-height:
 html.compare-screen-active #screen-compare .rating-diamond-stage{height:100%;min-height:0}
 
 
-/* Finder cabinet icon — Apple-inspired layered, softly dimensional treatment. */
-#screen-profile .cabinet-tile{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#77B8FF 0%,#4D8FEA 42%,#5965D8 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.48),inset 0 -1px 0 rgba(17,45,104,.16),0 2px 5px rgba(27,65,132,.18)}
-#screen-profile .cabinet-tile::before{content:"";position:absolute;inset:1px 1px auto;height:48%;border-radius:10px 10px 55% 55%;background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,0));pointer-events:none;z-index:-1}
-#screen-profile .cabinet-tile svg{width:29px;height:29px;overflow:visible;fill:initial;stroke:none;filter:drop-shadow(0 1px 1px rgba(24,52,101,.18))}
+/* Cabinet menu icon: pure-white 60% glyph on a vivid, flat blue tile. */
+#screen-profile .cabinet-tile{position:relative;isolation:isolate;overflow:hidden;background:#0B6BF5;box-shadow:none}
+#screen-profile .cabinet-tile::before{content:none;display:none}
+#screen-profile .cabinet-tile svg{display:block;width:23px;height:23px;overflow:visible;fill:none;stroke:#FFFFFF;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:none}

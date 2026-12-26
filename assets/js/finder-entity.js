@@ -29,30 +29,30 @@ uniform vec4 uMorph;uniform float uPulse;uniform float uGlow;uniform vec2 uRotat
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float field(vec3 p){
  float t=uTime;
+ // Rotate one continuous volume; all shape changes use smooth, low-frequency fields.
  vec3 q=p;
- // One continuous organic membrane, never a torus or separate lobes.
- q.xz=rot(.22+sin(t*.10)*.045)*q.xz;
- q.yz=rot(-.12+cos(t*.08)*.035)*q.yz;
- q.xy=rot(t*.075)*q.xy;
+ q.xz=rot(uRotation.x+.12*sin(t*.08))*q.xz;
+ q.yz=rot(uRotation.y+.08*cos(t*.07))*q.yz;
+ q.xy=rot(t*.035)*q.xy;
  float r=max(length(q),.0001);
- float az=atan(q.y,q.x);
- float el=acos(clamp(q.z/r,-1.0,1.0));
- float waveA=sin(az+uMorph.w*.55)*sin(el);
- float waveB=cos(2.0*az-uMorph.w*.7)*sin(el)*sin(el);
- float waveC=cos(2.0*el+uMorph.w*.35);
- float waveD=sin(az*1.5+el*2.0+t*.12);
- float asymmetry=sin(az*.85+uMorph.w*.4)*sin(el*.8);
- float breathing=.012*sin(az*2.0-t*.22)+.008*sin(el*3.0+t*.16);
- // Uneven radial deformation creates a visibly changing soft body, never a hollow ring.
- float naturalShape=.045*waveA+.032*waveB+.026*waveC+.018*asymmetry;
- float globalShape=.205*uMorph.x*waveA+.175*uMorph.y*waveB+.145*uMorph.z*waveC+.075*uMorph.x*asymmetry;
- float livingRipple=.016*waveD+.008*sin(az*3.0-el*2.0+t*.19);
- float pulseShape=uPulse*.035*(.5+.5*sin(az*2.0+el*2.0+uMorph.w));
- float radius=max(.17,.365+breathing+naturalShape+globalShape+livingRipple+pulseShape);
+ vec3 d=q/r;
+ // Cartesian harmonics avoid angular seams and fractional-frequency pinching.
+ float waveA=d.y;
+ float waveB=d.x*d.z*2.0;
+ float waveC=d.z*d.z-d.x*d.x*.5-d.y*d.y*.5;
+ float waveD=sin(q.x*2.0+q.y*1.65-q.z*1.8+t*.10);
+ float asymmetry=sin(q.x*1.35+q.z*1.1-q.y*.7+t*.055);
+ float breathing=.009*sin(q.y*1.7-t*.16)+.006*sin(q.x*1.5+q.z*1.25+t*.12);
+ float naturalShape=.024*waveA+.017*waveB+.014*waveC+.009*asymmetry;
+ // Keep AI/touch deformations broad and restrained: no sharp folds or narrow tips.
+ float globalShape=.082*uMorph.x*waveA+.068*uMorph.y*waveB+.052*uMorph.z*waveC+.026*uMorph.x*asymmetry;
+ float livingRipple=.008*waveD+.004*sin(q.x*2.2-q.y*1.6+q.z*1.4+t*.12);
+ float pulseShape=uPulse*.012*(.5+.5*sin(q.x*1.8+q.y*1.7+q.z*1.5+uMorph.w));
+ float radius=max(.24,.365+breathing+naturalShape+globalShape+livingRipple+pulseShape);
  return r-radius;
 }
 vec3 normalAt(vec3 p){
- vec2 e=vec2(.0028,0.);
+ vec2 e=vec2(.0018,0.);
  return normalize(vec3(field(p+e.xyy)-field(p-e.xyy),field(p+e.yxy)-field(p-e.yxy),field(p+e.yyx)-field(p-e.yyx)));
 }
 float hash31(vec3 p){
@@ -77,10 +77,10 @@ void main(){
  vec2 uv=(gl_FragCoord.xy-.5*uResolution)/min(uResolution.x,uResolution.y);
  vec3 ro=vec3(0.,0.,2.45),rd=normalize(vec3(uv,-1.72));
  float travel=0.,d=0.;bool hit=false;vec3 p=ro;
- for(int i=0;i<72;i++){
+ for(int i=0;i<96;i++){
   p=ro+rd*travel;d=field(p);
-  if(d<.0012){hit=true;break;}
-  travel+=max(d*.62,.0012);
+  if(d<.00075){hit=true;break;}
+  travel+=max(d*.72,.0008);
   if(travel>4.8)break;
  }
  if(!hit){gl_FragColor=vec4(0.);return;}
@@ -95,19 +95,18 @@ void main(){
  vec3 body=mix(uA,uB,smoothstep(.02,.98,colorFlow));
  body=mix(body,uC,.5+.5*sin(ringAngle+uTime*.19)*.22);
 
- // Fine, low-contrast nacre grain: visible only in the light, never as noisy speckles.
- float grain=softNoise(p*vec3(76.,92.,76.)+vec3(uTime*.012,0.,uTime*.009));
- float micro=softNoise(p*vec3(148.,162.,148.)-vec3(0.,uTime*.008,0.));
- float grainMask=smoothstep(.12,.88,diffuse+.16*fresnel);
- body*=.982+.035*(grain-.5)*grainMask;
- body+=vec3(.018,.032,.045)*(micro-.5)*grainMask;
+ // Calm, stationary nacre: no animated high-frequency sparkle or pixel shimmer.
+ float grain=softNoise(p*vec3(34.,38.,34.));
+ float grainMask=smoothstep(.12,.88,diffuse+.12*fresnel);
+ body*=.996+.012*(grain-.5)*grainMask;
+ body+=vec3(.006,.012,.016)*(grain-.5)*grainMask;
 
  // Pearlescent interference shifts gently from aqua to opal-violet with viewing angle.
  float film=.5+.5*sin(2.4*facing+p.x*1.15-p.y*.72+p.z*.88+uTime*.045);
  vec3 pearl=mix(vec3(.72,.91,.94),vec3(.76,.72,.91),film);
  body=mix(body,pearl,.13+.10*sweep);
- float broadSpec=pow(max(dot(reflect(-key,n),view),0.),10.0);
- float satinSpec=pow(max(dot(reflect(-key,n),view),0.),24.0);
+ float broadSpec=pow(max(dot(reflect(-key,n),view),0.),8.0);
+ float satinSpec=pow(max(dot(reflect(-key,n),view),0.),18.0);
 
  // Subsurface light and delicate inner filaments remain embedded in the single body.
  float backLight=pow(max(dot(-n,key),0.),1.7);
@@ -118,8 +117,8 @@ void main(){
  vec3 color=body*(.43+.58*diffuse);
  color+=mix(uB,uC,.42)*backLight*.13;
  color+=mix(vec3(.36,.78,.82),vec3(.58,.54,.82),film)*fresnel*.23;
- color+=vec3(.72,.91,.96)*broadSpec*.19;
- color+=vec3(.82,.88,1.0)*satinSpec*.10;
+ color+=vec3(.72,.91,.96)*broadSpec*.12;
+ color+=vec3(.82,.88,1.0)*satinSpec*.045;
  color+=mix(uB,uC,.36)*innerVeil*.095;
  color+=mix(uB,uC,.5)*depthTint*.045;
  color+=mix(uB,uC,.5)*uGlow*.035;
@@ -135,7 +134,7 @@ function compile(kind,source){
 }
 function resize(){
  if(!gl)return;
- const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.35);
+ const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.8);
  const w=Math.max(1,Math.floor(rect.width*dpr)),h=Math.max(1,Math.floor(rect.height*dpr));
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
 }
@@ -145,9 +144,9 @@ function draw(now){
  if(now-lastFrame<33)return;
  const dt=Math.min(.08,(now-(lastFrameTime||now))*.001);lastFrameTime=now;
  if(now>morphUntil)targetMorph=[0,0,0,0];
- for(let i=0;i<4;i++)morph[i]+=(targetMorph[i]-morph[i])*(1-Math.exp(-dt*2.35));
+ for(let i=0;i<4;i++)morph[i]+=(targetMorph[i]-morph[i])*(1-Math.exp(-dt*1.15));
  for(let i=0;i<2;i++)rotation[i]+=(targetRotation[i]-rotation[i])*(1-Math.exp(-dt*7.5));
- pulse=Math.max(0,pulse-dt*.48);
+ pulse=Math.max(0,pulse-dt*.34);
  lastFrame=now;resize();
  gl.useProgram(program);
  gl.uniform2f(uniforms.uResolution,canvas.width,canvas.height);

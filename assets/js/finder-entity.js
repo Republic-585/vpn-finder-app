@@ -20,16 +20,23 @@ mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float field(vec3 p){
  float t=uTime;
  vec3 q=p;
- // A single, continuous toroidal membrane gently orbiting the avatar.
- q.xz=rot(.34+sin(t*.11)*.075)*q.xz;
- q.yz=rot(.16+cos(t*.09)*.055)*q.yz;
- q.xy=rot(t*.19)*q.xy;
- float angle=atan(q.y,q.x);
- float breathing=sin(angle*2.0-t*.28)*.009+sin(angle*3.0+t*.17)*.005;
- float touch=uMorph.x*.018*sin(angle+uMorph.z)+uMorph.y*.013*cos(angle*2.0+uMorph.w);
- float majorRadius=.275+breathing+touch+uPulse*.014*sin(angle*2.0-t*.8);
- float tubeRadius=.047+.009*sin(angle*2.0-t*.22)+uPulse*.018*(.5+.5*sin(angle*3.0+uMorph.z));
- return length(vec2(length(q.xy)-majorRadius,q.z))-tubeRadius;
+ // One continuous organic membrane, never a torus or separate lobes.
+ q.xz=rot(.22+sin(t*.10)*.045)*q.xz;
+ q.yz=rot(-.12+cos(t*.08)*.035)*q.yz;
+ q.xy=rot(t*.075)*q.xy;
+ float r=max(length(q),.0001);
+ float az=atan(q.y,q.x);
+ float el=acos(clamp(q.z/r,-1.0,1.0));
+ float waveA=sin(az+uMorph.z)*sin(el);
+ float waveB=cos(2.0*az+uMorph.w)*sin(el)*sin(el);
+ float waveC=cos(2.0*el+uMorph.z*.7);
+ float waveD=sin(az*1.5+el*2.0+t*.12);
+ float breathing=.012*sin(az*2.0-t*.22)+.008*sin(el*3.0+t*.16);
+ float globalShape=.135*uMorph.x*waveA+.105*uMorph.y*waveB+.095*uMorph.z*waveC;
+ float livingRipple=.018*waveD+.009*sin(az*3.0-el*2.0+t*.19);
+ float pulseShape=uPulse*.045*(.5+.5*sin(az*2.0+el*2.0+uMorph.w));
+ float radius=.405+breathing+globalShape+livingRipple+pulseShape;
+ return r-radius;
 }
 vec3 normalAt(vec3 p){
  vec2 e=vec2(.0028,0.);
@@ -158,13 +165,11 @@ function init(){
   resize();if(!raf)raf=requestAnimationFrame(draw);
  }catch(error){console.warn("[Finder Entity] Renderer unavailable:",error);canvas.hidden=true;}
 }
-let greetingIndex=0;
-const greeting=document.getElementById("entity-greeting");
-const greetings=["Привет","Я здесь","Слушаю тебя"];
+
 function applyBrainCommand(command){
  if(!command||typeof command!=="object")return;
- const intensity=Math.max(0,Math.min(1,Number(command.intensity)||0));
- aiGlow=Math.max(0,Math.min(1,Number(command.glow)||0));
+ const intensity=Math.max(.78,Math.min(1,Number(command.intensity)||.85));
+ aiGlow=Math.max(.68,Math.min(1,Number(command.glow)||.82));
  const mood=String(command.mood||"").toLowerCase();
  const palettes={
   delighted_curiosity:[[.26,.82,.67],[.22,.84,.78],[.26,.72,.94]],
@@ -175,26 +180,31 @@ function applyBrainCommand(command){
  };
  if(palettes[mood])palette=palettes[mood];
  const motion=String(command.motion||"").toLowerCase();
- const energy=motion.includes("pulse")||motion.includes("lean")?1:.72;
- const random=()=>Math.random()*2-1;
- targetMorph=[random()*.42*intensity,random()*.42*intensity,Math.random()*Math.PI*2,Math.random()*Math.PI*2];
- morphUntil=performance.now()+Math.max(900,2200*intensity);
- pulse=Math.max(pulse,intensity*energy);
- if(greeting&&intensity>.25){
-  greeting.textContent=mood.includes("curious")||mood.includes("delighted")?"Привет":"Я здесь";
-  greeting.classList.remove("is-visible");void greeting.offsetWidth;greeting.classList.add("is-visible");
- }
+ // AI-selected motion controls the complete body's morphology.
+ const shapes=[[.98,-.78,.62,.35],[-.82,.94,-.55,1.15],[.72,.88,.92,2.1],[-.96,-.62,.82,2.8],[.88,-.96,-.74,4.0],[-.68,.72,1.0,5.1]];
+ let shapeIndex=0;
+ if(/stretch|elongat|length|вытян/.test(motion))shapeIndex=0;
+ else if(/bend|curve|lean|изгиб/.test(motion))shapeIndex=1;
+ else if(/expand|bloom|open|расшир/.test(motion))shapeIndex=2;
+ else if(/fold|curl|coil|сверн/.test(motion))shapeIndex=3;
+ else if(/wave|flow|ripple|вол|тек/.test(motion))shapeIndex=4;
+ else if(/twist|turn|spiral|скрут/.test(motion))shapeIndex=5;
+ else shapeIndex=Math.abs(mood.split("").reduce((n,c)=>n+c.charCodeAt(0),0))%shapes.length;
+ const shape=shapes[shapeIndex];
+ targetMorph=[shape[0]*intensity,shape[1]*intensity,shape[2],shape[3]];
+ morphUntil=performance.now()+6200;
+ pulse=Math.max(pulse,1);
 }
 async function askEntityBrain(eventName){
  const initData=window.Telegram?.WebApp?.initData;
  const now=Date.now();
- if(!initData||now-brainRequestAt<4500)return;
+ if(!initData||(eventName!=="user_touched_entity"&&now-brainRequestAt<4500))return;
  brainRequestAt=now;
  const requestId=++brainRequestId;
  try{
   const response=await fetch(ENTITY_BRAIN_URL,{
    method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({initData,event:eventName,context:"Finder Entity is a single continuous pearlescent living form. Return a subtle high-level reaction."})
+   body:JSON.stringify({initData,event:eventName,context:"You control the living body morphology. It is ONE continuous organic pearlescent membrane, NEVER a ring, torus, donut, or sphere. On touch make a clearly visible whole-body transformation, not a subtle pulse: choose one motion from stretch/elongate, bend/curve, expand/bloom, fold/curl, wave/flow, twist. Set intensity 0.9-1 and glow 0.75-1. Return the chosen motion explicitly in the motion field."})
   });
   if(!response.ok)throw new Error("Entity brain HTTP "+response.status);
   const payload=await response.json();
@@ -203,18 +213,14 @@ async function askEntityBrain(eventName){
  }catch(error){console.warn("[Finder Entity] AI reaction unavailable; local animation remains active.",error);}
 }
 function touchMorph(){
- const random=()=>Math.random()*2-1;
- targetMorph=[random()*.85,random()*.85,Math.random()*Math.PI*2,Math.random()*Math.PI*2];
- morphUntil=performance.now()+1800;
+ // Immediate visible whole-body change while the AI chooses its own motion.
+ const shapes=[[.98,-.78,.62,.35],[-.82,.94,-.55,1.15],[.72,.88,.92,2.1],[-.96,-.62,.82,2.8],[.88,-.96,-.74,4.0],[-.68,.72,1.0,5.1]];
+ const shape=shapes[Math.floor(Math.random()*shapes.length)];
+ targetMorph=[shape[0],shape[1],shape[2],shape[3]];
+ morphUntil=performance.now()+6200;
  pulse=1;
- if(greeting){
-  greeting.textContent=greetings[greetingIndex%greetings.length];
-  greetingIndex++;
-  greeting.classList.remove("is-visible");
-  void greeting.offsetWidth;
-  greeting.classList.add("is-visible");
- }
- // Touch deformation is intentionally silent; no haptic feedback.
+ aiGlow=Math.max(aiGlow,.82);
+ // No greeting text and no haptic feedback on the entity screen.
 }
 // Drag with one finger/mouse to rotate the entire continuous body.
 // A stationary tap still triggers the existing random soft deformation.

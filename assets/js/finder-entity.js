@@ -5,7 +5,8 @@ if(!screen||!canvas)return;
 
 // A single continuous body with a cool, mineral-water palette.
 let palette=[ [67/255,209/255,139/255], [57/255,214/255,184/255], [67/255,185/255,242/255] ];
-let aiGlow=.35,brainRequestAt=0,brainRequestId=0,brainStatusTimer=0;
+let aiGlow=.35,brainRequestAt=0,brainRequestId=0,brainStatusTimer=0,brainOpenRequested=false;
+const BRAIN_COOLDOWN_MS=30_000;
 const brainStatus=document.getElementById("entity-ai-status");
 function setBrainStatus(state,label,resetToOnline=false){
  if(!brainStatus)return;
@@ -207,15 +208,21 @@ async function askEntityBrain(eventName){
  const initData=window.Telegram?.WebApp?.initData;
  const now=Date.now();
  if(!initData){setBrainStatus("error","Нет связи с Telegram");return;}
- if(eventName!=="user_touched_entity"&&now-brainRequestAt<4500)return;
+ if(eventName==="user_opened_entity"&&brainOpenRequested)return;
+ if(now-brainRequestAt<BRAIN_COOLDOWN_MS)return;
+ if(eventName==="user_opened_entity")brainOpenRequested=true;
  setBrainStatus("loading",eventName==="user_touched_entity"?"ИИ анализирует касание…":"Проверяю связь с ИИ…");
  brainRequestAt=now;
  const requestId=++brainRequestId;
  try{
   const response=await fetch(ENTITY_BRAIN_URL,{
    method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({initData,event:eventName,context:"You control the living body morphology. It is ONE continuous organic pearlescent membrane, NEVER a ring, torus, donut, or sphere. On touch make a clearly visible whole-body transformation, not a subtle pulse: choose one motion from stretch/elongate, bend/curve, expand/bloom, fold/curl, wave/flow, twist. Set intensity 0.9-1 and glow 0.75-1. Return the chosen motion explicitly in the motion field."})
+   body:JSON.stringify({initData,event:eventName})
   });
+  if(response.status===429){
+   if(requestId===brainRequestId)setBrainStatus("online","ИИ бережёт ресурс");
+   return;
+  }
   if(!response.ok)throw new Error("Entity brain HTTP "+response.status);
   const payload=await response.json();
   if(requestId!==brainRequestId||!screen.classList.contains("active"))return;

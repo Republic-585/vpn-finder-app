@@ -278,6 +278,9 @@ let analyticsToken = analyticsSessionToken();
 let analyticsAccessChecked = false;
 let analyticsDashboardLoading = false;
 async function trackEvent(eventName, eventData = {}, serviceId = null) {
+  try {
+    window.dispatchEvent(new CustomEvent("finder:activity", { detail: { eventName: String(eventName || "") } }));
+  } catch (_) {}
   if (!tg?.initData) return;
   try {
     // Ensure the Telegram profile exists before writing rows that reference it.

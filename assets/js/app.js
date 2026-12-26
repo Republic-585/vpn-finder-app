@@ -278,9 +278,6 @@ let analyticsToken = analyticsSessionToken();
 let analyticsAccessChecked = false;
 let analyticsDashboardLoading = false;
 async function trackEvent(eventName, eventData = {}, serviceId = null) {
-  try {
-    window.dispatchEvent(new CustomEvent("finder:activity", { detail: { eventName: String(eventName || "") } }));
-  } catch (_) {}
   if (!tg?.initData) return;
   try {
     // Ensure the Telegram profile exists before writing rows that reference it.
@@ -2640,7 +2637,25 @@ function ensurePartnersModule() {
   return partnersModulePromise;
 }
 
+let entityModulePromise = null;
+function ensureEntityModule() {
+  if (entityModulePromise) return entityModulePromise;
+  entityModulePromise = new Promise(resolve => {
+    const script = document.createElement("script");
+    script.src = "./assets/js/finder-entity.js?v=20261226-isolated-v1";
+    script.onload = () => resolve(true);
+    script.onerror = () => {
+      entityModulePromise = null;
+      console.error("[VPN Finder] Entity experiment could not be loaded.");
+      resolve(false);
+    };
+    document.head.appendChild(script);
+  });
+  return entityModulePromise;
+}
+
 function showScreen(name, backScreen = null, isHistoryBack = false) {
+  if (name === "entity") ensureEntityModule();
   if (["profile", "owners", "partner-apply", "partner-dashboard", "partner-admin"].includes(name)) {
     ensurePartnersModule();
   }

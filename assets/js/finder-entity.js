@@ -20,19 +20,23 @@ const ENTITY_BRAIN_URL="https://januqesxribuqzmmmdun.supabase.co/functions/v1/en
 let gl=null,program=null,uniforms={},raf=0,lastFrame=0;
 let morph=[0,0,0,0],targetMorph=[0,0,0,0],pulse=0,lastFrameTime=0,morphUntil=0;
 let rotation=[0,0],targetRotation=[0,0],pointer=null,dragged=false;
+const RING_CENTER=[.25,-.08],REST_POSITION=[-.21,.12,0];
+let bodyPosition=[...REST_POSITION],orbitState=null;
 const vertex="attribute vec2 aPosition;void main(){gl_Position=vec4(aPosition,0.0,1.0);}";
 const fragment=`precision highp float;
 uniform vec2 uResolution;
 uniform float uTime;
 uniform vec3 uA;uniform vec3 uB;uniform vec3 uC;
 uniform vec4 uMorph;uniform float uPulse;uniform float uGlow;uniform vec2 uRotation;
+uniform vec3 uBodyPosition;uniform vec4 uOrbit;uniform float uBodyScale;
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-float field(vec3 p){
+float bodyField(vec3 p){
  float t=uTime;
  // Rotate one continuous volume; all shape changes use smooth, low-frequency fields.
- vec3 q=p;
+ vec3 q=p-uBodyPosition;
  q.xz=rot(uRotation.x)*q.xz;
  q.yz=rot(uRotation.y)*q.yz;
+ q.xy=rot(uOrbit.x+1.5707963*uOrbit.w)*q.xy;
  // No autonomous spin: pointer rotation controls the body's orientation directly.
  float r=max(length(q),.0001);
  vec3 d=q/r;
@@ -57,10 +61,13 @@ float field(vec3 p){
  float globalShape=.052*uMorph.x*waveA+.047*uMorph.y*waveB
    +.043*uMorph.z*waveC+.038*uMorph.w*waveD;
  float livingRipple=.0035*waveD+.0025*sin(d.x*1.2-d.y*.9+d.z*.8+t*.08);
+ float orbitFlow=uOrbit.y*(.018*d.x+.014*d.x*d.y+.010*sin(d.x*2.0+d.y*1.3+t*.2));
  float pulseShape=uPulse*.006*(.5+.5*sin(d.x*.9+d.y*.8+d.z*1.0+t*.18));
- float radius=clamp(baseProfile+breathing+naturalShape+globalShape+livingRipple+pulseShape,.275,.455);
+ float radius=clamp(baseProfile+breathing+naturalShape+globalShape+livingRipple+orbitFlow+pulseShape,.255,.465)*uBodyScale;
  return r-radius;
 }
+float ringField(vec3 p){float radial=length(p.xy-vec2(.25,-.08))-.24;return length(vec2(radial,p.z))-.014;}
+float field(vec3 p){return min(bodyField(p),ringField(p));}
 vec3 normalAt(vec3 p){
  vec2 e=vec2(.0018,0.);
  return normalize(vec3(field(p+e.xyy)-field(p-e.xyy),field(p+e.yxy)-field(p-e.yxy),field(p+e.yyx)-field(p-e.yyx)));
@@ -95,6 +102,12 @@ void main(){
  }
  if(!hit){gl_FragColor=vec4(0.);return;}
  vec3 n=normalAt(p),view=normalize(ro-p);
+ if(ringField(p)<bodyField(p)){
+  float angle=atan(p.y+.08,p.x-.25),pulseRing=.5+.5*sin(angle*2.0-uTime*.72);
+  vec3 ringColor=mix(uB,uC,.38+.42*pulseRing)*(.72+.28*max(dot(n,normalize(vec3(-.35,.72,1.0))),0.0));
+  ringColor+=vec3(.08,.38,.58)*(.16+.18*pulseRing);
+  gl_FragColor=vec4(pow(max(ringColor,0.0),vec3(.88)),.94);return;
+ }
  vec3 key=normalize(vec3(-.48,.78,1.15));
  float diffuse=max(dot(n,key),0.);
  float facing=max(dot(n,view),0.);
@@ -152,6 +165,16 @@ function draw(now){
  if(now>morphUntil)targetMorph=[0,0,0,0];
  for(let i=0;i<4;i++)morph[i]+=(targetMorph[i]-morph[i])*(1-Math.exp(-dt*1.15));
  for(let i=0;i<2;i++)rotation[i]+=(targetRotation[i]-rotation[i])*(1-Math.exp(-dt*7.5));
+ let orbitUniform=[0,0,0,0],bodyScale=.82;
+ if(orbitState){
+  const elapsed=Math.max(0,(now-orbitState.startedAt)*.001),progress=Math.max(0,Math.min(1,elapsed/orbitState.approachSeconds));
+  const eased=progress*progress*(3-2*progress),orbitElapsed=Math.max(0,elapsed-orbitState.approachSeconds);
+  const phase=orbitState.startAngle+orbitState.direction*orbitState.speed*orbitElapsed;
+  const radius=orbitState.radius+Math.sin(orbitElapsed*.62)*orbitState.wobble;
+  const destination=[RING_CENTER[0]+Math.cos(phase)*radius,RING_CENTER[1]+Math.sin(phase)*radius,0];
+  bodyPosition=orbitState.origin.map((v,i)=>v+(destination[i]-v)*eased);
+  orbitUniform=[phase,orbitState.wrap,orbitState.strength,1];bodyScale=.90;
+ }
  pulse=Math.max(0,pulse-dt*.34);
  lastFrame=now;resize();
  gl.useProgram(program);
@@ -160,6 +183,7 @@ function draw(now){
  gl.uniform3fv(uniforms.uA,palette[0]);gl.uniform3fv(uniforms.uB,palette[1]);gl.uniform3fv(uniforms.uC,palette[2]);
  gl.uniform4fv(uniforms.uMorph,morph);gl.uniform1f(uniforms.uPulse,pulse);gl.uniform1f(uniforms.uGlow,aiGlow);
  gl.uniform2fv(uniforms.uRotation,rotation);
+ gl.uniform3fv(uniforms.uBodyPosition,bodyPosition);gl.uniform4fv(uniforms.uOrbit,orbitUniform);gl.uniform1f(uniforms.uBodyScale,bodyScale);
  gl.drawArrays(gl.TRIANGLES,0,6);
 }
 function init(){
@@ -176,39 +200,30 @@ function init(){
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
   const position=gl.getAttribLocation(program,"aPosition");
   gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
-  ["uResolution","uTime","uA","uB","uC","uMorph","uPulse","uGlow","uRotation"].forEach(name=>uniforms[name]=gl.getUniformLocation(program,name));
+  ["uResolution","uTime","uA","uB","uC","uMorph","uPulse","uGlow","uRotation","uBodyPosition","uOrbit","uBodyScale"].forEach(name=>uniforms[name]=gl.getUniformLocation(program,name));
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   resize();if(!raf)raf=requestAnimationFrame(draw);
  }catch(error){console.warn("[Finder Entity] Renderer unavailable:",error);canvas.hidden=true;}
 }
 
-function applyBrainCommand(command){
+function startCircleOrbit(command){
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,Number(v)||min));
+ const origin=[...bodyPosition],dx=origin[0]-RING_CENTER[0],dy=origin[1]-RING_CENTER[1],motion=String(command.motion||"").toLowerCase();
+ orbitState={startedAt:performance.now(),origin,startAngle:Math.atan2(dy,dx),
+  approachSeconds:clamp(command.approach_seconds,.85,2.1),radius:clamp(command.orbit_radius,.34,.48),
+  speed:clamp(command.orbit_speed,.20,.82),direction:Number(command.direction)<0?-1:1,
+  wrap:clamp(command.wrap_amount,.25,.95),wobble:clamp(command.orbit_wobble,.015,.085),strength:clamp(command.morph_strength,.35,.95)};
+ if(/spiral|coil|спирал|виток/.test(motion))orbitState.wobble=Math.min(.10,orbitState.wobble+.025);
+ const random=()=>Math.random()*1.1-.55;targetMorph=[random(),random(),random(),random()];morphUntil=performance.now()+9000;pulse=1;
+}
+function applyBrainCommand(command,eventName){
  if(!command||typeof command!=="object")return;
- const intensity=Math.max(.78,Math.min(1,Number(command.intensity)||.85));
  aiGlow=Math.max(.68,Math.min(1,Number(command.glow)||.82));
  const mood=String(command.mood||"").toLowerCase();
- const palettes={
-  delighted_curiosity:[[.035,.2,.3],[.12,.78,.78],[.48,.26,.82]],
-  curious:[[.025,.16,.28],[.1,.66,.86],[.44,.32,.88]],
-  calm:[[.04,.2,.28],[.16,.62,.7],[.38,.34,.72]],
-  playful:[[.08,.16,.34],[.24,.66,.88],[.72,.28,.68]],
-  attentive:[[.025,.18,.32],[.1,.72,.82],[.4,.28,.8]]
- };
+ const palettes={delighted_curiosity:[[.035,.2,.3],[.12,.78,.78],[.48,.26,.82]],curious:[[.025,.16,.28],[.1,.66,.86],[.44,.32,.88]],calm:[[.04,.2,.28],[.16,.62,.7],[.38,.34,.72]],playful:[[.08,.16,.34],[.24,.66,.88],[.72,.28,.68]],attentive:[[.025,.18,.32],[.1,.72,.82],[.4,.28,.8]]};
  if(palettes[mood])palette=palettes[mood];
- const motion=String(command.motion||"").toLowerCase();
- // AI-selected motion controls the complete body's morphology.
- const motionText=String(command.motionText||"").toLowerCase();
- // AI gently biases a fresh shape instead of selecting one of six repeated presets.
- const motionBias=/stretch|elongat|length|вытян/.test(motionText)?[.9,-.35,.2,.4]:
-  /bend|curve|lean|изгиб/.test(motionText)?[-.35,.85,.25,-.4]:
-  /expand|bloom|open|расшир/.test(motionText)?[.35,.25,.9,.45]:
-  /fold|curl|coil|сверн/.test(motionText)?[-.7,-.2,.35,.8]:
-  /wave|flow|ripple|вол|тек/.test(motionText)?[.25,-.65,.3,.85]:
-  /twist|turn|spiral|скрут/.test(motionText)?[-.25,.4,-.8,.7]:[0,0,0,0];
- const variation=()=>Math.random()*1.1-.55;
- targetMorph=motionBias.map(v=>Math.max(-1,Math.min(1,v*.45+variation())));
- morphUntil=performance.now()+4300;
- pulse=Math.max(pulse,1);
+ if(eventName==="user_touched_circle"){startCircleOrbit(command);return;}
+ const random=()=>Math.random()*1.1-.55;targetMorph=[random(),random(),random(),random()];morphUntil=performance.now()+4300;pulse=1;
 }
 async function askEntityBrain(eventName){
  const initData=window.Telegram?.WebApp?.initData;
@@ -217,7 +232,7 @@ async function askEntityBrain(eventName){
  if(eventName==="user_opened_entity"&&brainOpenRequested)return;
  if(now-brainRequestAt<BRAIN_COOLDOWN_MS)return;
  if(eventName==="user_opened_entity")brainOpenRequested=true;
- setBrainStatus("loading",eventName==="user_touched_entity"?"ИИ анализирует касание…":"Проверяю связь с ИИ…");
+ setBrainStatus("loading",eventName==="user_touched_circle"?"ИИ выбирает движение…":"ИИ анализирует событие…");
  brainRequestAt=now;
  const requestId=++brainRequestId;
  try{
@@ -233,7 +248,7 @@ async function askEntityBrain(eventName){
   const payload=await response.json();
   if(requestId!==brainRequestId||!screen.classList.contains("active"))return;
   if(payload?.ok!==true||!payload.command||typeof payload.command.motion!=="string")throw new Error("Invalid AI command payload");
-  applyBrainCommand(payload.command);
+  applyBrainCommand(payload.command,eventName);
   setBrainStatus("success",eventName==="user_touched_entity"?"ИИ изменил форму":"ИИ на связи",true);
  }catch(error){
   console.warn("[Finder Entity] AI reaction unavailable; local animation remains active.",error);
@@ -254,7 +269,10 @@ function touchMorph(){
 // A stationary tap still triggers the existing random soft deformation.
 screen.addEventListener("pointerdown",event=>{
  if(!screen.classList.contains("active")||event.isPrimary===false)return;
- pointer={id:event.pointerId,x:event.clientX,y:event.clientY,lastX:event.clientX,lastY:event.clientY,rotationX:targetRotation[0],rotationY:targetRotation[1]};
+ const rect=screen.getBoundingClientRect(),unit=Math.min(rect.width,rect.height);
+ const px=(event.clientX-rect.left-rect.width*.5)/unit,py=(rect.height*.5-(event.clientY-rect.top))/unit;
+ const onCircle=Math.hypot(px-RING_CENTER[0],py-RING_CENTER[1])<.31;
+ pointer={id:event.pointerId,x:event.clientX,y:event.clientY,lastX:event.clientX,lastY:event.clientY,rotationX:targetRotation[0],rotationY:targetRotation[1],onCircle};
  dragged=false;
  try{screen.setPointerCapture(event.pointerId);}catch(_){}
 },{passive:true});
@@ -270,14 +288,14 @@ screen.addEventListener("pointermove",event=>{
 },{passive:true});
 function finishPointer(event){
  if(!pointer||event.pointerId!==pointer.id)return;
- if(!dragged){touchMorph();askEntityBrain("user_touched_entity");}
+ if(!dragged){if(pointer.onCircle)askEntityBrain("user_touched_circle");else touchMorph();}
  pointer=null;dragged=false;
 }
 screen.addEventListener("pointerup",finishPointer,{passive:true});
 screen.addEventListener("pointercancel",event=>{if(pointer?.id===event.pointerId){pointer=null;dragged=false;}},{passive:true});
 screen.addEventListener("contextmenu",event=>event.preventDefault());
 const observer=new MutationObserver(()=>{
- if(screen.classList.contains("active")){if(!gl)init();else if(!raf)raf=requestAnimationFrame(draw);askEntityBrain("user_opened_entity");}
+ if(screen.classList.contains("active")){if(!gl)init();else if(!raf)raf=requestAnimationFrame(draw);}
  else{cancelAnimationFrame(raf);raf=0;pointer=null;}
 });
 observer.observe(screen,{attributes:true,attributeFilter:["class"]});

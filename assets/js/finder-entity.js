@@ -37,19 +37,23 @@ float field(vec3 p){
  float r=max(length(q),.0001);
  vec3 d=q/r;
  // Cartesian harmonics avoid angular seams and fractional-frequency pinching.
- float waveA=d.y;
- float waveB=d.x*d.z*2.0;
- float waveC=d.z*d.z-d.x*d.x*.5-d.y*d.y*.5;
- float waveD=d.x*d.y*d.z*3.0;
- float asymmetry=.58*d.x+.32*d.z+.24*d.y*d.z;
- float breathing=.004*sin(d.y*1.4-t*.13)+.003*sin(d.x*1.2+d.z*.9+t*.10);
- float slowDrift=.0035*sin(d.x*.9+d.y*.7+t*.09)+.003*cos(d.z*.8-d.y*.6-t*.075);
- float naturalShape=.027*waveA+.018*waveB+.014*waveC+.012*asymmetry+.009*waveD+slowDrift;
- // Four smooth spherical fields produce broad, connected deformations without local bumps.
- float globalShape=.039*uMorph.x*waveA+.034*uMorph.y*waveB+.029*uMorph.z*waveC+.026*uMorph.w*waveD;
- float livingRipple=.0045*waveD+.003*sin(d.x*1.4-d.y*1.1+d.z*.9+t*.08);
- float pulseShape=uPulse*.006*(.5+.5*sin(d.x*1.1+d.y*.9+d.z*1.2+t*.18));
- float radius=max(.27,.365+breathing+naturalShape+globalShape+livingRipple+pulseShape);
+ // Directional, low-frequency volume gives the body a persistent organic identity.
+ // Broad Gaussian shoulders blend into the same surface; there are no separate lobes.
+ float shoulderA=exp(-dot(d-vec3(.62,.24,.18),d-vec3(.62,.24,.18))*2.15);
+ float shoulderB=exp(-dot(d-vec3(-.48,-.30,.22),d-vec3(-.48,-.30,.22))*2.7);
+ float waveA=d.y*(.55+.45*d.x);
+ float waveB=d.x*d.z*1.6+d.x*.35;
+ float waveC=d.z*d.z-d.x*d.x*.35-d.y*d.y*.65;
+ float waveD=d.x*d.y*d.z*2.0;
+ float asymmetry=.72*d.x+.38*d.z+.22*d.y*d.z;
+ float breathing=.0035*sin(d.y*1.4-t*.13)+.0025*sin(d.x*1.2+d.z*.9+t*.10);
+ float slowDrift=.0025*sin(d.x*.9+d.y*.7+t*.09)+.002*cos(d.z*.8-d.y*.6-t*.075);
+ float naturalShape=.030*asymmetry+.018*shoulderA-.012*shoulderB+.012*waveA+.009*waveB+.007*waveC+.005*waveD+slowDrift;
+ // Touch changes the whole silhouette, but cannot collapse it into a flat capsule.
+ float globalShape=.018*uMorph.x*waveA+.016*uMorph.y*waveB+.014*uMorph.z*waveC+.012*uMorph.w*waveD;
+ float livingRipple=.0028*waveD+.002*sin(d.x*1.4-d.y*1.1+d.z*.9+t*.08);
+ float pulseShape=uPulse*.004*(.5+.5*sin(d.x*1.1+d.y*.9+d.z*1.2+t*.18));
+ float radius=max(.30,.365+breathing+naturalShape+globalShape+livingRipple+pulseShape);
  return r-radius;
 }
 vec3 normalAt(vec3 p){
@@ -234,7 +238,7 @@ async function askEntityBrain(eventName){
 function touchMorph(){
  // Immediate visible whole-body change while the AI chooses its own motion.
  // Each touch creates a fresh combination of gentle, low-frequency shape fields.
- const variation=()=>Math.random()*1.6-.8;
+ const variation=()=>Math.random()*1.25-.625;
  targetMorph=[variation(),variation(),variation(),variation()];
  morphUntil=performance.now()+4300;
  pulse=1;

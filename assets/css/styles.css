@@ -9067,3 +9067,12 @@ html.compare-screen-active #screen-compare .rating-diamond-stage{height:100%;min
   position:relative;
   z-index:1
 }
+
+
+/* Information screen typography: compact sizing approved for Finder. */
+#screen-terms .terms-card h2{font-size:13px!important;line-height:1.35!important}
+#screen-terms .terms-card p,
+#screen-terms .terms-steps{font-size:11px!important;line-height:1.45!important}
+#screen-terms .terms-tariff span{font-size:10px!important;line-height:1.35!important}
+#screen-terms .terms-tariff strong{font-size:13px!important;line-height:1.25!important}
+#screen-terms .terms-action{font-size:11px!important}

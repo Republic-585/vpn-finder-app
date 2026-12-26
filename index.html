@@ -11,7 +11,7 @@
 (()=>{try{const ua=navigator.userAgent||"";const platform=window.Telegram?.WebApp?.platform||"";if(platform==="ios"||/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.dataset.sfSymbols="true";const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";const theme=s==="light"?"light":"dark";const bg=theme==="light"?"#F2F3F5":"#202124";document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;document.documentElement.style.backgroundColor=bg;document.body&&(document.body.style.backgroundColor=bg);const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",bg);t?.setHeaderColor?.(bg);t?.setBackgroundColor?.(bg);t?.setBottomBarColor?.(bg);}catch(_){document.documentElement.dataset.theme="dark";document.documentElement.style.backgroundColor="#202124";}})();
 </script>
 <style id="startup-critical">body:not(.app-ready) .app-shell{visibility:hidden!important;opacity:0!important;pointer-events:none!important}body.app-ready .app-shell{visibility:visible!important;opacity:1!important;transition:opacity .24s ease}</style>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261226-language-globe-v5">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261226-theme-sun-v1">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261223-motion-policy-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261210-catalog-row-flat-v2">
@@ -263,7 +263,7 @@
           <span class="profile-menu-trailing"><span class="profile-language-value" id="profile-language-value">Русский</span><span class="profile-menu-chevron" aria-hidden="true">›</span></span>
         </button>
         <button class="profile-menu-row profile-theme-row" id="theme-selector" type="button">
-          <span class="profile-menu-leading"><span class="profile-icon-tile theme-tile"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.55 1.55m11.1 11.1 1.55 1.55M2.5 12h2.2m14.6 0h2.2M4.9 19.1l1.55-1.55m11.1-11.1L19.1 4.9"></path></svg></span><span>Тема</span></span>
+          <span class="profile-menu-leading"><span class="profile-icon-tile theme-tile"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="16.67" fill="#FFFFFF" stroke="none"/><path d="M50 10.4v9.2M50 80.4v9.2M20.4 20.4l6.5 6.5m46.2 46.2 6.5 6.5M10.4 50h9.2m60.8 0h9.2M20.4 79.6l6.5-6.5m46.2-46.2 6.5-6.5"/></g></svg></span><span>Тема</span></span>
           <span class="profile-menu-trailing"><span class="profile-theme-value" id="profile-theme-value">Тёмная</span><span class="profile-menu-chevron" aria-hidden="true">›</span></span>
         </button>
         <button class="profile-menu-row profile-notifications-toggle" id="notifications-master-toggle" type="button" aria-pressed="true">

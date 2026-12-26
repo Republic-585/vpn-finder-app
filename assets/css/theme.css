@@ -145,11 +145,13 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   font-weight:var(--weight-medium);
 }
 
-/* Theme selector sun icon tile: a distinct warm coral accent. */
-.profile-menu-leading .theme-tile {background:#20B8A6!important;}
+/* Theme selector sun icon tile: Apple-inspired light/dark blue halves. */
+.profile-menu-leading .theme-tile{
+  background:linear-gradient(180deg,#64B5FF 0%,#64B5FF 50%,#0756B8 50%,#0756B8 100%)!important;
+}
 
 #screen-profile .profile-menu-leading .profile-icon-tile.theme-tile{
-  background-color:#20B8A6!important;
+  background:linear-gradient(180deg,#64B5FF 0%,#64B5FF 50%,#0756B8 50%,#0756B8 100%)!important;
 }
 :root[data-theme="light"] #screen-profile .profile-section-title{
   color:var(--muted)!important;

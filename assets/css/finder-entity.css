@@ -17,16 +17,28 @@ body.entity-screen-active .main-content{padding:0!important;overflow:hidden!impo
  background:transparent!important;border:0;border-radius:0;outline:0;box-shadow:none;
  pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;
 }
-/* The greeting appears briefly above the living form. */
-/* A brief greeting appears above the entity. */
-#screen-entity #entity-greeting{
- position:absolute;z-index:3;left:50%;top:calc(50% - 106px);
- transform:translate(-50%,8px) scale(.92);
- opacity:0;pointer-events:none;white-space:nowrap;
- color:#F4FFFF;font-size:19px;font-weight:600;letter-spacing:.015em;
- text-shadow:0 1px 5px rgba(20,65,82,.48),0 0 18px rgba(91,225,222,.62);
- transition:opacity .42s ease,transform .58s cubic-bezier(.2,.8,.2,1);
+/* Compact, explicit signal showing whether the AI actually answered. */
+#screen-entity #entity-ai-status{
+ position:absolute;z-index:4;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);
+ transform:translateX(-50%);padding:9px 13px;border-radius:999px;
+ background:rgba(22,25,28,.76);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+ color:rgba(255,255,255,.88);font-size:12px;font-weight:550;letter-spacing:.01em;
+ white-space:nowrap;pointer-events:none;opacity:1;
+ box-shadow:0 3px 18px rgba(0,0,0,.12);
 }
-#screen-entity #entity-greeting.is-visible{
- opacity:1;transform:translate(-50%,0) scale(1);
+#screen-entity #entity-ai-status[hidden]{display:none}
+#screen-entity #entity-ai-status::before{
+ content:"";display:inline-block;width:7px;height:7px;margin:0 8px 1px 0;
+ border-radius:50%;background:#a1a1aa;vertical-align:middle;
 }
+#screen-entity #entity-ai-status[data-state="loading"]::before{
+ background:#f4c66a;box-shadow:0 0 9px rgba(244,198,106,.8);animation:entity-ai-blink 1s ease-in-out infinite;
+}
+#screen-entity #entity-ai-status[data-state="success"]::before,
+#screen-entity #entity-ai-status[data-state="online"]::before{
+ background:#55d98b;box-shadow:0 0 9px rgba(85,217,139,.72);
+}
+#screen-entity #entity-ai-status[data-state="error"]::before{
+ background:#ff6b6b;box-shadow:0 0 9px rgba(255,107,107,.65);
+}
+@keyframes entity-ai-blink{50%{opacity:.35;transform:scale(.72)}}

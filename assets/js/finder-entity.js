@@ -130,7 +130,7 @@ function touchMorph(){
  targetMorph=[random(),random(),Math.random()*Math.PI*2,Math.random()*Math.PI*2];
  morphUntil=performance.now()+1150;
  pulse=1.35;
- try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.("light");}catch(_){}
+ // Touch deformation is intentionally silent; no haptic feedback.
 }
 // Drag with one finger/mouse to rotate the entire continuous body.
 // A stationary tap still triggers the existing random soft deformation.

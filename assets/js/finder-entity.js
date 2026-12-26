@@ -61,7 +61,7 @@ float bodyField(vec3 p){
  float globalShape=.052*uMorph.x*waveA+.047*uMorph.y*waveB
    +.043*uMorph.z*waveC+.038*uMorph.w*waveD;
  float livingRipple=.0035*waveD+.0025*sin(d.x*1.2-d.y*.9+d.z*.8+t*.08);
- float orbitFlow=uOrbit.y*(.018*d.x+.014*d.x*d.y+.010*sin(d.x*2.0+d.y*1.3+t*.2));
+ float orbitFlow=uOrbit.y*uOrbit.z*(.018*d.x+.014*d.x*d.y+.010*sin(d.x*2.0+d.y*1.3+t*.2));
  float pulseShape=uPulse*.006*(.5+.5*sin(d.x*.9+d.y*.8+d.z*1.0+t*.18));
  float radius=clamp(baseProfile+breathing+naturalShape+globalShape+livingRipple+orbitFlow+pulseShape,.255,.465)*uBodyScale;
  return r-radius;

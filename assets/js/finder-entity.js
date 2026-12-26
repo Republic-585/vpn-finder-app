@@ -99,9 +99,7 @@ void main(){
  vec3 body=mix(deep,cyan,smoothstep(.05,.88,plasmaFlow));
  body=mix(body,violet,smoothstep(.48,.96,flowB)*.58);
  body=mix(body,rose,smoothstep(.76,.99,flowC)*.22);
- float diffuse=max(dot(n,key),0.);
- float facing=max(dot(n,view),0.);
- float fresnel=pow(1.0-facing,2.1),rim=pow(1.0-facing,1.45);
+ float rim=pow(1.0-facing,1.45);
  float broadSpec=pow(max(dot(reflect(-key,n),view),0.),5.0);
  float current1=.5+.5*sin(p.x*7.0-p.y*4.4+p.z*5.2-uTime*.31);
  float current2=.5+.5*sin(p.z*6.2+p.y*5.1-p.x*4.3+uTime*.24);

@@ -15,7 +15,7 @@ const palettes={
  wave:[[.12,.78,.78],[.34,.53,1],[.69,.55,.96]]
 };
 const labels={flow:"FLOW",pulse:"PULSE",core:"CORE",wave:"WAVE"};
-let type="flow",gl=null,program=null,raf=0,started=false,drag=false,lastX=0,lastY=0,rotX=0,rotY=0,targetX=0,targetY=0,pulse=0,events=0,lastReaction="Ожидает взаимодействия",lastFrame=0;
+let type="flow",gl=null,program=null,uniforms={},raf=0,started=false,drag=false,moved=false,lastX=0,lastY=0,rotX=0,rotY=0,targetX=0,targetY=0,pulse=0,events=0,lastReaction="Ожидает взаимодействия",lastFrame=0;
 try{const saved=JSON.parse(localStorage.getItem("finder-entity-prototype")||"{}");if(palettes[saved.type])type=saved.type;events=Number(saved.events)||0;}catch(_){}
 const vertex="attribute vec2 aPosition;void main(){gl_Position=vec4(aPosition,0.0,1.0);}";
 const fragment=`precision highp float;
@@ -55,7 +55,7 @@ void main(){
  }
  // Sparse glints around the entity.
  float grain=fract(sin(dot(floor(gl_FragCoord.xy/3.),vec2(127.1,311.7)))*43758.5453);
- float sparkle=step(.997,grain)*smoothstep(.9,.2,length(uv))*(.25+.35*sin(uTime*2.+grain*9.));
+ float sparkle=step(.997,grain)*(1.-smoothstep(.2,.9,length(uv)))*(.25+.35*sin(uTime*2.+grain*9.));
  col+=vec3(.55,.65,1.)*sparkle;
  col=col/(1.+col*.42);col=pow(max(col,0.),vec3(.92));
  gl_FragColor=vec4(col,1.);
@@ -76,16 +76,16 @@ function init(){
  }catch(err){console.warn("[Finder Entity] WebGL fallback:",err);fallback.hidden=false;}
 }
 function resize(){if(!gl||!canvas)return;const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.35),w=Math.max(1,Math.floor(rect.width*dpr)),h=Math.max(1,Math.floor(rect.height*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}}
-function draw(now){raf=requestAnimationFrame(draw);if(!gl||document.hidden||!screen.classList.contains("active"))return;if(now-lastFrame<30)return;lastFrame=now;resize();const p=palettes[type];gl.useProgram(program);const uni=(n)=>gl.getUniformLocation(program,n);gl.uniform2f(uni("uResolution"),canvas.width,canvas.height);gl.uniform1f(uni("uTime"),now*.001);rotX+=(targetX-rotX)*.055;rotY+=(targetY-rotY)*.055;gl.uniform2f(uni("uRotation"),rotX,rotY);pulse*=.94;gl.uniform1f(uni("uPulse"),pulse);gl.uniform3fv(uni("uA"),p[0]);gl.uniform3fv(uni("uB"),p[1]);gl.uniform3fv(uni("uC"),p[2]);gl.drawArrays(gl.TRIANGLES,0,6);}
+function draw(now){raf=requestAnimationFrame(draw);if(!gl||document.hidden||!screen.classList.contains("active"))return;if(now-lastFrame<30)return;lastFrame=now;resize();const p=palettes[type];gl.useProgram(program);gl.uniform2f(uniforms.uResolution,canvas.width,canvas.height);gl.uniform1f(uniforms.uTime,now*.001);rotX+=(targetX-rotX)*.055;rotY+=(targetY-rotY)*.055;gl.uniform2f(uniforms.uRotation,rotX,rotY);pulse*=.94;gl.uniform1f(uniforms.uPulse,pulse);gl.uniform3fv(uniforms.uA,p[0]);gl.uniform3fv(uniforms.uB,p[1]);gl.uniform3fv(uniforms.uC,p[2]);gl.drawArrays(gl.TRIANGLES,0,6);}
 function save(){try{localStorage.setItem("finder-entity-prototype",JSON.stringify({type,events}));}catch(_){}}
 function selectType(next){if(!palettes[next])return;type=next;typeButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.entityType===type)));screen.querySelector("#entity-type-label").textContent=labels[type];pulse=Math.max(pulse,.6);save();}
 function react(){pulse=1.0;events++;lastReaction="Сущность отреагировала на прикосновение";memoryNode.textContent=lastReaction;stateNode.textContent="Активна";action.textContent="Сущность откликнулась";window.setTimeout(()=>{if(action.isConnected)action.textContent="Коснуться сущности";},1300);save();}
 typeButtons.forEach(b=>b.addEventListener("click",()=>selectType(b.dataset.entityType)));
 action?.addEventListener("click",react);
-canvas?.addEventListener("pointerdown",e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture?.(e.pointerId);});
-canvas?.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;targetY+=dx*.009;targetX=Math.max(-.85,Math.min(.85,targetX+dy*.009));lastX=e.clientX;lastY=e.clientY;});
+canvas?.addEventListener("pointerdown",e=>{drag=true;moved=false;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture?.(e.pointerId);});
+canvas?.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;targetY+=dx*.009;targetX=Math.max(-.85,Math.min(.85,targetX+dy*.009));lastX=e.clientX;lastY=e.clientY;});
 ["pointerup","pointercancel","lostpointercapture"].forEach(n=>canvas?.addEventListener(n,()=>{drag=false;}));
-canvas?.addEventListener("click",()=>{if(!drag)react();});
+canvas?.addEventListener("click",()=>{if(!moved)react();moved=false;});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&screen.classList.contains("active")&&gl&&!raf)raf=requestAnimationFrame(draw);});
 const observer=new MutationObserver(()=>{if(screen.classList.contains("active")){if(!gl)init();else if(!raf)raf=requestAnimationFrame(draw);}else{cancelAnimationFrame(raf);raf=0;}});
 observer.observe(screen,{attributes:true,attributeFilter:["class"]});

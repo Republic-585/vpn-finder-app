@@ -300,31 +300,9 @@
     </div>
   </section>
 
-  <section class="screen entity-screen" id="screen-entity" data-screen="entity">
-    <div class="entity-screen-inner">
-      <header class="entity-heading">
-        <div><div class="entity-kicker">FINDER / ENTITY</div><h1>Моя сущность</h1></div>
-        <span class="entity-live"><i></i> Активна</span>
-      </header>
-      <div class="entity-stage" aria-label="Интерактивная трёхмерная сущность">
-        <canvas id="finder-entity-canvas" aria-label="Касайтесь и перемещайте текучую субстанцию"></canvas>
-        <div class="entity-stage-fallback" aria-hidden="true"><div class="entity-stage-fallback-core"></div></div>
-        <div class="entity-stage-hint">Касайтесь и перемещайте субстанцию</div>
-      </div>
-      <div class="entity-identity">
-        <div><div class="entity-name" id="entity-name">Новая форма</div><div class="entity-type-label" id="entity-type-label">FLOW</div></div>
-        <span class="entity-evolution-state" id="entity-state">Пробуждена</span>
-      </div>
-      <div class="entity-types" role="group" aria-label="Тип формы">
-        <button class="entity-type" type="button" data-entity-type="flow" aria-pressed="true"><strong>Flow</strong><span>Текучесть</span></button>
-        <button class="entity-type" type="button" data-entity-type="pulse" aria-pressed="false"><strong>Pulse</strong><span>Импульс</span></button>
-        <button class="entity-type" type="button" data-entity-type="core" aria-pressed="false"><strong>Core</strong><span>Структура</span></button>
-        <button class="entity-type" type="button" data-entity-type="wave" aria-pressed="false"><strong>Wave</strong><span>Свобода</span></button>
-      </div>
-      <section class="entity-evolution">
-        <div class="entity-evolution-top"><h2>Эволюция</h2><span class="entity-evolution-state">Начальная форма</span></div>
-        <p>Её развитие будет отражать значимые события, вклад и совместный путь внутри Finder.</p>
-      </section>
+  <section class="screen entity-screen" id="screen-entity" data-screen="entity" aria-label="Моя сущность">
+    <canvas id="finder-entity-canvas" aria-label="Живая текучая сущность"></canvas>
+  </section>
       <button class="entity-action" id="entity-react" type="button">Коснуться сущности</button>
       <div class="entity-memory"><span>Последняя реакция</span><strong id="entity-memory-value">Ожидает взаимодействия</strong></div>
     </div>

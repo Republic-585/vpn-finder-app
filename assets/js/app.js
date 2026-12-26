@@ -2653,7 +2653,7 @@ function ensureEntityModule() {
   entityModulePromise = new Promise(resolve => {
     const stylesheet = document.createElement("link");
     stylesheet.rel = "stylesheet";
-    stylesheet.href = "./assets/css/finder-entity.css?v=20261227-entity-no-avatar-v14";
+    stylesheet.href = "./assets/css/finder-entity.css?v=20261227-ai-status-v15";
     stylesheet.onload = () => {
       const script = document.createElement("script");
       script.src = "./assets/js/finder-entity.js?v=20261227-ai-organic-morph-v2";

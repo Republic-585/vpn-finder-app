@@ -15,14 +15,14 @@
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261223-motion-policy-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
 <link rel="stylesheet" href="./assets/css/theme.css?v=20261210-catalog-row-flat-v2">
-<link rel="stylesheet" href="./assets/css/partners.css?v=20261226-cache-refresh-v2">
+<link rel="stylesheet" href="./assets/css/partners.css?v=20261226-cache-refresh-v2">\n<link rel="stylesheet" href="./assets/css/finder-entity.css?v=20261226-entity-prototype-v1">
 <script src="./assets/avatars/manifest.js?v=20261219-avatar-preload-v1"></script>
 
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script defer src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script defer src="./assets/js/ton-connect.js?v=20261223-promo-nav-spring-fix-v19"></script>
 <script defer src="./assets/js/ton-diamond-local.js?v=20261226-local-diamond-v2"></script>
-<script defer src="./assets/js/app.js?v=20261226-notification-switch-original-spring-v1"></script>
+<script defer src="./assets/js/app.js?v=20261226-notification-switch-original-spring-v1"></script>\n<script defer src="./assets/js/finder-entity.js?v=20261226-entity-prototype-v1"></script>
 
 </head>
 <body>
@@ -250,6 +250,11 @@
           <button class="profile-menu-row" id="partner-cabinet-menu-row" type="button" data-go="partner-dashboard" hidden><span class="profile-menu-leading"><span class="profile-icon-tile cabinet-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13.5" rx="2.5"></rect><path d="M8.5 7V5.5A2.5 2.5 0 0 1 11 3h2a2.5 2.5 0 0 1 2.5 2.5V7M3.5 12h17M10 12v2h4v-2"></path></svg></span><span>Кабинет</span></span><span class="profile-menu-chevron" aria-hidden="true">›</span></button>
         </nav>
       </section>
+      <section class="profile-menu-group entity-entry-group" aria-label="Finder Entity">
+        <nav class="profile-menu" aria-label="Finder Entity">
+          <button class="profile-menu-row" type="button" data-go="entity"><span class="profile-menu-leading"><span class="profile-icon-tile entity-entry-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c2.2 2.4 6.7 3.2 7.5 7.1.8 4.1-2.6 9.3-7.5 11.3-4.9-2-8.3-7.2-7.5-11.3.8-3.9 5.3-4.7 7.5-7.1Z"></path><path d="M12 6.5c1.3 2 3.1 3.1 3.2 5.3.1 2.1-1.2 4.1-3.2 5.3-2-1.2-3.3-3.2-3.2-5.3.1-2.2 1.9-3.3 3.2-5.3Z"></path></svg></span><span>Моя сущность</span></span><span class="profile-menu-chevron" aria-hidden="true">›</span></button>
+        </nav>
+      </section>
       <section class="profile-menu-group profile-settings-group" aria-labelledby="profile-settings-title">
         <h2 class="profile-section-title" id="profile-settings-title">Настройки</h2>
         <nav class="profile-menu" aria-label="Настройки">
@@ -295,6 +300,35 @@
     </div>
   </section>
 
+  <section class="screen entity-screen" id="screen-entity" data-screen="entity">
+    <div class="entity-screen-inner">
+      <header class="entity-heading">
+        <div><div class="entity-kicker">FINDER / ENTITY</div><h1>Моя сущность</h1></div>
+        <span class="entity-live"><i></i> Активна</span>
+      </header>
+      <div class="entity-stage" aria-label="Интерактивная трёхмерная сущность">
+        <canvas id="finder-entity-canvas" aria-label="Вращайте сущность прикосновением"></canvas>
+        <div class="entity-stage-fallback" aria-hidden="true"><div class="entity-stage-fallback-core"></div></div>
+        <div class="entity-stage-hint">Проведите пальцем, чтобы вращать</div>
+      </div>
+      <div class="entity-identity">
+        <div><div class="entity-name" id="entity-name">Новая форма</div><div class="entity-type-label" id="entity-type-label">FLOW</div></div>
+        <span class="entity-evolution-state" id="entity-state">Пробуждена</span>
+      </div>
+      <div class="entity-types" role="group" aria-label="Тип формы">
+        <button class="entity-type" type="button" data-entity-type="flow" aria-pressed="true"><strong>Flow</strong><span>Текучесть</span></button>
+        <button class="entity-type" type="button" data-entity-type="pulse" aria-pressed="false"><strong>Pulse</strong><span>Импульс</span></button>
+        <button class="entity-type" type="button" data-entity-type="core" aria-pressed="false"><strong>Core</strong><span>Структура</span></button>
+        <button class="entity-type" type="button" data-entity-type="wave" aria-pressed="false"><strong>Wave</strong><span>Свобода</span></button>
+      </div>
+      <section class="entity-evolution">
+        <div class="entity-evolution-top"><h2>Эволюция</h2><span class="entity-evolution-state">Начальная форма</span></div>
+        <p>Её развитие будет отражать значимые события, вклад и совместный путь внутри Finder.</p>
+      </section>
+      <button class="entity-action" id="entity-react" type="button">Коснуться сущности</button>
+      <div class="entity-memory"><span>Последняя реакция</span><strong id="entity-memory-value">Ожидает взаимодействия</strong></div>
+    </div>
+  </section>
   <section class="screen" id="screen-cabinet" data-screen="cabinet"></section>
 
   <section class="screen language-screen" id="screen-language" data-screen="language">

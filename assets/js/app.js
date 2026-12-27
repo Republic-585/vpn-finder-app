@@ -4741,51 +4741,6 @@ function serviceMiniCard(service, index = 0) {
     ${expanded ? serviceDetails(service, true) : ""}
   </article>`;
 }
-function partnerWebsiteAvatar(className = "service-avatar") {
-  return `<span class="${className} avatar-frame" aria-hidden="true">
-    <img class="avatar-image is-loaded" src="https://gb-store.ru/assets/images/favicons/apple-touch-icon.png?v2" alt="" width="64" height="64"
-      loading="eager" decoding="async" onerror="this.onerror=null;this.src='./assets/avatars/default.svg';this.classList.add('is-loaded')">
-  </span>`;
-}
-function partnerWebsiteFeaturedItem() {
-  return `<div class="popular-service" data-partner-website="gb-store">
-    <button class="popular-service-open" type="button" data-action="open-partner-details" aria-label="GB Store">
-      ${partnerWebsiteAvatar("popular-avatar")}<span>GB Store</span>
-    </button>
-  </div>`;
-}
-function partnerWebsiteMiniCard() {
-  return `<article class="service-list-card partner-website-card">
-    <div class="service-mini-card" role="button" tabindex="0" data-action="open-partner-details">
-      ${partnerWebsiteAvatar()}
-      <span class="service-mini-copy">
-        <span class="service-mini-title-row"><span class="service-mini-name">GB Store</span></span>
-        <span class="service-mini-subtitle">${appLanguage === "en" ? "Buy and sell T2 mobile data" : "Покупка и продажа гигабайтов T2"}</span>
-      </span>
-    </div>
-    <div class="service-mini-actions">
-      <button class="service-mini-open-pill partner-website-open" type="button" data-action="open-partner-site" aria-label="${t("Открыть")} GB Store">${t("Открыть")}</button>
-    </div>
-  </article>`;
-}
-function renderPartnerWebsiteDetail() {
-  const root = byId("service-detail-content");
-  if (!root) return;
-  activeServiceDetailId = "partner-gb-store";
-  root.innerHTML = `
-    <header class="service-page-hero">
-      <div class="service-page-avatar">${partnerWebsiteAvatar("service-avatar")}</div>
-      <div class="service-page-heading">
-        <div class="service-page-title-row"><h1>GB Store</h1></div>
-        <p>${appLanguage === "en" ? "Marketplace for T2 mobile data" : "Маркетплейс гигабайтов T2"}</p>
-        <button class="connect-button service-page-connect service-page-connect-top" type="button" data-action="open-partner-site">${t("Открыть")}</button>
-      </div>
-    </header>
-    <section class="service-page-section service-page-about">
-      <h2>${t("О сервисе")}</h2>
-      <p>${appLanguage === "en" ? "Buy and sell mobile data with a secure transaction. Buyers receive the data or get a refund if an order is cancelled; sellers receive payment after a successful transaction." : "Покупай и продавай гигабайты с безопасной сделкой. Покупатель получает гигабайты или возврат средств при отмене заказа, продавец - оплату после успешного завершения сделки."}</p>
-    </section>`;
-}
 function serviceFeaturedItem(service) {
   const model = serviceCardModel(service);
   return `<div class="popular-service" data-featured-service="${esc(model.id)}">

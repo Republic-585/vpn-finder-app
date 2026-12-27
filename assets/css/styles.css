@@ -3724,6 +3724,14 @@ html.support-inbox-chat-mode #screen-support-inbox .support-thread-avatar-glass{
 
 .service-page-chips{display:flex;flex-wrap:wrap;gap:8px}
 .service-page-chips span{padding:9px 11px;border-radius:11px;background:var(--panel);color:var(--secondary);font-size:12px;line-height:1.3}
+.service-page-characteristic-groups{display:flex;flex-direction:column;gap:15px}
+.service-page-characteristic-group h3{margin:0 0 8px;color:var(--secondary);font-size:13px;line-height:1.3;font-weight:600}
+.service-page-characteristic-group .service-page-chips{margin:0}
+.service-page-characteristic-policy{margin:0;padding:12px 13px;border-radius:13px;background:var(--panel);color:var(--secondary);font-size:13px;line-height:1.5;white-space:pre-line}
+.service-detail-website-characteristics{margin-top:12px}
+.service-detail-website-characteristics>.service-detail-label{display:block;margin-bottom:8px;color:var(--text);font-size:12px;font-weight:650}
+.service-detail-website-characteristics .service-detail-group{margin-top:10px}
+.service-detail-policy{margin:7px 0 0;padding:9px 10px;border-radius:11px;background:rgba(255,255,255,.035);color:var(--secondary);font-size:11px;line-height:1.5;white-space:pre-line}
 .service-page-connect{width:100%;min-height:48px;margin:8px 0 16px;border-radius:15px;font-size:14px}
 
 .service-page-meta{margin-top:7px;display:flex;flex-wrap:wrap;gap:6px}

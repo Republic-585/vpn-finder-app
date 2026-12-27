@@ -4334,7 +4334,8 @@ function serviceAvatar(service, className = "service-avatar", prioritize = false
   const defaultUrl = "./assets/avatars/default.svg";
   const url = localUrl && !window.VPN_AVATAR_FAILED?.has(service.id) ? localUrl : remoteUrl || defaultUrl;
   const isPreloaded = avatarPreloadedIds.has(service.id) || (!localUrl && !remoteUrl && avatarPreloadedIds.has("__default__"));
-  return `<span class="${className} avatar-frame" aria-hidden="true">
+  const logoClass = service?.id === "gb-store" ? " website-logo-avatar" : "";
+  return `<span class="${className}${logoClass} avatar-frame" aria-hidden="true">
     <img class="avatar-image${isPreloaded ? " is-loaded" : ""}" src="${esc(url)}" alt="" width="64" height="64"
       loading="eager" fetchpriority="${prioritize ? "high" : "low"}" decoding="async"
       onload="this.classList.add('is-loaded')"
@@ -4898,9 +4899,11 @@ function renderSecondaryCatalogBlocks(visible = true, onlyType = null) {
     const displayed = expanded
       ? (sortKey === "recommended" ? recommended : sortCatalogServices(allOfType, sortKey))
       : popular;
+    const featuredMarkup = displayed.map(serviceFeaturedItem).join("");
+    const websitePlaceholderCount = config.type === "website" ? Math.max(0, 4 - Math.min(displayed.length, 4)) : 0;
     results.innerHTML = expanded
       ? `<div class="catalog-compact-list catalog-secondary-list">${displayed.map((service, index) => serviceMiniCard(service, index)).join("")}</div>`
-      : `<div class="popular-card catalog-secondary-card"><div class="popular-grid">${displayed.map(serviceFeaturedItem).join("")}</div></div>`;
+      : `<div class="popular-card catalog-secondary-card"><div class="popular-grid">${featuredMarkup}${'<span class="catalog-empty-avatar" aria-hidden="true"></span>'.repeat(websitePlaceholderCount)}</div></div>`;
     if (toggle) {
       toggle.hidden = false;
       toggle.textContent = t(expanded ? "Свернуть" : "Раскрыть");

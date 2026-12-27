@@ -4720,6 +4720,25 @@ function serviceMiniCard(service, index = 0) {
     ${expanded ? serviceDetails(service, true) : ""}
   </article>`;
 }
+function partnerWebsiteFeaturedItem() {
+  return `<div class="popular-service" data-partner-website="gb-store">
+    <button class="popular-service-open" type="button" data-action="open-partner-site" aria-label="GB Store">
+      <span class="popular-avatar avatar-frame"><span class="avatar-fallback">GB</span></span><span>GB Store</span>
+    </button>
+  </div>`;
+}
+function partnerWebsiteMiniCard() {
+  return `<article class="service-list-card partner-website-card">
+    <div class="service-mini-card">
+      <span class="service-avatar avatar-frame"><span class="avatar-fallback">GB</span></span>
+      <span class="service-mini-copy">
+        <span class="service-mini-title-row"><span class="service-mini-name">GB Store</span></span>
+        <span class="service-mini-subtitle">${appLanguage === "en" ? "Buy and sell T2 mobile data" : "Покупка и продажа гигабайтов T2"}</span>
+      </span>
+      <button class="service-mini-open-pill partner-website-open" type="button" data-action="open-partner-site" aria-label="${t("Открыть")} GB Store">${t("Открыть")}</button>
+    </div>
+  </article>`;
+}
 function serviceFeaturedItem(service) {
   const model = serviceCardModel(service);
   return `<div class="popular-service" data-featured-service="${esc(model.id)}">
@@ -4842,16 +4861,20 @@ function renderSecondaryCatalogBlocks(visible = true, onlyType = null) {
       service.type_slug === config.type &&
       (category === "all" || serviceCatalogCategory(service) === category)
     );
+    const showPartnerWebsite = config.type === "website" && category === "all";
     if (!allOfType.length) {
-      // Keep the Channels block and its controls available until channel listings are added.
-      // Neutral placeholders avoid presenting bots or invented services as channels.
+      // Keep empty catalogue sections available without inventing directory entries.
       const hasPlaceholderBlock = ["channel", "app", "website"].includes(config.type);
       section.hidden = !hasPlaceholderBlock;
       if (hasPlaceholderBlock) {
         const expanded = content.dataset.expanded === "true";
-        results.innerHTML = '<div class="popular-card catalog-secondary-card"><div class="popular-grid">' +
-          '<span class="catalog-empty-avatar"></span>'.repeat(4) +
-          '</div></div>';
+        results.innerHTML = showPartnerWebsite
+          ? (expanded
+              ? '<div class="catalog-compact-list catalog-secondary-list">' + partnerWebsiteMiniCard() + '</div>'
+              : '<div class="popular-card catalog-secondary-card"><div class="popular-grid">' + partnerWebsiteFeaturedItem() + '</div></div>')
+          : '<div class="popular-card catalog-secondary-card"><div class="popular-grid">' +
+            '<span class="catalog-empty-avatar"></span>'.repeat(4) +
+            '</div></div>';
         if (toggle) {
           toggle.hidden = false;
           toggle.textContent = t(expanded ? "Свернуть" : "Раскрыть");
@@ -4879,8 +4902,8 @@ function renderSecondaryCatalogBlocks(visible = true, onlyType = null) {
       ? (sortKey === "recommended" ? recommended : sortCatalogServices(allOfType, sortKey))
       : popular;
     results.innerHTML = expanded
-      ? `<div class="catalog-compact-list catalog-secondary-list">${displayed.map((service, index) => serviceMiniCard(service, index)).join("")}</div>`
-      : `<div class="popular-card catalog-secondary-card"><div class="popular-grid">${displayed.map(serviceFeaturedItem).join("")}</div></div>`;
+      ? `<div class="catalog-compact-list catalog-secondary-list">${displayed.map((service, index) => serviceMiniCard(service, index)).join("")}${showPartnerWebsite ? partnerWebsiteMiniCard() : ""}</div>`
+      : `<div class="popular-card catalog-secondary-card"><div class="popular-grid">${displayed.map(serviceFeaturedItem).join("")}${showPartnerWebsite ? partnerWebsiteFeaturedItem() : ""}</div></div>`;
     if (toggle) {
       toggle.hidden = false;
       toggle.textContent = t(expanded ? "Свернуть" : "Раскрыть");
@@ -5209,6 +5232,16 @@ document.addEventListener("click", event => {
     return;
   }
   const action = button.dataset.action;
+  if (action === "open-partner-site") {
+    event.preventDefault();
+    try {
+      if (typeof tg?.openLink === "function") tg.openLink("https://gb-store.ru/?ref=682c7c31127dfeef0af99c14");
+      else window.open("https://gb-store.ru/?ref=682c7c31127dfeef0af99c14", "_blank", "noopener,noreferrer");
+    } catch (_) {
+      window.open("https://gb-store.ru/?ref=682c7c31127dfeef0af99c14", "_blank", "noopener,noreferrer");
+    }
+    return;
+  }
   const serviceId = button.dataset.id || button.closest("[data-review-composer]")?.dataset.serviceId;
   const service = state.services.find(item => String(item.id) === String(serviceId));
   if (!service && !String(action || "").startsWith("moderation-")) return;

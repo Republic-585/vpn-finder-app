@@ -4376,6 +4376,15 @@ function serviceCardModel(service) {
   const paymentPattern = /сбп|оплат|карт|visa|mastercard|мир|юmoney|юмани|крипт|usdt|ton|telegram stars|звезд|apple pay|google pay|paypal|перевод/i;
   const payments = allFeatures.filter(item => paymentPattern.test(String(item))).map(cleanCardText).filter(Boolean);
   const features = allFeatures.filter(item => !paymentPattern.test(String(item))).map(cleanCardText).filter(Boolean);
+  const isGbStore = isWebsite && service?.id === "gb-store";
+  if (isGbStore) {
+    if (!features.includes("Выкуп лотов")) features.push("Выкуп лотов");
+    payments.push("Баллами сервиса можно оплатить до 100% стоимости заказа. 1 балл = 1 ₽");
+  }
+  const websitePlans = isGbStore && !plans.length
+    ? ["Стоимость зависит от выбранного лота. Цену устанавливает продавец."]
+    : plans;
+  const refundPolicy = isWebsite ? cleanCardText(service.refund_policy || "") : "";
   const whitelistSupport = typeof service.whitelist_support === "boolean" ? service.whitelist_support : null;
   const compactFacts = isWebsite
     ? [price == null ? "" : t("от ") + price, ...platforms.slice(0, 2)].filter(Boolean)
@@ -4405,11 +4414,10 @@ function serviceCardModel(service) {
     platforms,
     payments,
     features,
+    plans: websitePlans,
+    refundPolicy,
     compactFacts,
-    detailFacts: isWebsite ? [
-      ...(price != null ? [[t("Стоимость"), "от " + price]] : []),
-      ...(service.refund_policy ? [[t("Условия возврата"), cleanCardText(service.refund_policy)]] : [])
-    ] : [
+    detailFacts: isWebsite ? [] : [
       ...(price ? [[t("Стоимость"), "от " + price]] : []),
       ...(devices ? [[t("Устройства"), devices]] : []),
       ...(countries ? [[t("Страны"), countries + "+"]] : []),
@@ -4419,18 +4427,53 @@ function serviceCardModel(service) {
     ]
   };
 }
+function serviceWebsiteCharacteristicsMarkup(model, page = false) {
+  const groups = [
+    { label: t("Возможности"), items: model.features },
+    { label: t("Способы оплаты"), items: model.payments },
+    { label: t("Тарифы и цены"), items: model.plans },
+    { label: t("Условия возврата"), items: model.refundPolicy ? [model.refundPolicy] : [], text: true }
+  ].filter(group => group.items.length);
+  if (!groups.length) return "";
+  if (page) {
+    return `<section class="service-page-section service-page-characteristics">
+      <h2>${t("Характеристики")}</h2>
+      <div class="service-page-characteristic-groups">${groups.map(group => `<div class="service-page-characteristic-group">
+        <h3>${esc(group.label)}</h3>
+        ${group.text
+          ? `<p class="service-page-characteristic-policy">${esc(group.items.join(" "))}</p>`
+          : `<div class="service-page-chips">${group.items.map(item => `<span>${esc(item)}</span>`).join("")}</div>`}
+      </div>`).join("")}</div>
+    </section>`;
+  }
+  return `<div class="service-detail-website-characteristics">
+    <span class="service-detail-label">${t("Характеристики")}</span>
+    ${groups.map(group => `<div class="service-detail-group">
+      <span class="service-detail-label">${esc(group.label)}</span>
+      ${group.text
+        ? `<p class="service-detail-policy">${esc(group.items.join(" "))}</p>`
+        : `<div class="service-detail-chips">${group.items.map(item => `<span>${esc(item)}</span>`).join("")}</div>`}
+    </div>`).join("")}
+  </div>`;
+}
 function serviceDetails(service, hideFavoriteAction = false) {
   const model = serviceCardModel(service);
   const favorite = state.favorites.has(model.id);
+  const detailGroups = model.isWebsite ? [] : [
+    [t("Тарифы"), model.plans],
+    [t("Платформы"), model.platforms],
+    [t("Оплата"), model.payments],
+    [t("Возможности"), model.features]
+  ].filter(([,items]) => items.length);
+  const characteristicsMarkup = model.isWebsite
+    ? serviceWebsiteCharacteristicsMarkup(model)
+    : (model.detailFacts.length ? `<div class="service-detail-facts">${model.detailFacts.map(([label,value]) => `<div class="service-detail-fact"><span>${esc(cleanCardText(label))}</span><strong>${esc(cleanCardText(value))}</strong></div>`).join("")}</div>` : "");
   return `<div class="service-detail-panel">
     <div class="service-detail-rating">${ratingMarkup(model.id)}</div>
     ${hideFavoriteAction ? "" : `<div class="service-detail-actions"><button class="service-detail-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-detail" data-id="${esc(model.id)}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg></button></div>`}
     ${model.description ? `<p class="service-detail-description">${esc(model.description)}</p>` : ""}
-     ${model.detailFacts.length ? `<div class="service-detail-facts">${model.detailFacts.map(([label,value]) => `<div class="service-detail-fact"><span>${esc(cleanCardText(label))}</span><strong>${esc(cleanCardText(value))}</strong></div>`).join("")}</div>` : ""}
-    ${model.plans.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Тарифы")}</span><div class="service-detail-chips">${model.plans.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
-    ${model.platforms.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Платформы")}</span><div class="service-detail-chips">${model.platforms.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
-    ${model.payments.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Оплата")}</span><div class="service-detail-chips">${model.payments.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
-    ${model.features.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Возможности")}</span><div class="service-detail-chips">${model.features.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
+    ${characteristicsMarkup}
+    ${detailGroups.map(([label,items]) => `<div class="service-detail-group"><span class="service-detail-label">${label}</span><div class="service-detail-chips">${items.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>`).join("")}
     <button class="connect-button service-detail-connect" type="button" data-action="connect" data-id="${esc(model.id)}">${model.actionLabel}</button>
     ${serviceReviewsMarkup(model.id)}
   </div>`;
@@ -4786,12 +4829,15 @@ function renderServiceDetail(service) {
   const favorite = state.favorites.has(model.id);
   const index = state.services.indexOf(service);
   const favoriteIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"></path></svg>';
-  const detailGroups = [
+  const detailGroups = model.isWebsite ? [] : [
     [t("Тарифы"), model.plans],
     [t("Платформы"), model.platforms],
     [t("Оплата"), model.payments],
     [t("Возможности"), model.features]
   ].filter(([,items]) => items.length);
+  const websiteCharacteristics = model.isWebsite
+    ? serviceWebsiteCharacteristicsMarkup(model, true)
+    : "";
 
   root.innerHTML = `
     <header class="service-page-hero">
@@ -4806,7 +4852,7 @@ function renderServiceDetail(service) {
       </div>
     </header>
     ${model.description ? `<section class="service-page-section service-page-about"><h2>${t("О сервисе")}</h2><p>${esc(model.description)}</p></section>` : ""}
-    ${model.detailFacts.length ? `<section class="service-page-section"><h2>${t("Характеристики")}</h2><div class="service-page-facts">${model.detailFacts.map(([label,value]) => `<div class="service-page-fact"><span>${esc(cleanCardText(label))}</span><strong>${esc(cleanCardText(value))}</strong></div>`).join("")}</div></section>` : ""}
+    ${model.isWebsite ? websiteCharacteristics : (model.detailFacts.length ? `<section class="service-page-section"><h2>${t("Характеристики")}</h2><div class="service-page-facts">${model.detailFacts.map(([label,value]) => `<div class="service-page-fact"><span>${esc(cleanCardText(label))}</span><strong>${esc(cleanCardText(value))}</strong></div>`).join("")}</div></section>` : "")}
     ${detailGroups.map(([label,items]) => `<section class="service-page-section"><h2>${label}</h2><div class="service-page-chips">${items.map(item => `<span>${esc(item)}</span>`).join("")}</div></section>`).join("")}
     ${serviceReviewsMarkup(model.id, true)}
   `;

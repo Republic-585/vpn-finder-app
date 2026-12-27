@@ -2720,6 +2720,8 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
     if (!syncFinderEntityVisibility()) return;
     ensureEntityModule();
   }
+  const navigationChanged = document.querySelector(".screen.active")?.dataset.screen !== name;
+  if (navigationChanged) navHaptic();
   document.body.classList.toggle("entity-screen-active", name === "entity");
   if (["profile", "owners", "partner-apply", "partner-dashboard", "partner-admin"].includes(name)) {
     ensurePartnersModule();
@@ -2845,7 +2847,6 @@ function showScreen(name, backScreen = null, isHistoryBack = false) {
   byId("profile-nav-button")?.classList.toggle("is-current", name === "profile");
   navBar?.classList.toggle("profile-active", name === "profile");
   moveIndicator();
-  if (!alreadyActive) navHaptic();
   if (name === "analytics") loadStatisticsDashboard();
   if (name === "monitoring") loadMonitoringDashboard();
   if (name === "review-moderation") loadReviewModeration();

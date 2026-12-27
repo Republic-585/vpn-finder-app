@@ -798,44 +798,20 @@ function playSupportNotificationSound() {
   if (supportSoundContext.state === "running") play();
   else supportSoundContext.resume().then(play).catch(() => {});
 }
+let notificationToggleAudio = null;
 function playNotificationToggleSound(enabled) {
   if (!enabled) return;
-  const context = supportSoundContext;
-  if (!context) return;
-  const play = () => {
-    if (context.state !== "running") return;
-    const startAt = context.currentTime + 0.004;
-    const oscillator = context.createOscillator();
-    const overtone = context.createOscillator();
-    const gain = context.createGain();
-    const overtoneGain = context.createGain();
-    const filter = context.createBiquadFilter();
-    oscillator.type = "sine";
-    overtone.type = "sine";
-    oscillator.frequency.setValueAtTime(660, startAt);
-    oscillator.frequency.exponentialRampToValueAtTime(784, startAt + 0.085);
-    overtone.frequency.setValueAtTime(1320, startAt);
-    overtone.frequency.exponentialRampToValueAtTime(1568, startAt + 0.075);
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(2500, startAt);
-    gain.gain.setValueAtTime(0.0001, startAt);
-    gain.gain.exponentialRampToValueAtTime(0.016, startAt + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.145);
-    overtoneGain.gain.setValueAtTime(0.0001, startAt);
-    overtoneGain.gain.exponentialRampToValueAtTime(0.0022, startAt + 0.018);
-    overtoneGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.105);
-    oscillator.connect(filter);
-    filter.connect(gain);
-    gain.connect(context.destination);
-    overtone.connect(overtoneGain);
-    overtoneGain.connect(context.destination);
-    oscillator.start(startAt);
-    overtone.start(startAt);
-    oscillator.stop(startAt + 0.15);
-    overtone.stop(startAt + 0.11);
-  };
-  if (context.state === "running") play();
-  else context.resume().then(play).catch(() => {});
+  try {
+    if (!notificationToggleAudio) {
+      notificationToggleAudio = new Audio("https://raw.githubusercontent.com/rob-paprocki/iOS-System-Sounds/335171c0895f1147ca6aa222ce8caa65b60c2900/Current/Ringtones%20%26%20Alert%20Tones/Encore%20Infinitum/Cheers%20Encore%20Infinitum.caf");
+      notificationToggleAudio.preload = "auto";
+      notificationToggleAudio.volume = 0.38;
+    }
+    notificationToggleAudio.pause();
+    notificationToggleAudio.currentTime = 0;
+    const playback = notificationToggleAudio.play();
+    if (playback && typeof playback.catch === "function") playback.catch(() => {});
+  } catch (_) { /* Optional toggle sound must never interrupt settings. */ }
 }
 const DEFAULT_NOTIFICATION_PREFERENCES = {
   support_replies_enabled: true,

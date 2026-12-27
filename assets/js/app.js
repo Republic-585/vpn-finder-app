@@ -4377,10 +4377,6 @@ function serviceCardModel(service) {
   const payments = allFeatures.filter(item => paymentPattern.test(String(item))).map(cleanCardText).filter(Boolean);
   const features = allFeatures.filter(item => !paymentPattern.test(String(item))).map(cleanCardText).filter(Boolean);
   const whitelistSupport = typeof service.whitelist_support === "boolean" ? service.whitelist_support : null;
-  let websiteDomain = "";
-  if (isWebsite && service.website_url) {
-    try { websiteDomain = new URL(service.website_url).hostname.replace(/^www\./i, ""); } catch (_) {}
-  }
   const compactFacts = isWebsite
     ? [price == null ? "" : t("от ") + price, ...platforms.slice(0, 2)].filter(Boolean)
     : [
@@ -4396,9 +4392,8 @@ function serviceCardModel(service) {
     name: displayServiceName(service),
     description,
     isWebsite,
-    typeLabel: isWebsite ? t("Официальный сайт") : t("VPN-сервис"),
+    typeLabel: isWebsite ? t("Сайт") : t("VPN-сервис"),
     actionLabel: isWebsite ? t("Открыть") : t("Подключить"),
-    websiteUrl: String(service.website_url || ""),
     price,
     priceLabel,
     devices,
@@ -4413,7 +4408,6 @@ function serviceCardModel(service) {
     compactFacts,
     detailFacts: isWebsite ? [
       ...(price != null ? [[t("Стоимость"), "от " + price]] : []),
-      ...(websiteDomain ? [[t("Официальный сайт"), websiteDomain]] : []),
       ...(service.refund_policy ? [[t("Условия возврата"), cleanCardText(service.refund_policy)]] : [])
     ] : [
       ...(price ? [[t("Стоимость"), "от " + price]] : []),
@@ -5003,13 +4997,6 @@ function toggleSet(set, key, id) {
 async function openReferral(service) {
   if (!service?.id || !tg?.initData) return;
   try {
-    if (service.type_slug === "website" && !service.referral_url) {
-      const destination = String(service.website_url || "");
-      if (!/^https:\/\//i.test(destination) || typeof tg?.openLink !== "function") throw new Error("Website destination unavailable");
-      trackEvent("connect_click", { destination: "official_website" }, service.id);
-      tg.openLink(destination);
-      return;
-    }
     await syncTelegramProfile();
     if (!profileReady) throw new Error("Telegram profile is not ready");
     analyticsToken = analyticsSessionToken();

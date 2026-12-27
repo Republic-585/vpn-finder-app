@@ -798,6 +798,46 @@ function playSupportNotificationSound() {
   if (supportSoundContext.state === "running") play();
   else supportSoundContext.resume().then(play).catch(() => {});
 }
+function playNotificationToggleSound(enabled) {
+  const context = supportSoundContext;
+  if (!context) return;
+  const play = () => {
+    if (context.state !== "running") return;
+    const startAt = context.currentTime + 0.004;
+    const from = enabled ? 760 : 1080;
+    const to = enabled ? 1080 : 760;
+    const oscillator = context.createOscillator();
+    const overtone = context.createOscillator();
+    const gain = context.createGain();
+    const overtoneGain = context.createGain();
+    const filter = context.createBiquadFilter();
+    oscillator.type = "sine";
+    overtone.type = "sine";
+    oscillator.frequency.setValueAtTime(from, startAt);
+    oscillator.frequency.exponentialRampToValueAtTime(to, startAt + 0.055);
+    overtone.frequency.setValueAtTime(from * 2.01, startAt);
+    overtone.frequency.exponentialRampToValueAtTime(to * 2.01, startAt + 0.045);
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(3600, startAt);
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.exponentialRampToValueAtTime(0.034, startAt + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.075);
+    overtoneGain.gain.setValueAtTime(0.0001, startAt);
+    overtoneGain.gain.exponentialRampToValueAtTime(0.008, startAt + 0.003);
+    overtoneGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.045);
+    oscillator.connect(filter);
+    filter.connect(gain);
+    gain.connect(context.destination);
+    overtone.connect(overtoneGain);
+    overtoneGain.connect(context.destination);
+    oscillator.start(startAt);
+    overtone.start(startAt);
+    oscillator.stop(startAt + 0.08);
+    overtone.stop(startAt + 0.05);
+  };
+  if (context.state === "running") play();
+  else context.resume().then(play).catch(() => {});
+}
 const DEFAULT_NOTIFICATION_PREFERENCES = {
   support_replies_enabled: true,
   news_enabled: true,
@@ -917,7 +957,6 @@ async function persistNotificationSettings() {
           Object.keys(DEFAULT_NOTIFICATION_PREFERENCES).map(key => [key, target])
         );
         persistedSupportSoundsEnabled = target;
-        if (target) playSupportNotificationSound();
       } catch (_) {
         // If a newer tap arrived, finish by saving that newer state instead of reverting the UI.
         if (notificationTargetState !== null) continue;
@@ -942,6 +981,7 @@ function toggleAllNotifications() {
     Object.keys(DEFAULT_NOTIFICATION_PREFERENCES).map(key => [key, enabled])
   );
   supportSoundsEnabled = enabled;
+  playNotificationToggleSound(enabled);
   notificationTargetState = enabled;
   try { localStorage.setItem(SUPPORT_SOUND_KEY, enabled ? "1" : "0"); } catch (_) {}
   const status = byId("notification-settings-status");

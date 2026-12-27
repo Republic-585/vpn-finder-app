@@ -799,13 +799,12 @@ function playSupportNotificationSound() {
   else supportSoundContext.resume().then(play).catch(() => {});
 }
 function playNotificationToggleSound(enabled) {
+  if (!enabled) return;
   const context = supportSoundContext;
   if (!context) return;
   const play = () => {
     if (context.state !== "running") return;
     const startAt = context.currentTime + 0.004;
-    const from = enabled ? 760 : 1080;
-    const to = enabled ? 1080 : 760;
     const oscillator = context.createOscillator();
     const overtone = context.createOscillator();
     const gain = context.createGain();
@@ -813,18 +812,18 @@ function playNotificationToggleSound(enabled) {
     const filter = context.createBiquadFilter();
     oscillator.type = "sine";
     overtone.type = "sine";
-    oscillator.frequency.setValueAtTime(from, startAt);
-    oscillator.frequency.exponentialRampToValueAtTime(to, startAt + 0.055);
-    overtone.frequency.setValueAtTime(from * 2.01, startAt);
-    overtone.frequency.exponentialRampToValueAtTime(to * 2.01, startAt + 0.045);
+    oscillator.frequency.setValueAtTime(660, startAt);
+    oscillator.frequency.exponentialRampToValueAtTime(784, startAt + 0.085);
+    overtone.frequency.setValueAtTime(1320, startAt);
+    overtone.frequency.exponentialRampToValueAtTime(1568, startAt + 0.075);
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(3600, startAt);
+    filter.frequency.setValueAtTime(2500, startAt);
     gain.gain.setValueAtTime(0.0001, startAt);
-    gain.gain.exponentialRampToValueAtTime(0.034, startAt + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.075);
+    gain.gain.exponentialRampToValueAtTime(0.016, startAt + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.145);
     overtoneGain.gain.setValueAtTime(0.0001, startAt);
-    overtoneGain.gain.exponentialRampToValueAtTime(0.008, startAt + 0.003);
-    overtoneGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.045);
+    overtoneGain.gain.exponentialRampToValueAtTime(0.0022, startAt + 0.018);
+    overtoneGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.105);
     oscillator.connect(filter);
     filter.connect(gain);
     gain.connect(context.destination);
@@ -832,8 +831,8 @@ function playNotificationToggleSound(enabled) {
     overtoneGain.connect(context.destination);
     oscillator.start(startAt);
     overtone.start(startAt);
-    oscillator.stop(startAt + 0.08);
-    overtone.stop(startAt + 0.05);
+    oscillator.stop(startAt + 0.15);
+    overtone.stop(startAt + 0.11);
   };
   if (context.state === "running") play();
   else context.resume().then(play).catch(() => {});

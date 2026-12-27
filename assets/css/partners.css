@@ -549,3 +549,13 @@
   .partner-dashboard-service-metrics{gap:12px}
   .partner-analytics-row{grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,.75fr));gap:5px}
 }
+
+/* Cabinet refinement: keep the existing three sections, make application history explicit. */
+.partner-application-subtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:13px;background:var(--panel)}
+.partner-application-subtabs button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--secondary);font:inherit;font-size:var(--type-caption);font-weight:var(--weight-medium)}
+.partner-application-subtabs button.is-active{background:var(--raised);color:var(--text);font-weight:var(--weight-semibold)}
+.partner-application-subtabs button span{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.partner-dashboard-application-note{display:grid;gap:4px;padding:10px 12px;border-radius:11px;background:var(--panel)}
+.partner-dashboard-application-note strong{color:var(--secondary);font-size:var(--type-caption);font-weight:var(--weight-semibold)}
+.partner-dashboard-application-note p{margin:0;color:var(--text);font-size:var(--type-secondary);line-height:1.45}
+.partner-dashboard-application .partner-action-row{padding-top:2px}

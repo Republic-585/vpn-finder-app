@@ -1,7 +1,16 @@
 {
-  "generatedAt": "2026-12-25T18:08:40.798Z",
-  "count": 36,
+  "generatedAt": "2026-12-27T11:05:52.257Z",
+  "count": 37,
   "avatars": [
+    {
+      "id": "gb-store",
+      "name": "GB Store",
+      "file": "gb-store.png",
+      "bytes": 47603,
+      "sha256": "a8d8af5365a06bbf53b1f87aa2239b27b329e9f6ea89749e74d5d9ab3a4222f9",
+      "sourceHost": "gb-store.ru",
+      "finalHost": "gb-store.ru"
+    },
     {
       "id": "VPN-001",
       "name": "Panther VPN",

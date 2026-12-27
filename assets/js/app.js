@@ -803,7 +803,7 @@ function playNotificationToggleSound(enabled) {
   if (!enabled) return;
   try {
     if (!notificationToggleAudio) {
-      notificationToggleAudio = new Audio("https://raw.githubusercontent.com/rob-paprocki/iOS-System-Sounds/335171c0895f1147ca6aa222ce8caa65b60c2900/Current/Ringtones%20%26%20Alert%20Tones/Encore%20Infinitum/Cheers%20Encore%20Infinitum.caf");
+      notificationToggleAudio = new Audio("https://raw.githubusercontent.com/rob-paprocki/iOS-System-Sounds/335171c0895f1147ca6aa222ce8caa65b60c2900/Current/Ringtones%20%26%20Alert%20Tones/Encore%20Infinitum/Antic%20Encore%20Infinitum.caf");
       notificationToggleAudio.preload = "auto";
       notificationToggleAudio.volume = 0.38;
     }

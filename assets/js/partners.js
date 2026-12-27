@@ -8,6 +8,7 @@
   const isOwner = userId === 7838131644;
   let currentDashboard = null;
   let dashboardTab = "services";
+  let applicationListTab = "active";
   let currentApplication = null;
   let currentAdmin = null;
   let entryLoading = false;
@@ -136,18 +137,28 @@
     const groups = data.memberships || [];
     if (!groups.length) { root.innerHTML = '<div class="partner-empty">Кабинет пока недоступен.</div>'; return; }
     const totals = dashboardTotals(groups), applications = data.applications || [];
-    const overview = '<div class="partner-dashboard-overview"><div class="partner-dashboard-overview-main"><span>Мои сервисы</span><strong>'+fmt(totals.services)+'</strong><small>'+fmt(totals.active)+' активных</small></div><div class="partner-dashboard-overview-side"><div><strong>'+fmt(applications.length)+'</strong><span>Заявки</span></div><div><strong>'+fmt(totals.views)+'</strong><span>Просмотры</span></div></div></div>';
+    const activeStatuses = ["draft","submitted","reviewing","pending","changes_requested"];
+    const historyStatuses = ["approved","published","rejected"];
+    const activeApplications = applications.filter(app => activeStatuses.includes(app.status));
+    const historyApplications = applications.filter(app => historyStatuses.includes(app.status));
+    const overview = '<div class="partner-dashboard-overview"><div class="partner-dashboard-overview-main"><span>Мои сервисы</span><strong>'+fmt(totals.services)+'</strong><small>'+fmt(totals.active)+' активных</small></div><div class="partner-dashboard-overview-side"><div><strong>'+fmt(activeApplications.length)+'</strong><span>Активные заявки</span></div><div><strong>'+fmt(totals.views)+'</strong><span>Просмотры</span></div></div></div>';
     const serviceGroups = groups.map(group => {
       const cards = (group.services || []).map(service => {
         const stat = serviceStats(group.stats, service.id), link = (group.links || []).find(x => x.service_id === service.id) || {};
-        const status = link.status === "active" ? "active" : "pending";
+        const status = link.status === "active" ? "active" : (link.status || "pending");
         const logo = service.logo_url ? '<img class="partner-dashboard-service-logo" src="'+esc(service.logo_url)+'" alt="" loading="lazy">' : '<span class="partner-dashboard-service-logo partner-dashboard-service-fallback">'+esc((service.name || "F").trim().slice(0,1).toUpperCase())+'</span>';
         const details = [service.min_price!==null&&service.min_price!==undefined?String(service.min_price)+" "+(service.price_currency||"RUB"):"",service.devices_limit?service.devices_limit+" устройств":"",service.countries_count?service.countries_count+" стран":""].filter(Boolean).join(" · ");
         return '<article class="partner-dashboard-service"><div class="partner-dashboard-service-top">'+logo+'<div class="partner-dashboard-service-title"><strong>'+esc(service.name)+'</strong><span class="partner-status '+statusClass(status)+'">'+esc(statusText(status))+'</span></div></div><div class="partner-dashboard-service-metrics"><span><strong>'+fmt(stat.views)+'</strong> просмотров</span><span><strong>'+fmt(stat.clicks)+'</strong> переходов</span></div>'+(details?'<p class="partner-dashboard-service-meta">'+esc(details)+'</p>':"")+'<div class="partner-action-row"><button type="button" data-action="partner-edit" data-service-id="'+esc(service.id)+'" data-partner-id="'+esc(group.partner.id)+'">Изменить карточку</button></div></article>';
       }).join("");
       return '<section class="partner-dashboard-group"><h2>'+esc(group.partner.name)+'</h2>'+(cards||'<div class="partner-empty">Сервисов пока нет.</div>')+'<button class="connect-button partner-dashboard-add" type="button" data-go="partner-apply">Добавить сервис</button></section>';
     }).join("");
-    const applicationRows = applications.length ? applications.map(app => '<article class="partner-dashboard-application"><div class="partner-dashboard-application-head"><strong>'+esc(app.service_name)+'</strong><span class="partner-status '+statusClass(app.status)+'">'+esc(statusText(app.status))+'</span></div><p>'+(app.admin_note?esc(app.admin_note):"Статус заявки обновляется по мере проверки.")+'</p><span class="partner-dashboard-application-date">'+new Date(app.created_at).toLocaleDateString(window.finderGetLanguage?.()==="en"?"en-US":"ru-RU")+'</span></article>').join("") : '<div class="partner-empty">Заявок пока нет.</div>';
+    const renderApplications = items => items.length ? items.map(app => {
+      const canEdit = ["changes_requested","draft"].includes(app.status);
+      const note = app.admin_note ? '<div class="partner-dashboard-application-note"><strong>Комментарий модерации</strong><p>'+esc(app.admin_note)+'</p></div>' : "";
+      const action = canEdit ? '<button class="partner-secondary-button" type="button" data-action="partner-edit-application" data-application-id="'+esc(app.id)+'">'+(app.status==="draft"?"Продолжить заявку":"Исправить заявку")+'</button>' : "";
+      return '<article class="partner-dashboard-application"><div class="partner-dashboard-application-head"><strong>'+esc(app.service_name)+'</strong><span class="partner-status '+statusClass(app.status)+'">'+esc(statusText(app.status))+'</span></div>'+note+'<span class="partner-dashboard-application-date">'+new Date(app.created_at).toLocaleDateString(window.finderGetLanguage?.()==="en"?"en-US":"ru-RU")+'</span>'+(action?'<div class="partner-action-row">'+action+'</div>':"")+'</article>';
+    }).join("") : '<div class="partner-empty">'+(applicationListTab==="active"?"Активных заявок пока нет.":"История заявок пока пуста.")+'</div>';
+    const applicationRows = '<div class="partner-application-subtabs" role="group" aria-label="Заявки"><button type="button" class="'+(applicationListTab==="active"?"is-active":"")+'" data-action="partner-application-list-tab" data-tab="active" aria-pressed="'+(applicationListTab==="active"?'true':'false')+'">Активные <span>'+fmt(activeApplications.length)+'</span></button><button type="button" class="'+(applicationListTab==="history"?"is-active":"")+'" data-action="partner-application-list-tab" data-tab="history" aria-pressed="'+(applicationListTab==="history"?'true':'false')+'">История <span>'+fmt(historyApplications.length)+'</span></button></div>'+renderApplications(applicationListTab==="active"?activeApplications:historyApplications);
     const analyticsGroups = groups.map(group => {
       const rows = (group.services || []).map(service => {
         const stat = serviceStats(group.stats, service.id);
@@ -156,7 +167,7 @@
       return '<section class="partner-dashboard-group"><h2>'+esc(group.partner.name)+'</h2>'+(rows||'<div class="partner-empty">Данные появятся после публикации сервиса.</div>')+'</section>';
     }).join("");
     const analyticsSummary = '<div class="partner-analytics-summary"><div><strong>'+fmt(totals.views)+'</strong><span>Просмотры</span></div><div><strong>'+fmt(totals.clicks)+'</strong><span>Переходы</span></div><div><strong>'+fmt(totals.unique)+'</strong><span>Уникальные</span></div></div>';
-    root.innerHTML = overview+'<nav class="partner-dashboard-tabs" aria-label="Разделы кабинета">'+dashboardTabButton("services","Мои сервисы",totals.services)+dashboardTabButton("applications","Заявки",applications.length)+dashboardTabButton("analytics","Аналитика",0)+'</nav><div class="partner-dashboard-panel" data-dashboard-panel="services"'+(dashboardTab!=="services"?' hidden':'')+'>'+(serviceGroups||'<div class="partner-empty">У вас пока нет сервисов.</div>')+'</div><div class="partner-dashboard-panel" data-dashboard-panel="applications"'+(dashboardTab!=="applications"?' hidden':'')+'><h2>Заявки</h2>'+applicationRows+'</div><div class="partner-dashboard-panel" data-dashboard-panel="analytics"'+(dashboardTab!=="analytics"?' hidden':'')+'><h2>Аналитика</h2>'+analyticsSummary+analyticsGroups+'</div>';
+    root.innerHTML = overview+'<nav class="partner-dashboard-tabs" aria-label="Разделы кабинета">'+dashboardTabButton("services","Сервисы",totals.services)+dashboardTabButton("applications","Заявки",activeApplications.length)+dashboardTabButton("analytics","Аналитика",0)+'</nav><div class="partner-dashboard-panel" data-dashboard-panel="services"'+(dashboardTab!=="services"?' hidden':'')+'>'+(serviceGroups||'<div class="partner-empty">У вас пока нет сервисов.</div>')+'</div><div class="partner-dashboard-panel" data-dashboard-panel="applications"'+(dashboardTab!=="applications"?' hidden':'')+'><h2>Заявки</h2>'+applicationRows+'</div><div class="partner-dashboard-panel" data-dashboard-panel="analytics"'+(dashboardTab!=="analytics"?' hidden':'')+'><h2>Аналитика</h2>'+analyticsSummary+analyticsGroups+'</div>';
     $("partner-dashboard-name").textContent = groups.length===1 ? groups[0].partner.name : "Ваши партнёрства";
   }
   async function loadDashboard() {
@@ -517,8 +528,9 @@
       return;
     }
     else if(action==="partner-dashboard-tab"){dashboardTab=button.dataset.tab||"services";renderDashboardContent();}
+    else if(action==="partner-application-list-tab"){applicationListTab=button.dataset.tab==="history"?"history":"active";renderDashboardContent();}
     else if(action==="partner-accept-invite"){acceptInvite();}
-    else if(action==="partner-edit-application"){openApplicationEdit();}
+    else if(action==="partner-edit-application"){const app=(currentDashboard?.applications||[]).find(x=>String(x.id)===String(button.dataset.applicationId))||currentApplication;if(app)currentApplication=app;openApplicationEdit();}
     else if(action==="partner-edit"){openEdit(button.dataset.serviceId,button.dataset.partnerId);}
     else if(action==="partner-cancel-edit"){$("partner-edit-section").hidden=true;}
     else if(action==="partner-copy-code"){copyCode();}

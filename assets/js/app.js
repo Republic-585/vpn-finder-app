@@ -4330,9 +4330,10 @@ function preloadAvatarAssets() {
 
 function serviceAvatar(service, className = "service-avatar", prioritize = false) {
   const localUrl = window.VPN_AVATAR_ASSETS?.[service.id] || "";
+  const remoteUrl = /^https:\/\//i.test(String(service?.logo_url || "")) ? String(service.logo_url) : "";
   const defaultUrl = "./assets/avatars/default.svg";
-  const url = localUrl && !window.VPN_AVATAR_FAILED?.has(service.id) ? localUrl : defaultUrl;
-  const isPreloaded = avatarPreloadedIds.has(service.id) || (!localUrl && avatarPreloadedIds.has("__default__"));
+  const url = localUrl && !window.VPN_AVATAR_FAILED?.has(service.id) ? localUrl : remoteUrl || defaultUrl;
+  const isPreloaded = avatarPreloadedIds.has(service.id) || (!localUrl && !remoteUrl && avatarPreloadedIds.has("__default__"));
   return `<span class="${className} avatar-frame" aria-hidden="true">
     <img class="avatar-image${isPreloaded ? " is-loaded" : ""}" src="${esc(url)}" alt="" width="64" height="64"
       loading="eager" fetchpriority="${prioritize ? "high" : "low"}" decoding="async"
@@ -4352,6 +4353,7 @@ function cleanCardText(value) {
     .trim();
 }
 function serviceCardModel(service) {
+  const isWebsite = service?.type_slug === "website";
   const price = servicePriceText(service);
   const devices = Number(service.devices_limit) || 0;
   const countries = Number(service.countries_count) || 0;
@@ -4374,17 +4376,30 @@ function serviceCardModel(service) {
   const payments = allFeatures.filter(item => paymentPattern.test(String(item))).map(cleanCardText).filter(Boolean);
   const features = allFeatures.filter(item => !paymentPattern.test(String(item))).map(cleanCardText).filter(Boolean);
   const whitelistSupport = typeof service.whitelist_support === "boolean" ? service.whitelist_support : null;
-  const compactFacts = [
-    price == null ? t("Тарифы в боте") : t("от ") + price,
-    ...(devices ? [devices + t(" устр.")] : []),
-    ...(countries ? [countries + t(" стран")] : [])
-  ];
+  let websiteDomain = "";
+  if (isWebsite && service.website_url) {
+    try { websiteDomain = new URL(service.website_url).hostname.replace(/^www\./i, ""); } catch (_) {}
+  }
+  const compactFacts = isWebsite
+    ? [price == null ? "" : t("от ") + price, ...platforms.slice(0, 2)].filter(Boolean)
+    : [
+        price == null ? t("Тарифы в боте") : t("от ") + price,
+        ...(devices ? [devices + t(" устр.")] : []),
+        ...(countries ? [countries + t(" стран")] : [])
+      ];
+  const priceLabel = isWebsite
+    ? (price == null ? "" : t("от ") + price)
+    : (price == null ? t("Тарифы в боте") : t("от ") + price);
   return {
     id: String(service.id),
     name: displayServiceName(service),
     description,
+    isWebsite,
+    typeLabel: isWebsite ? t("Официальный сайт") : t("VPN-сервис"),
+    actionLabel: isWebsite ? t("Открыть") : t("Подключить"),
+    websiteUrl: String(service.website_url || ""),
     price,
-    priceLabel: price == null ? t("Тарифы в боте") : t("от ") + price,
+    priceLabel,
     devices,
     countries,
     trialDays,
@@ -4395,7 +4410,11 @@ function serviceCardModel(service) {
     payments,
     features,
     compactFacts,
-    detailFacts: [
+    detailFacts: isWebsite ? [
+      ...(price != null ? [[t("Стоимость"), "от " + price]] : []),
+      ...(websiteDomain ? [[t("Официальный сайт"), websiteDomain]] : []),
+      ...(service.refund_policy ? [[t("Условия возврата"), cleanCardText(service.refund_policy)]] : [])
+    ] : [
       ...(price ? [[t("Стоимость"), "от " + price]] : []),
       ...(devices ? [[t("Устройства"), devices]] : []),
       ...(countries ? [[t("Страны"), countries + "+"]] : []),
@@ -4417,7 +4436,7 @@ function serviceDetails(service, hideFavoriteAction = false) {
     ${model.platforms.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Платформы")}</span><div class="service-detail-chips">${model.platforms.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
     ${model.payments.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Оплата")}</span><div class="service-detail-chips">${model.payments.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
     ${model.features.length ? `<div class="service-detail-group"><span class="service-detail-label">${t("Возможности")}</span><div class="service-detail-chips">${model.features.map(item => `<span>${esc(item)}</span>`).join("")}</div></div>` : ""}
-    <button class="connect-button service-detail-connect" type="button" data-action="connect" data-id="${esc(model.id)}">${t("Подключить")}</button>
+    <button class="connect-button service-detail-connect" type="button" data-action="connect" data-id="${esc(model.id)}">${model.actionLabel}</button>
     ${serviceReviewsMarkup(model.id)}
   </div>`;
 }
@@ -4701,9 +4720,11 @@ function serviceMiniCard(service, index = 0) {
         timeZone: "Europe/Moscow", day: "2-digit", month: "2-digit", year: "numeric"
       }).format(updatedAt)
     : "";
-  const priceMarkup = model.price == null
-    ? `<span class="service-mini-price">${t("Тарифы в боте")}</span>`
-    : `<span class="service-mini-price">${t("От ")}${esc(model.price)}</span>`;
+  const priceMarkup = model.isWebsite
+    ? (model.priceLabel ? `<span class="service-mini-price">${esc(model.priceLabel)}</span>` : "")
+    : (model.price == null
+        ? `<span class="service-mini-price">${t("Тарифы в боте")}</span>`
+        : `<span class="service-mini-price">${t("От ")}${esc(model.price)}</span>`);
   return `<article class="service-list-card ${expanded ? "expanded" : ""}" data-service-id="${id}">
     <div class="service-mini-card" role="button" tabindex="0" data-action="open-service" data-id="${id}">
       ${serviceAvatar(service, "service-avatar", index < 4)}
@@ -4778,7 +4799,7 @@ function serviceCard(service, context = "catalog") {
   const id = esc(model.id);
   const favorite = state.favorites.has(model.id);
   const compared = state.compare.has(model.id);
-  const price = model.priceLabel;
+  const price = model.priceLabel || model.typeLabel;
   const details = model.compactFacts.slice(1);
   const expanded = false;
   return `<article class="vpn-card ${expanded ? "expanded" : ""}" data-service="${id}" ${context === "favorites" ? `data-action="open-service" data-id="${id}"` : ""}>
@@ -4798,9 +4819,9 @@ function serviceCard(service, context = "catalog") {
     </div>
     ${details.length ? `<div class="vpn-tags">${details.map(item => `<span class="vpn-tag">${esc(item)}</span>`).join("")}</div>` : ""}
     ${context === "favorites" ? (!expanded ? `<div class="vpn-card-bottom favorites-card-actions">
-      <button class="connect-button" type="button" data-action="connect" data-id="${id}">${t("Подключить")}</button>
+      <button class="connect-button" type="button" data-action="connect" data-id="${id}">${model.actionLabel}</button>
     </div>` : "") : `<div class="vpn-card-bottom">
-      <button class="connect-button" type="button" data-action="connect" data-id="${id}">${t("Подключить")}</button>
+      <button class="connect-button" type="button" data-action="connect" data-id="${id}">${model.actionLabel}</button>
       ${context === "compare" ? `<button class="remove-button" type="button" data-action="remove-${context}" data-id="${id}">${t("Убрать")}</button>` : ""}
     </div>`}
     ${expanded ? serviceDetails(service, true) + `` : ""}
@@ -4830,8 +4851,8 @@ function renderServiceDetail(service) {
           <h1>${esc(model.name)}</h1>
           <button class="service-page-favorite ${favorite ? "is-favorite" : ""}" type="button" data-action="favorite-detail" data-id="${esc(model.id)}" aria-label="${favorite ? t("Убрать") : t("Избранное")}" aria-pressed="${favorite}">${favoriteIcon}</button>
         </div>
-        <p>${model.priceLabel === t("Тарифы в боте") ? t("VPN-сервис") : esc(model.priceLabel)}</p>${serviceMetaMarkup(service, "service-page-meta")}
-              <button class="connect-button service-page-connect service-page-connect-top" type="button" data-action="connect" data-id="${esc(model.id)}">${t("Подключить")}</button>
+        <p>${model.typeLabel}${model.priceLabel ? " · " + esc(model.priceLabel) : ""}</p>${serviceMetaMarkup(service, "service-page-meta")}
+              <button class="connect-button service-page-connect service-page-connect-top" type="button" data-action="connect" data-id="${esc(model.id)}">${model.actionLabel}</button>
       </div>
     </header>
     ${model.description ? `<section class="service-page-section service-page-about"><h2>${t("О сервисе")}</h2><p>${esc(model.description)}</p></section>` : ""}
@@ -4887,20 +4908,15 @@ function renderSecondaryCatalogBlocks(visible = true, onlyType = null) {
       service.type_slug === config.type &&
       (category === "all" || serviceCatalogCategory(service) === category)
     );
-    const showPartnerWebsite = config.type === "website" && category === "all";
     if (!allOfType.length) {
       // Keep empty catalogue sections available without inventing directory entries.
       const hasPlaceholderBlock = ["channel", "app", "website"].includes(config.type);
       section.hidden = !hasPlaceholderBlock;
       if (hasPlaceholderBlock) {
         const expanded = content.dataset.expanded === "true";
-        results.innerHTML = showPartnerWebsite
-          ? (expanded
-              ? '<div class="catalog-compact-list catalog-secondary-list">' + partnerWebsiteMiniCard() + '</div>'
-              : '<div class="popular-card catalog-secondary-card"><div class="popular-grid">' + partnerWebsiteFeaturedItem() + '</div></div>')
-          : '<div class="popular-card catalog-secondary-card"><div class="popular-grid">' +
-            '<span class="catalog-empty-avatar"></span>'.repeat(4) +
-            '</div></div>';
+        results.innerHTML = '<div class="popular-card catalog-secondary-card"><div class="popular-grid">' +
+          '<span class="catalog-empty-avatar"></span>'.repeat(4) +
+          '</div></div>';
         if (toggle) {
           toggle.hidden = false;
           toggle.textContent = t(expanded ? "Свернуть" : "Раскрыть");
@@ -4928,8 +4944,8 @@ function renderSecondaryCatalogBlocks(visible = true, onlyType = null) {
       ? (sortKey === "recommended" ? recommended : sortCatalogServices(allOfType, sortKey))
       : popular;
     results.innerHTML = expanded
-      ? `<div class="catalog-compact-list catalog-secondary-list">${displayed.map((service, index) => serviceMiniCard(service, index)).join("")}${showPartnerWebsite ? partnerWebsiteMiniCard() : ""}</div>`
-      : `<div class="popular-card catalog-secondary-card"><div class="popular-grid">${displayed.map(serviceFeaturedItem).join("")}${showPartnerWebsite ? partnerWebsiteFeaturedItem() : ""}</div></div>`;
+      ? `<div class="catalog-compact-list catalog-secondary-list">${displayed.map((service, index) => serviceMiniCard(service, index)).join("")}</div>`
+      : `<div class="popular-card catalog-secondary-card"><div class="popular-grid">${displayed.map(serviceFeaturedItem).join("")}</div></div>`;
     if (toggle) {
       toggle.hidden = false;
       toggle.textContent = t(expanded ? "Свернуть" : "Раскрыть");
@@ -5029,6 +5045,13 @@ function toggleSet(set, key, id) {
 async function openReferral(service) {
   if (!service?.id || !tg?.initData) return;
   try {
+    if (service.type_slug === "website" && !service.referral_url) {
+      const destination = String(service.website_url || "");
+      if (!/^https:\/\//i.test(destination) || typeof tg?.openLink !== "function") throw new Error("Website destination unavailable");
+      trackEvent("connect_click", { destination: "official_website" }, service.id);
+      tg.openLink(destination);
+      return;
+    }
     await syncTelegramProfile();
     if (!profileReady) throw new Error("Telegram profile is not ready");
     analyticsToken = analyticsSessionToken();
@@ -5258,22 +5281,6 @@ document.addEventListener("click", event => {
     return;
   }
   const action = button.dataset.action;
-  if (action === "open-partner-details") {
-    event.preventDefault();
-    renderPartnerWebsiteDetail();
-    showScreen("service-detail");
-    return;
-  }
-  if (action === "open-partner-site") {
-    event.preventDefault();
-    try {
-      if (typeof tg?.openLink === "function") tg.openLink("https://gb-store.ru/?ref=682c7c31127dfeef0af99c14");
-      else window.open("https://gb-store.ru/?ref=682c7c31127dfeef0af99c14", "_blank", "noopener,noreferrer");
-    } catch (_) {
-      window.open("https://gb-store.ru/?ref=682c7c31127dfeef0af99c14", "_blank", "noopener,noreferrer");
-    }
-    return;
-  }
   const serviceId = button.dataset.id || button.closest("[data-review-composer]")?.dataset.serviceId;
   const service = state.services.find(item => String(item.id) === String(serviceId));
   if (!service && !String(action || "").startsWith("moderation-")) return;
@@ -5539,7 +5546,7 @@ async function loadServices() {
   list.innerHTML = `<div class="loading-state" aria-hidden="true"></div>`;
   const avatarAssetsReady = preloadAvatarAssets();
   try {
-    const url = SUPABASE_URL + "/rest/v1/vpn_services?select=id,slug,name,referral_url,logo_url,description,min_price_rub,min_price,price_currency,devices_limit,countries_count,trial_days,traffic_limit,platforms,plans,features,whitelist_support,status,sort_order,data_checked_at,updated_at,created_at,category_slug,type_slug&status=eq.active&order=sort_order.asc";
+    const url = SUPABASE_URL + "/rest/v1/vpn_services?select=id,slug,name,referral_url,website_url,logo_url,description,min_price_rub,min_price,price_currency,devices_limit,countries_count,trial_days,traffic_limit,platforms,plans,features,whitelist_support,refund_policy,status,sort_order,data_checked_at,updated_at,created_at,category_slug,type_slug&status=eq.active&order=sort_order.asc";
     let response = await fetch(url, { headers: { apikey: SUPABASE_KEY } });
     // Some older catalog schemas may not expose created_at; retain compatibility.
     if (response.status === 400 && url.includes(",created_at")) {

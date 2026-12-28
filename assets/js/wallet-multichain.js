@@ -3,7 +3,7 @@
   const tg = window.Telegram?.WebApp;
   const registry = window.FinderWalletNetworkRegistry;
   const config = window.FinderSupabaseConfig;
-  const root = document.getElementById("wallet-screen-content");
+  const root = document.getElementById("finder-cabinet-wallets-content") || document.getElementById("wallet-screen-content");
   const addButton = document.getElementById("wallet-add-wallet");
   const refreshButton = document.getElementById("wallet-refresh");
   if (!root || !config?.url || !config?.publishableKey) return;
@@ -270,7 +270,8 @@
   },true);
   refreshButton?.addEventListener("click",()=>window.setTimeout(refresh,350),true);
   window.addEventListener("finder:wallet-screen-open",()=>window.setTimeout(refresh,150));
+  window.addEventListener("finder:cabinet-open",()=>window.setTimeout(refresh,150));
   window.addEventListener("finder:wallet-status",onTonStatus);
   window.addEventListener("finder:telegram-profile-updated",refresh);
-  if(document.querySelector("#screen-wallet.active"))refresh();
+  if(document.querySelector("#screen-wallet.active, #screen-partner-dashboard.active"))refresh();
 })();

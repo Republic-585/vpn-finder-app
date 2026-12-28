@@ -3970,6 +3970,8 @@ function stabilizeCatalogSearchViewport() {
 }
 searchBox?.addEventListener("pointerdown", event => {
   if (event.pointerType !== "touch" || !search || document.activeElement === search) return;
+  // Let a direct tap on the input use iOS's native focus/caret/keyboard handling.
+  if (event.target === search) return;
   if (event.target instanceof Element && event.target.closest("#clear-search")) return;
   // Prevent iOS from auto-scrolling the document to reveal the focused input.
   // Focus explicitly with preventScroll so the banner and catalogue stay in place.

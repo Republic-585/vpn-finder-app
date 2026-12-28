@@ -167,7 +167,10 @@ Deno.serve(async (req: Request) => {
     }
     return json({ ok: false, error: "Unknown financial action" }, 400);
   } catch (error) {
-    console.error("[financial-core] Request failed", error instanceof Error ? error.message : "unknown");
+    const message = error instanceof Error ? error.message : "unknown";
+    console.error("[financial-core] Request failed", message);
+    const safeConflict = /^(Insufficient Finder test balance|Checkout not found|Checkout is not payable|Not a sandbox Finder Balance checkout|Idempotency key amount mismatch|Sandbox operation rate limit reached|Sandbox daily issuance limit reached)/.test(message);
+    if (safeConflict) return json({ ok: false, error: message }, 409);
     return json({ ok: false, error: "Financial service temporarily unavailable" }, 500);
   }
 });

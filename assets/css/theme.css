@@ -227,9 +227,9 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 /* Category rail: quiet inactive items, clear Telegram-blue selection */
 :root[data-theme="light"] #screen-catalog .catalog-category-chip {color:#465263!important}
 :root[data-theme="light"] #screen-catalog .catalog-category-blob {
-  background:#DCEBFC!important;box-shadow:0 3px 10px rgba(0,136,255,.10)!important;
+  background:#D5DBE4!important;box-shadow:0 3px 10px rgba(35,47,63,.10)!important;
 }
-:root[data-theme="light"] #screen-catalog .catalog-category-chip.is-active {color:#006FCB!important}
+:root[data-theme="light"] #screen-catalog .catalog-category-chip.is-active {color:#283342!important}
 
 /* Banner surface */
 :root[data-theme="light"] #screen-catalog .catalog-promo-wrap .catalog-promo-banner {
@@ -259,7 +259,7 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 
 /* Secondary action capsule */
 :root[data-theme="light"] #screen-catalog .catalog-add-button {
-  background:#E5EAF1!important;color:#3F4C5D!important;
+  background:#DCE3EC!important;color:#344154!important;
   box-shadow:0 2px 9px rgba(32,45,62,.055)!important;
 }
 :root[data-theme="light"] #screen-catalog .catalog-add-button:active {
@@ -273,3 +273,34 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 :root[data-theme="light"] #screen-catalog .filter-chip.active {background:#0088FF!important;color:#FFFFFF!important}
 :root[data-theme="light"] #screen-catalog .catalog-promo-pagination button.is-active {background:rgba(0,136,255,.24)!important}
 :root[data-theme="light"] #screen-catalog .catalog-promo-pagination button.is-active::after {background:#0088FF!important}
+
+
+/* Light catalog: graphite active category and quiet, non-rectangular section controls. */
+:root[data-theme="light"] #screen-catalog .catalog-category-blob {
+  background:#D5DBE4!important;
+  box-shadow:0 3px 10px rgba(35,47,63,.10)!important;
+}
+:root[data-theme="light"] #screen-catalog .catalog-category-chip.is-active {
+  color:#283342!important;
+}
+:root[data-theme="light"] #screen-catalog .catalog-topline .catalog-add-button {
+  background:#DCE3EC!important;
+  color:#344154!important;
+  box-shadow:0 3px 11px rgba(35,47,63,.09)!important;
+}
+:root[data-theme="light"] #screen-catalog .catalog-topline .catalog-add-button:active {
+  background:#D3DCE7!important;
+}
+:root[data-theme="light"] #screen-catalog .catalog-section-heading button,
+:root[data-theme="light"] #screen-catalog .catalog-section-heading button:active,
+:root[data-theme="light"] #screen-catalog .catalog-section-heading button:focus,
+:root[data-theme="light"] #screen-catalog .catalog-section-heading button:focus-visible {
+  background:transparent!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-color:transparent!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+:root[data-theme="light"] #screen-catalog .catalog-section-heading button:active {
+  color:#006FCB!important;
+}

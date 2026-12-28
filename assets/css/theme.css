@@ -208,61 +208,68 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   box-shadow: none !important;
 }
 
-/* Catalog · light appearance only. Dark theme rules remain untouched. */
+/* Finder Light · catalog visual system. Strictly isolated from dark theme. */
+:root[data-theme="light"] #screen-catalog {background:#F1F3F6!important}
+:root[data-theme="light"] #screen-catalog .catalog-topline-title,
+:root[data-theme="light"] #screen-catalog .catalog-section-heading h2 {color:#202631!important}
+:root[data-theme="light"] #screen-catalog .catalog-section-heading h2 {font-weight:650!important}
+:root[data-theme="light"] #screen-catalog #toggle-catalog {color:#0088FF!important}
+
+/* Search surface */
+:root[data-theme="light"] #screen-catalog .search-box {
+  background:#FFFFFF!important;border:1px solid #E1E6ED!important;
+  box-shadow:0 3px 12px rgba(32,45,62,.045)!important;
+}
+:root[data-theme="light"] #screen-catalog .search-box svg {stroke:#596575!important}
+:root[data-theme="light"] #screen-catalog .search-box input {color:#202631!important}
+:root[data-theme="light"] #screen-catalog .search-box input::placeholder {color:#788392!important;opacity:1!important}
+
+/* Category rail: quiet inactive items, clear Telegram-blue selection */
+:root[data-theme="light"] #screen-catalog .catalog-category-chip {color:#465263!important}
+:root[data-theme="light"] #screen-catalog .catalog-category-blob {
+  background:#DCEBFC!important;box-shadow:0 3px 10px rgba(0,136,255,.10)!important;
+}
+:root[data-theme="light"] #screen-catalog .catalog-category-chip.is-active {color:#006FCB!important}
+
+/* Banner surface */
+:root[data-theme="light"] #screen-catalog .catalog-promo-wrap .catalog-promo-banner {
+  background:linear-gradient(135deg,#E5EFFB 0%,#F7F9FC 58%,#EAF1F9 100%)!important;
+  box-shadow:0 5px 18px rgba(39,59,84,.07)!important;
+}
+
+/* Featured services */
 :root[data-theme="light"] #screen-catalog .popular-card:not(.catalog-promo-wrap) {
-  background:#FFFFFF!important;
-  border:0!important;
-  box-shadow:0 5px 22px rgba(34,48,68,.055)!important;
+  background:#FFFFFF!important;border:1px solid rgba(32,45,62,.045)!important;
+  box-shadow:0 7px 24px rgba(32,45,62,.075)!important;
 }
-:root[data-theme="light"] #screen-catalog .catalog-section-heading h2 {
-  color:#525B67!important;
-}
+:root[data-theme="light"] #screen-catalog .popular-service-open > span:last-child,
+:root[data-theme="light"] #screen-catalog .popular-service > .popular-service-open > span:last-child,
+:root[data-theme="light"] #screen-catalog .service-mini-name {color:#202631!important}
+:root[data-theme="light"] #screen-catalog .service-mini-subtitle,
+:root[data-theme="light"] #screen-catalog .service-mini-meta,
+:root[data-theme="light"] #screen-catalog .service-mini-updated {color:#657080!important}
+:root[data-theme="light"] #screen-catalog .service-mini-arrow {stroke:#788596!important}
+:root[data-theme="light"] #screen-catalog .service-mini-dot {color:#9AA5B2!important}
+
+/* Expanded service state */
 :root[data-theme="light"] #screen-catalog .service-list-card.expanded {
-  background:#F7F9FC!important;
-  border-color:rgba(36,129,243,.18)!important;
+  background:#EAF2FC!important;border-color:rgba(0,136,255,.14)!important;
 }
-:root[data-theme="light"] #screen-catalog .service-mini-card:active {
-  background:rgba(28,43,62,.035)!important;
-}
-:root[data-theme="light"] #screen-catalog .service-mini-arrow {
-  stroke:#8993A0!important;
-}
-:root[data-theme="light"] #screen-catalog .service-mini-dot {
-  color:#A0A8B3!important;
-}
-:root[data-theme="light"] #screen-catalog .filter-chip {
-  border-color:transparent!important;
-  background:#E7EBF1!important;
-  color:#566170!important;
-}
-:root[data-theme="light"] #screen-catalog .filter-chip.active {
-  border-color:transparent!important;
-  background:#2481F3!important;
-  color:#FFFFFF!important;
-}
-:root[data-theme="light"] #screen-catalog .catalog-promo-pagination button.is-active {
-  background:rgba(36,129,243,.25)!important;
-}
-:root[data-theme="light"] #screen-catalog .catalog-promo-pagination button.is-active::after {
-  background:#2481F3!important;
-}
+:root[data-theme="light"] #screen-catalog .service-mini-card:active {background:rgba(35,65,100,.045)!important}
 
-
-
-/* Catalog · softer light-theme action and category selection. */
+/* Secondary action capsule */
 :root[data-theme="light"] #screen-catalog .catalog-add-button {
-  background:#E8ECF2!important;
-  color:#566170!important;
-  box-shadow:0 2px 8px rgba(35,48,66,.035)!important;
+  background:#E5EAF1!important;color:#3F4C5D!important;
+  box-shadow:0 2px 9px rgba(32,45,62,.055)!important;
 }
 :root[data-theme="light"] #screen-catalog .catalog-add-button:active {
-  background:#E1E7EF!important;
-  filter:none!important;
+  background:#DCE4EE!important;filter:none!important;
 }
-:root[data-theme="light"] #screen-catalog .catalog-category-blob {
-  background:#E3EAF3!important;
-  box-shadow:0 2px 9px rgba(45,65,91,.055)!important;
+
+/* Legacy catalog filters and carousel pagination */
+:root[data-theme="light"] #screen-catalog .filter-chip {
+  border-color:transparent!important;background:#E5EAF1!important;color:#465263!important;
 }
-:root[data-theme="light"] #screen-catalog .catalog-category-chip.is-active {
-  color:#344255!important;
-}
+:root[data-theme="light"] #screen-catalog .filter-chip.active {background:#0088FF!important;color:#FFFFFF!important}
+:root[data-theme="light"] #screen-catalog .catalog-promo-pagination button.is-active {background:rgba(0,136,255,.24)!important}
+:root[data-theme="light"] #screen-catalog .catalog-promo-pagination button.is-active::after {background:#0088FF!important}

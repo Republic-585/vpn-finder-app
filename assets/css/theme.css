@@ -207,3 +207,43 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   outline: 0 !important;
   box-shadow: none !important;
 }
+
+/* Catalog · light appearance only. Dark theme rules remain untouched. */
+:root[data-theme="light"] #screen-catalog .popular-card:not(.catalog-promo-wrap) {
+  background:#FFFFFF!important;
+  border:0!important;
+  box-shadow:0 5px 22px rgba(34,48,68,.055)!important;
+}
+:root[data-theme="light"] #screen-catalog .catalog-section-heading h2 {
+  color:#525B67!important;
+}
+:root[data-theme="light"] #screen-catalog .service-list-card.expanded {
+  background:#F7F9FC!important;
+  border-color:rgba(36,129,243,.18)!important;
+}
+:root[data-theme="light"] #screen-catalog .service-mini-card:active {
+  background:rgba(28,43,62,.035)!important;
+}
+:root[data-theme="light"] #screen-catalog .service-mini-arrow {
+  stroke:#8993A0!important;
+}
+:root[data-theme="light"] #screen-catalog .service-mini-dot {
+  color:#A0A8B3!important;
+}
+:root[data-theme="light"] #screen-catalog .filter-chip {
+  border-color:transparent!important;
+  background:#E7EBF1!important;
+  color:#566170!important;
+}
+:root[data-theme="light"] #screen-catalog .filter-chip.active {
+  border-color:transparent!important;
+  background:#2481F3!important;
+  color:#FFFFFF!important;
+}
+:root[data-theme="light"] #screen-catalog .catalog-promo-pagination button.is-active {
+  background:rgba(36,129,243,.25)!important;
+}
+:root[data-theme="light"] #screen-catalog .catalog-promo-pagination button.is-active::after {
+  background:#2481F3!important;
+}
+

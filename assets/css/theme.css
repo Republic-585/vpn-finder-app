@@ -376,3 +376,12 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   transform:none!important;
   transition:none!important;
 }
+
+/* Light catalog search: the wrapper is only a layout slot; ::before is its sole visible capsule. */
+:root[data-theme="light"] #screen-catalog .search-box,
+:root[data-theme="light"] #screen-catalog .search-box:focus-within,
+:root[data-theme="light"] #screen-catalog .search-box:has(#search:focus) {
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}

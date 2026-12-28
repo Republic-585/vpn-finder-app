@@ -608,3 +608,9 @@
 .finder-cabinet-wallets-content{padding:16px;border-radius:16px;background:var(--panel);color:var(--secondary);font-size:var(--type-secondary);line-height:1.45}
 .finder-cabinet-wallets-content p{margin:0}
 .finder-cabinet-wallets-content .finder-wallet-entry{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+.finder-cabinet-wallets .wallet-heading-actions{display:flex;align-items:center;gap:8px}
+.finder-cabinet-wallets .wallet-refresh-button{width:34px;height:34px;border:0;border-radius:50%;background:var(--raised);color:var(--text);font-size:20px;line-height:1}
+.finder-cabinet-wallets .wallet-screen-content{min-width:0}
+.finder-cabinet-wallets .wallet-multichain-heading{display:none}
+.finder-cabinet-wallets .wallet-multichain-section{display:grid;gap:12px}

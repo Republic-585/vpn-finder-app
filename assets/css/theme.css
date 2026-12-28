@@ -366,3 +366,26 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   border-color:transparent!important;
   box-shadow:none!important;
 }
+
+/* Light catalog search: interaction states must not alter the capsule layout box. */
+:root[data-theme="light"] #screen-catalog .search-box,
+:root[data-theme="light"] #screen-catalog .search-box:active,
+:root[data-theme="light"] #screen-catalog .search-box:focus,
+:root[data-theme="light"] #screen-catalog .search-box:focus-within,
+:root[data-theme="light"] #screen-catalog .search-box:has(#search:focus) {
+  position:relative!important;
+  inset:auto!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:58px!important;
+  min-height:58px!important;
+  max-height:58px!important;
+  flex:0 0 58px!important;
+  align-self:stretch!important;
+  margin:0 0 22px!important;
+  padding:0 18px!important;
+  gap:12px!important;
+  translate:none!important;
+  transform:none!important;
+}

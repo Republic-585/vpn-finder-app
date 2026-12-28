@@ -570,3 +570,30 @@
 .partner-dashboard-user-meta strong{overflow:hidden;color:var(--text);font-size:var(--type-control);font-weight:var(--weight-semibold);text-overflow:ellipsis;white-space:nowrap}
 .partner-dashboard-user-meta span{color:var(--muted);font-size:var(--type-caption);line-height:1.35}
 .partner-dashboard-user-meta span[hidden]{display:none}
+
+
+/* Finder account cabinet and internal balance. */
+.finder-finance-screen{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.finder-cabinet-tile{background:linear-gradient(145deg,#4B83E8 0%,#665BD8 100%)}
+.finder-cabinet-tile svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.finder-finance-identity{margin:0 0 22px}
+.finder-financial-content{display:grid;gap:22px}
+.finder-financial-card{display:grid;gap:8px;padding:19px 17px;border-radius:19px;background:var(--panel)}
+.finder-financial-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.finder-financial-card-head span{color:var(--secondary);font-size:var(--type-secondary)}
+.finder-financial-mode{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.finder-financial-balance{color:var(--text);font-size:clamp(34px,9vw,42px);font-weight:700;line-height:1.12;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.finder-financial-reserved{color:var(--secondary);font-size:var(--type-secondary);font-variant-numeric:tabular-nums}
+.finder-financial-note{margin:5px 0 0;color:var(--muted);font-size:var(--type-caption);line-height:1.45}
+.finder-financial-section{display:grid;gap:8px}
+.finder-financial-section h2{margin:0;color:var(--text);font-size:var(--type-card-title);font-weight:650}
+.finder-financial-history{display:grid}
+.finder-financial-row{display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.finder-financial-row:first-child{border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.finder-financial-row-copy{display:grid;gap:4px;min-width:0;flex:1}
+.finder-financial-row-copy strong{color:var(--text);font-size:var(--type-control);font-weight:600}
+.finder-financial-row-copy span,.finder-financial-row time{color:var(--muted);font-size:var(--type-caption)}
+.finder-financial-row-amount{color:var(--text);font-size:var(--type-control);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.finder-financial-row-amount.is-incoming{color:#28A66A}
+.finder-financial-empty,.finder-financial-error{padding:14px 0;color:var(--secondary);font-size:var(--type-body);line-height:1.45}
+.finder-financial-retry{justify-self:start;padding:7px 0;border:0;background:transparent;color:var(--bright);font:inherit;font-size:var(--type-control);font-weight:600}

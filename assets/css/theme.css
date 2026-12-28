@@ -363,7 +363,7 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 :root[data-theme="light"] #screen-catalog .search-box:focus-within,
 :root[data-theme="light"] #screen-catalog .search-box:has(#search:focus) {
   background:transparent!important;
-  border-color:transparent!important;
+  border:1px solid transparent!important;
   box-shadow:none!important;
 }
 

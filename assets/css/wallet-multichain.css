@@ -1,0 +1,52 @@
+.wallet-multichain-section{display:grid;gap:14px;padding-top:18px;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.wallet-multichain-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wallet-multichain-heading h2{margin:0;color:var(--text);font-size:var(--type-card-title);font-weight:650}
+.wallet-multichain-heading p{margin:4px 0 0;color:var(--secondary);font-size:var(--type-secondary)}
+.wallet-multichain-add{width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;border:0;border-radius:50%;background:var(--panel);color:var(--text)}
+.wallet-multichain-add svg,.wallet-multichain-remove svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wallet-multichain-list{display:grid;gap:8px}
+.wallet-multichain-item{display:flex;align-items:center;gap:11px;min-width:0;padding:13px 12px;border-radius:17px;background:var(--panel)}
+.wallet-multichain-mark{width:39px;height:39px;display:grid;place-items:center;flex:0 0 39px;border-radius:50%;background:var(--raised);color:var(--text);font-size:15px;font-weight:650}
+.wallet-multichain-copy{display:grid;gap:3px;min-width:0;flex:1}
+.wallet-multichain-copy strong{color:var(--text);font-size:var(--type-body);font-weight:600}
+.wallet-multichain-copy span,.wallet-multichain-copy small{overflow:hidden;color:var(--secondary);font-size:var(--type-secondary);text-overflow:ellipsis;white-space:nowrap}
+.wallet-multichain-remove{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border:0;border-radius:50%;background:transparent;color:var(--secondary)}
+.wallet-multichain-empty,.wallet-multichain-provider-note{padding:14px 0;color:var(--secondary);font-size:var(--type-body);line-height:1.45}
+.wallet-multichain-text-action{margin-top:8px;padding:5px 0;border:0;background:transparent;color:var(--tg-theme-link-color,var(--bright));font:inherit;font-size:var(--type-control);font-weight:600}
+.wallet-multichain-total{display:grid;gap:5px;padding:16px;border-radius:18px;background:var(--panel)}
+.wallet-multichain-total>span{color:var(--secondary);font-size:var(--type-secondary)}
+.wallet-multichain-total>strong{color:var(--text);font-size:clamp(27px,7vw,34px);font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.wallet-multichain-total>small{color:var(--secondary);font-size:var(--type-secondary)}
+.wallet-multichain-assets-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wallet-multichain-assets-heading>strong{color:var(--text);font-size:var(--type-card-title);font-weight:650}
+.wallet-multichain-assets-heading label{display:flex;align-items:center;gap:7px;color:var(--secondary);font-size:var(--type-caption);font-weight:450}
+.wallet-multichain-assets-heading input{width:17px;height:17px;margin:0;accent-color:var(--tg-theme-button-color,#3390ec)}
+.wallet-multichain-assets{display:grid}
+.wallet-multichain-asset{display:flex;align-items:center;gap:11px;min-height:62px;padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.wallet-multichain-asset-mark{width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;overflow:hidden;border-radius:50%;background:var(--panel);color:var(--text);font-size:12px;font-weight:650}
+.wallet-multichain-asset-mark img{width:100%;height:100%;object-fit:cover}
+.wallet-multichain-asset-copy{display:grid;gap:3px;min-width:0;flex:1}
+.wallet-multichain-asset-copy strong{overflow:hidden;color:var(--text);font-size:var(--type-body);font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.wallet-multichain-asset-copy small{color:var(--secondary);font-size:var(--type-secondary)}
+.wallet-multichain-asset-value{display:grid;gap:3px;text-align:right;color:var(--text);font-size:var(--type-body);font-weight:550;font-variant-numeric:tabular-nums}
+.wallet-multichain-asset-value small{color:var(--secondary);font-size:var(--type-caption);font-weight:400}
+.wallet-multichain-modal{position:fixed;z-index:10020;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:18px 12px calc(12px + env(safe-area-inset-bottom));background:rgba(0,0,0,.52);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.wallet-multichain-sheet{position:relative;width:100%;max-width:520px;max-height:min(82vh,760px);overflow:auto;padding:25px 18px 20px;border-radius:26px;background:var(--bg);color:var(--text);box-shadow:0 18px 60px rgba(0,0,0,.28);animation:wallet-sheet-in .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes wallet-sheet-in{from{transform:translateY(22px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.wallet-multichain-close{position:absolute;top:15px;right:15px;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--panel);color:var(--secondary);font-size:22px}
+.wallet-multichain-modal-title{padding-right:44px;color:var(--text);font-size:21px;font-weight:700;letter-spacing:-.025em}
+.wallet-multichain-modal-subtitle{margin:8px 0 16px;color:var(--secondary);font-size:var(--type-secondary);line-height:1.45}
+.wallet-multichain-options{display:grid;gap:7px}
+.wallet-multichain-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 12px;border:0;border-radius:15px;background:var(--panel);color:var(--text);text-align:left}
+.wallet-multichain-option:disabled{opacity:.42}
+.wallet-multichain-option>span{display:grid;gap:4px;min-width:0}
+.wallet-multichain-option strong{font-size:var(--type-body);font-weight:600}
+.wallet-multichain-option small{color:var(--secondary);font-size:var(--type-caption);line-height:1.35}
+.wallet-multichain-option b{color:var(--secondary);font-size:22px;font-weight:400}
+.wallet-multichain-message{min-height:0;margin-top:8px;color:var(--tg-theme-destructive-text-color,#e35b5b);font-size:var(--type-secondary);line-height:1.4}
+.wallet-multichain-field{display:grid;gap:7px;margin-top:13px;color:var(--secondary);font-size:var(--type-secondary)}
+.wallet-multichain-field input,.wallet-multichain-field select{width:100%;min-height:48px;padding:0 13px;border:0;border-radius:13px;background:var(--panel);color:var(--text);font:inherit;font-size:var(--type-body);outline:none}
+.wallet-multichain-field input::placeholder{color:var(--muted)}
+.wallet-multichain-submit{width:100%;min-height:49px;margin-top:17px;border:0;border-radius:14px;background:var(--tg-theme-button-color,#3390ec);color:var(--tg-theme-button-text-color,#fff);font:inherit;font-size:var(--type-body);font-weight:650}
+.wallet-multichain-add:active,.wallet-multichain-option:active,.wallet-multichain-submit:active{opacity:.78}
+@media(min-width:700px){.wallet-multichain-modal{align-items:center}.wallet-multichain-sheet{border-radius:26px}}

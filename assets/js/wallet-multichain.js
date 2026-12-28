@@ -16,7 +16,7 @@
     ton:"TON",polygon:"Polygon PoS",arbitrum:"Arbitrum One",base:"Base",avalanche:"Avalanche C-Chain"
   };
   const state = {
-    connections:[], portfolio:null, loading:false, waitingForTon:false,
+    connections:[], portfolio:null, loading:false, waitingForTon:false, refreshedAt:0,
     hideZero:(()=>{try{return localStorage.getItem(HIDE_ZERO_KEY)==="1"}catch(_){return false}})(),
     modal:null
   };
@@ -102,8 +102,9 @@
     });
   }
 
-  async function refresh() {
+  async function refresh(force = false) {
     if(state.loading)return;
+    if(!force && state.refreshedAt && Date.now()-state.refreshedAt<30000){if(!root.querySelector(".wallet-multichain-section"))render();return;}
     state.loading=true;
     try {
       const result=await api("list");
@@ -112,7 +113,7 @@
     } catch(error) {
       console.warn("[Finder Wallet] Saved wallets refresh failed:",error);
       state.portfolio=null;
-    } finally {state.loading=false;render()}
+    } finally {state.loading=false;state.refreshedAt=Date.now();render()}
   }
 
   function closeModal(){state.modal?.remove();state.modal=null}
@@ -266,17 +267,18 @@
   addButton?.addEventListener("click",event=>{
     event.preventDefault();event.stopImmediatePropagation();openConnectSheet();
   },true);
-  refreshButton?.addEventListener("click",()=>window.setTimeout(refresh,350),true);
-  window.addEventListener("finder:wallet-screen-open",()=>window.setTimeout(refresh,150));
-  window.addEventListener("finder:cabinet-open",()=>window.setTimeout(refresh,150));
+  refreshButton?.addEventListener("click",()=>refresh(true),true);
+  window.addEventListener("finder:wallet-screen-open",()=>refresh());
+  window.addEventListener("finder:cabinet-open",()=>refresh());
   window.addEventListener("finder:wallet-status",onTonStatus);
   window.addEventListener("finder:telegram-profile-updated",refresh);
   const cabinetScreen=document.getElementById("screen-partner-dashboard");
-  if(cabinetScreen){
-    const cabinetObserver=new MutationObserver(()=>{
-      if(cabinetScreen.classList.contains("active"))window.setTimeout(refresh,120);
-    });
-    cabinetObserver.observe(cabinetScreen,{attributes:true,attributeFilter:["class"]});
-  }
-  if(document.querySelector("#screen-wallet.active, #screen-partner-dashboard.active"))refresh();
+  const profileScreen=document.getElementById("screen-profile");
+  if(cabinetScreen&&profileScreen){
+    const sync=()=>{if(cabinetScreen.classList.contains("active")||profileScreen.classList.contains("active"))refresh();};
+    const observer=new MutationObserver(sync);
+    observer.observe(cabinetScreen,{attributes:true,attributeFilter:["class"]});
+    observer.observe(profileScreen,{attributes:true,attributeFilter:["class"]});
+    sync();
+  }else if(document.querySelector("#screen-wallet.active"))refresh();
 })();

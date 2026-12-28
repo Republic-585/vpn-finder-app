@@ -28,6 +28,33 @@
     suspended:"Приостановлен",invited:"Приглашение",revoked:"Отозвано"
   }[value] || "В обработке");
   const statusClass = value => ["active","published"].includes(value) ? "is-active" : ["pending","submitted","reviewing","approved","changes_requested"].includes(value) ? "is-pending" : "";
+  function renderDashboardIdentity(profile = null) {
+    const user = tg?.initDataUnsafe?.user || {};
+    const nameNode = $("partner-dashboard-user-name");
+    const usernameNode = $("partner-dashboard-user-username");
+    const photoNode = $("partner-dashboard-user-photo");
+    const fallbackNode = $("partner-dashboard-user-fallback");
+    if (!nameNode || !usernameNode || !photoNode || !fallbackNode) return;
+    const profileName = String(profile?.display_name || $("profile-name")?.textContent || "").trim();
+    const telegramName = [user.first_name, user.last_name].filter(Boolean).join(" ").trim();
+    const displayName = profileName && !["Откройте приложение через Telegram", "Не удалось загрузить профиль"].includes(profileName)
+      ? profileName : (telegramName || "Пользователь");
+    const profileUsername = String(profile?.username || $("profile-username")?.textContent || user.username || "").replace(/^@/, "").trim();
+    const photoUrl = String(profile?.photo_url || $("profile-photo")?.getAttribute("src") || user.photo_url || "").trim();
+    nameNode.textContent = displayName;
+    usernameNode.textContent = profileUsername ? "@" + profileUsername : "";
+    usernameNode.hidden = !profileUsername;
+    fallbackNode.textContent = (displayName.trim().slice(0, 1) || "П").toLocaleUpperCase("ru-RU");
+    photoNode.onerror = () => { photoNode.hidden = true; fallbackNode.hidden = false; };
+    photoNode.onload = () => { photoNode.hidden = false; fallbackNode.hidden = true; };
+    if (photoUrl && photoNode.getAttribute("src") !== photoUrl) photoNode.src = photoUrl;
+    else if (!photoUrl) {
+      photoNode.removeAttribute("src");
+      photoNode.hidden = true;
+      fallbackNode.hidden = false;
+    }
+  }
+  window.addEventListener("finder:telegram-profile-updated", event => renderDashboardIdentity(event.detail || null));
   function feedback(id, message, error = false) {
     const node = $(id);
     if (!node) return;
@@ -135,6 +162,7 @@
     const root = $("partner-dashboard-content"), data = currentDashboard;
     if (!root || !data) return;
     const groups = data.memberships || [];
+    renderDashboardIdentity();
     if (!groups.length) { root.innerHTML = '<div class="partner-empty">Кабинет пока недоступен.</div>'; return; }
     const totals = dashboardTotals(groups), applications = data.applications || [];
     const activeStatuses = ["draft","submitted","reviewing","pending","changes_requested"];

@@ -273,5 +273,12 @@
   window.addEventListener("finder:cabinet-open",()=>window.setTimeout(refresh,150));
   window.addEventListener("finder:wallet-status",onTonStatus);
   window.addEventListener("finder:telegram-profile-updated",refresh);
+  const cabinetScreen=document.getElementById("screen-partner-dashboard");
+  if(cabinetScreen){
+    const cabinetObserver=new MutationObserver(()=>{
+      if(cabinetScreen.classList.contains("active"))window.setTimeout(refresh,120);
+    });
+    cabinetObserver.observe(cabinetScreen,{attributes:true,attributeFilter:["class"]});
+  }
   if(document.querySelector("#screen-wallet.active, #screen-partner-dashboard.active"))refresh();
 })();

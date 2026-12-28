@@ -345,3 +345,25 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   border:0!important;
   box-shadow:none!important;
 }
+
+
+/* Light catalog search: focusing the field must not animate its capsule shape. */
+:root[data-theme="light"] #screen-catalog .search-box:focus-within::before,
+:root[data-theme="light"] #screen-catalog .search-box:has(#search:focus)::before {
+  height:58px!important;
+  opacity:1!important;
+  transform:none!important;
+  transition:none!important;
+}
+:root[data-theme="light"] #screen-catalog .search-box:focus-within,
+:root[data-theme="light"] #screen-catalog .search-box:has(#search:focus) {
+  min-height:48px!important;
+  border-radius:999px!important;
+  transform:none!important;
+  transition:none!important;
+}
+:root[data-theme="light"] #screen-catalog .search-box:focus-within > *,
+:root[data-theme="light"] #screen-catalog .search-box:has(#search:focus) > * {
+  transform:none!important;
+  transition:none!important;
+}

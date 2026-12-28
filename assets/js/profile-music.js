@@ -133,7 +133,7 @@
     const track = currentTrack();
     if (!track) return;
     titleNode.textContent = track.title || "Без названия";
-    artistNode.textContent = mode === "radio" ? (track.performer || "Finder Radio") : (track.performer || "Telegram");
+    artistNode.textContent = mode === "radio" ? ((track.performer || "Finder Radio") + " · LIVE") : (track.performer || "Telegram");
     setCover(track);
     if (progressNode?.parentElement) progressNode.parentElement.hidden = mode === "radio";
     const playing = !audio.paused && !audio.ended;

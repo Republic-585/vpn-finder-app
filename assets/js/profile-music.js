@@ -1,0 +1,184 @@
+(() => {
+  const tg = window.Telegram?.WebApp;
+  const config = window.FinderSupabaseConfig;
+  const root = document.getElementById("finder-music-player");
+  if (!root || !tg?.initData || !config?.url || !config?.publishableKey) return;
+
+  const titleNode = root.querySelector("[data-music-title]");
+  const artistNode = root.querySelector("[data-music-artist]");
+  const coverNode = root.querySelector("[data-music-cover]");
+  const playButton = root.querySelector("[data-music-play]");
+  const playIcon = root.querySelector("[data-music-play-icon]");
+  const queueButton = root.querySelector("[data-music-queue-toggle]");
+  const queueNode = root.querySelector("[data-music-queue]");
+  const progressNode = root.querySelector("[data-music-progress]");
+  const audio = new Audio();
+  audio.preload = "none";
+  audio.crossOrigin = "anonymous";
+
+  let tracks = [];
+  let currentIndex = 0;
+  let loaded = false;
+  let queueOpen = false;
+  let activeUserId = Number(tg.initDataUnsafe?.user?.id || 0);
+
+  const endpoint = config.url.replace(/\/$/, "") + "/functions/v1/telegram-bot";
+  const formatTime = value => {
+    const seconds = Math.max(0, Math.floor(Number(value) || 0));
+    return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  };
+  async function request(payload) {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        apikey: config.publishableKey,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ ...payload, initData: tg.initData })
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data?.ok) throw new Error(data?.error || "Profile music request failed");
+    return data;
+  }
+  function currentTrack() {
+    return tracks[currentIndex] || null;
+  }
+  function setCover(track) {
+    coverNode.removeAttribute("src");
+    coverNode.hidden = true;
+    if (track?.thumbnail_url) {
+      coverNode.onload = () => { coverNode.hidden = false; };
+      coverNode.onerror = () => { coverNode.hidden = true; };
+      coverNode.src = track.thumbnail_url;
+    }
+  }
+  function renderQueue() {
+    queueNode.replaceChildren();
+    tracks.forEach((track, index) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "finder-music-queue-item" + (index === currentIndex ? " is-current" : "");
+      item.dataset.index = String(index);
+      const copy = document.createElement("span");
+      copy.className = "finder-music-queue-copy";
+      const name = document.createElement("strong");
+      name.textContent = track.title || "Без названия";
+      const artist = document.createElement("span");
+      artist.textContent = track.performer || " ";
+      copy.append(name, artist);
+      const duration = document.createElement("span");
+      duration.className = "finder-music-queue-duration";
+      duration.textContent = formatTime(track.duration);
+      item.append(copy, duration);
+      queueNode.append(item);
+    });
+  }
+  function render() {
+    const track = currentTrack();
+    if (!track) return;
+    titleNode.textContent = track.title || "Без названия";
+    artistNode.textContent = track.performer || "Telegram";
+    setCover(track);
+    const playing = !audio.paused && !audio.ended;
+    playIcon.innerHTML = playing
+      ? '<path d="M8 5h3v14H8zM15 5h3v14h-3z"/>'
+      : '<path d="m8 5 11 7-11 7z"/>';
+    playButton.setAttribute("aria-label", playing ? "Пауза" : "Воспроизвести");
+    queueButton.setAttribute("aria-expanded", String(queueOpen));
+    queueNode.hidden = !queueOpen;
+    renderQueue();
+  }
+  function selectTrack(index, autoplay) {
+    if (!tracks.length) return;
+    currentIndex = (index + tracks.length) % tracks.length;
+    const track = currentTrack();
+    if (!track?.playable || !track.stream_url) {
+      audio.pause();
+      audio.removeAttribute("src");
+      render();
+      return;
+    }
+    audio.src = track.stream_url;
+    audio.load();
+    render();
+    if (autoplay) {
+      const playPromise = audio.play();
+      if (playPromise?.catch) playPromise.catch(() => {
+        playButton.setAttribute("aria-label", "Повторить воспроизведение");
+      });
+    }
+  }
+  function togglePlayback() {
+    const track = currentTrack();
+    if (!track) return;
+    if (!track.playable || !track.stream_url) return;
+    if (audio.src && audio.src === new URL(track.stream_url, location.href).href) {
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+      return;
+    }
+    selectTrack(currentIndex, true);
+  }
+  playButton.addEventListener("click", togglePlayback);
+  root.querySelector("[data-music-next]").addEventListener("click", () => selectTrack(currentIndex + 1, true));
+  root.querySelector("[data-music-previous]").addEventListener("click", () => {
+    if (audio.currentTime > 3) audio.currentTime = 0;
+    else selectTrack(currentIndex - 1, true);
+  });
+  queueButton.addEventListener("click", () => {
+    queueOpen = !queueOpen;
+    render();
+  });
+  queueNode.addEventListener("click", event => {
+    const item = event.target.closest("[data-index]");
+    if (!item) return;
+    selectTrack(Number(item.dataset.index), true);
+    queueOpen = false;
+    render();
+  });
+  audio.addEventListener("play", render);
+  audio.addEventListener("pause", render);
+  audio.addEventListener("ended", () => selectTrack(currentIndex + 1, true));
+  audio.addEventListener("timeupdate", () => {
+    const duration = Number(audio.duration) || Number(currentTrack()?.duration) || 0;
+    progressNode.style.transform = "scaleX(" + (duration > 0 ? Math.min(1, audio.currentTime / duration) : 0) + ")";
+  });
+  audio.addEventListener("error", () => {
+    root.dataset.musicError = "playback";
+  });
+
+  async function loadProfileMusic() {
+    if (loaded) return;
+    loaded = true;
+    try {
+      const result = await request({ action: "getProfileAudios" });
+      tracks = Array.isArray(result.audios) ? result.audios : [];
+      if (!tracks.length) {
+        root.hidden = true;
+        return;
+      }
+      root.hidden = false;
+      currentIndex = 0;
+      selectTrack(0, false);
+      render();
+    } catch (error) {
+      loaded = false;
+      console.warn("[Finder music] Profile audio unavailable:", error?.message || error);
+      root.hidden = true;
+    }
+  }
+
+  if (activeUserId) loadProfileMusic();
+  window.addEventListener("pageshow", () => {
+    const nextUserId = Number(tg.initDataUnsafe?.user?.id || 0);
+    if (nextUserId && nextUserId !== activeUserId) {
+      activeUserId = nextUserId;
+      tracks = [];
+      loaded = false;
+      audio.pause();
+      audio.removeAttribute("src");
+      root.hidden = true;
+      loadProfileMusic();
+    }
+  });
+})();

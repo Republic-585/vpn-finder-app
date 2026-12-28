@@ -22,6 +22,7 @@
   let tracks = [];
   let currentIndex = 0;
   let loaded = false;
+  let musicLinksLoadedAt = 0;
   let queueOpen = false;
   let panelOpen = false;
   let activeUserId = Number(tg.initDataUnsafe?.user?.id || 0);
@@ -143,9 +144,28 @@
     root.classList.toggle("is-queue-open", queueOpen);
     updateQueueSelection();
   }
-  function selectTrack(index, autoplay) {
+  async function refreshMusicLinksIfNeeded() {
+    if (Date.now() - musicLinksLoadedAt < 8 * 60 * 1000) return;
+    const result = await request({ action: "getProfileAudios" });
+    const freshTracks = Array.isArray(result.audios) ? result.audios : [];
+    if (!freshTracks.length) throw new Error("Profile music list is empty");
+    const freshById = new Map(freshTracks.map(track => [track.file_unique_id, track]));
+    tracks = tracks.map(track => {
+      const fresh = freshById.get(track.file_unique_id);
+      return fresh ? { ...track, ...fresh } : track;
+    });
+    musicLinksLoadedAt = Date.now();
+    renderQueue();
+    render();
+  }
+  async function selectTrack(index, autoplay) {
     if (!tracks.length) return;
     currentIndex = (index + tracks.length) % tracks.length;
+    try {
+      await refreshMusicLinksIfNeeded();
+    } catch (error) {
+      console.warn("[Finder music] Could not refresh expired track links:", error?.message || error);
+    }
     const track = currentTrack();
     if (!track?.playable || !track.stream_url) {
       audio.pause();
@@ -246,6 +266,7 @@
     try {
       const result = await request({ action: "getProfileAudios" });
       tracks = Array.isArray(result.audios) ? result.audios : [];
+      musicLinksLoadedAt = Date.now();
       if (!tracks.length) {
         root.hidden = true;
         return;

@@ -426,8 +426,9 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   display:flex;
   align-items:center;
   width:100%;
-  aspect-ratio:2.28/1;
-  min-height:140px;
+  height:134px;
+  min-height:134px;
+  max-height:134px;
   overflow:hidden;
   box-sizing:border-box;
   padding:18px 18px 17px 20px;
@@ -554,7 +555,7 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   color:#202631;
 }
 @media(max-width:380px){
-  #screen-catalog .finder-ad-banner{padding:16px 15px 15px 17px}
+  #screen-catalog .finder-ad-banner{height:134px;min-height:134px;max-height:134px;padding:16px 15px 15px 17px}
   #screen-catalog .finder-ad-copy{flex-basis:60%;gap:11px}
   #screen-catalog .finder-ad-copy h2{font-size:clamp(18px,5.4vw,21px)}
   #screen-catalog .finder-ad-art{right:0;width:47%;height:92%}

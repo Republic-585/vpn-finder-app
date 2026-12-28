@@ -275,14 +275,7 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 :root[data-theme="light"] #screen-catalog .catalog-promo-pagination button.is-active::after {background:#0088FF!important}
 
 
-/* Light catalog: graphite active category and quiet, non-rectangular section controls. */
-:root[data-theme="light"] #screen-catalog .catalog-category-blob {
-  background:#D5DBE4!important;
-  box-shadow:0 3px 10px rgba(35,47,63,.10)!important;
-}
-:root[data-theme="light"] #screen-catalog .catalog-category-chip.is-active {
-  color:#283342!important;
-}
+/* Light catalog: quiet, non-rectangular section controls. */
 :root[data-theme="light"] #screen-catalog .catalog-topline .catalog-add-button {
   background:#DCE3EC!important;
   color:#344154!important;

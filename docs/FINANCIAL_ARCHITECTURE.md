@@ -66,3 +66,48 @@ Status: approved target architecture; foundational implementation is being intro
 - No real-money internal top-ups or withdrawals yet.
 - No partner payout execution yet.
 - No modification to the existing TON Connect module or existing Stars checkout flow.
+
+## Future ecosystem currency and crypto conversion
+
+The product target is broader than a RUB-only service balance. Finder is intended to support a closed-loop internal account unit (working name: Finder Units; final name, denomination, and legal classification are not yet approved). This is an accounting unit inside Finder, not automatically a stablecoin, token, deposit, or redeemable e-money claim.
+
+### User experience target
+- Users can link multiple external wallets and see their assets without transferring control of those wallets to Finder.
+- A user may explicitly choose an eligible asset and network, request a conversion quote, review the rate, network fee, Finder fee, minimum/maximum, final credited amount, and expiry, then confirm the operation in the wallet/provider.
+- Only a settled and reconciled incoming payment can credit internal units. A connected/read-only wallet address alone never authorizes a debit or creates a balance.
+- The resulting Finder Units can be spent inside the ecosystem on eligible services and future features. Peer-to-peer transfers, cash-out, yield, lending, and external tokenization are separate product/legal decisions and remain out of scope until expressly approved.
+- Every conversion is opt-in. No background swaps, automatic wallet selection, or hidden conversion.
+
+### Conversion lifecycle
+1. Create a short-lived quote with source asset, network, destination internal unit, rate source/time, spread, all fees, expected net amount, min/max, and expiry.
+2. Create a conversion order tied to the quote, the user's Telegram identity, a unique idempotency key, and a provider/on-chain payment reference.
+3. Display a payment instruction or open the user's wallet/provider for explicit signature. Never ask for a seed phrase or private key.
+4. Track pending, detected, confirming, confirmed, credited, expired, underpaid, overpaid, failed, and refunded states. Confirmation thresholds are network- and asset-specific.
+5. Verify provider webhooks or chain/indexer observations server-side; deduplicate events and reconcile the actual received amount before posting.
+6. Post an atomic, balanced multi-currency ledger transaction: incoming asset clearing, conversion/FX clearing, disclosed fees, and the user's Finder Unit liability. Credit only the net amount actually supported by settlement.
+7. Keep immutable quote, rate, provider event, transaction, and reconciliation references. Corrections use compensating entries, never edits to posted ledger history.
+
+### Extensible data model target
+- financial_currencies / unit registry: code, precision, display metadata, accounting class, activation status, and legal/product flags.
+- financial_assets: chain, contract/mint or native-asset identifier, canonical asset ID, decimals, and supported status.
+- financial_conversion_quotes: source asset/network, target unit, source amount, rate snapshot, spread, fees, expected net credit, expiry, provider, and quote status.
+- financial_conversion_orders: owner, quote, source/destination amounts, payment reference, lifecycle status, idempotency key, and settlement timestamps.
+- financial_chain_deposits or provider-neutral settlement records: observed transfer/event identifiers, confirmations, actual amount, and reconciliation state.
+- Provider adapters and webhook inbox remain isolated from the ledger. A provider adapter may be replaced without changing account balances or historical transactions.
+
+### Financial and operational controls
+- Use canonical asset identifiers, never ticker symbols alone; token contract/mint and network are part of the asset identity.
+- Store decimal amounts as PostgreSQL numeric, not JavaScript floating-point values. Keep raw chain units and decimals for audit.
+- Quote rates must be timestamped and attributable to a source. The quote is immutable after acceptance.
+- Handle underpayment, overpayment, late payment, wrong network, wrong asset, chain reorg, provider dispute, and refund as explicit states/workflows; never silently credit an estimate.
+- Maintain per-asset and per-currency clearing accounts, exposure limits, provider limits, velocity limits, reconciliation reports, and an emergency pause switch.
+- Wallet connections are identity/address associations only. Signing authority, settlement custody, and Finder ledger accounting are distinct capabilities.
+
+### Rollout gates
+- Phase A: Finder Balance UI and ledger history; sandbox stays visibly separate and is not presented as money.
+- Phase B: approve the internal unit's business meaning, denomination, issuance/redemption policy, permitted uses, fees, and user terms.
+- Phase C: legal and provider review for the actual operating model and jurisdictions, including licensing, AML/KYC, sanctions screening, consumer disclosures, tax/accounting treatment, and safeguarding/segregation where applicable.
+- Phase D: implement one provider/network end-to-end in a controlled pilot with test vectors, webhook replay tests, settlement reconciliation, refund tests, and operational limits.
+- Phase E: add networks/assets and additional ecosystem uses through adapters and explicit feature flags.
+
+No real crypto-to-Finder-Unit conversion is enabled by this document or by the current sandbox implementation. The conversion feature remains disabled until its legal, provider, settlement, and accounting gates are satisfied.

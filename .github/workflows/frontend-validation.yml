@@ -21,5 +21,6 @@ jobs:
         run: |
           node --check assets/js/app.js
           node --check assets/js/wallet-network-registry.js
+          node --check assets/js/wallet-multichain.js
           node --check assets/js/partners.js
           node --check assets/js/finder-entity.js

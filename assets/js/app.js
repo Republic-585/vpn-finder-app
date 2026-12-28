@@ -5162,7 +5162,7 @@ function resetCatalogPromoAutoplay(carousel){
   const progress=now=>{
     if(!carousel.isConnected)return;
     if(!document.hidden&&document.querySelector("#screen-catalog.active")&&activeDot?.isConnected)
-      activeDot.style.setProperty("--promo-progress",String(Math.min(1,(now-started)/5000)));
+      activeDot.style.setProperty("--promo-progress",String(Math.min(1,(now-started)/15000)));
     catalogPromoProgressFrames.set(carousel,requestAnimationFrame(progress));
   };
   catalogPromoProgressFrames.set(carousel,requestAnimationFrame(progress));
@@ -5172,7 +5172,7 @@ function resetCatalogPromoAutoplay(carousel){
     const n=carousel.querySelectorAll(".catalog-promo-slide").length;if(n<2)return;
     const current=Number(carousel.dataset.activeSlide||0);
     refreshCatalogPromoCarousel(carousel,(current+1)%n);resetCatalogPromoAutoplay(carousel);
-  },5000));
+  },15000));
 }
 document.querySelectorAll(".catalog-promo-carousel").forEach(carousel=>{refreshCatalogPromoCarousel(carousel,0);resetCatalogPromoAutoplay(carousel);});
 document.addEventListener("click",event=>{

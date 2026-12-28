@@ -10,6 +10,7 @@
   let loading = false;
   let active = false;
   let loaded = false;
+  let loadedAt = 0;
   let profile = null;
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -111,11 +112,12 @@
       '</section>' +
       '<section class="finder-financial-section"><h2>История операций</h2>' + renderHistory(history.entries) + '</section>' +
       '<button class="finder-financial-retry" type="button" data-financial-refresh>Обновить</button>';
-    root.querySelector("[data-financial-refresh]")?.addEventListener("click",load);
+    root.querySelector("[data-financial-refresh]")?.addEventListener("click",() => load(true));
   }
 
-  async function load() {
+  async function load(force = false) {
     if (loading || !active) return;
+    if (!force && loaded && Date.now() - loadedAt < 30000) return;
     loading = true;
     if (!loaded) root.innerHTML = '<div class="loading-state"><span class="loader"></span></div>';
     try {
@@ -123,10 +125,11 @@
       const [summary, history] = await Promise.all([api("summary"),api("history")]);
       render(summary,history);
       loaded = true;
+      loadedAt = Date.now();
     } catch (error) {
       root.innerHTML = '<div class="finder-financial-error">' + esc(error.message || "Не удалось загрузить баланс.") +
         '</div><button class="finder-financial-retry" type="button" data-financial-refresh>Повторить</button>';
-      root.querySelector("[data-financial-refresh]")?.addEventListener("click",load);
+      root.querySelector("[data-financial-refresh]")?.addEventListener("click",() => load(true));
     } finally { loading = false; }
   }
 
@@ -136,12 +139,17 @@
   });
 
   const screen = document.getElementById("screen-partner-dashboard");
-  if (!screen) return;
-  const observer = new MutationObserver(() => {
-    const isActive = screen.classList.contains("active");
-    if (isActive && !active) { active = true; loaded = false; load(); }
-    else if (!isActive && active) active = false;
-  });
+  const profileScreen = document.getElementById("screen-profile");
+  if (!screen || !profileScreen) return;
+  function syncScreens() {
+    const cabinetActive = screen.classList.contains("active");
+    const shouldLoad = cabinetActive || profileScreen.classList.contains("active");
+    if (shouldLoad && !active) { active = true; load(); }
+    else if (!shouldLoad && active) active = false;
+    if (cabinetActive && loaded) load();
+  }
+  const observer = new MutationObserver(syncScreens);
   observer.observe(screen,{attributes:true,attributeFilter:["class"]});
-  if (screen.classList.contains("active")) { active = true; load(); }
+  observer.observe(profileScreen,{attributes:true,attributeFilter:["class"]});
+  syncScreens();
 })();

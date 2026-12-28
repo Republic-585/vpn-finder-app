@@ -54,6 +54,3 @@ html.profile-screen-active #screen-profile.profile-hero-expanded .profile-view{
   overflow:visible;
   padding-bottom:24px;
 }
-@media (prefers-reduced-motion: reduce){
-  #screen-profile .profile-hero .profile-photo-wrap{transition:none}
-}

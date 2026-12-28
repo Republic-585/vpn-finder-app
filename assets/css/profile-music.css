@@ -1,11 +1,11 @@
 /* Profile music: identity-aligned trigger and one morphing Liquid Glass surface. */
 #screen-profile .profile-identity{
-  position:relative;width:100%;min-width:0;margin-top:10px;padding-right:68px;
+  position:relative;width:100%;min-width:0;margin-top:10px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
 }
 #screen-profile .profile-name-row{width:100%;max-width:100%;min-width:0;margin:0;display:flex;align-items:center;justify-content:center}
-#screen-profile .profile-name-row .profile-name{min-width:0;max-width:100%;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#screen-profile .profile-username{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#screen-profile .profile-name-row .profile-name{min-width:0;max-width:calc(100% - 68px);margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#screen-profile .profile-username{max-width:calc(100% - 68px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .finder-music-trigger{
   position:absolute;top:50%;right:0;transform:translateY(-50%);
   width:56px;height:56px;flex:0 0 56px;padding:0;display:grid;place-items:center;
@@ -55,4 +55,4 @@
 .finder-music-queue-copy span,.finder-music-queue-duration{font-size:10px;color:var(--secondary)}
 .finder-music-progress{position:absolute;left:12px;right:12px;bottom:0;height:2px;overflow:hidden;border-radius:2px;background:rgba(255,255,255,.09);pointer-events:none}
 .finder-music-progress span{display:block;width:100%;height:100%;background:#65C995;transform:scaleX(0);transform-origin:left center}
-@media(max-width:370px){#screen-profile .profile-identity{padding-right:62px}.finder-music-trigger{width:52px;height:52px;border-radius:17px}#finder-music-player{grid-template-columns:36px minmax(0,1fr) repeat(4,29px);gap:5px;padding:9px 8px 11px}.finder-music-cover{width:36px;height:36px}.finder-music-control{width:29px}}
+@media(max-width:370px){#screen-profile .profile-name-row .profile-name,#screen-profile .profile-username{max-width:calc(100% - 62px)}.finder-music-trigger{width:52px;height:52px;border-radius:17px}#finder-music-player{grid-template-columns:36px minmax(0,1fr) repeat(4,29px);gap:5px;padding:9px 8px 11px}.finder-music-cover{width:36px;height:36px}.finder-music-control{width:29px}}

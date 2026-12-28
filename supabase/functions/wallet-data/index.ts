@@ -8,6 +8,7 @@ const encoder = new TextEncoder();
 const MAX_AUTH_AGE_SECONDS = 24 * 60 * 60;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const MAX_CONNECTIONS = 30;
+const MAX_PORTFOLIO_SOURCES = 12;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -191,6 +192,7 @@ async function portfolio(telegramId: number) {
     const isEvm = EVM_CHAINS.has(chain);
     const key = (isEvm ? "evm" : chain) + ":" + address.toLowerCase();
     if (processed.has(key)) continue;
+    if (processed.size >= MAX_PORTFOLIO_SOURCES) { errors.push("refresh_source_limit_reached"); break; }
     processed.add(key);
     const connectionId = isEvm ? EVM_CONNECTION_IDS : chain;
     try {

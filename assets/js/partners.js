@@ -91,8 +91,8 @@
     const cabinetWrap = $("partner-header-cabinet");
     const cabinetMenu = $("partner-cabinet-menu-row");
     const cabinetGroup = $("profile-cabinet-group");
-    if (cabinetMenu) cabinetMenu.hidden = state !== "member";
-    if (cabinetGroup) cabinetGroup.hidden = state !== "member";
+    if (cabinetMenu) cabinetMenu.hidden = false;
+    if (cabinetGroup) cabinetGroup.hidden = false;
     if (cabinetWrap) cabinetWrap.hidden = false;
     if (cabinetButton) {
       cabinetButton.hidden = false;
@@ -545,10 +545,7 @@
       try{
         if(!currentDashboard)currentDashboard=await api("dashboard");
         const active=(currentDashboard?.memberships||[]).length>0;
-        if(!active){
-          tg?.showPopup?.({message:"Сначала добавьте сервис, чтобы открыть кабинет.",buttons:[{type:"ok"}]});
-          return;
-        }
+        
         if(typeof window.showFinderScreen==="function")window.showFinderScreen("partner-dashboard");
         else throw new Error("Не удалось открыть кабинет. Перезапустите Finder.");
       }catch(error){tg?.showAlert?.(error.message);}

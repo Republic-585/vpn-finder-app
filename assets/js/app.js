@@ -5134,8 +5134,9 @@ function refreshCatalogPromoCarousel(carousel, activeIndex = 0) {
   const dots=[...(pagination?.querySelectorAll("[data-promo-slide]")||[])];
   if(!slides.length){carousel.remove();return;}
   const active=Math.max(0,Math.min(activeIndex,slides.length-1));
-  if(track){track.style.width="500%";track.style.transform=`translate3d(-${active*(100/slides.length)}%,0,0)`;}
-  slides.forEach(slide=>{slide.style.flex="0 0 20%";});
+  const slideCount=slides.length;
+  if(track){track.style.width=`${slideCount*100}%`;track.style.transform=`translate3d(-${active*(100/slideCount)}%,0,0)`;}
+  slides.forEach(slide=>{slide.style.flex=`0 0 ${100/slideCount}%`;});
   dots.forEach((dot,index)=>{
     const visible=index<slides.length;dot.hidden=!visible;
     dot.classList.toggle("is-active",visible&&index===active);

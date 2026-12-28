@@ -3159,7 +3159,7 @@ if (tg?.BackButton) {
     }
     const currentName = activeScreen?.dataset.screen;
     if (currentName === "service-detail") { goBackFromServiceDetail(); return; }
-    const partnerBack = { "partner-apply": "owner-promo", "partner-dashboard": ownersBackScreen, "partner-admin": "profile" };
+    const partnerBack = { "partner-apply": "owner-promo", "partner-dashboard": "profile", "partner-admin": "profile" };
     const destination = currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || (currentName === "owner-promo" ? (ownerPromoBackScreen || "catalog") : "profile");
     showScreen(destination, null, currentName === "partner-apply");
   });
@@ -3204,7 +3204,7 @@ document.addEventListener("touchend", event => {
     else if (activeScreen?.dataset.screen === "service-detail") goBackFromServiceDetail();
     else if (activeScreen?.dataset.screen === "owner-promo") showScreen(ownerPromoBackScreen || "catalog");
     else if (activeScreen?.dataset.screen === "support-inbox" && activeSupportThreadId !== null) loadSupportInbox();
-    else if (BACK_SCREENS.has(activeScreen?.dataset.screen)) { const currentName = activeScreen?.dataset.screen; const partnerBack = { "partner-apply": "owner-promo", "partner-dashboard": ownersBackScreen, "partner-admin": "profile" }; showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || "profile", null, currentName === "partner-apply"); }
+    else if (BACK_SCREENS.has(activeScreen?.dataset.screen)) { const currentName = activeScreen?.dataset.screen; const partnerBack = { "partner-apply": "owner-promo", "partner-dashboard": "profile", "partner-admin": "profile" }; showScreen(currentName === "owners" ? ownersBackScreen : partnerBack[currentName] || "profile", null, currentName === "partner-apply"); }
   }
 }, { passive: true });
 document.addEventListener("touchcancel", () => { backSwipeStart = null; }, { passive: true });

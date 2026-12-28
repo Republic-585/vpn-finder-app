@@ -397,3 +397,12 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   caret-color:#202631!important;
   -webkit-text-fill-color:#202631!important;
 }
+
+/* Light catalog search icons use the same graphite as the caret and input text. */
+:root[data-theme="light"] #screen-catalog .search-box > svg {
+  stroke:#202631!important;
+}
+:root[data-theme="light"] #screen-catalog .search-box > #clear-search,
+:root[data-theme="light"] #screen-catalog .search-box > #clear-search span {
+  color:#202631!important;
+}

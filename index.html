@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="./assets/css/wallet-multichain.css?v=20261228-cabinet-typography-v2">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261223-motion-policy-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
-<link rel="stylesheet" href="./assets/css/theme.css?v=20261229-catalog-light-v15">
+<link rel="stylesheet" href="./assets/css/theme.css?v=20261229-catalog-ad-v16">
 <link rel="stylesheet" href="./assets/css/partners.css?v=20261228-cabinet-typography-v2">
 <script src="./assets/avatars/manifest.js?v=20261219-avatar-preload-v1"></script>
 
@@ -70,9 +70,31 @@
     <div class="search-suggestions" id="search-suggestions" hidden></div>
     <section class="catalog-promo-carousel" id="catalog-promo-carousel" aria-label="Предложения Finder">
       <div class="catalog-promo-track">
-        <div class="catalog-promo-slide" aria-hidden="true">
-          <div class="catalog-promo-wrap popular-card">
-            <div class="catalog-promo-placeholder"></div>
+        <div class="catalog-promo-slide">
+          <div class="catalog-promo-wrap popular-card finder-ad-wrap">
+            <article class="finder-ad-banner" aria-label="Рекламное размещение в Finder">
+              <div class="finder-ad-copy">
+                <h2>Тут может быть<br>ваша реклама</h2>
+                <button class="finder-ad-link" type="button" data-go="contact">Обсудить</button>
+              </div>
+              <svg class="finder-ad-art" viewBox="0 0 220 160" aria-hidden="true" focusable="false">
+                <ellipse class="finder-ad-art-shadow" cx="121" cy="139" rx="70" ry="9"/>
+                <g transform="rotate(-9 111 78)">
+                  <rect class="finder-ad-art-back" x="48" y="27" width="116" height="100" rx="19"/>
+                  <rect class="finder-ad-art-card" x="61" y="13" width="116" height="100" rx="19"/>
+                  <rect class="finder-ad-art-mark" x="78" y="33" width="31" height="31" rx="10"/>
+                  <rect class="finder-ad-art-line" x="119" y="36" width="40" height="7" rx="3.5"/>
+                  <rect class="finder-ad-art-line-soft" x="78" y="75" width="80" height="6" rx="3"/>
+                  <rect class="finder-ad-art-line-soft" x="78" y="88" width="61" height="6" rx="3"/>
+                </g>
+                <circle class="finder-ad-art-accent" cx="177" cy="33" r="17"/>
+                <path class="finder-ad-art-plus" d="M177 25v16M169 33h16"/>
+                <circle class="finder-ad-art-dot" cx="39" cy="113" r="7"/>
+              </svg>
+              <button class="catalog-promo-dismiss finder-ad-dismiss" type="button" data-action="dismiss-catalog-promo" aria-label="Закрыть баннер">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+              </button>
+            </article>
           </div>
         </div>
         <div class="catalog-promo-slide" aria-hidden="true">

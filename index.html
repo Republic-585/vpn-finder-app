@@ -12,7 +12,7 @@
 </script>
 <style id="startup-critical">body:not(.app-ready) .app-shell{visibility:hidden!important;opacity:0!important;pointer-events:none!important}body.app-ready .app-shell{visibility:visible!important;opacity:1!important;transition:opacity .24s ease}</style>
 <link rel="stylesheet" href="./assets/css/styles.css?v=20261228-profile-avatar-128-v1">
-<link rel="stylesheet" href="./assets/css/profile-music.css?v=20261228-profile-music-v1">
+<link rel="stylesheet" href="./assets/css/profile-music.css?v=20261229-profile-header-player-v1">
 <link rel="stylesheet" href="./assets/css/wallet-multichain.css?v=20261228-cabinet-typography-v2">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261223-motion-policy-v1">
 <link rel="stylesheet" href="./assets/css/monitoring.css?v=20261202-monitoring-refinements-v3">
@@ -26,7 +26,7 @@
 <script defer src="./assets/js/ton-connect.js?v=20261223-promo-nav-spring-fix-v19"></script>
 <script defer src="./assets/js/ton-diamond-local.js?v=20261226-local-diamond-v2"></script>
 <script defer src="./assets/js/app.js?v=20261228-cabinet-prefetch-v1"></script>
-<script defer src="./assets/js/profile-music.js?v=20261228-profile-music-v1"></script>
+<script defer src="./assets/js/profile-music.js?v=20261229-profile-header-player-v1"></script>
 <script defer src="./assets/js/financial-ui.js?v=20261228-cabinet-prefetch-v1"></script>
 
 </head>
@@ -238,8 +238,34 @@
         <img class="profile-photo" id="profile-photo" alt="" hidden referrerpolicy="no-referrer">
         <div class="profile-avatar-fallback" id="profile-avatar-fallback">V</div>
       </div>
-      <h1 class="profile-name" id="profile-name">Загрузка профиля…</h1>
+      <div class="profile-name-row">
+        <h1 class="profile-name" id="profile-name">Загрузка профиля…</h1>
+        <button class="finder-music-trigger" id="finder-music-trigger" type="button" aria-label="Открыть плеер" aria-expanded="false" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>
+        </button>
+      </div>
       <a class="profile-username" id="profile-username" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+      <div id="finder-music-player" class="finder-music-player" hidden aria-label="Музыка из профиля Telegram">
+        <img class="finder-music-cover" data-music-cover alt="" hidden>
+        <div class="finder-music-copy">
+          <strong data-music-title></strong>
+          <span data-music-artist></span>
+        </div>
+        <button class="finder-music-control" type="button" data-music-previous aria-label="Предыдущий трек">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 6v12l-10-6z"/></svg>
+        </button>
+        <button class="finder-music-control" type="button" data-music-play aria-label="Воспроизвести">
+          <svg viewBox="0 0 24 24" aria-hidden="true" data-music-play-icon><path d="m8 5 11 7-11 7z"/></svg>
+        </button>
+        <button class="finder-music-control" type="button" data-music-next aria-label="Следующий трек">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 6v12l10-6z"/></svg>
+        </button>
+        <button class="finder-music-control" type="button" data-music-queue-toggle aria-label="Очередь" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <div class="finder-music-queue" data-music-queue hidden></div>
+        <div class="finder-music-progress"><span data-music-progress></span></div>
+      </div>
       <section class="home-screen-prompt" id="home-screen-prompt" aria-label="Добавление Finder VPN на экран Домой" hidden>
         <div class="home-screen-copy">
           <h2>Открывайте <strong>Finder</strong> в одно касание.</h2>
@@ -743,28 +769,6 @@
     </div>
   </section>
 </main>
-
-<div id="finder-music-player" class="finder-music-player" hidden aria-label="Музыка из профиля Telegram">
-  <img class="finder-music-cover" data-music-cover alt="" hidden>
-  <div class="finder-music-copy">
-    <strong data-music-title></strong>
-    <span data-music-artist></span>
-  </div>
-  <button class="finder-music-control" type="button" data-music-previous aria-label="Предыдущий трек">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 6v12l-10-6z"/></svg>
-  </button>
-  <button class="finder-music-control" type="button" data-music-play aria-label="Воспроизвести">
-    <svg viewBox="0 0 24 24" aria-hidden="true" data-music-play-icon><path d="m8 5 11 7-11 7z"/></svg>
-  </button>
-  <button class="finder-music-control" type="button" data-music-next aria-label="Следующий трек">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 6v12l10-6z"/></svg>
-  </button>
-  <button class="finder-music-control" type="button" data-music-queue-toggle aria-label="Очередь" aria-expanded="false">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-  </button>
-  <div class="finder-music-queue" data-music-queue hidden></div>
-  <div class="finder-music-progress"><span data-music-progress></span></div>
-</div>
 
 <div class="bottom-nav-dock">
   <nav class="bottom-nav" aria-label="Основная навигация">

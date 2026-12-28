@@ -3339,6 +3339,7 @@ async function syncTelegramProfile(force = false) {
       throw new Error("Profile registration failed");
     }
     renderTelegramProfile(result.profile);
+    window.dispatchEvent(new CustomEvent("finder:telegram-profile-updated", { detail: result.profile }));
     profileReady = true;
   })();
 

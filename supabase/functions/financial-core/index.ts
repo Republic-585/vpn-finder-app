@@ -77,7 +77,7 @@ async function supabaseRequest(path: string) {
   return data;
 }
 async function getSummary(telegramId: number) {
-  const query = "financial_account_balances?select=account_id,account_type,currency,status,debit_total,credit_total,debit_minus_credit"
+  const query = "financial_account_balances?select=account_id,account_type,currency,status,debit_total,credit_total,debit_minus_credit,balance_amount"
     + "&owner_telegram_id=eq." + telegramId + "&status=eq.active&order=currency.asc";
   const accounts = await supabaseRequest(query);
   return {

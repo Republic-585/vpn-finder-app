@@ -257,6 +257,14 @@
     window.setTimeout(askSaveTon,250);
   }
 
+  const contentObserver = new MutationObserver(() => {
+    if (state.connections.length && !state.loading && !root.querySelector(".wallet-multichain-section")) {
+      window.requestAnimationFrame(() => {
+        if (state.connections.length && !state.loading && !root.querySelector(".wallet-multichain-section")) render();
+      });
+    }
+  });
+  contentObserver.observe(root, { childList: true });
   addButton?.addEventListener("click",event=>{
     event.preventDefault();event.stopImmediatePropagation();openConnectSheet();
   },true);

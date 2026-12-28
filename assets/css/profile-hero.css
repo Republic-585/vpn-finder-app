@@ -1,0 +1,59 @@
+/* Profile identity hero: Telegram-like drag expansion, isolated to the profile screen. */
+#screen-profile .profile-hero{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  flex:0 0 auto;
+  position:relative;
+  gap:0;
+  touch-action:pan-y;
+}
+#screen-profile .profile-hero .profile-photo-wrap{
+  width:112px;
+  height:112px;
+  flex:0 0 auto;
+  border-radius:50%;
+  overflow:hidden;
+  background:var(--raised);
+  will-change:width,height,border-radius;
+  transition:width 420ms cubic-bezier(.22,.72,.18,1),
+             height 420ms cubic-bezier(.22,.72,.18,1),
+             border-radius 420ms cubic-bezier(.22,.72,.18,1);
+}
+#screen-profile .profile-hero .profile-photo,
+#screen-profile .profile-hero .profile-avatar-fallback{
+  width:100%;
+  height:100%;
+  border-radius:inherit;
+  object-fit:cover;
+}
+#screen-profile .profile-hero .profile-name{
+  margin-top:10px;
+}
+#screen-profile .profile-hero .profile-username{
+  margin-top:3px;
+}
+#screen-profile .profile-hero.is-expanded .profile-photo-wrap{
+  width:100vw;
+  height:clamp(210px,32dvh,280px);
+  border-radius:0 0 24px 24px;
+}
+#screen-profile .profile-hero.is-expanded .profile-name{
+  margin-top:14px;
+}
+html.profile-screen-active #screen-profile.active.profile-hero-expanded{
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+}
+html.profile-screen-active #screen-profile.profile-hero-expanded .profile-view{
+  height:auto;
+  min-height:100%;
+  overflow:visible;
+  padding-bottom:24px;
+}
+@media (prefers-reduced-motion: reduce){
+  #screen-profile .profile-hero .profile-photo-wrap{transition:none}
+}

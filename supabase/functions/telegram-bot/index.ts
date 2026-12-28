@@ -123,6 +123,93 @@ async function createSupportInvoice(body: Record<string, unknown>): Promise<Resp
   });
   return json({ ok: true, invoice_url: invoice.result });
 }
+
+async function validateMusicRequest(initData: unknown): Promise<number | null> {
+  if (typeof initData !== "string") return null;
+  const values = await validateInitData(initData);
+  if (!values) return null;
+  try {
+    const user = JSON.parse(values.user ?? "");
+    return typeof user.id === "number" && Number.isSafeInteger(user.id) && user.id > 0 ? user.id : null;
+  } catch { return null; }
+}
+async function signedMusicUrl(userId: number, fileId: string, kind: "audio" | "thumbnail"): Promise<string> {
+  const expires = Math.floor(Date.now() / 1000) + 10 * 60;
+  const payload = "profile-audio|" + userId + "|" + fileId + "|" + kind + "|" + expires;
+  const signature = toHex(await hmac(encoder.encode(BOT_TOKEN), payload));
+  const url = new URL(SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/telegram-bot");
+  url.searchParams.set("music_stream", "1");
+  url.searchParams.set("uid", String(userId));
+  url.searchParams.set("fid", fileId);
+  url.searchParams.set("kind", kind);
+  url.searchParams.set("exp", String(expires));
+  url.searchParams.set("sig", signature);
+  return url.toString();
+}
+async function getProfileAudios(body: Record<string, unknown>): Promise<Response> {
+  const userId = await validateMusicRequest(body.initData);
+  if (!userId) return json({ ok: false, error: "Telegram authorization is invalid or expired" }, 401);
+  if (!BOT_TOKEN) return json({ ok: false, error: "Telegram bot is not configured" }, 503);
+  const response = await telegram("getUserProfileAudios", { user_id: userId, offset: 0, limit: 100 });
+  const result = response?.result ?? {};
+  const audios = Array.isArray(result.audios) ? result.audios : [];
+  const items = await Promise.all(audios.map(async (audio: Record<string, any>) => {
+    const fileId = typeof audio.file_id === "string" ? audio.file_id : "";
+    const size = Number(audio.file_size ?? 0);
+    const thumbnailId = typeof audio.thumbnail?.file_id === "string" ? audio.thumbnail.file_id : "";
+    return {
+      file_unique_id: typeof audio.file_unique_id === "string" ? audio.file_unique_id : "",
+      title: typeof audio.title === "string" && audio.title.trim() ? audio.title.trim() : (audio.file_name || "Без названия"),
+      performer: typeof audio.performer === "string" ? audio.performer : "",
+      duration: Number.isFinite(Number(audio.duration)) ? Number(audio.duration) : 0,
+      file_size: size,
+      mime_type: typeof audio.mime_type === "string" ? audio.mime_type : "audio/mpeg",
+      playable: Boolean(fileId) && (!size || size <= 20_000_000),
+      stream_url: fileId && (!size || size <= 20_000_000) ? await signedMusicUrl(userId, fileId, "audio") : "",
+      thumbnail_url: thumbnailId ? await signedMusicUrl(userId, thumbnailId, "thumbnail") : "",
+    };
+  }));
+  return json({ ok: true, total_count: Number(result.total_count ?? items.length), audios: items });
+}
+async function streamProfileAudio(req: Request): Promise<Response> {
+  const url = new URL(req.url);
+  const userId = Number(url.searchParams.get("uid"));
+  const fileId = url.searchParams.get("fid") ?? "";
+  const kind = url.searchParams.get("kind") === "thumbnail" ? "thumbnail" : "audio";
+  const expires = Number(url.searchParams.get("exp"));
+  const signature = url.searchParams.get("sig") ?? "";
+  const now = Math.floor(Date.now() / 1000);
+  if (!Number.isSafeInteger(userId) || userId <= 0 || !fileId || fileId.length > 2048 ||
+      !Number.isSafeInteger(expires) || expires < now || expires > now + 11 * 60 ||
+      !/^[a-f0-9]{64}$/i.test(signature)) {
+    return json({ ok: false, error: "Music link is invalid or expired" }, 403);
+  }
+  const payload = "profile-audio|" + userId + "|" + fileId + "|" + kind + "|" + expires;
+  const expected = toHex(await hmac(encoder.encode(BOT_TOKEN), payload));
+  if (!constantTimeEqual(expected, signature.toLowerCase())) return json({ ok: false, error: "Music link is invalid or expired" }, 403);
+  const fileInfo = await telegram("getFile", { file_id: fileId });
+  const file = fileInfo?.result;
+  if (!file?.file_path) return json({ ok: false, error: "Telegram file is unavailable" }, 404);
+  if (Number(file.file_size ?? 0) > 20_000_000) return json({ ok: false, error: "This track exceeds Telegram Bot API download limit" }, 413);
+  const upstreamUrl = "https://api.telegram.org/file/bot" + BOT_TOKEN + "/" + file.file_path;
+  const range = req.headers.get("range");
+  const upstream = await fetch(upstreamUrl, {
+    headers: range ? { Range: range } : {},
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!upstream.ok && upstream.status !== 206) return json({ ok: false, error: "Telegram audio could not be loaded" }, 502);
+  const headers = new Headers(corsHeaders);
+  headers.set("Content-Type", kind === "thumbnail" ? (upstream.headers.get("content-type") || "image/jpeg") : (upstream.headers.get("content-type") || "audio/mpeg"));
+  headers.set("Cache-Control", "private, max-age=60");
+  headers.set("Accept-Ranges", upstream.headers.get("accept-ranges") || "bytes");
+  for (const name of ["content-length", "content-range"]) {
+    const value = upstream.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  headers.set("Content-Disposition", "inline");
+  return new Response(upstream.body, { status: upstream.status, headers });
+}
+
 async function answerPreCheckout(query: Record<string, any>) {
   const payload = String(query.invoice_payload ?? "");
   const rows = payload ? await supabaseRequest(`support_payments?select=telegram_id,amount,currency,status,created_at&invoice_payload=eq.${encodeURIComponent(payload)}`) : [];
@@ -247,6 +334,14 @@ async function observeSourceRate(req: Request): Promise<boolean> {
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
+  if (req.method === "GET" && new URL(req.url).searchParams.get("music_stream") === "1") {
+    try { return await streamProfileAudio(req); }
+    catch (error) {
+      console.error("Telegram profile audio stream failed", error instanceof Error ? error.message : "unknown error");
+      return json({ ok: false, error: "Не удалось воспроизвести музыку Telegram" }, 502);
+    }
+  }
+
   if (req.method === "GET") {
     const menuButton = await menuButtonSetup;
     return json({ ok: true, service: "vpn-finder-telegram-bot", menu_button: menuButton });
@@ -261,6 +356,14 @@ Deno.serve(async (req: Request) => {
   if (req.headers.get("content-type")?.includes("application/json")) {
     try { incomingBody = await req.clone().json(); } catch { incomingBody = null; }
   }
+  if (incomingBody?.action === "getProfileAudios") {
+    try { return await getProfileAudios(incomingBody); }
+    catch (error) {
+      console.error("Telegram profile audio lookup failed", error instanceof Error ? error.message : "unknown error");
+      return json({ ok: false, error: "Не удалось получить музыку профиля Telegram" }, 502);
+    }
+  }
+
   if (incomingBody?.action === "createSupportInvoice") {
     try { return await createSupportInvoice(incomingBody); }
     catch { await logServiceFailure(req, "Support invoice creation failed"); return json({ ok: false, error: "Не удалось создать счёт. Попробуйте ещё раз." }, 502); }

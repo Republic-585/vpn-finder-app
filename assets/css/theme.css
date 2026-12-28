@@ -297,3 +297,51 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 :root[data-theme="light"] #screen-catalog .catalog-section-heading button:active {
   color:#006FCB!important;
 }
+
+
+/* Finder Light · Apple system-gray selection, with no active-tab outline. */
+:root[data-theme="light"] {
+  --nav-glass-accent:#3A3A3C;
+  --nav-glass-muted:#6E6E73;
+  --nav-glass-blob:#E5E5EA;
+}
+:root[data-theme="light"] #screen-catalog .catalog-category-blob {
+  background:#E5E5EA!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+:root[data-theme="light"] #screen-catalog .catalog-category-chip,
+:root[data-theme="light"] #screen-catalog .catalog-category-chip.is-active {
+  color:#3A3A3C!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+:root[data-theme="light"] #screen-catalog .catalog-category-chip:focus,
+:root[data-theme="light"] #screen-catalog .catalog-category-chip:focus-visible {
+  outline:0!important;
+  border:0!important;
+  box-shadow:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+:root[data-theme="light"] .bottom-nav-dock .tab-blob {
+  background:#E5E5EA!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+:root[data-theme="light"] .bottom-nav-dock .bottom-nav .nav-item,
+:root[data-theme="light"] .bottom-nav-dock .bottom-nav .nav-item.active {
+  color:#3A3A3C!important;
+  outline:0!important;
+  border:0!important;
+  box-shadow:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+:root[data-theme="light"] .bottom-nav-dock .bottom-nav .nav-item:focus,
+:root[data-theme="light"] .bottom-nav-dock .bottom-nav .nav-item:focus-visible {
+  outline:0!important;
+  border:0!important;
+  box-shadow:none!important;
+}

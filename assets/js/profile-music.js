@@ -83,12 +83,14 @@
     artistNode.textContent = track.performer || "Telegram";
     setCover(track);
     const playing = !audio.paused && !audio.ended;
-    playIcon.innerHTML = playing
-      ? '<path d="M8.4 6.2h1.8c.7 0 1.2.5 1.2 1.2v9.2c0 .7-.5 1.2-1.2 1.2H8.4c-.7 0-1.2-.5-1.2-1.2V7.4c0-.7.5-1.2 1.2-1.2Zm5.4 0h1.8c.7 0 1.2.5 1.2 1.2v9.2c0 .7-.5 1.2-1.2 1.2h-1.8c-.7 0-1.2-.5-1.2-1.2V7.4c0-.7.5-1.2 1.2-1.2Z"/>'
-      : '<path d="M8.2 5.9c-.8-.5-1.8.1-1.8 1v10.2c0 .9 1 1.5 1.8 1l8.4-5.1c.7-.4.7-1.4 0-1.8L8.2 5.9Z"/>';
+    const playPath = '<path d="M8.2 5.9c-.8-.5-1.8.1-1.8 1v10.2c0 .9 1 1.5 1.8 1l8.4-5.1c.7-.4.7-1.4 0-1.8L8.2 5.9Z"/>';
+    const pausePath = '<path d="M8.4 6.2h1.8c.7 0 1.2.5 1.2 1.2v9.2c0 .7-.5 1.2-1.2 1.2H8.4c-.7 0-1.2-.5-1.2-1.2V7.4c0-.7.5-1.2 1.2-1.2Zm5.4 0h1.8c.7 0 1.2.5 1.2 1.2v9.2c0 .7-.5 1.2-1.2 1.2h-1.8c-.7 0-1.2-.5-1.2-1.2V7.4c0-.7.5-1.2 1.2-1.2Z"/>';
+    playIcon.innerHTML = playing ? pausePath : playPath;
+    trigger.querySelector("svg").innerHTML = playing ? pausePath : playPath;
+    trigger.setAttribute("aria-label", playing ? "Приостановить музыку" : "Воспроизвести музыку");
     playButton.setAttribute("aria-label", playing ? "Пауза" : "Воспроизвести");
     queueButton.setAttribute("aria-expanded", String(queueOpen));
-    queueNode.hidden = !queueOpen;
+    root.classList.toggle("is-queue-open", queueOpen);
     renderQueue();
   }
   function selectTrack(index, autoplay) {
@@ -122,10 +124,28 @@
     }
     selectTrack(currentIndex, true);
   }
+  function revealPlayerFromTrigger() {
+    root.hidden = false;
+    const from = trigger.getBoundingClientRect();
+    const to = root.getBoundingClientRect();
+    const sx = from.width / Math.max(1, to.width);
+    const sy = from.height / Math.max(1, to.height);
+    const dx = from.left - to.left;
+    const dy = from.top - to.top;
+    root.animate([
+      { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, opacity: .72, borderRadius: "18px" },
+      { transform: "translate(0,0) scale(1,1)", opacity: 1, borderRadius: "23px" }
+    ], { duration: 480, easing: "cubic-bezier(.2,.8,.2,1)" });
+  }
   trigger.addEventListener("click", () => {
-    panelOpen = !panelOpen;
-    root.hidden = !panelOpen;
-    trigger.setAttribute("aria-expanded", String(panelOpen));
+    if (!panelOpen) {
+      panelOpen = true;
+      trigger.setAttribute("aria-expanded", "true");
+      revealPlayerFromTrigger();
+      togglePlayback();
+      return;
+    }
+    togglePlayback();
   });
   document.addEventListener("click", event => {
     if (!panelOpen || root.contains(event.target) || trigger.contains(event.target)) return;

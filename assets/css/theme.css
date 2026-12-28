@@ -412,3 +412,151 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 :root[data-theme="light"] #screen-catalog .catalog-add-button .catalog-add-icon svg {
   stroke:#FFFFFF!important;
 }
+
+
+/* Finder universal advertising slide: quiet, theme-aware and visually consistent with the catalog. */
+#screen-catalog .catalog-promo-carousel .finder-ad-wrap{
+  overflow:visible!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#screen-catalog .finder-ad-banner{
+  position:relative;
+  display:flex;
+  align-items:center;
+  width:100%;
+  aspect-ratio:2.28/1;
+  min-height:140px;
+  overflow:hidden;
+  box-sizing:border-box;
+  padding:18px 18px 17px 20px;
+  border:0;
+  border-radius:20px;
+  background:#EEF0F4;
+  color:#202631;
+  isolation:isolate;
+}
+#screen-catalog .finder-ad-copy{
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex:0 0 59%;
+  min-width:0;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:13px;
+}
+#screen-catalog .finder-ad-copy h2{
+  max-width:100%;
+  margin:0;
+  color:#202631;
+  font-family:inherit;
+  font-size:clamp(19px,5.5vw,24px);
+  font-weight:740;
+  line-height:1.13;
+  letter-spacing:-.045em;
+}
+#screen-catalog .finder-ad-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  min-height:24px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:#287FE8;
+  font:inherit;
+  font-size:14px;
+  font-weight:650;
+  line-height:1.2;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#screen-catalog .finder-ad-link:active{opacity:.72}
+#screen-catalog .finder-ad-art{
+  position:absolute;
+  z-index:1;
+  right:1%;
+  bottom:1%;
+  width:48%;
+  height:96%;
+  overflow:visible;
+  pointer-events:none;
+}
+#screen-catalog .finder-ad-art-shadow{fill:rgba(42,59,83,.10)}
+#screen-catalog .finder-ad-art-back{fill:#D7E1F0}
+#screen-catalog .finder-ad-art-card{fill:#FFFFFF;stroke:#DCE3ED;stroke-width:1.2}
+#screen-catalog .finder-ad-art-mark{fill:#DCE8FA}
+#screen-catalog .finder-ad-art-line{fill:#9CB5D9}
+#screen-catalog .finder-ad-art-line-soft{fill:#E0E6EF}
+#screen-catalog .finder-ad-art-accent{fill:#E8BFAE}
+#screen-catalog .finder-ad-art-plus{fill:none;stroke:#FFFFFF;stroke-width:2.4;stroke-linecap:round}
+#screen-catalog .finder-ad-art-dot{fill:#C9D8EF}
+#screen-catalog .finder-ad-dismiss{
+  position:absolute!important;
+  z-index:4!important;
+  top:9px!important;
+  right:9px!important;
+  display:grid!important;
+  place-items:center!important;
+  width:34px!important;
+  height:34px!important;
+  min-width:34px!important;
+  min-height:34px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:#E0E4EA!important;
+  color:#566171!important;
+  box-shadow:none!important;
+  opacity:1!important;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#screen-catalog .finder-ad-dismiss svg{
+  display:block!important;
+  width:19px!important;
+  height:19px!important;
+  flex:none!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:2.5!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+  filter:none!important;
+}
+:root[data-theme="dark"] #screen-catalog .finder-ad-banner{
+  background:#30343B;
+  color:#F4F5F7;
+}
+:root[data-theme="dark"] #screen-catalog .finder-ad-copy h2{color:#F4F5F7}
+:root[data-theme="dark"] #screen-catalog .finder-ad-link{color:#82B5FF}
+:root[data-theme="dark"] #screen-catalog .finder-ad-art-shadow{fill:rgba(0,0,0,.18)}
+:root[data-theme="dark"] #screen-catalog .finder-ad-art-back{fill:#465264}
+:root[data-theme="dark"] #screen-catalog .finder-ad-art-card{fill:#DCE4EF;stroke:#BFCBDD}
+:root[data-theme="dark"] #screen-catalog .finder-ad-art-mark{fill:#AFC6E8}
+:root[data-theme="dark"] #screen-catalog .finder-ad-art-line{fill:#7F9CC4}
+:root[data-theme="dark"] #screen-catalog .finder-ad-art-line-soft{fill:#B8C5D8}
+:root[data-theme="dark"] #screen-catalog .finder-ad-art-accent{fill:#C58F7B}
+:root[data-theme="dark"] #screen-catalog .finder-ad-art-plus{stroke:#30343B}
+:root[data-theme="dark"] #screen-catalog .finder-ad-art-dot{fill:#7289A8}
+:root[data-theme="dark"] #screen-catalog .finder-ad-dismiss{
+  background:#454B55!important;
+  color:#F0F2F5!important;
+}
+:root[data-theme="light"] #screen-catalog .finder-ad-banner{
+  background:#EEF0F4;
+  color:#202631;
+}
+@media(max-width:380px){
+  #screen-catalog .finder-ad-banner{padding:16px 15px 15px 17px}
+  #screen-catalog .finder-ad-copy{flex-basis:60%;gap:11px}
+  #screen-catalog .finder-ad-copy h2{font-size:clamp(18px,5.4vw,21px)}
+  #screen-catalog .finder-ad-art{right:0;width:47%;height:92%}
+  #screen-catalog .finder-ad-dismiss{top:8px!important;right:8px!important;width:33px!important;height:33px!important}
+}

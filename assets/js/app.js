@@ -5255,8 +5255,8 @@ document.addEventListener("click", event => {
     event.stopPropagation();
     event.stopImmediatePropagation();
     window.showFinderScreen = showScreen;
-    showScreen("wallet");
-    window.dispatchEvent(new Event("finder:wallet-screen-open"));
+    showScreen("partner-dashboard");
+    window.dispatchEvent(new Event("finder:cabinet-open"));
     return;
   }
   if (button.dataset.go) {

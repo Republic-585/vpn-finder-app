@@ -1,52 +1,58 @@
-#screen-profile .profile-name-row{
-  position:relative;width:100%;max-width:100%;min-width:0;margin-top:10px;
-  display:flex;align-items:center;justify-content:center;gap:9px;
+/* Profile music: identity-aligned trigger and one morphing Liquid Glass surface. */
+#screen-profile .profile-identity{
+  position:relative;width:100%;min-width:0;margin-top:10px;padding-right:68px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
 }
-#screen-profile .profile-name-row .profile-name{
-  min-width:0;max-width:calc(100% - 58px);margin:0;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
+#screen-profile .profile-name-row{width:100%;max-width:100%;min-width:0;margin:0;display:flex;align-items:center;justify-content:center}
+#screen-profile .profile-name-row .profile-name{min-width:0;max-width:100%;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#screen-profile .profile-username{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .finder-music-trigger{
   position:absolute;top:50%;right:0;transform:translateY(-50%);
-  width:44px;height:44px;flex:0 0 44px;padding:0;display:grid;place-items:center;
-  border:0;border-radius:50%;background:var(--raised);color:var(--text);
+  width:56px;height:56px;flex:0 0 56px;padding:0;display:grid;place-items:center;
+  border:0;border-radius:18px;background:var(--raised);color:var(--text);
   -webkit-tap-highlight-color:transparent;cursor:pointer;
-  transition:transform .22s cubic-bezier(.2,.8,.2,1),background-color .2s ease;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),background-color .2s ease;
 }
 .finder-music-trigger[hidden]{display:none!important}
-.finder-music-trigger:active{transform:translateY(-50%) scale(.93)}
-.finder-music-trigger svg{width:23px;height:23px;fill:currentColor;stroke:none}
+.finder-music-trigger:active{transform:translateY(-50%) scale(.94)}
+.finder-music-trigger svg{width:24px;height:24px;fill:currentColor;stroke:none}
 #finder-music-player{
-  position:relative;z-index:40;width:min(100%,360px);margin:13px auto 0;padding:9px 10px 11px;
-  display:grid;grid-template-columns:38px minmax(0,1fr) repeat(4,30px);
-  align-items:center;gap:7px;border:0;border-radius:17px;
-  background:var(--raised);color:var(--text);
-  box-shadow:0 5px 18px rgba(0,0,0,.12);
-  animation:finder-music-panel-in .22s cubic-bezier(.2,.8,.2,1) both;
-  -webkit-tap-highlight-color:transparent;
+  position:relative;z-index:40;width:100%;max-width:420px;box-sizing:border-box;
+  margin:13px auto 0;padding:10px 12px 12px;
+  display:grid;grid-template-columns:42px minmax(0,1fr) repeat(4,34px);
+  align-items:center;gap:8px;isolation:isolate;overflow:hidden;
+  border:1px solid rgba(255,255,255,.075);border-radius:23px;
+  background:linear-gradient(rgba(22,22,24,.76),rgba(22,22,24,.76));
+  -webkit-backdrop-filter:blur(30px) saturate(180%) contrast(110%);
+  backdrop-filter:blur(30px) saturate(180%) contrast(110%);
+  color:var(--text);box-shadow:0 10px 32px rgba(0,0,0,.24);
+  transform-origin:top left;-webkit-tap-highlight-color:transparent;
+}
+#finder-music-player::before{
+  content:"";position:absolute;z-index:5;inset:0;padding:1px;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(circle at 0% 0%,rgba(255,255,255,.27),transparent 25px),radial-gradient(circle at 100% 100%,rgba(255,255,255,.2),transparent 25px);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
 }
 #finder-music-player[hidden]{display:none!important}
-@keyframes finder-music-panel-in{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 .finder-music-cover[hidden]{display:none!important}
-.finder-music-cover{width:38px;height:38px;display:block;overflow:hidden;border-radius:10px;background:var(--panel);object-fit:cover}
+.finder-music-cover{width:42px;height:42px;display:block;overflow:hidden;border-radius:12px;background:var(--panel);object-fit:cover}
 .finder-music-copy{min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left}
 .finder-music-copy strong,.finder-music-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .finder-music-copy strong{font-size:12px;line-height:1.25;font-weight:650}
 .finder-music-copy span{font-size:10px;line-height:1.2;color:var(--secondary)}
-.finder-music-control{width:30px;height:36px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
-.finder-music-control:active{transform:scale(.91)}
+.finder-music-control{position:relative;z-index:1;width:34px;height:38px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+.finder-music-control:active{transform:scale(.92)}
 .finder-music-control svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .finder-music-control[data-music-play] svg{width:23px;height:23px;fill:currentColor;stroke:none}
-#screen-profile .profile-menu-group{position:relative;z-index:1}
-.finder-music-queue{z-index:50}
-.finder-music-queue{position:absolute;z-index:3;left:0;right:0;top:calc(100% + 7px);max-height:min(38vh,300px);overflow-y:auto;padding:7px;border-radius:16px;background:var(--raised);box-shadow:0 8px 26px rgba(0,0,0,.2)}
-.finder-music-queue[hidden]{display:none!important}
-.finder-music-queue-item{width:100%;min-height:46px;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;border-radius:10px;background:transparent;color:inherit;text-align:left;cursor:pointer}
-.finder-music-queue-item.is-current{background:var(--panel)}
+.finder-music-queue{position:relative;z-index:1;grid-column:1/-1;min-width:0;max-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 1px;opacity:0;pointer-events:none;transition:max-height .42s cubic-bezier(.2,.8,.2,1),opacity .24s ease,padding .3s ease}
+#finder-music-player.is-queue-open .finder-music-queue{max-height:min(38vh,300px);padding:7px 1px 1px;opacity:1;pointer-events:auto}
+.finder-music-queue-item{width:100%;min-height:46px;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;border-radius:11px;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.finder-music-queue-item.is-current{background:rgba(255,255,255,.085)}
 .finder-music-queue-copy{min-width:0;display:flex;flex-direction:column;gap:3px}
 .finder-music-queue-copy strong,.finder-music-queue-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .finder-music-queue-copy strong{font-size:12px;font-weight:600}
 .finder-music-queue-copy span,.finder-music-queue-duration{font-size:10px;color:var(--secondary)}
-.finder-music-progress{position:absolute;left:10px;right:10px;bottom:0;height:2px;overflow:hidden;border-radius:2px;background:var(--panel);pointer-events:none}
+.finder-music-progress{position:absolute;left:12px;right:12px;bottom:0;height:2px;overflow:hidden;border-radius:2px;background:rgba(255,255,255,.09);pointer-events:none}
 .finder-music-progress span{display:block;width:100%;height:100%;background:#65C995;transform:scaleX(0);transform-origin:left center}
-@media(max-width:370px){#screen-profile .profile-name-row .profile-name{max-width:calc(100% - 54px)}.finder-music-trigger{width:42px;height:42px}#finder-music-player{grid-template-columns:34px minmax(0,1fr) repeat(4,27px);gap:5px;padding-left:8px;padding-right:8px}.finder-music-cover{width:34px;height:34px}.finder-music-control{width:27px}}
+@media(max-width:370px){#screen-profile .profile-identity{padding-right:62px}.finder-music-trigger{width:52px;height:52px;border-radius:17px}#finder-music-player{grid-template-columns:36px minmax(0,1fr) repeat(4,29px);gap:5px;padding:9px 8px 11px}.finder-music-cover{width:36px;height:36px}.finder-music-control{width:29px}}

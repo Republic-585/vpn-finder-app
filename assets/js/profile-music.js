@@ -47,13 +47,27 @@
     return tracks[currentIndex] || null;
   }
   function setCover(track) {
-    coverNode.removeAttribute("src");
-    coverNode.hidden = true;
-    if (track?.thumbnail_url) {
-      coverNode.onload = () => { coverNode.hidden = false; };
-      coverNode.onerror = () => { coverNode.hidden = true; };
-      coverNode.src = track.thumbnail_url;
+    const url = typeof track?.thumbnail_url === "string" ? track.thumbnail_url : "";
+    if (!url) {
+      coverNode.hidden = true;
+      coverNode.dataset.coverUrl = "";
+      coverNode.removeAttribute("src");
+      return;
     }
+    if (coverNode.dataset.coverUrl === url) {
+      if (coverNode.complete && coverNode.naturalWidth > 0) coverNode.hidden = false;
+      return;
+    }
+    coverNode.dataset.coverUrl = url;
+    coverNode.hidden = true;
+    coverNode.onload = () => {
+      if (coverNode.dataset.coverUrl === url) coverNode.hidden = false;
+    };
+    coverNode.onerror = () => {
+      if (coverNode.dataset.coverUrl === url) coverNode.hidden = true;
+    };
+    coverNode.src = url;
+    if (coverNode.complete && coverNode.naturalWidth > 0) coverNode.hidden = false;
   }
   function renderQueue() {
     const fragment = document.createDocumentFragment();
@@ -62,6 +76,17 @@
       item.type = "button";
       item.className = "finder-music-queue-item" + (index === currentIndex ? " is-current" : "");
       item.dataset.index = String(index);
+      const thumbnail = document.createElement("img");
+      thumbnail.className = "finder-music-queue-cover";
+      thumbnail.alt = "";
+      thumbnail.loading = "lazy";
+      thumbnail.decoding = "async";
+      thumbnail.hidden = !track.thumbnail_url;
+      if (track.thumbnail_url) {
+        thumbnail.src = track.thumbnail_url;
+        thumbnail.onerror = () => { thumbnail.hidden = true; };
+        thumbnail.onload = () => { thumbnail.hidden = false; };
+      }
       const copy = document.createElement("span");
       copy.className = "finder-music-queue-copy";
       const name = document.createElement("strong");
@@ -72,7 +97,7 @@
       const duration = document.createElement("span");
       duration.className = "finder-music-queue-duration";
       duration.textContent = formatTime(track.duration);
-      item.append(copy, duration);
+      item.append(thumbnail, copy, duration);
       fragment.append(item);
     });
     queueNode.replaceChildren(fragment);

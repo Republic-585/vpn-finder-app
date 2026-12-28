@@ -58,32 +58,55 @@ function credentials(): { apiKey: string; authorization?: string } | null {
   const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   return legacy ? { apiKey: legacy, authorization: "Bearer " + legacy } : null;
 }
-async function supabaseRequest(path: string) {
+async function supabaseRequest(path: string, method = "GET", body?: unknown) {
   const auth = credentials();
   if (!auth || !SUPABASE_URL) throw new Error("Financial storage is not configured");
   const response = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/" + path, {
+    method,
     headers: {
       apikey: auth.apiKey,
       ...(auth.authorization ? { Authorization: auth.authorization } : {}),
       Accept: "application/json",
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
     },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     signal: AbortSignal.timeout(12_000),
   });
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     console.error("[financial-core] Supabase request failed", response.status, path.split("?")[0]);
-    throw new Error("Financial storage request failed");
+    const message = typeof data?.message === "string" ? data.message : "Financial storage request failed";
+    throw new Error(message);
   }
   return data;
 }
+async function rpc(name: string, args: Record<string, unknown>) {
+  return await supabaseRequest("rpc/" + name, "POST", args);
+}
+function validAmount(value: unknown): string | null {
+  if (typeof value !== "string" || !/^(?:0|[1-9]\d{0,3})(?:\.\d{1,2})?$/.test(value)) return null;
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount > 0 && amount <= 1000 ? value : null;
+}
+function validIdempotencyKey(value: unknown): string | null {
+  return typeof value === "string" && /^[A-Za-z0-9._:-]{8,80}$/.test(value) ? value : null;
+}
 async function getSummary(telegramId: number) {
+  await Promise.all([
+    rpc("financial_ensure_user_accounts", { p_telegram_id: telegramId, p_currency: "RUB" }),
+    rpc("financial_ensure_user_accounts", { p_telegram_id: telegramId, p_currency: "FTEST" }),
+  ]);
   const query = "financial_account_balances?select=account_id,account_type,currency,status,debit_total,credit_total,debit_minus_credit,balance_amount"
     + "&owner_telegram_id=eq." + telegramId + "&status=eq.active&order=currency.asc";
   const accounts = await supabaseRequest(query);
   return {
-    accounts: Array.isArray(accounts) ? accounts : [],
+    accounts: Array.isArray(accounts) ? accounts.map((account: Record<string, unknown>) => ({
+      ...account,
+      sandbox: account.currency === "FTEST",
+    })) : [],
     livePaymentsEnabled: false,
-    mode: "foundation_only",
+    sandboxEnabled: true,
+    mode: "sandbox_enabled",
   };
 }
 async function getHistory(telegramId: number) {
@@ -115,6 +138,33 @@ Deno.serve(async (req: Request) => {
     }
     if (body.action === "summary") return json({ ok: true, ...(await getSummary(telegramId)) });
     if (body.action === "history") return json({ ok: true, entries: await getHistory(telegramId) });
+    if (body.action === "sandbox_topup") {
+      const amount = validAmount(body.amount);
+      const idempotencyKey = validIdempotencyKey(body.idempotencyKey);
+      if (!amount || !idempotencyKey) return json({ ok: false, error: "Invalid sandbox top-up request" }, 400);
+      const result = await rpc("financial_sandbox_topup", {
+        p_telegram_id: telegramId, p_amount: amount, p_idempotency_key: idempotencyKey,
+      });
+      return json({ ok: true, sandbox: true, livePaymentsEnabled: false, result });
+    }
+    if (body.action === "sandbox_checkout_create") {
+      const amount = validAmount(body.amount);
+      const idempotencyKey = validIdempotencyKey(body.idempotencyKey);
+      if (!amount || !idempotencyKey) return json({ ok: false, error: "Invalid sandbox checkout request" }, 400);
+      const result = await rpc("financial_create_sandbox_checkout", {
+        p_telegram_id: telegramId, p_amount: amount, p_idempotency_key: idempotencyKey,
+      });
+      return json({ ok: true, sandbox: true, livePaymentsEnabled: false, result });
+    }
+    if (body.action === "sandbox_checkout_pay") {
+      const intentId = typeof body.intentId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.intentId)
+        ? body.intentId : null;
+      if (!intentId) return json({ ok: false, error: "Invalid checkout reference" }, 400);
+      const result = await rpc("financial_pay_sandbox_checkout", {
+        p_telegram_id: telegramId, p_intent_id: intentId,
+      });
+      return json({ ok: true, sandbox: true, livePaymentsEnabled: false, result });
+    }
     return json({ ok: false, error: "Unknown financial action" }, 400);
   } catch (error) {
     console.error("[financial-core] Request failed", error instanceof Error ? error.message : "unknown");

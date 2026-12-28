@@ -23,10 +23,10 @@
 
   function renderIdentity(data = profile) {
     const user = tg?.initDataUnsafe?.user || {};
-    const name = document.getElementById("finder-finance-user-name");
-    const username = document.getElementById("finder-finance-user-username");
-    const photo = document.getElementById("finder-finance-user-photo");
-    const fallback = document.getElementById("finder-finance-user-fallback");
+    const name = document.getElementById("partner-dashboard-user-name");
+    const username = document.getElementById("partner-dashboard-user-username");
+    const photo = document.getElementById("partner-dashboard-user-photo");
+    const fallback = document.getElementById("partner-dashboard-user-fallback");
     if (!name || !username || !photo || !fallback) return;
     const displayName = String(data?.display_name || [user.first_name,user.last_name].filter(Boolean).join(" ") || "Пользователь").trim();
     const handle = String(data?.username || user.username || "").replace(/^@/,"").trim();
@@ -137,7 +137,7 @@
     renderIdentity();
   });
 
-  const screen = document.getElementById("screen-cabinet");
+  const screen = document.getElementById("screen-partner-dashboard");
   if (!screen) return;
   const observer = new MutationObserver(() => {
     const isActive = screen.classList.contains("active");

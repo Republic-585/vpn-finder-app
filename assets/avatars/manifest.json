@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T11:05:52.257Z",
+  "generatedAt": "2026-12-28T11:46:25.071Z",
   "count": 37,
   "avatars": [
     {
@@ -303,8 +303,8 @@
       "id": "VPN-038",
       "name": "Quattro VPN",
       "file": "VPN-038.jpg",
-      "bytes": 10944,
-      "sha256": "c6b09ecc0964ce4fd832ead299cb5f6483b689583081a16348b77a2c66764197",
+      "bytes": 24702,
+      "sha256": "90d24348b744fb3331a4f2a4ab3600497b9263636ab2aedef6dd918a64106bf1",
       "sourceHost": "cdn4.telesco.pe",
       "finalHost": "cdn4.telesco.pe"
     },

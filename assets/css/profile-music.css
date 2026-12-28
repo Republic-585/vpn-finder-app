@@ -7,9 +7,9 @@
   min-height:58px;
   padding:7px 9px;
   display:grid;
-  grid-template-columns:42px minmax(0,1fr) 34px 34px 34px;
+  grid-template-columns:42px minmax(0,1fr) repeat(4,30px);
   align-items:center;
-  gap:9px;
+  gap:7px;
   transform:translateX(-50%);
   border:1px solid rgba(255,255,255,.07);
   border-radius:18px;
@@ -33,7 +33,7 @@
 .finder-music-copy strong{font-size:12px;line-height:1.25;font-weight:650}
 .finder-music-copy span{font-size:10px;line-height:1.2;color:#A9ABB1}
 .finder-music-control{
-  width:34px;height:38px;padding:0;display:grid;place-items:center;
+  width:30px;height:38px;padding:0;display:grid;place-items:center;
   border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;
 }
 .finder-music-control:active{transform:scale(.91)}

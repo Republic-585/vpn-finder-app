@@ -50,6 +50,16 @@ Status: approved target architecture; foundational implementation is being intro
 4. Partner accruals, holds, refunds, and manually approved payouts.
 5. Cabinet and wallet UI integration, finance reporting, and reconciliation automation.
 
+## Phase 2 implementation: sandbox balance and checkout
+- `financial-core` Edge Function v3 initializes a RUB account pair and a separate FTEST account pair after Telegram initData validation.
+- `FTEST` is a test-only currency. It is not RUB, has no exchange rate, cannot be used by live payment providers, and must never be shown as withdrawable or as real monetary value.
+- Sandbox top-ups create a paid test payment intent and a balanced ledger transaction. Each top-up is capped at 1,000.00 FTEST, with a 10,000 FTEST / 24-hour issuance ceiling and 20 operations per 24 hours per Telegram account.
+- Sandbox checkout intents expire after 15 minutes. Payment requires explicit `finder_balance` selection and sufficient FTEST available balance; posting debits the user liability and credits a sandbox-only revenue account.
+- Idempotency is enforced for top-ups, checkout creation, and checkout payment. Repeated payment requests return the original financial transaction instead of spending twice.
+- All four privileged database functions are `SECURITY DEFINER`, have a fixed empty search path, validate the JWT role as `service_role`, and have EXECUTE revoked from PUBLIC, anon, and authenticated. Only the trusted Edge Function uses them.
+- The API actions are `summary`, `history`, `sandbox_topup`, `sandbox_checkout_create`, and `sandbox_checkout_pay`. Amounts are decimal strings in the Edge Function; no client-supplied Telegram ID is trusted.
+- This is backend test infrastructure only. It does not activate real RUB deposits, Stars, TON, TRON, provider settlement, or live service purchases.
+
 ## Phase 1 non-goals
 - No custody of private keys or seed phrases.
 - No automatic external-wallet spending.

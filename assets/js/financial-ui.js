@@ -105,11 +105,9 @@
     const reservedAmount = amount(reserved?.balance_amount);
     root.innerHTML =
       '<section class="finder-financial-card">' +
-        '<div class="finder-financial-card-head"><span>Баланс Finder</span><small class="finder-financial-mode">RUB</small></div>' +
+        '<div class="finder-financial-card-head"><span>Доступно</span><small class="finder-financial-mode">RUB</small></div>' +
         '<strong class="finder-financial-balance">' + esc(money(availableAmount)) + '</strong>' +
         '<span class="finder-financial-reserved">Зарезервировано: ' + esc(money(reservedAmount)) + '</span>' +
-        '<p class="finder-financial-note">Внутренний баланс предназначен для оплаты сервисов и функций экосистемы Finder. Он не смешивается с активами внешних кошельков.</p>' +
-        '<p class="finder-financial-note">Пополнение и обмен криптовалюты будут доступны после подключения платёжных маршрутов и проверки операций.</p>' +
       '</section>' +
       '<section class="finder-financial-section"><h2>История операций</h2>' + renderHistory(history.entries) + '</section>' +
       '<button class="finder-financial-retry" type="button" data-financial-refresh>Обновить</button>';

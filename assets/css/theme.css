@@ -389,3 +389,11 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   translate:none!important;
   transform:none!important;
 }
+
+/* Light catalog search: keep the insertion caret and entered text visible. */
+:root[data-theme="light"] #screen-catalog .search-box > #search,
+:root[data-theme="light"] #screen-catalog .search-box > #search:focus {
+  color:#202631!important;
+  caret-color:#202631!important;
+  -webkit-text-fill-color:#202631!important;
+}

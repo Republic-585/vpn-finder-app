@@ -13,6 +13,8 @@
   let currentAdmin = null;
   let entryLoading = false;
   let dashboardLoading = false;
+  let dashboardRequest = null;
+  let dashboardLoadedAt = 0;
   let adminLoading = false;
   let step = 1;
   const stepNames = ["Сервис", "Характеристики", "Партнёрство", "Контакт"];
@@ -100,13 +102,22 @@
       if (state !== "member") cabinetButton.removeAttribute("data-go");
     }
   }
+  function getDashboardData(force = false) {
+    if (dashboardRequest) return dashboardRequest;
+    if (!force && currentDashboard && Date.now() - dashboardLoadedAt < 30000) return Promise.resolve(currentDashboard);
+    dashboardRequest = api("dashboard").then(data => {
+      currentDashboard = data;
+      dashboardLoadedAt = Date.now();
+      return data;
+    }).finally(() => { dashboardRequest = null; });
+    return dashboardRequest;
+  }
   async function loadEntry() {
     if (entryLoading) return;
     entryLoading = true;
     feedback("partner-entry-status","");
     try {
-      const data = await api("dashboard");
-      currentDashboard = data;
+      const data = await getDashboardData();
       const app = data.applications?.[0];
       currentApplication = ["changes_requested","draft"].includes(app?.status) ? app : null;
       if (data.memberships?.length) {
@@ -197,13 +208,14 @@
     const analyticsSummary = '<div class="partner-analytics-summary"><div><strong>'+fmt(totals.views)+'</strong><span>Просмотры</span></div><div><strong>'+fmt(totals.clicks)+'</strong><span>Переходы</span></div><div><strong>'+fmt(totals.unique)+'</strong><span>Уникальные</span></div></div>';
     root.innerHTML = overview+'<nav class="partner-dashboard-tabs" aria-label="Разделы кабинета">'+dashboardTabButton("services","Сервисы",totals.services)+dashboardTabButton("applications","Заявки",activeApplications.length)+dashboardTabButton("analytics","Аналитика",0)+'</nav><div class="partner-dashboard-panel" data-dashboard-panel="services"'+(dashboardTab!=="services"?' hidden':'')+'>'+(serviceGroups||'<div class="partner-empty">У вас пока нет сервисов.</div>')+'</div><div class="partner-dashboard-panel" data-dashboard-panel="applications"'+(dashboardTab!=="applications"?' hidden':'')+'><h2>Заявки</h2>'+applicationRows+'</div><div class="partner-dashboard-panel" data-dashboard-panel="analytics"'+(dashboardTab!=="analytics"?' hidden':'')+'><h2>Аналитика</h2>'+analyticsSummary+analyticsGroups+'</div>';
   }
-  async function loadDashboard() {
+  async function loadDashboard(force = false) {
+    if (currentDashboard) renderDashboardContent();
     if (dashboardLoading) return;
     dashboardLoading = true;
     const root = $("partner-dashboard-content");
-    if (root) root.innerHTML = '<div class="loading-state"><span class="loader"></span></div>';
-    try { currentDashboard = await api("dashboard"); renderDashboardContent(); }
-    catch(error) { if (root) root.innerHTML='<div class="partner-empty">'+esc(error.message)+'</div>'; }
+    if (!currentDashboard && root) root.innerHTML = '<div class="loading-state"><span class="loader"></span></div>';
+    try { currentDashboard = await getDashboardData(force); renderDashboardContent(); }
+    catch(error) { if (!currentDashboard && root) root.innerHTML='<div class="partner-empty">'+esc(error.message)+'</div>'; }
     finally { dashboardLoading=false; }
   }
   async function createRenewal(button) {
@@ -219,7 +231,7 @@
         if(!status)return;
         if(paymentStatus==="paid"){
           status.textContent="Оплата прошла. Обновляем срок…";
-          setTimeout(()=>loadDashboard(),1500);
+          setTimeout(()=>loadDashboard(true),1500);
           if(tg?.HapticFeedback?.notificationOccurred)tg.HapticFeedback.notificationOccurred("success");
         }else if(paymentStatus==="cancelled")status.textContent="Оплата отменена.";
         else if(paymentStatus==="failed")status.textContent="Не удалось открыть оплату.";
@@ -464,7 +476,7 @@
       };
       await api("request_update",{partner_id:get("partner_id"),service_id:get("service_id"),payload});
       feedback("partner-edit-status","Изменения отправлены на модерацию.");
-      $("partner-edit-section").hidden=true;await loadDashboard();
+      $("partner-edit-section").hidden=true;await loadDashboard(true);
     }catch(error){feedback("partner-edit-status",error.message,true);}
     finally{button.disabled=false;}
   }

@@ -25,6 +25,7 @@
 <script defer src="./assets/js/ton-connect.js?v=20261223-promo-nav-spring-fix-v19"></script>
 <script defer src="./assets/js/ton-diamond-local.js?v=20261226-local-diamond-v2"></script>
 <script defer src="./assets/js/app.js?v=20261228-wallet-entry-fix-v2"></script>
+<script defer src="./assets/js/financial-ui.js?v=20261228-finder-balance-ui-v1"></script>
 
 </head>
 <body>
@@ -246,6 +247,12 @@
         <p class="home-screen-status" id="home-screen-status" role="status" hidden></p>
         <button class="home-screen-action home-screen-dismiss" id="hide-home-screen-prompt" type="button">Скрыть</button>
       </section>
+      <section class="profile-menu-group finder-cabinet-menu-group" aria-label="Кабинет Finder" id="finder-cabinet-menu-group">
+        <h2 class="profile-section-title">Кабинет</h2>
+        <nav class="profile-menu" aria-label="Кабинет Finder">
+          <button class="profile-menu-row" id="finder-cabinet-menu-row" type="button" data-go="cabinet"><span class="profile-menu-leading"><span class="profile-icon-tile finder-cabinet-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"></rect><path d="M3.5 10h17M7.5 15h3"></path></svg></span><span>Кабинет Finder</span></span><span class="profile-menu-chevron" aria-hidden="true">›</span></button>
+        </nav>
+      </section>
       <section class="profile-menu-group profile-cabinet-group" aria-label="Работа с каталогом" id="profile-cabinet-group" hidden>
         <h2 class="profile-section-title">Работа с каталогом</h2>
         <nav class="profile-menu" aria-label="Работа с каталогом">
@@ -306,7 +313,14 @@
     <canvas id="finder-entity-canvas" aria-label="Живая сущность и светящийся круг"></canvas>
     <div id="entity-ai-status" data-state="loading" role="status" aria-live="polite" hidden>Проверяю связь с ИИ…</div>
   </section>
-  <section class="screen" id="screen-cabinet" data-screen="cabinet"></section>
+  <section class="screen partner-screen finder-finance-screen" id="screen-cabinet" data-screen="cabinet">
+    <div class="page-heading"><h1>Кабинет Finder</h1></div>
+    <div class="partner-dashboard-identity finder-finance-identity">
+      <div class="partner-dashboard-user-avatar"><img id="finder-finance-user-photo" alt="" hidden referrerpolicy="no-referrer"><span id="finder-finance-user-fallback">П</span></div>
+      <div class="partner-dashboard-user-meta"><strong id="finder-finance-user-name">Пользователь</strong><span id="finder-finance-user-username" hidden></span></div>
+    </div>
+    <div id="finder-financial-content" class="finder-financial-content" aria-live="polite"><div class="loading-state"><span class="loader"></span></div></div>
+  </section>
 
   <section class="screen language-screen" id="screen-language" data-screen="language">
     <div class="language-screen-heading"><h1 id="language-screen-title">Язык</h1></div>

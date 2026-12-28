@@ -1,0 +1,5 @@
+create index if not exists financial_transactions_created_by_idx on public.financial_transactions(created_by_telegram_id) where created_by_telegram_id is not null;
+create index if not exists financial_transactions_reversed_by_idx on public.financial_transactions(reversed_by_transaction_id) where reversed_by_transaction_id is not null;
+create index if not exists financial_refunds_requested_by_idx on public.financial_refunds(requested_by_telegram_id) where requested_by_telegram_id is not null;
+create index if not exists partner_accruals_source_transaction_idx on public.partner_accruals(source_financial_transaction_id);
+create index if not exists partner_payout_requests_requested_by_idx on public.partner_payout_requests(requested_by_telegram_id);

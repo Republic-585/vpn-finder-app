@@ -2,7 +2,8 @@
   const tg = window.Telegram?.WebApp;
   const config = window.FinderSupabaseConfig;
   const root = document.getElementById("finder-music-player");
-  if (!root || !tg?.initData || !config?.url || !config?.publishableKey) return;
+  const trigger = document.getElementById("finder-music-trigger");
+  if (!root || !trigger || !tg?.initData || !config?.url || !config?.publishableKey) return;
 
   const titleNode = root.querySelector("[data-music-title]");
   const artistNode = root.querySelector("[data-music-artist]");
@@ -21,6 +22,7 @@
   let currentIndex = 0;
   let loaded = false;
   let queueOpen = false;
+  let panelOpen = false;
   let activeUserId = Number(tg.initDataUnsafe?.user?.id || 0);
 
   const endpoint = config.url.replace(/\/$/, "") + "/functions/v1/telegram-bot";
@@ -120,6 +122,25 @@
     }
     selectTrack(currentIndex, true);
   }
+  trigger.addEventListener("click", () => {
+    panelOpen = !panelOpen;
+    root.hidden = !panelOpen;
+    trigger.setAttribute("aria-expanded", String(panelOpen));
+  });
+  document.addEventListener("click", event => {
+    if (!panelOpen || root.contains(event.target) || trigger.contains(event.target)) return;
+    panelOpen = false;
+    root.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+    queueOpen = false;
+    render();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !panelOpen) return;
+    panelOpen = false;
+    root.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+  });
   playButton.addEventListener("click", togglePlayback);
   root.querySelector("[data-music-next]").addEventListener("click", () => selectTrack(currentIndex + 1, true));
   root.querySelector("[data-music-previous]").addEventListener("click", () => {
@@ -158,7 +179,9 @@
         root.hidden = true;
         return;
       }
-      root.hidden = false;
+      trigger.hidden = false;
+      root.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
       currentIndex = 0;
       selectTrack(0, false);
       render();
@@ -166,6 +189,7 @@
       loaded = false;
       console.warn("[Finder music] Profile audio unavailable:", error?.message || error);
       root.hidden = true;
+      trigger.hidden = true;
     }
   }
 
@@ -179,6 +203,9 @@
       audio.pause();
       audio.removeAttribute("src");
       root.hidden = true;
+      trigger.hidden = true;
+      panelOpen = false;
+      trigger.setAttribute("aria-expanded", "false");
       loadProfileMusic();
     }
   });

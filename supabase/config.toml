@@ -12,3 +12,9 @@ verify_jwt = false
 
 [functions.affiliate-redirect]
 verify_jwt = false
+
+[functions.wallet-data]
+verify_jwt = false
+
+[functions.financial-core]
+verify_jwt = false

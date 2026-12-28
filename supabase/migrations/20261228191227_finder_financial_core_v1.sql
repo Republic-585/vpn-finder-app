@@ -46,7 +46,8 @@ create table public.financial_ledger_entries (
  side text not null check (side in ('debit','credit')),
  amount numeric(38,18) not null check (amount>0),
  currency text not null check (currency ~ '^[A-Z0-9_]{2,12}$'),
- description text, created_at timestamptz not null default now()
+ description text, created_at timestamptz not null default now(),
+ constraint financial_ledger_entry_description_length check (description is null or char_length(description)<=240)
 );
 create index financial_ledger_entries_transaction_idx on public.financial_ledger_entries(transaction_id);
 create index financial_ledger_entries_account_idx on public.financial_ledger_entries(account_id,created_at desc);
@@ -113,7 +114,9 @@ create table public.payment_intents (
  idempotency_key text not null unique check (char_length(idempotency_key) between 8 and 180),
  reference_type text, reference_id text, expires_at timestamptz, paid_at timestamptz,
  metadata jsonb not null default '{}'::jsonb,
- created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+ created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+ constraint payment_intents_reference_type_length check (reference_type is null or char_length(reference_type)<=64),
+ constraint payment_intents_reference_id_length check (reference_id is null or char_length(reference_id)<=180)
 );
 create index payment_intents_user_idx on public.payment_intents(telegram_id,created_at desc);
 create index payment_intents_status_idx on public.payment_intents(status,created_at);
@@ -152,7 +155,8 @@ create table public.financial_refunds (
  provider_refund_id text, reason text,
  idempotency_key text not null unique check (char_length(idempotency_key) between 8 and 180),
  requested_by_telegram_id bigint references public.telegram_profiles(telegram_id) on delete restrict,
- processed_at timestamptz, created_at timestamptz not null default now()
+ processed_at timestamptz, created_at timestamptz not null default now(),
+ constraint financial_refunds_provider_id_length check (provider_refund_id is null or char_length(provider_refund_id)<=220)
 );
 create unique index financial_refunds_provider_external_uq on public.financial_refunds(payment_provider_transaction_id,provider_refund_id) where provider_refund_id is not null;
 
@@ -176,7 +180,8 @@ create table public.partner_payout_requests (
  destination_token_ref text,
  status text not null default 'requested' check (status in ('requested','approved','processing','paid','rejected','cancelled','failed','review_required')),
  idempotency_key text not null unique check (char_length(idempotency_key) between 8 and 180),
- provider_payout_id text, admin_note text, requested_at timestamptz not null default now(), processed_at timestamptz
+ provider_payout_id text, admin_note text, requested_at timestamptz not null default now(), processed_at timestamptz,
+ constraint partner_payout_destination_ref_length check (destination_token_ref is null or char_length(destination_token_ref)<=220)
 );
 create index partner_payout_requests_partner_idx on public.partner_payout_requests(partner_id,status,requested_at desc);
 

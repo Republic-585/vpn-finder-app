@@ -597,3 +597,14 @@
 .finder-financial-row-amount.is-incoming{color:#28A66A}
 .finder-financial-empty,.finder-financial-error{padding:14px 0;color:var(--secondary);font-size:var(--type-body);line-height:1.45}
 .finder-financial-retry{justify-self:start;padding:7px 0;border:0;background:transparent;color:var(--bright);font:inherit;font-size:var(--type-control);font-weight:600}
+
+
+/* Unified Finder Cabinet: personal finance and partner workspace in one screen. */
+.finder-cabinet-finance,.finder-cabinet-wallets{display:grid;gap:12px;margin:0 0 24px}
+.finder-cabinet-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}
+.finder-cabinet-section-head h2{margin:0;color:var(--text);font-size:var(--type-card-title);font-weight:650}
+.finder-cabinet-section-head>span{color:var(--muted);font-size:var(--type-caption)}
+.finder-cabinet-activity-head{margin-top:8px}
+.finder-cabinet-wallets-content{padding:16px;border-radius:16px;background:var(--panel);color:var(--secondary);font-size:var(--type-secondary);line-height:1.45}
+.finder-cabinet-wallets-content p{margin:0}
+.finder-cabinet-wallets-content .finder-wallet-entry{display:flex;align-items:center;justify-content:space-between;gap:12px}

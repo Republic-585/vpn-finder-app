@@ -414,7 +414,7 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 }
 
 
-/* Finder universal advertising slide: quiet, theme-aware and visually consistent with the catalog. */
+/* Finder universal advertising slide: shared type scale and bespoke editorial artwork. */
 #screen-catalog .catalog-promo-carousel .finder-ad-wrap{
   overflow:visible!important;
   border:0!important;
@@ -447,22 +447,23 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   flex-direction:column;
   align-items:flex-start;
   justify-content:center;
-  gap:13px;
+  gap:12px;
 }
 #screen-catalog .finder-ad-copy h2{
   max-width:100%;
   margin:0;
   color:#202631;
-  font-family:inherit;
-  font-size:clamp(19px,5.5vw,24px);
-  font-weight:740;
-  line-height:1.13;
-  letter-spacing:-.045em;
+  font-family:var(--font-family);
+  font-size:var(--type-card-title);
+  font-weight:var(--weight-semibold);
+  line-height:1.25;
+  letter-spacing:-.02em;
 }
 #screen-catalog .finder-ad-link{
   display:inline-flex;
   align-items:center;
   justify-content:flex-start;
+  gap:5px;
   min-height:24px;
   margin:0;
   padding:0;
@@ -470,33 +471,58 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   border-radius:0;
   background:transparent;
   color:#287FE8;
-  font:inherit;
-  font-size:14px;
-  font-weight:650;
+  font-family:var(--font-family);
+  font-size:var(--type-control);
+  font-weight:var(--weight-semibold);
   line-height:1.2;
+  letter-spacing:normal;
+  text-decoration:underline;
+  text-decoration-thickness:1px;
+  text-underline-offset:3px;
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
+}
+#screen-catalog .finder-ad-link svg{
+  display:block;
+  width:14px;
+  height:14px;
+  flex:none;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
 }
 #screen-catalog .finder-ad-link:active{opacity:.72}
 #screen-catalog .finder-ad-art{
   position:absolute;
   z-index:1;
-  right:1%;
-  bottom:1%;
-  width:48%;
-  height:96%;
+  right:0;
+  bottom:0;
+  width:51%;
+  height:100%;
   overflow:visible;
   pointer-events:none;
 }
-#screen-catalog .finder-ad-art-shadow{fill:rgba(42,59,83,.10)}
-#screen-catalog .finder-ad-art-back{fill:#D7E1F0}
-#screen-catalog .finder-ad-art-card{fill:#FFFFFF;stroke:#DCE3ED;stroke-width:1.2}
-#screen-catalog .finder-ad-art-mark{fill:#DCE8FA}
-#screen-catalog .finder-ad-art-line{fill:#9CB5D9}
-#screen-catalog .finder-ad-art-line-soft{fill:#E0E6EF}
-#screen-catalog .finder-ad-art-accent{fill:#E8BFAE}
-#screen-catalog .finder-ad-art-plus{fill:none;stroke:#FFFFFF;stroke-width:2.4;stroke-linecap:round}
-#screen-catalog .finder-ad-art-dot{fill:#C9D8EF}
+#screen-catalog .finder-ad-art-shadow{fill:rgba(38,45,57,.15)}
+#screen-catalog .finder-ad-art-shadow-soft{fill:rgba(38,45,57,.08)}
+#screen-catalog .finder-ad-art-pearl{fill:url(#finder-ad-pearl)}
+#screen-catalog .finder-ad-art-fold{fill:url(#finder-ad-fold)}
+#screen-catalog .finder-ad-art-fold-light{fill:url(#finder-ad-fold-light)}
+#screen-catalog .finder-ad-art-fold-dark{fill:url(#finder-ad-fold-dark)}
+#screen-catalog .finder-ad-art-orb{fill:url(#finder-ad-orb)}
+#screen-catalog .finder-ad-art-highlight{
+  fill:none;
+  stroke:rgba(255,255,255,.82);
+  stroke-width:1.6;
+  stroke-linecap:round;
+}
+#screen-catalog .finder-ad-art-detail{
+  fill:none;
+  stroke:rgba(89,105,127,.32);
+  stroke-width:1;
+  stroke-linecap:round;
+}
 #screen-catalog .finder-ad-dismiss{
   position:absolute!important;
   z-index:4!important;
@@ -537,15 +563,10 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 }
 :root[data-theme="dark"] #screen-catalog .finder-ad-copy h2{color:#F4F5F7}
 :root[data-theme="dark"] #screen-catalog .finder-ad-link{color:#82B5FF}
-:root[data-theme="dark"] #screen-catalog .finder-ad-art-shadow{fill:rgba(0,0,0,.18)}
-:root[data-theme="dark"] #screen-catalog .finder-ad-art-back{fill:#465264}
-:root[data-theme="dark"] #screen-catalog .finder-ad-art-card{fill:#DCE4EF;stroke:#BFCBDD}
-:root[data-theme="dark"] #screen-catalog .finder-ad-art-mark{fill:#AFC6E8}
-:root[data-theme="dark"] #screen-catalog .finder-ad-art-line{fill:#7F9CC4}
-:root[data-theme="dark"] #screen-catalog .finder-ad-art-line-soft{fill:#B8C5D8}
-:root[data-theme="dark"] #screen-catalog .finder-ad-art-accent{fill:#C58F7B}
-:root[data-theme="dark"] #screen-catalog .finder-ad-art-plus{stroke:#30343B}
-:root[data-theme="dark"] #screen-catalog .finder-ad-art-dot{fill:#7289A8}
+:root[data-theme="dark"] #screen-catalog .finder-ad-art-shadow{fill:rgba(0,0,0,.24)}
+:root[data-theme="dark"] #screen-catalog .finder-ad-art-shadow-soft{fill:rgba(0,0,0,.14)}
+:root[data-theme="dark"] #screen-catalog .finder-ad-art-highlight{stroke:rgba(255,255,255,.56)}
+:root[data-theme="dark"] #screen-catalog .finder-ad-art-detail{stroke:rgba(22,28,37,.45)}
 :root[data-theme="dark"] #screen-catalog .finder-ad-dismiss{
   background:#454B55!important;
   color:#F0F2F5!important;
@@ -557,7 +578,7 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 @media(max-width:380px){
   #screen-catalog .finder-ad-banner{height:134px;min-height:134px;max-height:134px;padding:16px 15px 15px 17px}
   #screen-catalog .finder-ad-copy{flex-basis:60%;gap:11px}
-  #screen-catalog .finder-ad-copy h2{font-size:clamp(18px,5.4vw,21px)}
-  #screen-catalog .finder-ad-art{right:0;width:47%;height:92%}
+  #screen-catalog .finder-ad-copy h2{font-size:var(--type-card-title)}
+  #screen-catalog .finder-ad-art{right:0;width:49%;height:96%}
   #screen-catalog .finder-ad-dismiss{top:8px!important;right:8px!important;width:33px!important;height:33px!important}
 }

@@ -14,6 +14,7 @@
   const progressNode = root.querySelector("[data-music-progress]");
   const audio = new Audio();
   audio.preload = "none";
+  audio.playsInline = true;
   audio.crossOrigin = "anonymous";
 
   let tracks = [];

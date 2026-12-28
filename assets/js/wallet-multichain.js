@@ -59,7 +59,7 @@
     if(!groups.length) {
       list='<div class="wallet-multichain-empty">'+(ton&&!savedTon
         ?'TON уже подключён. Добавьте публичный адрес в список Finder.<br><button type="button" class="wallet-multichain-text-action" data-save-ton>Добавить TON-адрес</button>'
-        :'Здесь будут ваши внешние кошельки и публичные адреса.')+'</div>';
+        :'Нет подключённых кошельков.')+'</div>';
     } else {
       list='<div class="wallet-multichain-list">'+groups.map(group=>{
         const first=group.items[0],label=first.wallet_label||first.provider_name||"Внешний кошелёк";
@@ -72,10 +72,10 @@
     let portfolio="";
     if(state.portfolio?.providerConfigured) {
       const totals=state.portfolio.totals||{};
-      portfolio='<div class="wallet-multichain-total"><span>Общая стоимость добавленных активов</span>'+
+      portfolio='<div class="wallet-multichain-total"><span>Стоимость активов</span>'+
         '<strong>'+(typeof totals.usd==="number"?esc(money(totals.usd,"USD")):"—")+'</strong>'+
         '<small>'+(typeof totals.rub==="number"?esc(money(totals.rub,"RUB")):"Курс RUB временно недоступен")+'</small>'+
-        (state.portfolio.stale?'<small>Часть данных не обновилась. Показаны последние доступные значения.</small>':'')+'</div>';
+        (state.portfolio.stale?'<small>Не все данные обновлены.</small>':'')+'</div>';
       const assets=(state.portfolio.assets||[]).filter(x=>!state.hideZero||Number(x.amount)!==0);
       portfolio+='<div class="wallet-multichain-assets-heading"><strong>Активы</strong><label><input type="checkbox" data-hide-zero '+(state.hideZero?"checked":"")+'><span>Скрыть нулевые</span></label></div>';
       portfolio+=assets.length?'<div class="wallet-multichain-assets">'+assets.map(asset=>{
@@ -87,12 +87,10 @@
           '<div class="wallet-multichain-asset-value"><span>'+esc(fmt(Number(asset.amount),6))+' '+esc(asset.symbol)+'</span><small>'+esc(values)+'</small></div></div>';
       }).join("")+'</div>':'<div class="wallet-multichain-empty">Нет активов для отображения.</div>';
     } else if(groups.length) {
-      portfolio='<div class="wallet-multichain-provider-note">Оценка мультисетевого портфеля появится после подключения ключа индексатора CoinStats к серверу Finder.</div>';
+      portfolio='<div class="wallet-multichain-provider-note">Оценка активов недоступна.</div>';
     }
 
-    section.innerHTML='<div class="wallet-multichain-heading"><div><h2>Мои кошельки</h2><p>Внешние кошельки и адреса</p></div>'+
-      '<button type="button" class="wallet-multichain-add" data-add aria-label="Добавить кошелёк"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button></div>'+
-      list+portfolio;
+    section.innerHTML=list+portfolio;
     root.querySelector(".wallet-multichain-section")?.remove();
     root.appendChild(section);
     section.querySelector("[data-add]")?.addEventListener("click",openConnectSheet);

@@ -669,7 +669,20 @@
   </section>
 
   <section class="screen partner-screen" id="screen-partner-dashboard" data-screen="partner-dashboard">
-    <div class="page-heading"><h1>Кабинет</h1><p id="partner-dashboard-name"></p></div>
+    <div class="page-heading">
+      <h1>Кабинет</h1>
+      <div class="partner-dashboard-identity" id="partner-dashboard-identity">
+        <div class="partner-dashboard-user-avatar">
+          <img id="partner-dashboard-user-photo" alt="" hidden referrerpolicy="no-referrer">
+          <span id="partner-dashboard-user-fallback">П</span>
+        </div>
+        <div class="partner-dashboard-user-meta">
+          <strong id="partner-dashboard-user-name">Пользователь</strong>
+          <span id="partner-dashboard-user-username" hidden></span>
+        </div>
+      </div>
+      <p id="partner-dashboard-name"></p>
+    </div>
     <div id="partner-dashboard-content" class="partner-dashboard-content"><div class="loading-state"></div></div>
     <section class="partner-edit-section" id="partner-edit-section" hidden>
       <div class="page-heading"><h2>Изменить данные</h2></div>

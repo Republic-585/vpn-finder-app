@@ -158,6 +158,8 @@
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape" || !panelOpen) return;
     panelOpen = false;
+    queueOpen = false;
+    root.classList.remove("is-queue-open");
     root.hidden = true;
     trigger.setAttribute("aria-expanded", "false");
   });

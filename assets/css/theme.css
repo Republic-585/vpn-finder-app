@@ -347,6 +347,15 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 }
 
 
+/* Light catalog search: keep the shrinking surface synchronized with its contents. */
+:root[data-theme="light"] #screen-catalog .search-box::before {
+  height:58px!important;
+  transform:scaleY(var(--search-capsule-scale,1))!important;
+  transform-origin:top center!important;
+  transition:none!important;
+  will-change:transform,opacity!important;
+}
+
 /* Light catalog search: focusing the field must not animate its capsule shape. */
 :root[data-theme="light"] #screen-catalog .search-box:focus-within::before,
 :root[data-theme="light"] #screen-catalog .search-box:has(#search:focus)::before {

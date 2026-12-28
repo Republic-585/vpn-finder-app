@@ -21,6 +21,7 @@
   -webkit-tap-highlight-color:transparent;
 }
 #finder-music-player[hidden]{display:none!important}
+.finder-music-cover[hidden]{display:none!important}
 .finder-music-cover{
   width:42px;height:42px;display:block;overflow:hidden;
   border-radius:11px;background:var(--raised,#35373C);object-fit:cover;

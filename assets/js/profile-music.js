@@ -84,8 +84,8 @@
     setCover(track);
     const playing = !audio.paused && !audio.ended;
     playIcon.innerHTML = playing
-      ? '<path d="M8 5h3v14H8zM15 5h3v14h-3z"/>'
-      : '<path d="m8 5 11 7-11 7z"/>';
+      ? '<path d="M8.4 6.2h1.8c.7 0 1.2.5 1.2 1.2v9.2c0 .7-.5 1.2-1.2 1.2H8.4c-.7 0-1.2-.5-1.2-1.2V7.4c0-.7.5-1.2 1.2-1.2Zm5.4 0h1.8c.7 0 1.2.5 1.2 1.2v9.2c0 .7-.5 1.2-1.2 1.2h-1.8c-.7 0-1.2-.5-1.2-1.2V7.4c0-.7.5-1.2 1.2-1.2Z"/>'
+      : '<path d="M8.2 5.9c-.8-.5-1.8.1-1.8 1v10.2c0 .9 1 1.5 1.8 1l8.4-5.1c.7-.4.7-1.4 0-1.8L8.2 5.9Z"/>';
     playButton.setAttribute("aria-label", playing ? "Пауза" : "Воспроизвести");
     queueButton.setAttribute("aria-expanded", String(queueOpen));
     queueNode.hidden = !queueOpen;

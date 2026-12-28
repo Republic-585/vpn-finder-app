@@ -8,6 +8,7 @@
   const titleNode = root.querySelector("[data-music-title]");
   const artistNode = root.querySelector("[data-music-artist]");
   const coverNode = root.querySelector("[data-music-cover]");
+  const coverPlaceholder = root.querySelector("[data-music-cover-placeholder]");
   const playButton = root.querySelector("[data-music-play]");
   const playIcon = root.querySelector("[data-music-play-icon]");
   const queueButton = root.querySelector("[data-music-queue-toggle]");
@@ -48,26 +49,39 @@
   }
   function setCover(track) {
     const url = typeof track?.thumbnail_url === "string" ? track.thumbnail_url : "";
-    if (!url) {
+    const showPlaceholder = () => {
       coverNode.hidden = true;
+      if (coverPlaceholder) coverPlaceholder.hidden = false;
+    };
+    if (!url) {
       coverNode.dataset.coverUrl = "";
       coverNode.removeAttribute("src");
+      showPlaceholder();
       return;
     }
     if (coverNode.dataset.coverUrl === url) {
-      if (coverNode.complete && coverNode.naturalWidth > 0) coverNode.hidden = false;
+      if (coverNode.complete && coverNode.naturalWidth > 0) {
+        coverNode.hidden = false;
+        if (coverPlaceholder) coverPlaceholder.hidden = true;
+      }
       return;
     }
     coverNode.dataset.coverUrl = url;
     coverNode.hidden = true;
+    if (coverPlaceholder) coverPlaceholder.hidden = true;
     coverNode.onload = () => {
-      if (coverNode.dataset.coverUrl === url) coverNode.hidden = false;
+      if (coverNode.dataset.coverUrl !== url) return;
+      coverNode.hidden = false;
+      if (coverPlaceholder) coverPlaceholder.hidden = true;
     };
     coverNode.onerror = () => {
-      if (coverNode.dataset.coverUrl === url) coverNode.hidden = true;
+      if (coverNode.dataset.coverUrl === url) showPlaceholder();
     };
     coverNode.src = url;
-    if (coverNode.complete && coverNode.naturalWidth > 0) coverNode.hidden = false;
+    if (coverNode.complete && coverNode.naturalWidth > 0) {
+      coverNode.hidden = false;
+      if (coverPlaceholder) coverPlaceholder.hidden = true;
+    }
   }
   function renderQueue() {
     const fragment = document.createDocumentFragment();
@@ -81,11 +95,16 @@
       thumbnail.alt = "";
       thumbnail.loading = "lazy";
       thumbnail.decoding = "async";
+      const placeholder = document.createElement("span");
+      placeholder.className = "finder-music-queue-placeholder";
+      placeholder.setAttribute("aria-hidden", "true");
+      placeholder.textContent = "♫";
       thumbnail.hidden = !track.thumbnail_url;
+      placeholder.hidden = Boolean(track.thumbnail_url);
       if (track.thumbnail_url) {
         thumbnail.src = track.thumbnail_url;
-        thumbnail.onerror = () => { thumbnail.hidden = true; };
-        thumbnail.onload = () => { thumbnail.hidden = false; };
+        thumbnail.onerror = () => { thumbnail.hidden = true; placeholder.hidden = false; };
+        thumbnail.onload = () => { thumbnail.hidden = false; placeholder.hidden = true; };
       }
       const copy = document.createElement("span");
       copy.className = "finder-music-queue-copy";
@@ -97,7 +116,7 @@
       const duration = document.createElement("span");
       duration.className = "finder-music-queue-duration";
       duration.textContent = formatTime(track.duration);
-      item.append(thumbnail, copy, duration);
+      item.append(thumbnail, placeholder, copy, duration);
       fragment.append(item);
     });
     queueNode.replaceChildren(fragment);

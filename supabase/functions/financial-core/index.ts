@@ -1,5 +1,5 @@
 // Finder Financial Core read API.
-// This phase exposes no payment, balance mutation, or payout actions.
+// Real payment rails remain disabled; only isolated FTEST sandbox operations are available.
 // Every request is authenticated against Telegram Mini App initData.
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";

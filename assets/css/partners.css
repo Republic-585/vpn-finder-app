@@ -559,3 +559,14 @@
 .partner-dashboard-application-note strong{color:var(--secondary);font-size:var(--type-caption);font-weight:var(--weight-semibold)}
 .partner-dashboard-application-note p{margin:0;color:var(--text);font-size:var(--type-secondary);line-height:1.45}
 .partner-dashboard-application .partner-action-row{padding-top:2px}
+
+
+/* Compact Telegram identity in the Cabinet header. */
+.partner-dashboard-identity{display:flex;align-items:center;gap:12px;margin-top:14px;min-width:0}
+.partner-dashboard-user-avatar{position:relative;display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;overflow:hidden;border-radius:50%;background:var(--raised);color:var(--secondary);font-size:19px;font-weight:var(--weight-semibold)}
+.partner-dashboard-user-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.partner-dashboard-user-avatar img[hidden]{display:none}
+.partner-dashboard-user-meta{display:grid;gap:3px;min-width:0}
+.partner-dashboard-user-meta strong{overflow:hidden;color:var(--text);font-size:var(--type-control);font-weight:var(--weight-semibold);text-overflow:ellipsis;white-space:nowrap}
+.partner-dashboard-user-meta span{color:var(--muted);font-size:var(--type-caption);line-height:1.35}
+.partner-dashboard-user-meta span[hidden]{display:none}

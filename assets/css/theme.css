@@ -247,3 +247,22 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   background:#2481F3!important;
 }
 
+
+
+/* Catalog · softer light-theme action and category selection. */
+:root[data-theme="light"] #screen-catalog .catalog-add-button {
+  background:#E8ECF2!important;
+  color:#566170!important;
+  box-shadow:0 2px 8px rgba(35,48,66,.035)!important;
+}
+:root[data-theme="light"] #screen-catalog .catalog-add-button:active {
+  background:#E1E7EF!important;
+  filter:none!important;
+}
+:root[data-theme="light"] #screen-catalog .catalog-category-blob {
+  background:#E3EAF3!important;
+  box-shadow:0 2px 9px rgba(45,65,91,.055)!important;
+}
+:root[data-theme="light"] #screen-catalog .catalog-category-chip.is-active {
+  color:#344255!important;
+}

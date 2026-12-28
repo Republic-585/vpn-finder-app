@@ -20,7 +20,9 @@
   audio.crossOrigin = "anonymous";
 
   let tracks = [];
+  let mode = "telegram";
   let currentIndex = 0;
+  let radioErrorSkips = 0;
   let loaded = false;
   let musicLinksLoadedAt = 0;
   let queueOpen = false;
@@ -116,7 +118,7 @@
       copy.append(name, artist);
       const duration = document.createElement("span");
       duration.className = "finder-music-queue-duration";
-      duration.textContent = formatTime(track.duration);
+      duration.textContent = mode === "radio" ? "LIVE" : formatTime(track.duration);
       item.append(thumbnail, placeholder, copy, duration);
       fragment.append(item);
     });
@@ -131,8 +133,9 @@
     const track = currentTrack();
     if (!track) return;
     titleNode.textContent = track.title || "Без названия";
-    artistNode.textContent = track.performer || "Telegram";
+    artistNode.textContent = mode === "radio" ? (track.performer || "Finder Radio") : (track.performer || "Telegram");
     setCover(track);
+    if (progressNode?.parentElement) progressNode.parentElement.hidden = mode === "radio";
     const playing = !audio.paused && !audio.ended;
     const playPath = '<path d="M8.2 5.9c-.8-.5-1.8.1-1.8 1v10.2c0 .9 1 1.5 1.8 1l8.4-5.1c.7-.4.7-1.4 0-1.8L8.2 5.9Z"/>';
     const pausePath = '<path d="M8.4 6.2h1.8c.7 0 1.2.5 1.2 1.2v9.2c0 .7-.5 1.2-1.2 1.2H8.4c-.7 0-1.2-.5-1.2-1.2V7.4c0-.7.5-1.2 1.2-1.2Zm5.4 0h1.8c.7 0 1.2.5 1.2 1.2v9.2c0 .7-.5 1.2-1.2 1.2h-1.8c-.7 0-1.2-.5-1.2-1.2V7.4c0-.7.5-1.2 1.2-1.2Z"/>';
@@ -145,7 +148,7 @@
     updateQueueSelection();
   }
   async function refreshMusicLinksIfNeeded() {
-    if (Date.now() - musicLinksLoadedAt < 8 * 60 * 1000) return;
+    if (mode !== "telegram" || Date.now() - musicLinksLoadedAt < 8 * 60 * 1000) return;
     const result = await request({ action: "getProfileAudios" });
     const freshTracks = Array.isArray(result.audios) ? result.audios : [];
     if (!freshTracks.length) throw new Error("Profile music list is empty");
@@ -162,7 +165,7 @@
     if (!tracks.length) return;
     currentIndex = (index + tracks.length) % tracks.length;
     try {
-      await refreshMusicLinksIfNeeded();
+      if (mode === "telegram") await refreshMusicLinksIfNeeded();
     } catch (error) {
       console.warn("[Finder music] Could not refresh expired track links:", error?.message || error);
     }
@@ -256,10 +259,78 @@
     const duration = Number(audio.duration) || Number(currentTrack()?.duration) || 0;
     progressNode.style.transform = "scaleX(" + (duration > 0 ? Math.min(1, audio.currentTime / duration) : 0) + ")";
   });
+  audio.addEventListener("playing", () => { radioErrorSkips = 0; });
   audio.addEventListener("error", () => {
     root.dataset.musicError = "playback";
+    if (mode === "radio" && radioErrorSkips < 2 && tracks.length > 1) {
+      radioErrorSkips += 1;
+      selectTrack(currentIndex + 1, true);
+    }
   });
 
+  const radioGenres = [
+    { tag: "electronic", label: "Electronic" },
+    { tag: "hip-hop", label: "Hip-Hop" },
+    { tag: "rock", label: "Rock" },
+    { tag: "chillout", label: "Chill" },
+    { tag: "jazz", label: "Jazz" },
+    { tag: "pop", label: "Pop" },
+    { tag: "classical", label: "Classical" }
+  ];
+  async function loadRadioStations() {
+    mode = "radio";
+    const results = await Promise.allSettled(radioGenres.map(async genre => {
+      const url = new URL("https://de1.api.radio-browser.info/json/stations/search");
+      url.searchParams.set("tag", genre.tag);
+      url.searchParams.set("limit", "8");
+      url.searchParams.set("hidebroken", "true");
+      url.searchParams.set("lastcheckok", "1");
+      url.searchParams.set("is_https", "true");
+      url.searchParams.set("order", "clickcount");
+      url.searchParams.set("reverse", "true");
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      try {
+        const response = await fetch(url.toString(), {
+          method: "GET",
+          headers: { Accept: "application/json" },
+          signal: controller.signal,
+          cache: "no-store"
+        });
+        if (!response.ok) throw new Error("Radio directory returned " + response.status);
+        const stations = await response.json();
+        return (Array.isArray(stations) ? stations : []).map(station => {
+          const stream = typeof station.url_resolved === "string" ? station.url_resolved : "";
+          const artwork = typeof station.favicon === "string" && station.favicon.startsWith("https://") ? station.favicon : "";
+          return {
+            file_unique_id: "radio:" + String(station.stationuuid || stream),
+            title: String(station.name || "Radio station").trim(),
+            performer: genre.label,
+            duration: 0,
+            playable: stream.startsWith("https://"),
+            stream_url: stream.startsWith("https://") ? stream : "",
+            thumbnail_url: artwork
+          };
+        }).filter(station => station.playable && station.stream_url);
+      } finally {
+        clearTimeout(timeout);
+      }
+    }));
+    const unique = new Map();
+    results.forEach(result => {
+      if (result.status !== "fulfilled") return;
+      result.value.forEach(station => {
+        if (station.file_unique_id && !unique.has(station.file_unique_id)) unique.set(station.file_unique_id, station);
+      });
+    });
+    tracks = Array.from(unique.values());
+    currentIndex = 0;
+    radioErrorSkips = 0;
+    if (!tracks.length) throw new Error("No working HTTPS radio stations were found");
+    renderQueue();
+    render();
+    return tracks.length;
+  }
   async function loadProfileMusic() {
     if (loaded) return;
     loaded = true;
@@ -267,8 +338,13 @@
       const result = await request({ action: "getProfileAudios" });
       tracks = Array.isArray(result.audios) ? result.audios : [];
       musicLinksLoadedAt = Date.now();
+      mode = "telegram";
+      if (!tracks.length || !tracks.some(track => track.playable && track.stream_url)) {
+        await loadRadioStations();
+      }
       if (!tracks.length) {
         root.hidden = true;
+        trigger.hidden = true;
         return;
       }
       trigger.hidden = false;
@@ -292,6 +368,8 @@
     if (nextUserId && nextUserId !== activeUserId) {
       activeUserId = nextUserId;
       tracks = [];
+      mode = "telegram";
+      radioErrorSkips = 0;
       loaded = false;
       audio.pause();
       audio.removeAttribute("src");

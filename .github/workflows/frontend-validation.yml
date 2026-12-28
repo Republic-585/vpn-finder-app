@@ -20,6 +20,7 @@ jobs:
       - name: Check application JavaScript syntax
         run: |
           node --check assets/js/app.js
+          node --check assets/js/profile-music.js
           node --check assets/js/wallet-network-registry.js
           node --check assets/js/wallet-multichain.js
           node --check assets/js/partners.js

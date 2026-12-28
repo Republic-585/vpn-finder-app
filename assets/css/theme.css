@@ -406,3 +406,9 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 :root[data-theme="light"] #screen-catalog .search-box > #clear-search span {
   color:#202631!important;
 }
+
+
+/* Light catalog: keep the plus symbol white on its blue circular backing. */
+:root[data-theme="light"] #screen-catalog .catalog-add-button .catalog-add-icon svg {
+  stroke:#FFFFFF!important;
+}

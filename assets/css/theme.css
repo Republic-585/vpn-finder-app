@@ -277,9 +277,9 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 
 /* Light catalog: quiet, non-rectangular section controls. */
 :root[data-theme="light"] #screen-catalog .catalog-topline .catalog-add-button {
-  background:#DCE3EC!important;
-  color:#344154!important;
-  box-shadow:0 3px 11px rgba(35,47,63,.09)!important;
+  background:#E5E5EA!important;
+  color:#3A3A3C!important;
+  box-shadow:none!important;
 }
 :root[data-theme="light"] #screen-catalog .catalog-topline .catalog-add-button:active {
   background:#D3DCE7!important;

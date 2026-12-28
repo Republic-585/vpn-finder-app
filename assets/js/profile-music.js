@@ -56,7 +56,7 @@
     }
   }
   function renderQueue() {
-    queueNode.replaceChildren();
+    const fragment = document.createDocumentFragment();
     tracks.forEach((track, index) => {
       const item = document.createElement("button");
       item.type = "button";
@@ -73,7 +73,13 @@
       duration.className = "finder-music-queue-duration";
       duration.textContent = formatTime(track.duration);
       item.append(copy, duration);
-      queueNode.append(item);
+      fragment.append(item);
+    });
+    queueNode.replaceChildren(fragment);
+  }
+  function updateQueueSelection() {
+    queueNode.querySelectorAll(".finder-music-queue-item").forEach((item, index) => {
+      item.classList.toggle("is-current", index === currentIndex);
     });
   }
   function render() {
@@ -91,7 +97,7 @@
     playButton.setAttribute("aria-label", playing ? "Пауза" : "Воспроизвести");
     queueButton.setAttribute("aria-expanded", String(queueOpen));
     root.classList.toggle("is-queue-open", queueOpen);
-    renderQueue();
+    updateQueueSelection();
   }
   function selectTrack(index, autoplay) {
     if (!tracks.length) return;
@@ -104,7 +110,6 @@
       return;
     }
     audio.src = track.stream_url;
-    audio.load();
     render();
     if (autoplay) {
       const playPromise = audio.play();
@@ -203,6 +208,7 @@
       }
       trigger.hidden = false;
       root.hidden = true;
+      renderQueue();
       trigger.setAttribute("aria-expanded", "false");
       currentIndex = 0;
       selectTrack(0, false);

@@ -74,9 +74,9 @@
       networks: NETWORKS,
       connectors: {
         ton: { available: Boolean(window.__finderTonConnectUI), mode: "native" },
-        evm: evm.map(item => ({ id: item.id, name: item.name, mode: "native" })),
-        tron: tronProvider ? [{ id: "tron-native", name: "TRON wallet", mode: "native" }] : [],
-        solana: solana.map(item => ({ id: item.id, name: item.name, mode: "native" })),
+        evm,
+        tron: tronProvider ? [{ id: "tron-native", name: "TRON wallet", mode: "native", provider: tronProvider }] : [],
+        solana,
         bitcoin: { available: false, mode: "sats-connect", requiresSdk: true }
       }
     };
@@ -101,6 +101,15 @@
     return { family: "solana", address: account.address, publicKey: account.publicKey, wallet };
   }
 
+  async function connectTron(provider = window.tron || window.tronLink) {
+    if (typeof provider?.request !== "function") throw new Error("TRON-провайдер недоступен.");
+    await provider.request({ method: "eth_requestAccounts" });
+    const tronWeb = provider.tronWeb || window.tronWeb;
+    const address = tronWeb?.defaultAddress?.base58 || tronWeb?.defaultAddress?.address;
+    if (typeof address !== "string" || !address) throw new Error("TRON-кошелёк не вернул публичный адрес.");
+    return { family: "tron", address, provider };
+  }
+
   function subscribe(listener) {
     if (typeof listener !== "function") return () => {};
     listeners.add(listener);
@@ -111,6 +120,7 @@
     networks: NETWORKS,
     discover: getAvailableConnectors,
     connectEvm,
+    connectTron,
     connectSolana,
     subscribe
   });

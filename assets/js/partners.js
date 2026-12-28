@@ -196,7 +196,6 @@
     }).join("");
     const analyticsSummary = '<div class="partner-analytics-summary"><div><strong>'+fmt(totals.views)+'</strong><span>Просмотры</span></div><div><strong>'+fmt(totals.clicks)+'</strong><span>Переходы</span></div><div><strong>'+fmt(totals.unique)+'</strong><span>Уникальные</span></div></div>';
     root.innerHTML = overview+'<nav class="partner-dashboard-tabs" aria-label="Разделы кабинета">'+dashboardTabButton("services","Сервисы",totals.services)+dashboardTabButton("applications","Заявки",activeApplications.length)+dashboardTabButton("analytics","Аналитика",0)+'</nav><div class="partner-dashboard-panel" data-dashboard-panel="services"'+(dashboardTab!=="services"?' hidden':'')+'>'+(serviceGroups||'<div class="partner-empty">У вас пока нет сервисов.</div>')+'</div><div class="partner-dashboard-panel" data-dashboard-panel="applications"'+(dashboardTab!=="applications"?' hidden':'')+'><h2>Заявки</h2>'+applicationRows+'</div><div class="partner-dashboard-panel" data-dashboard-panel="analytics"'+(dashboardTab!=="analytics"?' hidden':'')+'><h2>Аналитика</h2>'+analyticsSummary+analyticsGroups+'</div>';
-    $("partner-dashboard-name").textContent = groups.length===1 ? groups[0].partner.name : "Ваши партнёрства";
   }
   async function loadDashboard() {
     if (dashboardLoading) return;

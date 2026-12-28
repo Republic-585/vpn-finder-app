@@ -266,6 +266,7 @@ const finishStartupSplash = () => {
 
 const SUPABASE_URL = "https://januqesxribuqzmmmdun.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BaYxtXvRZCmfEzMHJbSCog_ebs4k6oK";
+window.FinderSupabaseConfig = Object.freeze({ url: SUPABASE_URL, publishableKey: SUPABASE_KEY });
 const SERVICE_RATINGS_URL = SUPABASE_URL + "/functions/v1/service-ratings";
 const ANALYTICS_SESSION_KEY = "vpn-finder-analytics-session";
 const ANALYTICS_SESSION_ACTIVITY_KEY = "vpn-finder-analytics-session-activity";

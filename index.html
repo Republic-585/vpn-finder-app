@@ -15,7 +15,7 @@
 (()=>{try{const ua=navigator.userAgent||"";const platform=window.Telegram?.WebApp?.platform||"";if(platform==="ios"||/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.dataset.sfSymbols="true";const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";const theme=s==="light"?"light":"dark";const bg=theme==="light"?"#F2F3F5":"#202124";document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;document.documentElement.style.backgroundColor=bg;document.body&&(document.body.style.backgroundColor=bg);const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",bg);t?.setHeaderColor?.(bg);t?.setBackgroundColor?.(bg);t?.setBottomBarColor?.(bg);}catch(_){document.documentElement.dataset.theme="dark";document.documentElement.style.backgroundColor="#202124";}})();
 </script>
 <style id="startup-critical">body:not(.app-ready) .app-shell{visibility:hidden!important;opacity:0!important;pointer-events:none!important}body.app-ready .app-shell{visibility:visible!important;opacity:1!important;transition:opacity .24s ease}</style>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261230-info-typography-v1">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261230-info-copy-clean-v2">
 <link rel="stylesheet" href="./assets/css/profile-music.css?v=20261229-light-theme-v17">
 <link rel="stylesheet" href="./assets/css/wallet-multichain.css?v=20261228-cabinet-typography-v2">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261223-motion-policy-v1">
@@ -411,18 +411,18 @@
     <div class="page-heading"><h1>Информация</h1></div>
     <div class="terms-content">
       <section class="terms-card">
-        <h2>О Finder</h2>
-        <p>Finder — каталог цифровых сервисов. Здесь можно находить приложения, сайты, каналы и боты, знакомиться с их возможностями и выбирать подходящие решения.</p>
-        <p>Finder предоставляет площадку для знакомства с сервисами, но не управляет их работой. За содержание, качество услуг, собственные условия и поддержку пользователей отвечают владельцы соответствующих сервисов.</p>
+        <h2>О каталоге</h2>
+        <p>В каталоге собраны приложения, сайты, каналы и боты. Изучайте их возможности и выбирайте подходящие решения.</p>
+        <p>Каталог помогает находить цифровые продукты, но не управляет их работой. За содержание, качество, условия и поддержку отвечают владельцы.</p>
       </section>
 
 
 
       <section class="terms-card">
         <h2>Условия размещения</h2>
-        <p>Владелец сервиса предоставляет достоверные сведения, описание, ссылку и необходимые материалы, а также подтверждает право на их использование.</p>
-        <p>Перед публикацией заявка проходит модерацию. Finder может запросить уточнения или отказать в размещении, если сведения неполные, недостоверные либо материалы не соответствуют требованиям каталога.</p>
-        <p>Владелец отвечает за законность своего сервиса, предоставленную информацию, соблюдение прав третьих лиц и поддержку пользователей своего продукта.</p>
+        <p>Владелец указывает достоверные сведения, описание и ссылку, а также подтверждает право использовать предоставленные материалы.</p>
+        <p>Каждая заявка проходит модерацию. Мы можем запросить уточнения или отказать в размещении, если данные неполные, недостоверные или материалы не соответствуют требованиям.</p>
+        <p>Владелец отвечает за законность продукта, точность информации, соблюдение прав третьих лиц и поддержку пользователей.</p>
         <div class="terms-tariffs" aria-label="Стоимость размещения">
           <div class="terms-tariff"><span>30 дней</span><strong>199 ₽</strong></div>
           <div class="terms-tariff"><span>6 месяцев</span><strong>999 ₽</strong></div>
@@ -435,8 +435,8 @@
 
       <section class="terms-card">
         <h2>Поддержка и обращения</h2>
-        <p>В поддержку Finder можно направить вопросы о работе каталога, предложения по развитию, обращения по размещению и оплате, а также запросы по персональным данным.</p>
-        <p>Команда Finder рассматривает обращения и при необходимости связывается с пользователем для уточнения деталей.</p>
+        <p>Здесь можно задать вопрос о работе каталога, предложить улучшение, обратиться по размещению или оплате, а также отправить запрос по персональным данным.</p>
+        <p>Мы рассмотрим обращение и при необходимости свяжемся с вами.</p>
         <button class="terms-action terms-action-secondary" type="button" data-go="contact" data-back-screen="terms">Связаться с поддержкой</button>
       </section>
     </div>

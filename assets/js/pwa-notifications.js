@@ -255,8 +255,8 @@
       const observer = new MutationObserver(() => {
         if (!isPwaContext()) return;
         if (status.textContent.includes("Не удалось загрузить настройки")) {
-          status.hidden = true;
-          status.textContent = "";
+          status.textContent = statusMessage;
+          status.hidden = !statusMessage;
           setToggle(enabled);
         }
       });

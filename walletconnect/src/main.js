@@ -54,7 +54,7 @@ appKit.subscribeAccount(account => {
   const caip = typeof account.caipAddress === "string" ? account.caipAddress : "";
   const namespace = caip.split(":")[0] || account.namespace || "";
   const chainPart = caip.split(":")[1];
-  const chainId = Number(account.chainId ?? chainPart ?? 0);
+  const chainId = Number(String(account.chainId ?? chainPart ?? "0").split(":").pop());
 
   if (namespace !== "eip155" && namespace !== "solana") return;
 

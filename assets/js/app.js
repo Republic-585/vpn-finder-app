@@ -5162,38 +5162,17 @@ document.addEventListener("focusout", event => {
 
 const catalogPromoTimers = new WeakMap();
 const catalogPromoProgressFrames = new WeakMap();
-function setupCatalogPromoLoop(carousel) {
+function refreshCatalogPromoCarousel(carousel, activeIndex = 0) {
   if (!carousel) return;
   const track=carousel.querySelector(".catalog-promo-track");
-  if (!track) return;
-  track.querySelectorAll(".catalog-promo-slide[data-loop-clone]").forEach(slide=>slide.remove());
-  const slides=[...track.querySelectorAll(".catalog-promo-slide")];
-  if(slides.length<2){carousel.dataset.loopReady="true";return;}
-  const first=slides[0].cloneNode(true),last=slides[slides.length-1].cloneNode(true);
-  first.dataset.loopClone="true";last.dataset.loopClone="true";
-  first.setAttribute("aria-hidden","true");last.setAttribute("aria-hidden","true");
-  first.querySelectorAll("button,a,[tabindex]").forEach(el=>el.setAttribute("tabindex","-1"));
-  last.querySelectorAll("button,a,[tabindex]").forEach(el=>el.setAttribute("tabindex","-1"));
-  [first,last].forEach(clone=>clone.querySelectorAll("video").forEach(video=>{video.pause();video.removeAttribute("autoplay");video.preload="none";}));
-  first.style.pointerEvents="none";last.style.pointerEvents="none";
-  track.insertBefore(last,slides[0]);track.appendChild(first);
-  carousel.dataset.loopReady="true";
-}
-function refreshCatalogPromoCarousel(carousel, activeIndex = 0, options = {}) {
-  if (!carousel) return;
-  const track=carousel.querySelector(".catalog-promo-track");
-  const slides=[...(track?.querySelectorAll(".catalog-promo-slide:not([data-loop-clone])")||[])];
+  const slides=[...carousel.querySelectorAll(".catalog-promo-slide")];
   const pagination=carousel.querySelector(".catalog-promo-pagination");
   const dots=[...(pagination?.querySelectorAll("[data-promo-slide]")||[])];
   if(!slides.length){carousel.remove();return;}
   const active=Math.max(0,Math.min(activeIndex,slides.length-1));
-  const hasLoop=slides.length>1&&track.querySelector("[data-loop-clone]");
-  const total=slides.length+(hasLoop?2:0);
-  if(track){
-    track.style.width=`${total*100}%`;
-    track.style.transform=`translate3d(-${(active+(hasLoop?1:0))*(100/total)}%,0,0)`;
-  }
-  [...track.querySelectorAll(".catalog-promo-slide")].forEach(slide=>{slide.style.flex=`0 0 ${100/total}%`;});
+  const slideCount=slides.length;
+  if(track){track.style.width=`${slideCount*100}%`;track.style.transform=`translate3d(-${active*(100/slideCount)}%,0,0)`;}
+  slides.forEach(slide=>{slide.style.flex=`0 0 ${100/slideCount}%`;});
   dots.forEach((dot,index)=>{
     const visible=index<slides.length;dot.hidden=!visible;
     dot.classList.toggle("is-active",visible&&index===active);
@@ -5202,12 +5181,6 @@ function refreshCatalogPromoCarousel(carousel, activeIndex = 0, options = {}) {
   });
   if(pagination)pagination.hidden=slides.length<2;
   carousel.dataset.activeSlide=String(active);
-  if(options.snap) {
-    track.style.transition="none";
-    track.style.transform=`translate3d(-${(active+(hasLoop?1:0))*(100/total)}%,0,0)`;
-    track.getBoundingClientRect();
-    requestAnimationFrame(()=>{track.style.transition="";});
-  }
 }
 function stopCatalogPromoProgress(carousel){
   const frame=catalogPromoProgressFrames.get(carousel);
@@ -5217,53 +5190,49 @@ function stopCatalogPromoProgress(carousel){
 function resetCatalogPromoAutoplay(carousel){
   if(!carousel)return;
   const old=catalogPromoTimers.get(carousel);if(old)clearTimeout(old);
-  catalogPromoTimers.delete(carousel);
   stopCatalogPromoProgress(carousel);
-  carousel.querySelectorAll("[data-promo-slide]").forEach(dot=>dot.style.setProperty("--promo-progress","0"));
+  if(carousel.querySelector(".finder-ad-banner.is-expanded"))return;
+  const dots=[...carousel.querySelectorAll("[data-promo-slide]")];
+  dots.forEach(dot=>dot.style.setProperty("--promo-progress","0"));
+  const count=carousel.querySelectorAll(".catalog-promo-slide").length;if(count<2)return;
+  const started=performance.now(),active=Number(carousel.dataset.activeSlide||0),activeDot=dots[active];
+  const progress=now=>{
+    if(!carousel.isConnected)return;
+    if(!document.hidden&&document.querySelector("#screen-catalog.active")&&activeDot?.isConnected)
+      activeDot.style.setProperty("--promo-progress",String(Math.min(1,(now-started)/15000)));
+    catalogPromoProgressFrames.set(carousel,requestAnimationFrame(progress));
+  };
+  catalogPromoProgressFrames.set(carousel,requestAnimationFrame(progress));
+  catalogPromoTimers.set(carousel,setTimeout(()=>{
+    if(!carousel.isConnected)return;
+    if(document.hidden||!document.querySelector("#screen-catalog.active")){resetCatalogPromoAutoplay(carousel);return;}
+    const n=carousel.querySelectorAll(".catalog-promo-slide").length;if(n<2)return;
+    const current=Number(carousel.dataset.activeSlide||0);
+    refreshCatalogPromoCarousel(carousel,(current+1)%n);resetCatalogPromoAutoplay(carousel);
+  },15000));
 }
-document.querySelectorAll(".catalog-promo-carousel").forEach(carousel=>{
-  setupCatalogPromoLoop(carousel);
-  refreshCatalogPromoCarousel(carousel,0);
-});
+document.querySelectorAll(".catalog-promo-carousel").forEach(carousel=>{refreshCatalogPromoCarousel(carousel,0);resetCatalogPromoAutoplay(carousel);});
 document.addEventListener("click",event=>{
   if(Date.now()<(window.finderPromoSuppressClickUntil||0)&&event.target.closest(".catalog-promo-carousel")){
     event.preventDefault();event.stopPropagation();return;
   }
   const dot=event.target.closest("[data-promo-slide]");if(!dot)return;
   const carousel=dot.closest(".catalog-promo-carousel");
-  if(carousel)refreshCatalogPromoCarousel(carousel,Number(dot.dataset.promoSlide||0));
+  if(carousel){refreshCatalogPromoCarousel(carousel,Number(dot.dataset.promoSlide||0));resetCatalogPromoAutoplay(carousel);}
 });
 document.querySelectorAll(".catalog-promo-carousel").forEach(carousel=>{
   const track=carousel.querySelector(".catalog-promo-track");
   let pointerId=null,startX=0,startY=0,dragX=0,locked=false;
-  const realSlides=()=>[...track.querySelectorAll(".catalog-promo-slide:not([data-loop-clone])")];
   const render=offset=>{
-    const slides=realSlides(),n=slides.length||1,hasLoop=n>1;
+    const n=carousel.querySelectorAll(".catalog-promo-slide").length||1;
     const active=Number(carousel.dataset.activeSlide||0);
-    track.style.transform=`translate3d(calc(-${(active+(hasLoop?1:0))*(100/(n+(hasLoop?2:0)))}% + ${offset}px),0,0)`;
+    track.style.transform=`translate3d(calc(-${active*(100/n)}% + ${offset}px),0,0)`;
   };
-  track.addEventListener("transitionend",event=>{
-    if(event.target!==track||event.propertyName!=="transform")return;
-    const slides=realSlides(),n=slides.length;
-    if(n<2)return;
-    const total=n+2;
-    const matrix=track.style.transform;
-    const match=matrix.match(/translate3d\(\s*(-?[\d.]+)%/);
-    if(!match)return;
-    const position=Math.round(Math.abs(Number(match[1]))/(100/total));
-    if(position!==0&&position!==n+1)return;
-    const active=position===0?n-1:0;
-    track.style.transition="none";
-    track.style.transform=`translate3d(-${(active+1)*(100/total)}%,0,0)`;
-    carousel.dataset.activeSlide=String(active);
-    track.getBoundingClientRect();
-    requestAnimationFrame(()=>{track.style.transition="";});
-    const dots=[...carousel.querySelectorAll("[data-promo-slide]")];
-    dots.forEach((dot,index)=>{dot.classList.toggle("is-active",index===active);dot.setAttribute("aria-current",index===active?"true":"false");});
-  });
   carousel.addEventListener("pointerdown",event=>{
     if(!event.isPrimary||(event.pointerType==="mouse"&&event.button!==0)||event.target.closest("button,a,input,select,textarea"))return;
     pointerId=event.pointerId;startX=event.clientX;startY=event.clientY;dragX=0;locked=false;
+    const timer=catalogPromoTimers.get(carousel);if(timer)clearTimeout(timer);
+    catalogPromoTimers.delete(carousel);stopCatalogPromoProgress(carousel);
     try{carousel.setPointerCapture(pointerId);}catch(_){}
   });
   carousel.addEventListener("pointermove",event=>{
@@ -5272,7 +5241,9 @@ document.querySelectorAll(".catalog-promo-carousel").forEach(carousel=>{
     if(!locked){
       if(Math.abs(dy)>Math.abs(dx)*1.12&&Math.abs(dy)>8){pointerId=null;return;}
       if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.12){
-        locked=true;carousel.classList.add("is-dragging");track.style.transition="none";
+        locked=true;
+        carousel.classList.add("is-dragging");
+        track.style.transition="none";
       }
     }
     if(!locked)return;
@@ -5281,23 +5252,18 @@ document.querySelectorAll(".catalog-promo-carousel").forEach(carousel=>{
   const finish=event=>{
     if(pointerId===null||(event&&event.pointerId!==pointerId))return;
     const dragged=locked,delta=dragX;
-    pointerId=null;locked=false;carousel.classList.remove("is-dragging");track.style.transition="";
+    pointerId=null;locked=false;
+    carousel.classList.remove("is-dragging");
+    track.style.transition="";
     if(dragged){
       window.finderPromoSuppressClickUntil=Date.now()+350;
-      const slides=realSlides(),n=slides.length,current=Number(carousel.dataset.activeSlide||0);
-      if(n>1){
-        const threshold=Math.max(36,carousel.clientWidth*.16);
-        const direction=Math.abs(delta)>=threshold?(delta<0?1:-1):0;
-        const target=current+direction;
-        const total=n+2;
-        const position=target<0?0:target>=n?n+1:target+1;
-        const next=target<0?n-1:target>=n?0:target;
-        carousel.dataset.activeSlide=String(next);
-        const dots=[...carousel.querySelectorAll("[data-promo-slide]")];
-        dots.forEach((dot,index)=>{dot.classList.toggle("is-active",index===next);dot.setAttribute("aria-current",index===next?"true":"false");});
-        track.style.transform=`translate3d(-${position*(100/total)}%,0,0)`;
-      }else render(0);
-    }else render(0);
+      const threshold=Math.max(36,carousel.clientWidth*.16),current=Number(carousel.dataset.activeSlide||0);
+      const n=carousel.querySelectorAll(".catalog-promo-slide").length||1;
+      const next=Math.abs(delta)>=threshold?current+(delta<0?1:-1):current;
+      refreshCatalogPromoCarousel(carousel,(next+n)%n);resetCatalogPromoAutoplay(carousel);
+    }else{
+      render(0);resetCatalogPromoAutoplay(carousel);
+    }
     dragX=0;
   };
   carousel.addEventListener("pointerup",finish);
@@ -5368,9 +5334,7 @@ document.addEventListener("click", event => {
     const activeIndex = Number(carousel?.dataset.activeSlide || 0);
     if (slide) {
       slide.remove();
-      setupCatalogPromoLoop(carousel);
-      const remaining=carousel?.querySelectorAll(".catalog-promo-slide:not([data-loop-clone])").length || 0;
-      refreshCatalogPromoCarousel(carousel, Math.min(activeIndex, remaining - 1), {snap:true});
+      refreshCatalogPromoCarousel(carousel, Math.min(activeIndex, (carousel?.querySelectorAll(".catalog-promo-slide").length || 1) - 1));
     } else {
       const banner = button.closest(".catalog-promo-wrap");
       if (banner) banner.remove();

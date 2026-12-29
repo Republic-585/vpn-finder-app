@@ -135,18 +135,8 @@
   }
   function renderQueue() {
     const fragment = document.createDocumentFragment();
-    let lastGenre = "";
-    tracks.forEach((track, index) => {
-      if (mode === "radio") {
-        const genre = track.genre || track.performer || "Radio";
-        if (genre !== lastGenre) {
-          const heading = document.createElement("div");
-          heading.className = "finder-music-genre-heading";
-          heading.textContent = genre;
-          fragment.append(heading);
-          lastGenre = genre;
-        }
-      }
+    const appendStation = index => {
+      const track = tracks[index];
       const item = document.createElement("div");
       item.className = "finder-music-queue-item" + (index === currentIndex ? " is-current" : "");
       const select = document.createElement("button");
@@ -189,10 +179,35 @@
         favorite.dataset.favoriteId = track.file_unique_id;
         favorite.setAttribute("aria-label", radioFavoriteIds.has(track.file_unique_id) ? "Убрать из избранного" : "Добавить в избранное");
         favorite.setAttribute("aria-pressed", String(radioFavoriteIds.has(track.file_unique_id)));
-        favorite.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg>';
+        favorite.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg>';
         item.append(favorite);
       }
       fragment.append(item);
+    };
+
+    if (mode === "radio") {
+      const favoritesHeading = document.createElement("div");
+      favoritesHeading.className = "finder-music-genre-heading";
+      favoritesHeading.textContent = "Мой выбор";
+      fragment.append(favoritesHeading);
+      tracks.forEach((track, index) => {
+        if (radioFavoriteIds.has(track.file_unique_id)) appendStation(index);
+      });
+    }
+
+    let lastGenre = "";
+    tracks.forEach((track, index) => {
+      if (mode === "radio") {
+        const genre = track.genre || track.performer || "Radio";
+        if (genre !== lastGenre) {
+          const heading = document.createElement("div");
+          heading.className = "finder-music-genre-heading";
+          heading.textContent = genre;
+          fragment.append(heading);
+          lastGenre = genre;
+        }
+      }
+      appendStation(index);
     });
     queueNode.replaceChildren(fragment);
   }
@@ -417,6 +432,15 @@
     { tags: ["pop"], label: "Pop" },
     { tags: ["classical"], label: "Classical" }
   ];
+  function cleanRadioStationTitle(value) {
+    const cleaned = String(value || "")
+      .replace(/https?:\/\/\S+/gi, " ")
+      .replace(/[0-9０-９]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const words = cleaned.split(" ").filter(word => /[\p{L}]/u.test(word));
+    return words.slice(0, 2).join(" ") || "Radio";
+  }
   const curatedRadioStations = [
     {
       file_unique_id: "radio:curated:fluxfm-chillhop",
@@ -430,7 +454,7 @@
     },
     {
       file_unique_id: "radio:curated:i-love-chillhop",
-      title: "I Love Chillhop",
+      title: "I Love",
       performer: "Lo-Fi",
       genre: "Lo-Fi",
       duration: 0,
@@ -487,7 +511,7 @@
           const artwork = typeof station.favicon === "string" && station.favicon.startsWith("https://") ? station.favicon : "";
           return {
             file_unique_id: "radio:" + String(station.stationuuid || stream),
-            title: String(station.name || "Radio station").replace(/https?:\/\/\S+/gi, "").replace(/\s+/g, " ").trim(),
+            title: cleanRadioStationTitle(station.name),
             performer: genre.label,
             genre: genre.label,
             duration: 0,

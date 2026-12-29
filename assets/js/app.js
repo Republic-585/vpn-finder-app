@@ -5191,6 +5191,7 @@ function resetCatalogPromoAutoplay(carousel){
   if(!carousel)return;
   const old=catalogPromoTimers.get(carousel);if(old)clearTimeout(old);
   stopCatalogPromoProgress(carousel);
+  if(carousel.querySelector(".finder-ad-banner.is-expanded"))return;
   const dots=[...carousel.querySelectorAll("[data-promo-slide]")];
   dots.forEach(dot=>dot.style.setProperty("--promo-progress","0"));
   const count=carousel.querySelectorAll(".catalog-promo-slide").length;if(count<2)return;
@@ -5294,6 +5295,15 @@ function setFinderAdExpanded(banner, expanded) {
     if (carousel) resetCatalogPromoAutoplay(carousel);
   }
 }
+document.addEventListener("keydown", event => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  if (!(event.target instanceof Element)) return;
+  const banner = event.target.closest(".finder-ad-banner");
+  if (!banner || event.target.closest(".finder-ad-link, .finder-ad-dismiss")) return;
+  event.preventDefault();
+  setFinderAdExpanded(banner, !banner.classList.contains("is-expanded"));
+  haptic();
+});
 document.addEventListener("click", event => {
   if (event.target instanceof Element) {
     const adBanner = event.target.closest(".finder-ad-banner");

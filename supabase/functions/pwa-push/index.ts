@@ -190,6 +190,7 @@ async function sendPush(body: Record<string, any>, req: Request) {
       lang: "ru",
       dir: "ltr",
       body: message,
+      tag: `finder-${crypto.randomUUID()}`,
       navigate,
       silent: false,
       icon: APP_URL + "assets/images/category-icons/vpn-shield.png",
@@ -198,6 +199,7 @@ async function sendPush(body: Record<string, any>, req: Request) {
     },
   });
   let delivered = false;
+  let attempted = false;
   for (const row of subscriptions) {
     try {
       const result = await WebPush.send({
@@ -219,16 +221,19 @@ async function sendPush(body: Record<string, any>, req: Request) {
         await db(`web_push_subscriptions?id=eq.${row.id}`, "DELETE");
       } else {
         delivered = true;
+        attempted = true;
         await db(`web_push_subscriptions?id=eq.${row.id}`, "PATCH", {
           last_success_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         }, "return=minimal");
       }
     } catch (error) {
+      const status = Number((error as any)?.status ?? (error as any)?.statusCode);
+      if (!Number.isFinite(status) || status >= 500) attempted = true;
       console.warn("PWA push delivery failed", error instanceof Error ? error.message : "unknown");
     }
   }
-  return { delivered };
+  return { delivered, attempted };
 }
 Deno.serve(async req => {
   const origin = req.headers.get("origin");

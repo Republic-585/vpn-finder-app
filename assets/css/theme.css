@@ -451,39 +451,20 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   height:66px;
   margin:0 auto;
   overflow:hidden;
+  background:radial-gradient(ellipse at 50% 52%,rgba(112,12,30,.34) 0%,rgba(57,4,15,.16) 48%,rgba(0,0,0,0) 78%);
+  box-shadow:inset 22px 0 24px #000,inset -22px 0 24px #000;
 }
-#screen-catalog .finder-ad-eyes-image{
+#screen-catalog .finder-ad-eyes-video{
   position:absolute;
   inset:0;
   display:block;
   width:100%;
   height:100%;
-  object-fit:contain;
-  transform:none;
-}
-#screen-catalog .finder-ad-eyes::before,
-#screen-catalog .finder-ad-eyes::after{
-  position:absolute;
-  z-index:2;
-  left:0;
-  right:0;
-  display:block;
-  content:"";
-  background:#000;
-  pointer-events:none;
-  will-change:transform;
-}
-#screen-catalog .finder-ad-eyes::before{
-  top:0;
-  height:51%;
-  border-radius:0 0 50% 50% / 0 0 34% 34%;
-  transform:translateY(var(--eye-upper-lid-offset,0%));
-}
-#screen-catalog .finder-ad-eyes::after{
-  bottom:0;
-  height:51%;
-  border-radius:50% 50% 0 0 / 34% 34% 0 0;
-  transform:translateY(var(--eye-lower-lid-offset,0%));
+  object-fit:cover;
+  object-position:center 38%;
+  opacity:var(--eye-video-opacity,.08);
+  filter:brightness(.72) contrast(1.14) saturate(.88);
+  mix-blend-mode:screen;
 }
 #screen-catalog .finder-ad-copy{
   position:relative;

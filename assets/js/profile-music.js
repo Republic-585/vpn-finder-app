@@ -687,11 +687,18 @@
       musicLinksLoadedAt = Date.now();
       syncActiveSource();
       if (mode === "radio") {
-        await loadRadioStations();
-        syncActiveSource();
-        if (radioTracks.length) {
-          radioIndex = getInitialRadioIndex();
-          radioSelectionInitialized = true;
+        try {
+          await loadRadioStations();
+          syncActiveSource();
+          if (radioTracks.length) {
+            radioIndex = getInitialRadioIndex();
+            radioSelectionInitialized = true;
+          }
+        } catch (radioError) {
+          console.warn("[Finder music] Saved radio source unavailable; using Telegram music:", radioError?.message || radioError);
+          mode = "telegram";
+          saveSourcePreference();
+          syncActiveSource();
         }
       }
       if (!telegramTracks.length && !radioTracks.length) {

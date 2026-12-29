@@ -10,12 +10,12 @@
   position:absolute;top:50%;right:0;transform:translateY(-50%);
   width:56px;height:56px;flex:0 0 56px;padding:0;display:grid;place-items:center;
   border:0;border-radius:18px;background:var(--raised);color:var(--text);
-  -webkit-tap-highlight-color:transparent;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;
   transition:transform .32s cubic-bezier(.2,.8,.2,1),background-color .2s ease;
 }
 .finder-music-trigger[hidden]{display:none!important}
 .finder-music-trigger:active{transform:translateY(-50%) scale(.94)}
-.finder-music-trigger svg{display:block;width:32px;height:32px;fill:currentColor;stroke:currentColor;stroke-width:.45;stroke-linejoin:round;stroke-linecap:round;transform:none!important}
+.finder-music-trigger svg{display:block;width:32px;height:32px;fill:currentColor;stroke:currentColor;stroke-width:.45;stroke-linejoin:round;stroke-linecap:round;transform:none!important;overflow:visible}
 .finder-music-trigger svg.is-close-icon{fill:none;stroke:currentColor;stroke-width:2.1}
 #finder-music-player{
   position:relative;z-index:40;width:100%;max-width:420px;box-sizing:border-box;

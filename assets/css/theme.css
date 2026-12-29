@@ -463,23 +463,6 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   transform-origin:center;
   transition:transform .06s linear;
 }
-#screen-catalog .finder-ad-closed-lids{
-  position:absolute;
-  inset:0;
-  display:block;
-  width:100%;
-  height:100%;
-  overflow:visible;
-  opacity:calc(1 - var(--eye-open-progress));
-  transition:opacity .06s linear;
-}
-#screen-catalog .finder-ad-closed-lids path{
-  fill:none;
-  stroke:#FF3B30;
-  stroke-width:4;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
 #screen-catalog .finder-ad-copy{
   position:relative;
   z-index:2;

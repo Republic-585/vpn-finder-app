@@ -40,7 +40,8 @@
 .finder-music-control{position:relative;z-index:1;width:36px;height:40px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
 .finder-music-control:active{transform:scale(.92)}
 .finder-music-control svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.finder-music-control[data-music-play] svg{width:27px;height:27px;fill:currentColor;stroke:none}
+.finder-music-control[data-music-previous] svg,.finder-music-control[data-music-next] svg{width:21px;height:21px;fill:currentColor;stroke:none}
+.finder-music-control[data-music-play] svg{width:29px;height:29px;fill:currentColor;stroke:none}
 .finder-music-control[data-music-queue-toggle] .finder-music-queue-icon{width:24px;height:24px;overflow:visible}
 .finder-music-queue-icon .queue-line{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;transform-box:fill-box;transform-origin:center;transition:transform .34s cubic-bezier(.2,.8,.2,1)}
 #finder-music-player.is-queue-open .finder-music-queue-icon .queue-line-top{transform:translateY(3px) rotate(45deg)}

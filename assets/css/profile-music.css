@@ -50,7 +50,7 @@
 #finder-music-player.is-queue-open{height:auto;min-height:64px}
 #finder-music-player.is-queue-open .finder-music-queue{max-height:min(38vh,300px);padding:7px 1px 1px;opacity:1;visibility:visible;pointer-events:auto}
 .finder-music-queue-item{width:100%;min-height:46px;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;border-radius:11px;background:transparent;color:inherit;text-align:left;cursor:pointer}
-.finder-music-queue-item.is-current{background:transparent}
+.finder-music-queue-item.is-current{background:rgba(255,255,255,.085)}
 .finder-music-queue-cover{width:38px;height:38px;flex:0 0 38px;display:block;object-fit:cover;border-radius:10px;background:var(--panel)}
 .finder-music-queue-cover[hidden],.finder-music-queue-placeholder[hidden]{display:none!important}
 .finder-music-queue-placeholder{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#34343a,#202024);color:rgba(255,255,255,.82);font-family:ui-serif,Georgia,serif;font-size:25px;line-height:1}
@@ -75,7 +75,7 @@
 .finder-music-genre-heading{padding:10px 9px 5px;color:var(--muted);font-size:var(--type-caption);font-weight:var(--weight-semibold);letter-spacing:.045em;text-transform:uppercase}
 .finder-music-queue-item{min-height:46px;padding:0 3px;gap:4px}
 .finder-music-queue-select{flex:1;min-width:0;min-height:46px;padding:7px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;border-radius:11px;background:transparent;color:inherit;text-align:left;cursor:pointer}
-.finder-music-queue-item.is-current .finder-music-queue-select{background:rgba(255,255,255,.085)}
+.finder-music-queue-item.is-current .finder-music-queue-select{background:transparent}
 .finder-music-favorite{width:38px;height:42px;flex:0 0 38px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .finder-music-favorite svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s cubic-bezier(.2,.8,.2,1),color .18s ease,fill .18s ease}
 .finder-music-favorite:active svg{transform:scale(.88)}

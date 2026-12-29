@@ -414,7 +414,7 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
 }
 
 
-/* Finder universal advertising slide: premium 3D artwork and native catalog action color. */
+/* Finder advertising banner: black field, red eyes that awaken with catalogue scroll. */
 #screen-catalog .catalog-promo-carousel .finder-ad-wrap{
   overflow:visible!important;
   border:0!important;
@@ -422,94 +422,122 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   box-shadow:none!important;
 }
 #screen-catalog .finder-ad-banner{
+  --eye-open-progress:0;
   position:relative;
   display:flex;
+  flex-direction:column;
   align-items:center;
+  justify-content:flex-start;
+  gap:3px;
   width:100%;
   height:134px;
   min-height:134px;
   max-height:134px;
   overflow:hidden;
   box-sizing:border-box;
-  padding:16px 18px 16px 20px;
+  padding:12px 42px 8px;
   border:0;
   border-radius:20px;
-  background:linear-gradient(112deg,#F0ECF8 0%,#F6F3FA 54%,#EAE4F4 100%);
-  color:#202631;
+  background:#000;
+  color:#fff;
   isolation:isolate;
+}
+#screen-catalog .finder-ad-eyes{
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex:0 0 54px;
+  align-items:center;
+  justify-content:center;
+  width:min(204px,72%);
+  height:54px;
+  margin:0 auto;
+  overflow:visible;
+}
+#screen-catalog .finder-ad-eyes-art{
+  display:block;
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+#screen-catalog .finder-ad-eye-shape{
+  fill:#FF3B30;
+  transform:scaleY(var(--eye-open-progress));
+  transform-box:fill-box;
+  transform-origin:center;
+  transition:transform .08s linear;
+}
+#screen-catalog .finder-ad-pupil{
+  fill:#120000;
+  transform:scaleY(var(--eye-open-progress));
+  transform-box:fill-box;
+  transform-origin:center;
+}
+#screen-catalog .finder-ad-eye-glint{
+  fill:#fff;
+  opacity:var(--eye-open-progress);
+}
+#screen-catalog .finder-ad-closed-lid{
+  fill:none;
+  stroke:#FF3B30;
+  stroke-width:3.2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  opacity:calc(1 - var(--eye-open-progress));
 }
 #screen-catalog .finder-ad-copy{
   position:relative;
   z-index:2;
   display:flex;
-  flex:0 0 59%;
+  flex:1 1 auto;
   min-width:0;
+  width:100%;
   flex-direction:column;
-  align-items:flex-start;
-  justify-content:center;
-  gap:11px;
+  align-items:center;
+  justify-content:flex-start;
+  gap:3px;
+  text-align:center;
 }
 #screen-catalog .finder-ad-copy h2{
   max-width:100%;
   margin:0;
-  color:#202631;
+  color:#fff;
   font-family:var(--font-family);
-  font-size:22px;
+  font-size:17px;
   font-weight:var(--weight-bold);
-  line-height:1.12;
-  letter-spacing:-.035em;
+  line-height:1.16;
+  letter-spacing:-.025em;
+  text-align:center;
+  white-space:nowrap;
 }
 #screen-catalog .finder-ad-link{
   display:inline-flex;
   align-items:center;
-  justify-content:flex-start;
-  gap:5px;
-  min-height:24px;
+  justify-content:center;
+  min-height:22px;
   margin:0;
-  padding:0;
+  padding:0 4px;
   border:0;
   border-radius:0;
   background:transparent;
-  color:var(--blue)!important;
+  color:#fff!important;
   font-family:var(--font-family);
   font-size:var(--type-control);
   font-weight:var(--weight-semibold);
   line-height:1.2;
-  letter-spacing:normal;
+  text-align:center;
   text-decoration:none;
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
 }
 #screen-catalog .finder-ad-link-label{
+  color:#fff;
   text-decoration:underline;
+  text-decoration-color:rgba(255,255,255,.82);
   text-decoration-thickness:1px;
   text-underline-offset:3px;
 }
-#screen-catalog .finder-ad-link-chevron{
-  display:block;
-  flex:none;
-  margin-top:-1px;
-  color:inherit;
-  font-family:Arial,sans-serif;
-  font-size:22px;
-  font-weight:400;
-  line-height:.9;
-  text-decoration:none;
-}
 #screen-catalog .finder-ad-link:active{opacity:.72}
-#screen-catalog .finder-ad-art{
-  position:absolute;
-  z-index:1;
-  right:-7px;
-  bottom:-19px;
-  display:block;
-  width:52%;
-  height:142%;
-  object-fit:contain;
-  object-position:center bottom;
-  pointer-events:none;
-  filter:drop-shadow(0 7px 9px rgba(34,24,49,.13));
-}
 #screen-catalog .finder-ad-dismiss{
   position:absolute!important;
   z-index:4!important;
@@ -525,8 +553,8 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   padding:0!important;
   border:0!important;
   border-radius:50%!important;
-  background:#E0DCE8!important;
-  color:#566171!important;
+  background:#242424!important;
+  color:#fff!important;
   box-shadow:none!important;
   opacity:1!important;
   cursor:pointer;
@@ -538,32 +566,15 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   height:19px!important;
   flex:none!important;
   fill:none!important;
-  stroke:currentColor!important;
+  stroke:#fff!important;
   stroke-width:2.5!important;
   stroke-linecap:round!important;
   stroke-linejoin:round!important;
   filter:none!important;
 }
-:root[data-theme="dark"] #screen-catalog .finder-ad-banner{
-  background:linear-gradient(112deg,#292238 0%,#302640 55%,#3A2D4D 100%);
-  color:#F7F5FA;
-}
-:root[data-theme="dark"] #screen-catalog .finder-ad-copy h2{color:#F7F5FA}
-:root[data-theme="dark"] #screen-catalog .finder-ad-link{color:var(--blue)!important}
-:root[data-theme="dark"] #screen-catalog .finder-ad-art{filter:drop-shadow(0 8px 12px rgba(0,0,0,.24))}
-:root[data-theme="dark"] #screen-catalog .finder-ad-dismiss{
-  background:#494254!important;
-  color:#F0EDF5!important;
-}
-:root[data-theme="light"] #screen-catalog .finder-ad-banner{
-  background:linear-gradient(112deg,#F0ECF8 0%,#F6F3FA 54%,#EAE4F4 100%);
-  color:#202631;
-}
-:root[data-theme="light"] #screen-catalog .finder-ad-link{color:#0088FF!important}
 @media(max-width:380px){
-  #screen-catalog .finder-ad-banner{height:134px;min-height:134px;max-height:134px;padding:15px 15px 15px 17px}
-  #screen-catalog .finder-ad-copy{flex-basis:60%;gap:10px}
-  #screen-catalog .finder-ad-copy h2{font-size:20px;line-height:1.13}
-  #screen-catalog .finder-ad-art{right:-7px;bottom:-17px;width:51%;height:138%}
+  #screen-catalog .finder-ad-banner{padding:12px 36px 7px;gap:2px}
+  #screen-catalog .finder-ad-eyes{width:min(190px,74%);flex-basis:52px;height:52px}
+  #screen-catalog .finder-ad-copy h2{font-size:15px;letter-spacing:-.03em}
   #screen-catalog .finder-ad-dismiss{top:8px!important;right:8px!important;width:33px!important;height:33px!important}
 }

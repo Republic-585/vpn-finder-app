@@ -496,10 +496,13 @@ Deno.serve(async(req:Request)=>{
    if(!(await memberships(Number(app.applicant_telegram_id),partner.id)).length)await db("partner_memberships",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({partner_id:partner.id,telegram_id:app.applicant_telegram_id,role:"owner",status:"active",invited_by_telegram_id:uid})});
    const sid=await makeService(app,partner.id);
    await db("partner_applications?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({partner_id:partner.id,service_id:sid,status:"approved",admin_note:note,reviewed_by_telegram_id:uid,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()})});
+   const approvalText="Заявка «"+String(app.service_name||"Ваш сервис").slice(0,120)+"» одобрена. Сервис создан и ожидает публикации.";
+   const approvalRoute=await deliverImportantPwaNotification(Number(app.applicant_telegram_id),approvalText);
+   try{await telegram("sendMessage",{chat_id:Number(app.applicant_telegram_id),text:approvalText,disable_notification:!approvalRoute.enabled||approvalRoute.routed});}catch(error){console.warn("Partner approval notification failed");}
    return out({ok:true,partner_id:partner.id,service_id:sid,publication:"pending"});
   }
   if(a==="admin_publish"){
-   const id=clean(b.application_id,64),rows=await db("partner_applications?select=id,partner_id,service_id,status,payload,plan_code,paid_at&id=eq."+encodeURIComponent(id)+"&limit=1");
+   const id=clean(b.application_id,64),rows=await db("partner_applications?select=id,partner_id,service_id,applicant_telegram_id,service_name,status,payload,plan_code,paid_at&id=eq."+encodeURIComponent(id)+"&limit=1");
    const app=Array.isArray(rows)?rows[0]:null;
    if(!app||app.status!=="approved"||!app.partner_id||!app.service_id)return out({ok:false,error:"Заявка не готова к публикации."},409);
    const paidRows=await db("partner_application_payments?select=plan_code,plan_days,plan_months,paid_at,status,payment_type&application_id=eq."+encodeURIComponent(id)+"&status=eq.paid&order=paid_at.desc&limit=1");
@@ -526,7 +529,10 @@ Deno.serve(async(req:Request)=>{
     status:"published",plan_code:payment.plan_code,paid_at:payment.paid_at||app.paid_at||publishedIso,
     published_at:publishedIso,expires_at:expiresIso,updated_at:publishedIso
    })});
-   return out({ok:true,published_at:publishedIso,expires_at:expiresIso});
+   const publishedText="Сервис «"+String(app.service_name||"Ваш сервис").slice(0,120)+"» опубликован в каталоге Finder.";
+    const publishedRoute=await deliverImportantPwaNotification(Number(app.applicant_telegram_id),publishedText);
+    try{await telegram("sendMessage",{chat_id:Number(app.applicant_telegram_id),text:publishedText,disable_notification:!publishedRoute.enabled||publishedRoute.routed});}catch(error){console.warn("Partner publication notification failed");}
+    return out({ok:true,published_at:publishedIso,expires_at:expiresIso});
   }
   if(a==="admin_version_review"){
    const id=clean(b.version_id,64),decision=clean(b.decision,32),note=clean(b.note,1000);

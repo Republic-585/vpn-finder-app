@@ -92,7 +92,7 @@ async function isSupportReplyNotificationEnabled(telegramId: number): Promise<bo
     return true;
   }
 }
-async function sendPwaPushNotification(telegramId: number, message: string) {
+async function sendPwaPushNotification(telegramId: number, message: string, category = "support_replies_enabled") {
   const credentials = getSupabaseCredentials();
   if (!credentials || !SUPABASE_URL) return false;
   try {
@@ -106,7 +106,7 @@ async function sendPwaPushNotification(telegramId: number, message: string) {
       body: JSON.stringify({
         action: "send",
         telegram_id: telegramId,
-        category: "support_replies_enabled",
+        category,
         title: "VPN Finder",
         body: `Вам ответили в поддержке VPN Finder.\n\n${message.slice(0, 170)}`,
         navigate: "https://republic-585.github.io/vpn-finder-app/",
@@ -265,7 +265,9 @@ async function recordSuccessfulPayment(message: Record<string, any>) {
   await supabaseRequest(`telegram_profiles?telegram_id=eq.${Number(message.from.id)}`, "PATCH", {
     is_supporter: true, supporter_since: new Date().toISOString(),
   }, "return=minimal");
-  await sendMessage(message.chat.id, "Спасибо за поддержку VPN Finder! ⭐\n\nТебе присвоен значок «Друг VPN Finder». Он появится в профиле приложения.");
+  const confirmationText = "Спасибо за поддержку VPN Finder! ⭐\\n\\nТебе присвоен значок «Друг VPN Finder». Он появится в профиле приложения.";
+  const routedToPwa = await sendPwaPushNotification(Number(message.from.id), confirmationText, "important_enabled");
+  await sendMessage(message.chat.id, confirmationText, { disable_notification: routedToPwa });
 }
 
 async function registerCommands() {

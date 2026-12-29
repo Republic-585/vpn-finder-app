@@ -15,7 +15,7 @@
 (()=>{try{const ua=navigator.userAgent||"";const platform=window.Telegram?.WebApp?.platform||"";if(platform==="ios"||/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.dataset.sfSymbols="true";const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";const theme=s==="light"?"light":"dark";const bg=theme==="light"?"#F2F3F5":"#202124";document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;document.documentElement.style.backgroundColor=bg;document.body&&(document.body.style.backgroundColor=bg);const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",bg);t?.setHeaderColor?.(bg);t?.setBackgroundColor?.(bg);t?.setBottomBarColor?.(bg);}catch(_){document.documentElement.dataset.theme="dark";document.documentElement.style.backgroundColor="#202124";}})();
 </script>
 <style id="startup-critical">body:not(.app-ready) .app-shell{visibility:hidden!important;opacity:0!important;pointer-events:none!important}body.app-ready .app-shell{visibility:visible!important;opacity:1!important;transition:opacity .24s ease}</style>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261230-info-copy-clean-v2">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261230-catalog-requirements-v1">
 <link rel="stylesheet" href="./assets/css/profile-music.css?v=20261229-light-theme-v17">
 <link rel="stylesheet" href="./assets/css/wallet-multichain.css?v=20261228-cabinet-typography-v2">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261223-motion-policy-v1">
@@ -430,6 +430,24 @@
         </div>
         <p>Срок размещения начинается с даты публикации сервиса в каталоге. Продление оформляется отдельно.</p>
         <button class="terms-action" type="button" data-go="owner-promo" data-back-screen="terms">Добавить сервис</button>
+      </section>
+
+      <section class="terms-card">
+        <h2>Требования к размещению</h2>
+        <p>В каталоге могут размещаться законные цифровые продукты, которые не создают угрозу пользователям и не нарушают права других людей.</p>
+        <ul>
+          <li><strong>Законность.</strong> Запрещены материалы и услуги, связанные с терроризмом, экстремизмом, призывами к насилию, преступной деятельностью или её поддержкой.</li>
+          <li><strong>Оружие и опасные вещества.</strong> Не допускаются предложения о продаже или изготовлении оружия, боеприпасов, взрывчатых веществ, а также инструкции по их созданию или применению для причинения вреда.</li>
+          <li><strong>Насилие и ненависть.</strong> Запрещены угрозы, травля, разжигание вражды, пропаганда жестокости и призывы причинять вред людям или животным.</li>
+          <li><strong>Защита несовершеннолетних.</strong> Не допускаются материалы сексуального характера с участием несовершеннолетних, эксплуатация детей и контент, подвергающий их опасности.</li>
+          <li><strong>Запрещённые товары и услуги.</strong> Нельзя размещать предложения о незаконных наркотических веществах, торговле людьми, поддельных документах и других запрещённых законом товарах или услугах.</li>
+          <li><strong>Безопасность пользователей.</strong> Запрещены мошенничество, фишинг, вредоносные программы, кража данных, обход согласия пользователя и скрытый сбор личной информации.</li>
+          <li><strong>Достоверность.</strong> Описание, цены, функции и ссылки должны соответствовать реальному продукту. Нельзя выдавать себя за другие компании, бренды или людей.</li>
+          <li><strong>Права третьих лиц.</strong> Размещаемые материалы не должны нарушать авторские права, товарные знаки, право на изображение и неприкосновенность частной жизни.</li>
+          <li><strong>Качество и назначение.</strong> Сервис должен работать по заявленному назначению. Запрещены спам, навязчивая реклама и функции, предназначенные для причинения вреда.</li>
+        </ul>
+        <p>Для отдельных категорий могут действовать дополнительные ограничения. Владелец обязан соблюдать применимые законы и правила площадок, на которых работает его продукт.</p>
+        <p>Мы вправе запросить подтверждение сведений, отказать в публикации или убрать уже размещённую карточку при нарушении этих требований. Оплата размещения не гарантирует одобрение заявки и не означает поддержку или одобрение продукта со стороны каталога.</p>
       </section>
 
 

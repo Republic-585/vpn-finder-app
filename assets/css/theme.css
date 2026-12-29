@@ -422,9 +422,9 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   box-shadow:none!important;
 }
 #screen-catalog .finder-ad-banner{
-  position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
   width:100%;height:134px;min-height:134px;max-height:134px;overflow:hidden;
-  box-sizing:border-box;padding:0 52px 0 8px;border:0;border-radius:20px;
+  box-sizing:border-box;padding:0 52px 12px 14px;border:0;border-radius:20px;
   background:#202124;color:#fff;isolation:isolate;
 }
 #screen-catalog .finder-ad-eyes{
@@ -442,20 +442,23 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;overflow:visible;
 }
 #screen-catalog .finder-ad-copy h2{
-  max-width:100%;margin:0;color:#fff;font-family:var(--font-family);font-size:17px;
-  font-weight:var(--weight-bold);line-height:1.16;letter-spacing:-.025em;
+  max-width:100%;margin:0;color:#fff;font-family:var(--font-family);font-size:18px;
+  font-weight:var(--weight-bold);line-height:1.08;letter-spacing:-.035em;
   text-align:left;white-space:normal;
 }
 #screen-catalog .finder-ad-link{
-  display:inline-flex;align-items:center;justify-content:flex-start;min-height:22px;
+  display:inline-flex;align-items:center;justify-content:flex-start;min-height:20px;
   margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#fff!important;
-  font-family:var(--font-family);font-size:var(--type-control);font-weight:var(--weight-semibold);
-  line-height:1.2;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  font-family:var(--font-family);font-size:12px;font-weight:var(--weight-semibold);
+  line-height:1.2;letter-spacing:-.01em;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
 #screen-catalog .finder-ad-link-label{
-  color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.82);
-  text-decoration-thickness:1px;text-underline-offset:3px;
+  display:inline-flex;align-items:center;gap:5px;color:#fff;text-decoration:none;
 }
+#screen-catalog .finder-ad-link-label::after{
+  content:"→";display:inline-block;font-size:14px;line-height:1;transition:transform .2s ease;
+}
+#screen-catalog .finder-ad-link:active .finder-ad-link-label::after{transform:translateX(2px)}
 #screen-catalog .finder-ad-link:active{opacity:.72}
 #screen-catalog .finder-ad-dismiss{
   position:absolute!important;z-index:4!important;top:4px!important;right:9px!important;
@@ -471,7 +474,7 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   stroke-linecap:round!important;stroke-linejoin:round!important;filter:none!important;
 }
 @media(max-width:380px){
-  #screen-catalog .finder-ad-banner{padding:0 48px 0 7px}
-  #screen-catalog .finder-ad-copy h2{font-size:15px;letter-spacing:-.03em}
+  #screen-catalog .finder-ad-banner{padding:0 48px 11px 12px}
+  #screen-catalog .finder-ad-copy h2{font-size:16px;letter-spacing:-.035em}
   #screen-catalog .finder-ad-dismiss{top:3px!important;right:8px!important;width:33px!important;height:33px!important}
 }

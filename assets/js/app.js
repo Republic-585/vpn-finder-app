@@ -4072,7 +4072,7 @@ function scheduleCatalogSearchUpdate() {
 }
 function updateFinderAdEyesOnScroll() {
   const banner = document.querySelector("#screen-catalog.active .finder-ad-banner");
-  if (!banner) return;
+  if (!banner || banner.classList.contains("is-expanded")) return;
   const distance = 420;
   const progress = Math.max(0, Math.min(1,
     (window.scrollY - catalogSearchCollapseStart + 35) / distance
@@ -5269,10 +5269,53 @@ document.querySelectorAll(".catalog-promo-carousel").forEach(carousel=>{
   carousel.addEventListener("pointercancel",finish);
   carousel.addEventListener("lostpointercapture",finish);
 });
+function setFinderAdExpanded(banner, expanded) {
+  if (!banner) return;
+  const carousel = banner.closest(".catalog-promo-carousel");
+  const video = banner.querySelector(".finder-ad-eyes-video");
+  banner.classList.toggle("is-expanded", expanded);
+  banner.setAttribute("aria-expanded", expanded ? "true" : "false");
+  const dismiss = banner.querySelector(".finder-ad-dismiss");
+  if (dismiss) dismiss.setAttribute("aria-label", expanded ? "Свернуть карточку" : "Закрыть баннер");
+  if (expanded) {
+    const timer = carousel && catalogPromoTimers.get(carousel);
+    if (timer) clearTimeout(timer);
+    if (carousel) {
+      catalogPromoTimers.delete(carousel);
+      stopCatalogPromoProgress(carousel);
+    }
+    if (video) {
+      const playback = video.play();
+      if (playback && typeof playback.catch === "function") playback.catch(() => {});
+    }
+  } else {
+    if (video) video.pause();
+    updateFinderAdEyesOnScroll();
+    if (carousel) resetCatalogPromoAutoplay(carousel);
+  }
+}
 document.addEventListener("click", event => {
+  if (event.target instanceof Element) {
+    const adBanner = event.target.closest(".finder-ad-banner");
+    if (adBanner && !event.target.closest(".finder-ad-link, .finder-ad-dismiss")) {
+      event.preventDefault();
+      setFinderAdExpanded(adBanner, !adBanner.classList.contains("is-expanded"));
+      haptic();
+      return;
+    }
+  }
   const button = event.target.closest("[data-action], [data-go]");
   if (!button) return;
   if (button.dataset.action === "dismiss-catalog-promo") {
+    const expandedBanner = button.closest(".finder-ad-banner");
+    if (expandedBanner?.classList.contains("is-expanded")) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      setFinderAdExpanded(expandedBanner, false);
+      haptic();
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();

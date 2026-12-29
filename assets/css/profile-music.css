@@ -94,9 +94,9 @@
 
 /* Light appearance: isolated overrides; dark theme keeps the original player palette. */
 :root[data-theme="light"] .finder-music-trigger{
-  background:var(--raised);
+  background:#fff;
   color:var(--text);
-  box-shadow:0 3px 12px rgba(28,36,48,.08);
+  box-shadow:0 8px 24px rgba(28,39,54,.055);
 }
 :root[data-theme="light"] #finder-music-player{
   background:rgba(255,255,255,.84);

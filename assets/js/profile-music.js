@@ -223,7 +223,13 @@
     requestAnimationFrame(updateQueueScrollbar);
   }
   function updateQueueScrollbar() {
-    if (!queueScrollbar || !queueScrollbarThumb || !queueOpen) return;
+    if (!queueScrollbar || !queueScrollbarThumb) return;
+    if (!queueOpen) {
+      queueScrollbar.hidden = true;
+      return;
+    }
+    // Measure only after revealing it: a hidden element has clientHeight === 0.
+    queueScrollbar.hidden = false;
     const viewport = queueNode.clientHeight;
     const content = queueNode.scrollHeight;
     const trackHeight = queueScrollbar.clientHeight;
@@ -232,7 +238,6 @@
       queueScrollbar.hidden = true;
       return;
     }
-    queueScrollbar.hidden = false;
     const thumbHeight = Math.min(trackHeight, Math.max(22, trackHeight * viewport / content));
     const thumbTravel = Math.max(0, trackHeight - thumbHeight);
     const thumbTop = maxScroll > 0 ? (queueNode.scrollTop / maxScroll) * thumbTravel : 0;

@@ -432,7 +432,7 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   margin:0;overflow:hidden;background:transparent;
 }
 #screen-catalog .finder-ad-eyes-video{
-  position:absolute;top:0;left:0;display:block;width:125%;height:100%;
+  position:absolute;top:0;left:0;display:block;width:115%;height:100%;
   object-fit:cover;object-position:left 42%;opacity:1;filter:none;mix-blend-mode:normal;
 }
 #screen-catalog .finder-ad-copy{

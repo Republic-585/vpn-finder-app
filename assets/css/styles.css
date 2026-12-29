@@ -9092,11 +9092,12 @@ html.compare-screen-active #screen-compare .rating-diamond-stage{height:100%;min
 #screen-catalog .partner-website-open{pointer-events:auto!important}
 
 
-/* Carousel playback toggle: use the same play/pause glyph language as the Finder music player. */
+/* Keep carousel playback control directly beside the pagination, with softly rounded player-style glyphs. */
 #screen-catalog .catalog-promo-controls{
   display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 0 0;
 }
 #screen-catalog .catalog-promo-controls .catalog-promo-pagination{
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;
   padding:0!important;margin:0!important;
 }
 #screen-catalog .catalog-promo-autoplay{

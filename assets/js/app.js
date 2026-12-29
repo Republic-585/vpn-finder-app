@@ -4078,7 +4078,6 @@ function updateFinderAdEyesOnScroll() {
     (window.scrollY - catalogSearchCollapseStart) / distance
   ));
   banner.style.setProperty("--eye-open-progress", progress.toFixed(3));
-  banner.style.setProperty("--eye-video-opacity", (0.08 + progress * 0.92).toFixed(3));
   const video = banner.querySelector(".finder-ad-eyes-video");
   if (video) {
     if (!video.dataset.scrubReady) {

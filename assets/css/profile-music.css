@@ -58,5 +58,13 @@
 .finder-music-queue-copy strong{font-size:var(--type-secondary);line-height:1.3;font-weight:var(--weight-semibold);letter-spacing:-.015em}
 .finder-music-queue-copy span,.finder-music-queue-duration{font-size:var(--type-caption);line-height:1.35;color:var(--muted);font-weight:var(--weight-regular)}
 .finder-music-progress{position:absolute;left:12px;right:12px;bottom:0;height:2px;overflow:hidden;border-radius:2px;background:rgba(255,255,255,.09);pointer-events:none}
-.finder-music-progress span{display:block;width:100%;height:100%;background:#34C759;transform:scaleX(0);transform-origin:left center}
+.finder-music-progress span{
+  display:block;width:100%;height:100%;
+  background:linear-gradient(90deg,#43D18B 0%,#39D6B8 24%,#43B9F2 52%,#35C9D1 76%,#43D18B 100%);
+  background-size:200% 100%;background-position:0 50%;
+  transform:scaleX(0);transform-origin:left center;
+  animation:music-progress-flow 5.5s linear infinite,music-progress-breathe 3.2s ease-in-out infinite;
+}
+@keyframes music-progress-flow{to{background-position:200% 50%}}
+@keyframes music-progress-breathe{0%,100%{filter:brightness(.96) saturate(1)}50%{filter:brightness(1.16) saturate(1.18)}}
 @media(max-width:370px){#screen-profile .profile-name-row .profile-name,#screen-profile .profile-username{max-width:calc(100% - 62px)}.finder-music-trigger{width:52px;height:52px;border-radius:17px}#finder-music-player{grid-template-columns:36px minmax(0,1fr) repeat(4,31px);gap:5px;padding:9px 8px 11px}.finder-music-cover{width:36px;height:36px}.finder-music-control{width:31px}}

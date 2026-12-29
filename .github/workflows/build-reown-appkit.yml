@@ -1,5 +1,9 @@
 name: Build Reown AppKit
 
+permissions:
+  contents: write
+  actions: write
+
 on:
   push:
     branches: [main]
@@ -30,3 +34,19 @@ jobs:
         run: npm run build
       - name: Verify generated module
         run: test -s assets/js/reown-appkit/reown-appkit.js
+
+      - name: Commit generated browser bundle
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/js/reown-appkit
+          if ! git diff --cached --quiet; then
+            git commit -m "Build Reown AppKit browser bundle"
+            git push
+          fi
+      - name: Trigger Pages deployment with compiled bundle
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --ref main

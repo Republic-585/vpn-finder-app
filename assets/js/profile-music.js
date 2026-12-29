@@ -381,7 +381,7 @@
       url.searchParams.set("hidebroken", "true");
       url.searchParams.set("lastcheckok", "1");
       url.searchParams.set("is_https", "true");
-      url.searchParams.set("order", "clickcount");
+      url.searchParams.set("order", "lastchecktime");
       url.searchParams.set("reverse", "true");
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 9000);

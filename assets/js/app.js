@@ -4073,7 +4073,7 @@ function scheduleCatalogSearchUpdate() {
 function updateFinderAdEyesOnScroll() {
   const banner = document.querySelector("#screen-catalog.active .finder-ad-banner");
   if (!banner) return;
-  const distance = 304;
+  const distance = 420;
   const progress = Math.max(0, Math.min(1,
     (window.scrollY - catalogSearchCollapseStart) / distance
   ));

@@ -262,6 +262,14 @@
       });
       observer.observe(status, { childList: true, characterData: true, subtree: true });
     }
+    const button = document.getElementById("notifications-master-toggle");
+    if (button) {
+      const buttonObserver = new MutationObserver(() => {
+        const expected = enabled ? "true" : "false";
+        if (isPwaContext() && button.getAttribute("aria-pressed") !== expected) setToggle(enabled);
+      });
+      buttonObserver.observe(button, { attributes: true, attributeFilter: ["aria-pressed"] });
+    }
   }
 
   if (isPwaContext()) {

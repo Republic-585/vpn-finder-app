@@ -70,3 +70,14 @@
 @keyframes music-progress-flow{to{background-position:200% 50%}}
 @keyframes music-progress-breathe{0%,100%{filter:brightness(.96) saturate(1)}50%{filter:brightness(1.16) saturate(1.18)}}
 @media(max-width:370px){#screen-profile .profile-name-row .profile-name,#screen-profile .profile-username{max-width:calc(100% - 62px)}.finder-music-trigger{width:52px;height:52px;border-radius:17px}#finder-music-player{grid-template-columns:36px minmax(0,1fr) repeat(4,31px);gap:5px;padding:9px 8px 11px}.finder-music-cover{width:36px;height:36px}.finder-music-control{width:31px}}
+
+/* Radio queue: genre groups, separate station selection and persistent favorites. */
+.finder-music-genre-heading{padding:10px 9px 5px;color:var(--muted);font-size:var(--type-caption);font-weight:var(--weight-semibold);letter-spacing:.045em;text-transform:uppercase}
+.finder-music-queue-item{min-height:46px;padding:0 3px;gap:4px}
+.finder-music-queue-select{flex:1;min-width:0;min-height:46px;padding:7px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;border-radius:11px;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.finder-music-queue-item.is-current .finder-music-queue-select{background:rgba(255,255,255,.085)}
+.finder-music-favorite{width:38px;height:42px;flex:0 0 38px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.finder-music-favorite svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s cubic-bezier(.2,.8,.2,1),color .18s ease,fill .18s ease}
+.finder-music-favorite:active svg{transform:scale(.88)}
+.finder-music-favorite.is-favorite{color:#ff647c}
+.finder-music-favorite.is-favorite svg{fill:currentColor;stroke:currentColor}

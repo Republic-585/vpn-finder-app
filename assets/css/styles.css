@@ -9090,3 +9090,21 @@ html.compare-screen-active #screen-compare .rating-diamond-stage{height:100%;min
 #screen-terms .terms-legal-note{font-size:10px!important;line-height:1.4!important;opacity:.72}
 
 #screen-catalog .partner-website-open{pointer-events:auto!important}
+
+
+/* Carousel playback toggle: use the same play/pause glyph language as the Finder music player. */
+#screen-catalog .catalog-promo-controls{
+  display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 0 0;
+}
+#screen-catalog .catalog-promo-controls .catalog-promo-pagination{
+  padding:0!important;margin:0!important;
+}
+#screen-catalog .catalog-promo-autoplay{
+  flex:0 0 30px;width:30px;height:30px;min-width:30px;min-height:30px;
+  margin:0;padding:0;color:var(--text);background:transparent;
+  -webkit-tap-highlight-color:transparent;
+}
+#screen-catalog .catalog-promo-autoplay svg{
+  display:block;width:24px;height:24px;fill:currentColor;stroke:currentColor;
+  stroke-width:.45;stroke-linecap:round;stroke-linejoin:round;
+}

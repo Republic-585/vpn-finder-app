@@ -453,11 +453,13 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   line-height:1.2;letter-spacing:-.01em;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
 #screen-catalog .finder-ad-link-label{
-  display:inline-flex;align-items:center;gap:5px;color:#fff;text-decoration:none;
+  display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;
+  line-height:20px;
 }
 #screen-catalog .finder-ad-link-label::after{
-  content:"⟶";display:inline-flex;align-items:center;font-size:17px;line-height:1;
-  transform:translateY(-.5px);transition:transform .2s ease;
+  content:"";display:inline-block;flex:0 0 22px;width:22px;height:12px;
+  background:#fff;clip-path:polygon(0 42%,76% 42%,58% 12%,70% 0,100% 50%,70% 100%,58% 88%,76% 58%,0 58%);
+  transform:translateY(0);transition:transform .2s ease;
 }
 #screen-catalog .finder-ad-link:active .finder-ad-link-label::after{transform:translateX(2px)}
 #screen-catalog .finder-ad-link:active{opacity:.72}
@@ -474,7 +476,19 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   fill:none!important;stroke:#fff!important;stroke-width:2.5!important;
   stroke-linecap:round!important;stroke-linejoin:round!important;filter:none!important;
 }
+/* The carousel's legacy close-button selector is more specific; explicitly neutralize its glass surface for the video ad. */
+#screen-catalog .catalog-promo-carousel .catalog-promo-wrap .finder-ad-dismiss{
+  top:4px!important;right:8px!important;width:34px!important;height:34px!important;
+  min-width:34px!important;min-height:34px!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#screen-catalog .catalog-promo-carousel .catalog-promo-wrap .finder-ad-dismiss::before,
+#screen-catalog .catalog-promo-carousel .catalog-promo-wrap .finder-ad-dismiss::after{
+  content:none!important;display:none!important;
+}
 @media(max-width:380px){
   #screen-catalog .finder-ad-banner{padding:0 48px 11px 12px}
-  #screen-catalog .finder-ad-dismiss{top:6px!important;right:8px!important;width:34px!important;height:34px!important}
+  #screen-catalog .catalog-promo-carousel .catalog-promo-wrap .finder-ad-dismiss{top:4px!important;right:8px!important;width:34px!important;height:34px!important}
 }

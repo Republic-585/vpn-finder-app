@@ -152,6 +152,23 @@ if(window.confirm(tr("Вы уверены, что хотите отключит�
 window.finderDisconnectWallet=disconnectWallet;
 function status(w){wallet=w||null;address=w?friendly(w):"";const yes=Boolean(w&&address);window.finderTonWalletConnected=yes;window.dispatchEvent(new Event("finder:wallet-status"));if(profile)profile.textContent=yes?"Подключён":"Не подключён";if(disconnect)disconnect.hidden=!yes;if(yes){if($("screen-wallet")?.classList.contains("active"))load()}else if($("screen-wallet")?.classList.contains("active"))disconnected()}
 try{const SDK=window.TON_CONNECT_UI?.TonConnectUI;if(typeof SDK!=="function")throw Error("TON Connect UI SDK не загружен");ui=new SDK({manifestUrl:MANIFEST_URL,actionsConfiguration:{twaReturnUrl:RETURN_URL,returnStrategy:"back"}});window.__finderTonConnectUI=ui;theme();status(ui.wallet);let initialWalletStatus=true;ui.onStatusChange(w=>{if(initialWalletStatus){initialWalletStatus=false;status(w);if(w&&hasPendingWalletOpen())openWalletScreen();return}const wasConnected=Boolean(wallet);status(w);if(w&&!wasConnected)openWalletScreen()});new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});window.addEventListener("finder:language-change",theme)}catch(e){console.error("[VPN Finder] TON Connect init failed:",e);if(profile)profile.textContent="Недоступен";errorView("Подключение TON Connect временно недоступно.")}
+// Send a TON donation. Embedded requests combine wallet connection and
+// transaction approval where the selected wallet supports that capability.
+const DONATION_RECEIVER="UQBt5EVLJ5Q4lljC41RKTGMiXZBevXwRVXIES9Cgy_B9lLgo";
+window.finderSendTonDonation=async amount=>{
+  if(!ui)throw new Error("TON Connect is not ready");
+  const raw=String(amount??"").trim().replace(",",".");
+  if(!/^(?:\d+)(?:\.\d{1,9})?$/.test(raw))throw new Error("Invalid TON amount");
+  const [whole,fraction=""]=raw.split(".");
+  const nano=(BigInt(whole)*1000000000n+BigInt((fraction+"000000000").slice(0,9))).toString();
+  const result=await ui.sendTransaction({
+    validUntil:Math.floor(Date.now()/1000)+300,
+    network:"-239",
+    messages:[{address:DONATION_RECEIVER,amount:nano}]
+  },{enableEmbeddedRequest:true});
+  if(result?.hasResponse===false)return {status:"connected"};
+  return {status:"sent"};
+};
 window.openFinderWallet=async()=>{if(wallet){openWalletScreen();return}try{localStorage.setItem(PENDING_WALLET_OPEN_KEY,String(Date.now()))}catch(_){}try{await ui?.openModal()}catch(e){clearPendingWalletOpen();console.error("[VPN Finder] TON Connect modal failed:",e)}};
 window.addEventListener("finder:wallet-screen-open",()=>wallet?load():disconnected());
 $("wallet-refresh")?.addEventListener("click",load);$("wallet-add-wallet")?.addEventListener("click",async()=>{try{await ui?.openModal()}catch(e){console.error("[VPN Finder] Add wallet modal failed:",e)}});connect?.addEventListener("click",()=>window.openFinderWallet?.());disconnect?.addEventListener("click",disconnectWallet);

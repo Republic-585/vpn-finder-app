@@ -237,7 +237,7 @@
       {id:"solana",title:"Solana",sub:solana.length?solana.map(x=>x.name).join(" · "):"Wallet Standard не обнаружил провайдер"},
       {id:"tron",title:"TRON",sub:tron.length?"Совместимый провайдер обнаружен":"Провайдер не обнаружен на этом устройстве"},
       {id:"manual",title:"Добавить публичный адрес",sub:"Bitcoin и другие сети"},
-      {id:"walletconnect",title:"WalletConnect",sub:"Подключить внешний кошелёк",disabled:!window.FinderReownAppKit}
+      {id:"walletconnect",title:"WalletConnect",sub:"Подключить внешний кошелёк"}
     ];
     const el=modal('<div class="wallet-multichain-modal-title">Добавить кошелёк</div>'+
       '<p class="wallet-multichain-modal-subtitle">Finder запрашивает только публичный адрес. Seed-фраза и приватный ключ не нужны.</p>'+
@@ -248,7 +248,7 @@
       const type=button.dataset.connect;
       if(type==="manual")openManual();else if(type==="save-ton")saveTon();else if(type==="ton")connectTon();
       else if(type==="evm")connectEvm();else if(type==="solana")connectSolana();else if(type==="tron")connectTron();
-      else if(type==="walletconnect"){closeModal();window.FinderReownAppKit?.open?.();}
+      else if(type==="walletconnect"){if(window.FinderReownAppKit?.open){closeModal();window.FinderReownAppKit.open();}else{button.querySelector("small").textContent="Модуль подключения не загрузился. Перезапусти Finder.";}}
     }));
   }
 

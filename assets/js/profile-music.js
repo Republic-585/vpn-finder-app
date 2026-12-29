@@ -321,6 +321,8 @@
   queueNode.addEventListener("click", event => {
     const favorite = event.target.closest("[data-favorite-id]");
     if (favorite) {
+      event.preventDefault();
+      event.stopPropagation();
       toggleRadioFavorite(favorite.dataset.favoriteId);
       return;
     }
@@ -418,7 +420,7 @@
   const curatedRadioStations = [
     {
       file_unique_id: "radio:curated:fluxfm-chillhop",
-      title: "FluxFM ChillHop",
+      title: "FluxFM",
       performer: "Lo-Fi",
       genre: "Lo-Fi",
       duration: 0,
@@ -428,7 +430,7 @@
     },
     {
       file_unique_id: "radio:curated:i-love-chillhop",
-      title: "I Love Music · Chillhop",
+      title: "I Love Chillhop",
       performer: "Lo-Fi",
       genre: "Lo-Fi",
       duration: 0,
@@ -438,7 +440,7 @@
     },
     {
       file_unique_id: "radio:curated:hunter-fm-lofi",
-      title: "Hunter.FM Lo-Fi",
+      title: "Hunter.FM",
       performer: "Lo-Fi",
       genre: "Lo-Fi",
       duration: 0,
@@ -448,7 +450,7 @@
     },
     {
       file_unique_id: "radio:curated:kalizo-lofi",
-      title: "Kalizo Radio Lo-Fi",
+      title: "Kalizo Radio",
       performer: "Lo-Fi",
       genre: "Lo-Fi",
       duration: 0,
@@ -485,7 +487,7 @@
           const artwork = typeof station.favicon === "string" && station.favicon.startsWith("https://") ? station.favicon : "";
           return {
             file_unique_id: "radio:" + String(station.stationuuid || stream),
-            title: String(station.name || "Radio station").trim(),
+            title: String(station.name || "Radio station").replace(/https?:\/\/\S+/gi, "").replace(/\s+/g, " ").trim(),
             performer: genre.label,
             genre: genre.label,
             duration: 0,

@@ -445,11 +445,9 @@ Deno.serve(async (req: Request) => {
       const recipientId = message.reply_to_message.forward_origin.sender_user.id;
       if (text) {
         const notificationsEnabled = await isSupportReplyNotificationEnabled(recipientId);
-        const deliveredByPwa = notificationsEnabled ? await sendPwaPushNotification(recipientId, text) : false;
-        if (!deliveredByPwa) {
-          await sendMessage(recipientId, text, { disable_notification: !notificationsEnabled });
-        }
-        await sendMessage(ADMIN_CHAT_ID, deliveredByPwa ? "Ответ отправлен пользователю через Finder." : "Ответ отправлен пользователю.");
+        const routedToPwa = notificationsEnabled ? await sendPwaPushNotification(recipientId, text) : false;
+        await sendMessage(recipientId, text, { disable_notification: !notificationsEnabled || routedToPwa });
+        await sendMessage(ADMIN_CHAT_ID, routedToPwa ? "Ответ отправлен пользователю. Push направлен через Finder." : "Ответ отправлен пользователю.");
       } else {
         await sendMessage(ADMIN_CHAT_ID, "Пока можно отправлять ответы только текстом.");
       }

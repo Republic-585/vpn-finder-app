@@ -78,3 +78,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run deploy-pages.yml --ref main
+
+# Re-run marker: import exact original banner MP4 into the repository.

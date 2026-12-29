@@ -552,6 +552,7 @@
   });
 
   const radioGenres = [
+    { tags: [], label: "Japan Bass" },
     { tags: ["electronic"], label: "Electronic" },
     { tags: ["hip-hop"], label: "Hip-Hop" },
     { tags: ["rock"], label: "Rock" },
@@ -610,6 +611,26 @@
       playable: true,
       stream_url: "https://streams.dez.ovh/listen/chillofi/radio.mp3",
       thumbnail_url: "https://www.google.com/s2/favicons?domain=kalizoradio.com&sz=128"
+    },
+    {
+      file_unique_id: "radio:curated:japanese-edm",
+      title: "Japanese EDM",
+      performer: "Japan Bass",
+      genre: "Japan Bass",
+      duration: 0,
+      playable: true,
+      stream_url: "https://edmdnb.com:8070/radio.mp3",
+      thumbnail_url: "https://www.google.com/s2/favicons?domain=edmdnb.com&sz=128"
+    },
+    {
+      file_unique_id: "radio:curated:sacuradio",
+      title: "SacuRadio",
+      performer: "Japan Bass",
+      genre: "Japan Bass",
+      duration: 0,
+      playable: true,
+      stream_url: "https://player.rise-fm.com/risefm/sacuradio_320",
+      thumbnail_url: "https://player.rise-fm.com/logos/logosacura.png"
     }
   ];
   async function loadRadioStations() {

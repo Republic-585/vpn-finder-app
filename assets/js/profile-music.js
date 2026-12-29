@@ -47,6 +47,7 @@
   let panelOpen = false;
   const radioFavoritesKey = () => "finder-radio-favorites:" + activeUserId;
   const radioFavoriteSnapshotsKey = () => "finder-radio-favorite-stations:" + activeUserId;
+  const radioCatalogKey = () => "finder-radio-catalog:" + activeUserId;
   let radioFavoriteIds = new Set();
   let radioFavoriteSnapshots = new Map();
   function loadRadioFavorites() {
@@ -138,6 +139,42 @@
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
+  }
+  function loadRadioCatalog() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(radioCatalogKey()) || "[]");
+      if (!Array.isArray(saved)) return [];
+      return saved.filter(station =>
+        station &&
+        typeof station.file_unique_id === "string" &&
+        typeof station.title === "string" &&
+        typeof station.stream_url === "string" &&
+        station.stream_url.startsWith("https://")
+      ).map(station => ({
+        file_unique_id: station.file_unique_id,
+        title: station.title,
+        performer: typeof station.performer === "string" ? station.performer : "Radio",
+        genre: typeof station.genre === "string" ? station.genre : (station.performer || "Radio"),
+        duration: 0,
+        playable: true,
+        stream_url: station.stream_url,
+        thumbnail_url: typeof station.thumbnail_url === "string" && station.thumbnail_url.startsWith("https://") ? station.thumbnail_url : ""
+      }));
+    } catch (_) {
+      return [];
+    }
+  }
+  function saveRadioCatalog(stations) {
+    try {
+      localStorage.setItem(radioCatalogKey(), JSON.stringify(stations.map(station => ({
+        file_unique_id: station.file_unique_id,
+        title: station.title || "Radio",
+        performer: station.performer || "Radio",
+        genre: station.genre || station.performer || "Radio",
+        stream_url: station.stream_url,
+        thumbnail_url: station.thumbnail_url || ""
+      }))));
+    } catch (_) {}
   }
   function saveRadioFavorites() {
     try {
@@ -791,10 +828,23 @@
         radioFavoriteSnapshots.set(station.file_unique_id, { ...station });
       }
     });
+    // Keep every previously seen station. A directory refresh may omit stations
+    // because of temporary checks, ranking limits, or catalog changes.
+    loadRadioCatalog().forEach(station => {
+      if (!unique.has(station.file_unique_id)) unique.set(station.file_unique_id, station);
+    });
     results.forEach(result => {
       if (result.status !== "fulfilled") return;
       result.value.forEach(station => {
-        if (station.file_unique_id && !unique.has(station.file_unique_id)) unique.set(station.file_unique_id, station);
+        if (!station.file_unique_id) return;
+        const previous = unique.get(station.file_unique_id);
+        if (!previous) {
+          unique.set(station.file_unique_id, station);
+        } else if (previous.stream_url === station.stream_url && !curatedRadioStations.some(item => item.file_unique_id === station.file_unique_id)) {
+          unique.set(station.file_unique_id, { ...previous, ...station });
+        }
+        // If an existing ID suddenly points to another stream, preserve the
+        // saved station rather than silently replacing its identity.
       });
     });
     radioFavoriteSnapshots.forEach((station, id) => {
@@ -802,13 +852,14 @@
         unique.set(id, { ...station, playable: true });
       }
     });
-    saveRadioFavorites();
     const genreOrder = new Map(radioGenres.map((genre, index) => [genre.label, index]));
     radioTracks = Array.from(unique.values()).sort((a, b) => {
       const aOrder = genreOrder.has(a.genre) ? genreOrder.get(a.genre) : radioGenres.length;
       const bOrder = genreOrder.has(b.genre) ? genreOrder.get(b.genre) : radioGenres.length;
       return aOrder - bOrder || String(a.title || "").localeCompare(String(b.title || ""));
     });
+    saveRadioCatalog(radioTracks);
+    saveRadioFavorites();
     radioLoaded = true;
     radioIndex = radioTracks.length ? Math.min(radioIndex, radioTracks.length - 1) : 0;
     radioErrorSkips = 0;

@@ -265,7 +265,11 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 5.9c-.8-.5-1.8.1-1.8 1v10.2c0 .9 1 1.5 1.8 1l8.4-5.1c.7-.4.7-1.4 0-1.8L8.2 5.9Z"/></svg>
         </button>
       </div>
-      <div id="finder-music-player" class="finder-music-player" hidden aria-label="Музыка из профиля Telegram">
+      <div id="finder-music-player" class="finder-music-player" hidden aria-label="Музыкальный плеер Finder">
+        <div class="finder-music-source-switch" role="group" aria-label="Источник музыки">
+          <button type="button" data-music-source="telegram" aria-pressed="true" class="is-active">Моя музыка</button>
+          <button type="button" data-music-source="radio" aria-pressed="false">Радио</button>
+        </div>
         <img class="finder-music-cover" data-music-cover alt="" hidden>
         <span class="finder-music-cover-placeholder" data-music-cover-placeholder aria-hidden="true" hidden>♫</span>
         <div class="finder-music-copy">

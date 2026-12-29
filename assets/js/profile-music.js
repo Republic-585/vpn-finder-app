@@ -13,6 +13,8 @@
   const playIcon = root.querySelector("[data-music-play-icon]");
   const queueButton = root.querySelector("[data-music-queue-toggle]");
   const queueNode = root.querySelector("[data-music-queue]");
+  const queueScrollbar = root.querySelector("[data-music-scrollbar]");
+  const queueScrollbarThumb = root.querySelector("[data-music-scrollbar-thumb]");
   const progressNode = root.querySelector("[data-music-progress]");
   const progressTrack = progressNode?.parentElement;
   let isSeeking = false;
@@ -218,6 +220,24 @@
       appendStation(index);
     });
     queueNode.replaceChildren(fragment);
+    requestAnimationFrame(updateQueueScrollbar);
+  }
+  function updateQueueScrollbar() {
+    if (!queueScrollbar || !queueScrollbarThumb || !queueOpen) return;
+    const viewport = queueNode.clientHeight;
+    const content = queueNode.scrollHeight;
+    const trackHeight = queueScrollbar.clientHeight;
+    const maxScroll = content - viewport;
+    if (maxScroll <= 1 || trackHeight <= 0) {
+      queueScrollbar.hidden = true;
+      return;
+    }
+    queueScrollbar.hidden = false;
+    const thumbHeight = Math.min(trackHeight, Math.max(22, trackHeight * viewport / content));
+    const thumbTravel = Math.max(0, trackHeight - thumbHeight);
+    const thumbTop = maxScroll > 0 ? (queueNode.scrollTop / maxScroll) * thumbTravel : 0;
+    queueScrollbarThumb.style.height = thumbHeight + "px";
+    queueScrollbarThumb.style.transform = "translateY(" + thumbTop + "px)";
   }
   function updateQueueSelection() {
     queueNode.querySelectorAll(".finder-music-queue-item").forEach(item => {
@@ -243,6 +263,7 @@
     queueButton.setAttribute("aria-expanded", String(queueOpen));
     root.classList.toggle("is-queue-open", queueOpen);
     updateQueueSelection();
+    requestAnimationFrame(updateQueueScrollbar);
   }
   async function refreshMusicLinksIfNeeded() {
     if (mode !== "telegram" || Date.now() - musicLinksLoadedAt < 8 * 60 * 1000) return;
@@ -342,6 +363,8 @@
     queueOpen = !queueOpen;
     render();
   });
+  queueNode.addEventListener("scroll", updateQueueScrollbar, { passive: true });
+  window.addEventListener("resize", updateQueueScrollbar);
   queueNode.addEventListener("click", event => {
     const favorite = event.target.closest("[data-favorite-id]");
     if (favorite) {

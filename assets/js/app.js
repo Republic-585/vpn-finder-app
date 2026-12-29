@@ -5194,8 +5194,8 @@ function updateCatalogPromoAutoplayButton(carousel){
   button.setAttribute("aria-pressed",playing?"true":"false");
   button.setAttribute("aria-label",playing?"Остановить автопрокрутку":"Включить автопрокрутку");
   button.innerHTML=playing
-    ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
-    : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 5 11 7-11 7z"/></svg>';
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.4 6.8Q7.4 5.8 8.4 5.8h1.1q1 0 1 1v10.4q0 1-1 1H8.4q-1 0-1-1zM13.5 6.8q0-1 1-1h1.1q1 0 1 1v10.4q0 1-1 1h-1.1q-1 0-1-1z"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.2 5.8Q7.2 5.2 7.2 6.4v11.2q0 1.2 1 0.6l9.1-5.6q1-.6 0-1.2z"/></svg>';
 }
 function resetCatalogPromoAutoplay(carousel){
   if(!carousel)return;

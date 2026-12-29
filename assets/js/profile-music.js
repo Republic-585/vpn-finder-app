@@ -552,7 +552,6 @@
   });
 
   const radioGenres = [
-    { tags: [], label: "Japan Bass" },
     { tags: ["electronic"], label: "Electronic" },
     { tags: ["hip-hop"], label: "Hip-Hop" },
     { tags: ["rock"], label: "Rock" },
@@ -615,8 +614,8 @@
     {
       file_unique_id: "radio:curated:japanese-edm",
       title: "Japanese EDM",
-      performer: "Japan Bass",
-      genre: "Japan Bass",
+      performer: "Electronic",
+      genre: "Electronic",
       duration: 0,
       playable: true,
       stream_url: "https://edmdnb.com:8070/radio.mp3",
@@ -625,8 +624,8 @@
     {
       file_unique_id: "radio:curated:sacuradio",
       title: "SacuRadio",
-      performer: "Japan Bass",
-      genre: "Japan Bass",
+      performer: "Electronic",
+      genre: "Electronic",
       duration: 0,
       playable: true,
       stream_url: "https://player.rise-fm.com/risefm/sacuradio_320",

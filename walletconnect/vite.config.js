@@ -5,6 +5,9 @@ export default defineConfig({
     outDir: "../assets/js/reown-appkit",
     emptyOutDir: true,
     target: "es2022",
+    rollupOptions: {
+      output: { inlineDynamicImports: true }
+    },
     lib: {
       entry: "src/main.js",
       formats: ["es"],

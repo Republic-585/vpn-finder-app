@@ -4083,7 +4083,18 @@ function updateFinderAdEyesOnScroll() {
   if (video) {
     if (!video.dataset.scrubReady) {
       video.dataset.scrubReady = "true";
-      video.addEventListener("loadedmetadata", updateFinderAdEyesOnScroll, { once: true });
+      video.addEventListener("loadedmetadata", () => {
+        video.pause();
+        updateFinderAdEyesOnScroll();
+      }, { once: true });
+      if (video.readyState >= 1) {
+        video.pause();
+      } else {
+        const startLoading = video.play();
+        if (startLoading && typeof startLoading.catch === "function") {
+          startLoading.catch(() => { video.dataset.scrubReady = ""; });
+        }
+      }
     }
     if (Number.isFinite(video.duration) && video.duration > 0) {
       const targetTime = Math.min(video.duration - 0.04, Math.max(0, progress * video.duration));

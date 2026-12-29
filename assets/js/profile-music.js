@@ -185,8 +185,8 @@
     sourceDragMoved = false;
     sourcePointerId = event.pointerId;
     sourceDragStartX = event.clientX;
+    sourceIndicatorX = sourceIndicator.getBoundingClientRect().left - sourceSwitch.getBoundingClientRect().left;
     sourceDragStartIndicatorX = sourceIndicatorX;
-    sourceIndicatorX = sourceIndicatorTargetX;
 
   }
   function moveSourceDrag(event) {

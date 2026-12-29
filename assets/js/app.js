@@ -4078,9 +4078,20 @@ function updateFinderAdEyesOnScroll() {
     (window.scrollY - catalogSearchCollapseStart) / distance
   ));
   banner.style.setProperty("--eye-open-progress", progress.toFixed(3));
-  const lidTravel = (progress * 106).toFixed(1) + "%";
-  banner.style.setProperty("--eye-upper-lid-offset", "-" + lidTravel);
-  banner.style.setProperty("--eye-lower-lid-offset", lidTravel);
+  banner.style.setProperty("--eye-video-opacity", (0.08 + progress * 0.92).toFixed(3));
+  const video = banner.querySelector(".finder-ad-eyes-video");
+  if (video) {
+    if (!video.dataset.scrubReady) {
+      video.dataset.scrubReady = "true";
+      video.addEventListener("loadedmetadata", updateFinderAdEyesOnScroll, { once: true });
+    }
+    if (Number.isFinite(video.duration) && video.duration > 0) {
+      const targetTime = Math.min(video.duration - 0.04, Math.max(0, progress * video.duration));
+      if (Math.abs(video.currentTime - targetTime) > 0.035) {
+        try { video.currentTime = targetTime; } catch (_) {}
+      }
+    }
+  }
   banner.classList.toggle("is-awake", progress > 0.015);
 }
 updateCatalogSearchOnScroll();

@@ -32,6 +32,12 @@
   let queueOpen = false;
   let panelOpen = false;
   let activeUserId = Number(tg.initDataUnsafe?.user?.id || 0);
+  const radioFavoritesKey = () => "finder-radio-favorites:" + activeUserId;
+  let radioFavoriteIds = new Set();
+  try {
+    const savedFavorites = JSON.parse(localStorage.getItem(radioFavoritesKey()) || "[]");
+    if (Array.isArray(savedFavorites)) radioFavoriteIds = new Set(savedFavorites.filter(id => typeof id === "string"));
+  } catch (_) {}
 
   const endpoint = config.url.replace(/\/$/, "") + "/functions/v1/telegram-bot";
   const formatTime = value => {
@@ -82,6 +88,15 @@
   function currentTrack() {
     return tracks[currentIndex] || null;
   }
+  function saveRadioFavorites() {
+    try { localStorage.setItem(radioFavoritesKey(), JSON.stringify(Array.from(radioFavoriteIds))); } catch (_) {}
+  }
+  function toggleRadioFavorite(trackId) {
+    if (radioFavoriteIds.has(trackId)) radioFavoriteIds.delete(trackId);
+    else radioFavoriteIds.add(trackId);
+    saveRadioFavorites();
+    renderQueue();
+  }
   function setCover(track) {
     const url = typeof track?.thumbnail_url === "string" ? track.thumbnail_url : "";
     const showPlaceholder = () => {
@@ -120,11 +135,25 @@
   }
   function renderQueue() {
     const fragment = document.createDocumentFragment();
+    let lastGenre = "";
     tracks.forEach((track, index) => {
-      const item = document.createElement("button");
-      item.type = "button";
+      if (mode === "radio") {
+        const genre = track.genre || track.performer || "Radio";
+        if (genre !== lastGenre) {
+          const heading = document.createElement("div");
+          heading.className = "finder-music-genre-heading";
+          heading.textContent = genre;
+          fragment.append(heading);
+          lastGenre = genre;
+        }
+      }
+      const item = document.createElement("div");
       item.className = "finder-music-queue-item" + (index === currentIndex ? " is-current" : "");
-      item.dataset.index = String(index);
+      const select = document.createElement("button");
+      select.type = "button";
+      select.className = "finder-music-queue-select";
+      select.dataset.index = String(index);
+      select.setAttribute("aria-label", "Включить " + (track.title || "станцию"));
       const thumbnail = document.createElement("img");
       thumbnail.className = "finder-music-queue-cover";
       thumbnail.alt = "";
@@ -146,12 +175,23 @@
       const name = document.createElement("strong");
       name.textContent = track.title || "Без названия";
       const artist = document.createElement("span");
-      artist.textContent = track.performer || " ";
+      artist.textContent = mode === "radio" ? " " : (track.performer || " ");
       copy.append(name, artist);
       const duration = document.createElement("span");
       duration.className = "finder-music-queue-duration";
       duration.textContent = mode === "radio" ? "LIVE" : formatTime(track.duration);
-      item.append(thumbnail, placeholder, copy, duration);
+      select.append(thumbnail, placeholder, copy, duration);
+      item.append(select);
+      if (mode === "radio") {
+        const favorite = document.createElement("button");
+        favorite.type = "button";
+        favorite.className = "finder-music-favorite" + (radioFavoriteIds.has(track.file_unique_id) ? " is-favorite" : "");
+        favorite.dataset.favoriteId = track.file_unique_id;
+        favorite.setAttribute("aria-label", radioFavoriteIds.has(track.file_unique_id) ? "Убрать из избранного" : "Добавить в избранное");
+        favorite.setAttribute("aria-pressed", String(radioFavoriteIds.has(track.file_unique_id)));
+        favorite.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg>';
+        item.append(favorite);
+      }
       fragment.append(item);
     });
     queueNode.replaceChildren(fragment);
@@ -279,10 +319,14 @@
     render();
   });
   queueNode.addEventListener("click", event => {
+    const favorite = event.target.closest("[data-favorite-id]");
+    if (favorite) {
+      toggleRadioFavorite(favorite.dataset.favoriteId);
+      return;
+    }
     const item = event.target.closest("[data-index]");
     if (!item) return;
     selectTrack(Number(item.dataset.index), true);
-    queueOpen = false;
     render();
   });
   function stopProgressAnimation() {
@@ -375,7 +419,8 @@
     {
       file_unique_id: "radio:curated:fluxfm-chillhop",
       title: "FluxFM ChillHop",
-      performer: "Germany · Lo-Fi",
+      performer: "Lo-Fi",
+      genre: "Lo-Fi",
       duration: 0,
       playable: true,
       stream_url: "https://streams.fluxfm.de/Chillhop/mp3-128/streams.fluxfm.de/",
@@ -393,7 +438,8 @@
     {
       file_unique_id: "radio:curated:hunter-fm-lofi",
       title: "Hunter.FM Lo-Fi",
-      performer: "Brazil · Lo-Fi",
+      performer: "Lo-Fi",
+      genre: "Lo-Fi",
       duration: 0,
       playable: true,
       stream_url: "https://live.hunter.fm/lofi_normal",
@@ -402,7 +448,8 @@
     {
       file_unique_id: "radio:curated:kalizo-lofi",
       title: "Kalizo Radio Lo-Fi",
-      performer: "France · Lo-Fi",
+      performer: "Lo-Fi",
+      genre: "Lo-Fi",
       duration: 0,
       playable: true,
       stream_url: "https://streams.dez.ovh/listen/chillofi/radio.mp3",
@@ -439,6 +486,7 @@
             file_unique_id: "radio:" + String(station.stationuuid || stream),
             title: String(station.name || "Radio station").trim(),
             performer: genre.label,
+            genre: genre.label,
             duration: 0,
             playable: stream.startsWith("https://"),
             stream_url: stream.startsWith("https://") ? stream : "",
@@ -457,7 +505,12 @@
         if (station.file_unique_id && !unique.has(station.file_unique_id)) unique.set(station.file_unique_id, station);
       });
     });
-    tracks = Array.from(unique.values());
+    const genreOrder = new Map(radioGenres.map((genre, index) => [genre.label, index]));
+    tracks = Array.from(unique.values()).sort((a, b) => {
+      const aOrder = genreOrder.has(a.genre) ? genreOrder.get(a.genre) : radioGenres.length;
+      const bOrder = genreOrder.has(b.genre) ? genreOrder.get(b.genre) : radioGenres.length;
+      return aOrder - bOrder || String(a.title || "").localeCompare(String(b.title || ""));
+    });
     currentIndex = 0;
     radioErrorSkips = 0;
     if (!tracks.length) throw new Error("No working HTTPS radio stations were found");
@@ -502,6 +555,11 @@
     if (nextUserId && nextUserId !== activeUserId) {
       activeUserId = nextUserId;
       tracks = [];
+      radioFavoriteIds = new Set();
+      try {
+        const savedFavorites = JSON.parse(localStorage.getItem(radioFavoritesKey()) || "[]");
+        if (Array.isArray(savedFavorites)) radioFavoriteIds = new Set(savedFavorites.filter(id => typeof id === "string"));
+      } catch (_) {}
       mode = "telegram";
       radioErrorSkips = 0;
       loaded = false;

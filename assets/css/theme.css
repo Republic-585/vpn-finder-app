@@ -459,9 +459,31 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   width:100%;
   height:100%;
   object-fit:contain;
-  transform:scaleY(var(--eye-open-progress));
-  transform-origin:center;
-  transition:transform .06s linear;
+  transform:none;
+}
+#screen-catalog .finder-ad-eyes::before,
+#screen-catalog .finder-ad-eyes::after{
+  position:absolute;
+  z-index:2;
+  left:0;
+  right:0;
+  display:block;
+  content:"";
+  background:#000;
+  pointer-events:none;
+  will-change:transform;
+}
+#screen-catalog .finder-ad-eyes::before{
+  top:0;
+  height:51%;
+  border-radius:0 0 50% 50% / 0 0 34% 34%;
+  transform:translateY(var(--eye-upper-lid-offset,0%));
+}
+#screen-catalog .finder-ad-eyes::after{
+  bottom:0;
+  height:51%;
+  border-radius:50% 50% 0 0 / 34% 34% 0 0;
+  transform:translateY(var(--eye-lower-lid-offset,0%));
 }
 #screen-catalog .finder-ad-copy{
   position:relative;

@@ -15,7 +15,7 @@
 (()=>{try{const ua=navigator.userAgent||"";const platform=window.Telegram?.WebApp?.platform||"";if(platform==="ios"||/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.dataset.sfSymbols="true";const p=localStorage.getItem("vpn-finder-theme");const t=window.Telegram?.WebApp;const s=p==="light"?"light":p==="system"?(t?.colorScheme||(window.matchMedia?.("(prefers-color-scheme: light)")?.matches?"light":"dark")):"dark";const theme=s==="light"?"light":"dark";const bg=theme==="light"?"#F2F3F5":"#202124";document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;document.documentElement.style.backgroundColor=bg;document.body&&(document.body.style.backgroundColor=bg);const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",bg);t?.setHeaderColor?.(bg);t?.setBackgroundColor?.(bg);t?.setBottomBarColor?.(bg);}catch(_){document.documentElement.dataset.theme="dark";document.documentElement.style.backgroundColor="#202124";}})();
 </script>
 <style id="startup-critical">body:not(.app-ready) .app-shell{visibility:hidden!important;opacity:0!important;pointer-events:none!important}body.app-ready .app-shell{visibility:visible!important;opacity:1!important;transition:opacity .24s ease}</style>
-<link rel="stylesheet" href="./assets/css/styles.css?v=20261230-catalog-requirements-v1">
+<link rel="stylesheet" href="./assets/css/styles.css?v=20261230-info-requirements-order-v2">
 <link rel="stylesheet" href="./assets/css/profile-music.css?v=20261229-light-theme-v17">
 <link rel="stylesheet" href="./assets/css/wallet-multichain.css?v=20261228-cabinet-typography-v2">
 <link rel="stylesheet" href="./assets/css/nav-glass-20261124.css?v=20261223-motion-policy-v1">
@@ -418,21 +418,7 @@
 
 
 
-      <section class="terms-card">
-        <h2>Условия размещения</h2>
-        <p>Владелец указывает достоверные сведения, описание и ссылку, а также подтверждает право использовать предоставленные материалы.</p>
-        <p>Каждая заявка проходит модерацию. Мы можем запросить уточнения или отказать в размещении, если данные неполные, недостоверные или материалы не соответствуют требованиям.</p>
-        <p>Владелец отвечает за законность продукта, точность информации, соблюдение прав третьих лиц и поддержку пользователей.</p>
-        <div class="terms-tariffs" aria-label="Стоимость размещения">
-          <div class="terms-tariff"><span>30 дней</span><strong>199 ₽</strong></div>
-          <div class="terms-tariff"><span>6 месяцев</span><strong>999 ₽</strong></div>
-          <div class="terms-tariff"><span>1 год</span><strong>1 799 ₽</strong></div>
-        </div>
-        <p>Срок размещения начинается с даты публикации сервиса в каталоге. Продление оформляется отдельно.</p>
-        <button class="terms-action" type="button" data-go="owner-promo" data-back-screen="terms">Добавить сервис</button>
-      </section>
-
-      <section class="terms-card">
+<section class="terms-card">
         <h2>Требования к размещению</h2>
         <p>В каталоге могут размещаться законные цифровые продукты, которые не создают угрозу пользователям и не нарушают права других людей.</p>
         <ul>
@@ -450,6 +436,19 @@
         <p>Мы вправе запросить подтверждение сведений, отказать в публикации или убрать уже размещённую карточку при нарушении этих требований. Оплата размещения не гарантирует одобрение заявки и не означает поддержку или одобрение продукта со стороны каталога.</p>
       </section>
 
+<section class="terms-card">
+        <h2>Условия размещения</h2>
+        <p>Владелец указывает достоверные сведения, описание и ссылку, а также подтверждает право использовать предоставленные материалы.</p>
+        <p>Каждая заявка проходит модерацию. Мы можем запросить уточнения или отказать в размещении, если данные неполные, недостоверные или материалы не соответствуют требованиям.</p>
+        <p>Владелец отвечает за законность продукта, точность информации, соблюдение прав третьих лиц и поддержку пользователей.</p>
+        <div class="terms-tariffs" aria-label="Стоимость размещения">
+          <div class="terms-tariff"><span>30 дней</span><strong>199 ₽</strong></div>
+          <div class="terms-tariff"><span>6 месяцев</span><strong>999 ₽</strong></div>
+          <div class="terms-tariff"><span>1 год</span><strong>1 799 ₽</strong></div>
+        </div>
+        <p>Срок размещения начинается с даты публикации сервиса в каталоге. Продление оформляется отдельно.</p>
+        <button class="terms-action" type="button" data-go="owner-promo" data-back-screen="terms">Добавить сервис</button>
+      </section>
 
       <section class="terms-card">
         <h2>Поддержка и обращения</h2>

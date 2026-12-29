@@ -641,6 +641,7 @@
   trigger.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
+    try { tg.HapticFeedback?.impactOccurred("light"); } catch (_) {}
     if (!panelOpen) {
       panelOpen = true;
       document.body.classList.add("finder-music-panel-open");

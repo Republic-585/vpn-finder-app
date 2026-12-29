@@ -627,6 +627,7 @@
   trigger.addEventListener("click", () => {
     if (!panelOpen) {
       panelOpen = true;
+      document.body.classList.add("finder-music-panel-open");
       trigger.setAttribute("aria-expanded", "true");
       revealPlayerFromTrigger();
       togglePlayback();
@@ -637,6 +638,7 @@
   document.addEventListener("click", event => {
     if (!panelOpen || root.contains(event.target) || trigger.contains(event.target)) return;
     panelOpen = false;
+    document.body.classList.remove("finder-music-panel-open");
     root.hidden = true;
     trigger.setAttribute("aria-expanded", "false");
     queueOpen = false;
@@ -645,6 +647,7 @@
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape" || !panelOpen) return;
     panelOpen = false;
+    document.body.classList.remove("finder-music-panel-open");
     queueOpen = false;
     root.classList.remove("is-queue-open");
     root.hidden = true;
@@ -1114,6 +1117,7 @@
       root.hidden = true;
       trigger.hidden = true;
       panelOpen = false;
+      document.body.classList.remove("finder-music-panel-open");
       trigger.setAttribute("aria-expanded", "false");
       loadProfileMusic();
     }

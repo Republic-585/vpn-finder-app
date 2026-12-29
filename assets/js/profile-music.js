@@ -26,6 +26,9 @@
   }
   let sourceIndicatorX = 0;
   let sourceIndicatorTargetX = 0;
+  let sourceIndicatorVelocity = 0;
+  let sourceIndicatorFrame = 0;
+  let sourceIndicatorSpringRunning = false;
   let sourceIndicatorInitialized = false;
   let sourceDragging = false;
   let sourceDragMoved = false;
@@ -149,6 +152,33 @@
   function saveSourcePreference() {
     try { localStorage.setItem(sourceStorageKey(), mode); } catch (_) {}
   }
+  function animateSourceIndicator() {
+    if (!sourceIndicator || sourceIndicatorSpringRunning) return;
+    sourceIndicatorSpringRunning = true;
+    const tick = () => {
+      // Use the same damped spring as the notification toggle thumb.
+      const stiffness = 0.15;
+      const damping = 0.75;
+      const force = (sourceIndicatorTargetX - sourceIndicatorX) * stiffness;
+      sourceIndicatorVelocity = (sourceIndicatorVelocity + force) * damping;
+      sourceIndicatorX += sourceIndicatorVelocity;
+      if (Math.abs(sourceIndicatorVelocity) < 0.1 &&
+          Math.abs(sourceIndicatorTargetX - sourceIndicatorX) < 0.1) {
+        sourceIndicatorX = sourceIndicatorTargetX;
+        sourceIndicatorVelocity = 0;
+      }
+      sourceIndicator.style.transform = "translate3d(" + sourceIndicatorX.toFixed(3) + "px,0,0)";
+      if (sourceIndicatorVelocity !== 0 ||
+          Math.abs(sourceIndicatorTargetX - sourceIndicatorX) >= 0.1) {
+        sourceIndicatorFrame = requestAnimationFrame(tick);
+      } else {
+        sourceIndicator.style.transform = "translate3d(" + sourceIndicatorTargetX + "px,0,0)";
+        sourceIndicatorSpringRunning = false;
+        sourceIndicatorFrame = 0;
+      }
+    };
+    sourceIndicatorFrame = requestAnimationFrame(tick);
+  }
   function moveSourceIndicator(snap = false) {
     if (!sourceIndicator || !sourceSwitch) return;
     const activeButton = sourceButtons.find(button => button.dataset.musicSource === mode);
@@ -159,15 +189,16 @@
     sourceIndicator.style.width = buttonWidth + "px";
     sourceIndicatorTargetX = activeButton.offsetLeft;
     if (snap || !sourceIndicatorInitialized) {
+      if (sourceIndicatorFrame) cancelAnimationFrame(sourceIndicatorFrame);
+      sourceIndicatorSpringRunning = false;
+      sourceIndicatorVelocity = 0;
       sourceIndicatorX = sourceIndicatorTargetX;
-      sourceIndicator.style.transition = "none";
       sourceIndicator.style.transform = "translate3d(" + sourceIndicatorX + "px,0,0)";
       sourceIndicator.style.opacity = "1";
       sourceIndicatorInitialized = true;
-      requestAnimationFrame(() => { if (sourceIndicator) sourceIndicator.style.transition = ""; });
       return;
     }
-    sourceIndicator.style.transform = "translate3d(" + sourceIndicatorTargetX + "px,0,0)";
+    animateSourceIndicator();
   }
   function closestSourceAt(x) {
     const center = x + sourceIndicator.offsetWidth / 2;
@@ -185,6 +216,10 @@
     sourceDragMoved = false;
     sourcePointerId = event.pointerId;
     sourceDragStartX = event.clientX;
+    if (sourceIndicatorFrame) cancelAnimationFrame(sourceIndicatorFrame);
+    sourceIndicatorFrame = 0;
+    sourceIndicatorSpringRunning = false;
+    sourceIndicatorVelocity = 0;
     sourceIndicatorX = sourceIndicator.getBoundingClientRect().left - sourceSwitch.getBoundingClientRect().left;
     sourceDragStartIndicatorX = sourceIndicatorX;
 

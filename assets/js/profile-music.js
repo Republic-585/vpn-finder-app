@@ -487,7 +487,7 @@
   function updateTriggerControl() {
     const icon = trigger.querySelector("svg");
     if (!icon) return;
-    const playPath = '<path d="M8.2 5.9c-.8-.5-1.8.1-1.8 1v10.2c0 .9 1 1.5 1.8 1l8.4-5.1c.7-.4.7-1.4 0-1.8L8.2 5.9Z"/>';
+    const playPath = '<path d="M10.2 5.9c-.8-.5-1.8.1-1.8 1v10.2c0 .9 1 1.5 1.8 1l8.4-5.1c.7-.4.7-1.4 0-1.8L10.2 5.9Z"/>';
     const closePath = '<path d="M7.5 7.5 16.5 16.5M16.5 7.5 7.5 16.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>';
     icon.innerHTML = panelOpen ? closePath : playPath;
     icon.classList.toggle("is-close-icon", panelOpen);
@@ -1138,7 +1138,7 @@
       trigger.hidden = true;
       panelOpen = false;
       document.body.classList.remove("finder-music-panel-open");
-      trigger.setAttribute("aria-expanded", "false");
+      updateTriggerControl();
       loadProfileMusic();
     }
   });

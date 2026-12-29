@@ -31,7 +31,7 @@
 }
 #finder-music-player[hidden]{display:none!important}
 .finder-music-source-switch{position:relative;grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;border-radius:999px;background:transparent;isolation:isolate}
-.finder-music-source-indicator{position:absolute;z-index:0;top:0;bottom:0;left:0;width:0;border-radius:999px;background:var(--nav-glass-blob,rgba(255,255,255,.13));box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transform-origin:center;will-change:transform;transition:transform 460ms cubic-bezier(.2,1.25,.3,1),opacity .18s ease}
+.finder-music-source-indicator{position:absolute;z-index:0;top:0;bottom:0;left:0;width:0;border-radius:999px;background:var(--nav-glass-blob,rgba(255,255,255,.13));box-shadow:0 2px 10px rgba(0,0,0,.15);opacity:0;pointer-events:none;transform-origin:center;will-change:transform;transition:opacity .18s ease}
 .finder-music-source-indicator.is-dragging{transition:none!important}
 .finder-music-source-switch button{position:relative;z-index:1;min-width:0;height:30px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:var(--type-caption);font-weight:var(--weight-semibold);cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;transition:color .22s ease}
 .finder-music-source-switch button.is-active{background:transparent;color:var(--text)}

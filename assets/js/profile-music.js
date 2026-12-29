@@ -484,7 +484,19 @@
       item.classList.toggle("is-current", stationIndex === currentIndex);
     });
   }
+  function updateTriggerControl() {
+    const icon = trigger.querySelector("svg");
+    if (!icon) return;
+    const playPath = '<path d="M8.2 5.9c-.8-.5-1.8.1-1.8 1v10.2c0 .9 1 1.5 1.8 1l8.4-5.1c.7-.4.7-1.4 0-1.8L8.2 5.9Z"/>';
+    const closePath = '<path d="M7.5 7.5 16.5 16.5M16.5 7.5 7.5 16.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>';
+    icon.innerHTML = panelOpen ? closePath : playPath;
+    icon.classList.toggle("is-close-icon", panelOpen);
+    icon.classList.remove("is-play-icon");
+    trigger.setAttribute("aria-expanded", String(panelOpen));
+    trigger.setAttribute("aria-label", panelOpen ? "Закрыть плеер" : "Открыть плеер");
+  }
   function render() {
+    updateTriggerControl();
     const track = currentTrack();
     if (!track) return;
     titleNode.textContent = track.title || "Без названия";
@@ -493,13 +505,8 @@
     if (progressTrack) progressTrack.hidden = mode === "radio";
     updateProgress();
     const playing = !audio.paused && !audio.ended;
-    const playPath = '<path d="M8.2 5.9c-.8-.5-1.8.1-1.8 1v10.2c0 .9 1 1.5 1.8 1l8.4-5.1c.7-.4.7-1.4 0-1.8L8.2 5.9Z"/>';
     const pausePath = '<path d="M8.4 6.2h1.8c.7 0 1.2.5 1.2 1.2v9.2c0 .7-.5 1.2-1.2 1.2H8.4c-.7 0-1.2-.5-1.2-1.2V7.4c0-.7.5-1.2 1.2-1.2Zm5.4 0h1.8c.7 0 1.2.5 1.2 1.2v9.2c0 .7-.5 1.2-1.2 1.2h-1.8c-.7 0-1.2-.5-1.2-1.2V7.4c0-.7.5-1.2 1.2-1.2Z"/>';
-    playIcon.innerHTML = playing ? pausePath : playPath;
-    const triggerIcon = trigger.querySelector("svg");
-    triggerIcon.innerHTML = playing ? pausePath : playPath;
-    triggerIcon.classList.toggle("is-play-icon", !playing);
-    trigger.setAttribute("aria-label", playing ? "Приостановить музыку" : "Воспроизвести музыку");
+    playIcon.innerHTML = playing ? pausePath : '<path d="M8.2 5.9c-.8-.5-1.8.1-1.8 1v10.2c0 .9 1 1.5 1.8 1l8.4-5.1c.7-.4.7-1.4 0-1.8L8.2 5.9Z"/>';
     playButton.setAttribute("aria-label", playing ? "Пауза" : "Воспроизвести");
     queueButton.setAttribute("aria-expanded", String(queueOpen));
     updateSourceButtons();
@@ -635,12 +642,17 @@
     if (!panelOpen) {
       panelOpen = true;
       document.body.classList.add("finder-music-panel-open");
-      trigger.setAttribute("aria-expanded", "true");
+      updateTriggerControl();
       revealPlayerFromTrigger();
-      togglePlayback();
+      render();
       return;
     }
-    togglePlayback();
+    panelOpen = false;
+    document.body.classList.remove("finder-music-panel-open");
+    queueOpen = false;
+    root.classList.remove("is-queue-open");
+    root.hidden = true;
+    updateTriggerControl();
   });
   document.addEventListener("click", event => {
     if (!panelOpen || root.contains(event.target) || trigger.contains(event.target)) return;
@@ -658,7 +670,7 @@
     queueOpen = false;
     root.classList.remove("is-queue-open");
     root.hidden = true;
-    trigger.setAttribute("aria-expanded", "false");
+    updateTriggerControl();
   });
   sourceSwitch?.addEventListener("pointerdown", startSourceDrag);
   sourceSwitch?.addEventListener("pointermove", moveSourceDrag);

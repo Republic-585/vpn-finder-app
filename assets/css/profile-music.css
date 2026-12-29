@@ -91,3 +91,39 @@
 .finder-music-favorite:active svg{transform:scale(.88)}
 .finder-music-favorite.is-favorite{color:#ff647c}
 .finder-music-favorite.is-favorite svg{fill:currentColor;stroke:currentColor}
+
+/* Light appearance: isolated overrides; dark theme keeps the original player palette. */
+:root[data-theme="light"] .finder-music-trigger{
+  background:var(--raised);
+  color:var(--text);
+  box-shadow:0 3px 12px rgba(28,36,48,.08);
+}
+:root[data-theme="light"] #finder-music-player{
+  background:rgba(255,255,255,.84);
+  color:var(--text);
+  box-shadow:0 8px 28px rgba(35,45,60,.12);
+  -webkit-backdrop-filter:blur(30px) saturate(160%);
+  backdrop-filter:blur(30px) saturate(160%);
+}
+:root[data-theme="light"] .finder-music-source-indicator{
+  background:var(--nav-glass-blob,rgba(213,222,234,.92));
+  box-shadow:0 1px 5px rgba(35,45,60,.08);
+}
+:root[data-theme="light"] .finder-music-source-switch button{color:var(--muted)}
+:root[data-theme="light"] .finder-music-source-switch button.is-active{color:var(--text)}
+:root[data-theme="light"] .finder-music-cover,
+:root[data-theme="light"] .finder-music-cover-placeholder,
+:root[data-theme="light"] .finder-music-queue-placeholder{
+  background:linear-gradient(145deg,#E5E9EF,#D7DDE6);
+  color:#586272;
+}
+:root[data-theme="light"] .finder-music-queue-item.is-current{
+  background:rgba(28,36,48,.055);
+}
+:root[data-theme="light"] .finder-music-queue-select{color:var(--text)}
+:root[data-theme="light"] .finder-music-scrollbar span{
+  background:rgba(70,80,94,.36);
+}
+:root[data-theme="light"] .finder-music-progress::before{
+  background:rgba(45,55,70,.12);
+}

@@ -5438,6 +5438,15 @@ function refreshCatalogPromoCarousel(carousel, activeIndex = 0) {
   });
   if(pagination)pagination.hidden=slides.length<2;
   carousel.dataset.activeSlide=String(active);
+  if(active!==0){
+    const banner=carousel.querySelector(".finder-ad-banner");
+    if(banner?.classList.contains("is-expanded")){
+      banner.classList.remove("is-expanded");
+      banner.setAttribute("aria-expanded","false");
+      const video=banner.querySelector(".finder-ad-eyes-video");
+      if(video)video.pause();
+    }
+  }
 }
 function stopCatalogPromoProgress(carousel){
   const frame=catalogPromoProgressFrames.get(carousel);
@@ -5461,13 +5470,13 @@ function resetCatalogPromoAutoplay(carousel){
   stopCatalogPromoProgress(carousel);
   const dots=[...carousel.querySelectorAll("[data-promo-slide]")];
   dots.forEach(dot=>dot.style.setProperty("--promo-progress","0"));
-  if(carousel.dataset.autoplay!=="true"||carousel.querySelector(".finder-ad-banner.is-expanded"))return;
+  if(carousel.dataset.autoplay!=="true")return;
   const count=carousel.querySelectorAll(".catalog-promo-slide").length;if(count<2)return;
   const started=performance.now(),active=Number(carousel.dataset.activeSlide||0),activeDot=dots[active];
   const progress=now=>{
     if(!carousel.isConnected)return;
     if(!document.hidden&&document.querySelector("#screen-catalog.active")&&activeDot?.isConnected)
-      activeDot.style.setProperty("--promo-progress",String(Math.min(1,(now-started)/15000)));
+      activeDot.style.setProperty("--promo-progress",String(Math.min(1,(now-started)/7000)));
     catalogPromoProgressFrames.set(carousel,requestAnimationFrame(progress));
   };
   catalogPromoProgressFrames.set(carousel,requestAnimationFrame(progress));
@@ -5477,7 +5486,7 @@ function resetCatalogPromoAutoplay(carousel){
     const n=carousel.querySelectorAll(".catalog-promo-slide").length;if(n<2)return;
     const current=Number(carousel.dataset.activeSlide||0);
     refreshCatalogPromoCarousel(carousel,(current+1)%n);resetCatalogPromoAutoplay(carousel);
-  },15000));
+  },7000));
 }
 document.querySelectorAll(".catalog-promo-carousel").forEach(carousel=>{
   carousel.dataset.autoplay="false";
@@ -5562,12 +5571,6 @@ function setFinderAdExpanded(banner, expanded) {
   const dismiss = banner.querySelector(".finder-ad-dismiss");
   if (dismiss) dismiss.setAttribute("aria-label", expanded ? "Свернуть карточку" : "Закрыть баннер");
   if (expanded) {
-    const timer = carousel && catalogPromoTimers.get(carousel);
-    if (timer) clearTimeout(timer);
-    if (carousel) {
-      catalogPromoTimers.delete(carousel);
-      stopCatalogPromoProgress(carousel);
-    }
     if (video) {
       const playback = video.play();
       if (playback && typeof playback.catch === "function") playback.catch(() => {});
@@ -5575,8 +5578,8 @@ function setFinderAdExpanded(banner, expanded) {
   } else {
     if (video) video.pause();
     updateFinderAdEyesOnScroll();
-    if (carousel) resetCatalogPromoAutoplay(carousel);
   }
+  if (carousel) resetCatalogPromoAutoplay(carousel);
 }
 document.addEventListener("keydown", event => {
   if (event.key !== "Enter" && event.key !== " ") return;

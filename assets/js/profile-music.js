@@ -145,9 +145,14 @@
       localStorage.setItem(radioFavoriteSnapshotsKey(), JSON.stringify(Array.from(radioFavoriteSnapshots.values())));
     } catch (_) {}
   }
+  function isVerifiedRadioFavorite(track) {
+    if (!track || !radioFavoriteIds.has(track.file_unique_id)) return false;
+    const snapshot = radioFavoriteSnapshots.get(track.file_unique_id);
+    return Boolean(snapshot && snapshot.stream_url === track.stream_url);
+  }
   function getInitialRadioIndex() {
     const favoriteIndexes = radioTracks.reduce((indexes, track, index) => {
-      if (radioFavoriteIds.has(track.file_unique_id)) indexes.push(index);
+      if (isVerifiedRadioFavorite(track)) indexes.push(index);
       return indexes;
     }, []);
     const candidates = favoriteIndexes.length ? favoriteIndexes : radioTracks.map((_, index) => index);
@@ -243,10 +248,11 @@
       if (mode === "radio") {
         const favorite = document.createElement("button");
         favorite.type = "button";
-        favorite.className = "finder-music-favorite" + (radioFavoriteIds.has(track.file_unique_id) ? " is-favorite" : "");
+        const isFavorite = isVerifiedRadioFavorite(track);
+        favorite.className = "finder-music-favorite" + (isFavorite ? " is-favorite" : "");
         favorite.dataset.favoriteId = track.file_unique_id;
-        favorite.setAttribute("aria-label", radioFavoriteIds.has(track.file_unique_id) ? "Убрать из избранного" : "Добавить в избранное");
-        favorite.setAttribute("aria-pressed", String(radioFavoriteIds.has(track.file_unique_id)));
+        favorite.setAttribute("aria-label", isFavorite ? "Убрать из избранного" : "Добавить в избранное");
+        favorite.setAttribute("aria-pressed", String(isFavorite));
         favorite.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg>';
         item.append(favorite);
       }
@@ -259,7 +265,7 @@
       favoritesHeading.textContent = "Мой выбор";
       fragment.append(favoritesHeading);
       tracks.forEach((track, index) => {
-        if (radioFavoriteIds.has(track.file_unique_id)) appendStation(index);
+        if (isVerifiedRadioFavorite(track)) appendStation(index);
       });
     }
 

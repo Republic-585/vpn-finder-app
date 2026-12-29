@@ -1,0 +1,34 @@
+name: Build Reown AppKit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "walletconnect/**"
+      - ".github/workflows/build-reown-appkit.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "walletconnect/**"
+      - ".github/workflows/build-reown-appkit.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: walletconnect/package-lock.json
+      - name: Install AppKit dependencies
+        working-directory: walletconnect
+        run: npm install --package-lock-only --ignore-scripts && npm ci
+      - name: Build AppKit browser module
+        working-directory: walletconnect
+        run: npm run build
+      - name: Verify generated module
+        run: test -s assets/js/reown-appkit/reown-appkit.js

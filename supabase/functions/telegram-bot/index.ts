@@ -113,7 +113,7 @@ async function sendPwaPushNotification(telegramId: number, message: string) {
       }),
     });
     const result = await response.json().catch(() => null);
-    return response.ok && result?.ok === true && result.delivered === true;
+    return response.ok && result?.ok === true && (result.delivered === true || result.attempted === true);
   } catch (error) {
     console.warn("PWA support notification unavailable", error instanceof Error ? error.message : "unknown");
     return false;

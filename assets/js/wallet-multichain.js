@@ -227,6 +227,25 @@
     });
   }
 
+  async function openWalletConnect(button) {
+    const caption=button.querySelector("small");
+    button.disabled=true;
+    if(caption)caption.textContent="Загрузка WalletConnect…";
+    try {
+      if(!window.FinderReownAppKit?.open) {
+        await import("./reown-appkit/reown-appkit.js?v=20261230-reown-appkit-v3");
+      }
+      if(!window.FinderReownAppKit?.open) throw new Error("Модуль загрузился, но API подключения не инициализирован.");
+      closeModal();
+      window.FinderReownAppKit.open();
+    } catch(error) {
+      console.error("[Finder WalletConnect] Initialization failed:",error);
+      if(caption)caption.textContent="Не удалось загрузить: "+String(error?.message||error).slice(0,110);
+    } finally {
+      button.disabled=false;
+    }
+  }
+
   function openConnectSheet() {
     const c=registry?.discover?.()?.connectors||{};
     const tonConnected=Boolean(window.__finderTonConnectUI?.wallet);
@@ -248,7 +267,7 @@
       const type=button.dataset.connect;
       if(type==="manual")openManual();else if(type==="save-ton")saveTon();else if(type==="ton")connectTon();
       else if(type==="evm")connectEvm();else if(type==="solana")connectSolana();else if(type==="tron")connectTron();
-      else if(type==="walletconnect"){if(window.FinderReownAppKit?.open){closeModal();window.FinderReownAppKit.open();}else{button.querySelector("small").textContent="Модуль подключения не загрузился. Перезапусти Finder.";}}
+      else if(type==="walletconnect"){openWalletConnect(button);}
     }));
   }
 

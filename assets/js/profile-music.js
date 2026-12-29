@@ -561,7 +561,6 @@
     if (nextMode === mode || switchingSource) return;
     switchingSource = true;
     rememberSourceState();
-    audio.pause();
     mode = nextMode;
     saveSourcePreference();
     if (mode === "radio" && !radioLoaded) {
@@ -592,16 +591,18 @@
     }
     renderQueue();
     render();
-    await selectTrack(currentIndex, false);
     switchingSource = false;
   }
   function togglePlayback() {
     const track = currentTrack();
     if (!track) return;
     if (!track.playable || !track.stream_url) return;
+    if (!audio.paused && !audio.ended) {
+      audio.pause();
+      return;
+    }
     if (audio.src && audio.src === new URL(track.stream_url, location.href).href) {
-      if (audio.paused) audio.play().catch(() => {});
-      else audio.pause();
+      audio.play().catch(() => {});
       return;
     }
     selectTrack(currentIndex, true);

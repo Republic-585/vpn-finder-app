@@ -237,7 +237,7 @@
       {id:"solana",title:"Solana",sub:solana.length?solana.map(x=>x.name).join(" · "):"Wallet Standard не обнаружил провайдер"},
       {id:"tron",title:"TRON",sub:tron.length?"Совместимый провайдер обнаружен":"Провайдер не обнаружен на этом устройстве"},
       {id:"manual",title:"Добавить публичный адрес",sub:"Bitcoin и другие сети"},
-      {id:"walletconnect",title:"WalletConnect",sub:"Будет включён после настройки Reown",disabled:true}
+      {id:"walletconnect",title:"WalletConnect",sub:"Подключить внешний кошелёк",disabled:!window.FinderReownAppKit}
     ];
     const el=modal('<div class="wallet-multichain-modal-title">Добавить кошелёк</div>'+
       '<p class="wallet-multichain-modal-subtitle">Finder запрашивает только публичный адрес. Seed-фраза и приватный ключ не нужны.</p>'+
@@ -248,6 +248,7 @@
       const type=button.dataset.connect;
       if(type==="manual")openManual();else if(type==="save-ton")saveTon();else if(type==="ton")connectTon();
       else if(type==="evm")connectEvm();else if(type==="solana")connectSolana();else if(type==="tron")connectTron();
+      else if(type==="walletconnect"){closeModal();window.FinderReownAppKit?.open?.();}
     }));
   }
 
@@ -268,6 +269,19 @@
     event.preventDefault();event.stopImmediatePropagation();openConnectSheet();
   },true);
   refreshButton?.addEventListener("click",()=>refresh(true),true);
+
+  window.addEventListener("finder:reown-account",event=>{
+    const account=event.detail||{};
+    const address=String(account.address||"");
+    if(!address)return;
+    if(account.namespace==="solana"){
+      save({chain:"solana",address,providerName:"WalletConnect",walletLabel:"WalletConnect",walletGroupId:makeId()});
+      return;
+    }
+    const chain=EVM_CHAIN_BY_ID[Number(account.chainId)];
+    if(!chain){tg?.showAlert?.("Эта сеть пока не поддерживается в Finder.");return}
+    save({chain,address,providerName:"WalletConnect",walletLabel:"WalletConnect",walletGroupId:makeId()});
+  });
   window.addEventListener("finder:wallet-screen-open",()=>refresh());
   window.addEventListener("finder:cabinet-open",()=>refresh());
   window.addEventListener("finder:wallet-status",onTonStatus);

@@ -185,7 +185,7 @@
     sourceButtons.forEach(button => {
       const source = button.dataset.musicSource;
       const active = source === mode;
-      button.disabled = source === "telegram" ? !telegramTracks.length : !radioTracks.length;
+      button.disabled = source === "telegram" ? !telegramTracks.length : (radioLoaded && !radioTracks.length);
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });

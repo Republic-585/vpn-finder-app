@@ -91,6 +91,14 @@
   function saveRadioFavorites() {
     try { localStorage.setItem(radioFavoritesKey(), JSON.stringify(Array.from(radioFavoriteIds))); } catch (_) {}
   }
+  function getInitialRadioIndex() {
+    const favoriteIndexes = tracks.reduce((indexes, track, index) => {
+      if (radioFavoriteIds.has(track.file_unique_id)) indexes.push(index);
+      return indexes;
+    }, []);
+    const candidates = favoriteIndexes.length ? favoriteIndexes : tracks.map((_, index) => index);
+    return candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : 0;
+  }
   function toggleRadioFavorite(trackId) {
     if (radioFavoriteIds.has(trackId)) radioFavoriteIds.delete(trackId);
     else radioFavoriteIds.add(trackId);
@@ -566,8 +574,8 @@
       root.hidden = true;
       renderQueue();
       trigger.setAttribute("aria-expanded", "false");
-      currentIndex = 0;
-      selectTrack(0, false);
+      currentIndex = mode === "radio" ? getInitialRadioIndex() : 0;
+      selectTrack(currentIndex, false);
       render();
     } catch (error) {
       loaded = false;

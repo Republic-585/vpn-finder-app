@@ -424,16 +424,17 @@
       duration: 0,
       playable: true,
       stream_url: "https://streams.fluxfm.de/Chillhop/mp3-128/streams.fluxfm.de/",
-      thumbnail_url: ""
+      thumbnail_url: "https://www.google.com/s2/favicons?domain=fluxfm.de&sz=128"
     },
     {
       file_unique_id: "radio:curated:i-love-chillhop",
       title: "I Love Music · Chillhop",
-      performer: "Germany · Lo-Fi",
+      performer: "Lo-Fi",
+      genre: "Lo-Fi",
       duration: 0,
       playable: true,
       stream_url: "https://play.ilovemusic.de/ilm_ilovechillhop/mp3-192/",
-      thumbnail_url: ""
+      thumbnail_url: "https://www.google.com/s2/favicons?domain=ilovemusic.de&sz=128"
     },
     {
       file_unique_id: "radio:curated:hunter-fm-lofi",
@@ -443,7 +444,7 @@
       duration: 0,
       playable: true,
       stream_url: "https://live.hunter.fm/lofi_normal",
-      thumbnail_url: ""
+      thumbnail_url: "https://www.google.com/s2/favicons?domain=hunter.fm&sz=128"
     },
     {
       file_unique_id: "radio:curated:kalizo-lofi",
@@ -453,7 +454,7 @@
       duration: 0,
       playable: true,
       stream_url: "https://streams.dez.ovh/listen/chillofi/radio.mp3",
-      thumbnail_url: ""
+      thumbnail_url: "https://www.google.com/s2/favicons?domain=kalizoradio.com&sz=128"
     }
   ];
   async function loadRadioStations() {

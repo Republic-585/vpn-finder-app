@@ -17,6 +17,7 @@
   const progressTrack = progressNode?.parentElement;
   let isSeeking = false;
   let activePointerId = null;
+  let progressAnimationFrame = 0;
   const audio = new Audio();
   audio.preload = "none";
   audio.playsInline = true;
@@ -284,9 +285,32 @@
     queueOpen = false;
     render();
   });
-  audio.addEventListener("play", render);
-  audio.addEventListener("pause", render);
-  audio.addEventListener("ended", () => selectTrack(currentIndex + 1, true));
+  function stopProgressAnimation() {
+    if (progressAnimationFrame) cancelAnimationFrame(progressAnimationFrame);
+    progressAnimationFrame = 0;
+    updateProgress();
+  }
+  function animateProgress() {
+    if (audio.paused || audio.ended) {
+      progressAnimationFrame = 0;
+      updateProgress();
+      return;
+    }
+    updateProgress();
+    progressAnimationFrame = requestAnimationFrame(animateProgress);
+  }
+  audio.addEventListener("play", () => {
+    render();
+    if (!progressAnimationFrame) progressAnimationFrame = requestAnimationFrame(animateProgress);
+  });
+  audio.addEventListener("pause", () => {
+    stopProgressAnimation();
+    render();
+  });
+  audio.addEventListener("ended", () => {
+    stopProgressAnimation();
+    selectTrack(currentIndex + 1, true);
+  });
   if (progressTrack) {
     progressTrack.addEventListener("pointerdown", event => {
       if (event.button !== 0 || !seekDuration()) return;

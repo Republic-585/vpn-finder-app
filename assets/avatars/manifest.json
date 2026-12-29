@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-28T23:50:38.115Z",
+  "generatedAt": "2026-12-29T00:00:00.000Z",
   "count": 37,
   "avatars": [
     {
       "id": "gb-store",
       "name": "GB Store",
       "file": "gb-store.png",
-      "bytes": 5136,
-      "sha256": "496e7e9c685e2bebd88560d038790013ef1497c1b4c2ee46490dc624e4ec21c5",
+      "bytes": 47603,
+      "sha256": "a8d8af5365a06bbf53b1f87aa2239b27b329e9f6ea89749e74d5d9ab3a4222f9",
       "sourceHost": "gb-store.ru",
       "finalHost": "gb-store.ru"
     },

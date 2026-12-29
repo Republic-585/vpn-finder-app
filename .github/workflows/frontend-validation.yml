@@ -17,6 +17,9 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Install and build Reown AppKit
+        working-directory: walletconnect
+        run: npm install --package-lock-only --ignore-scripts && npm ci && npm run build
       - name: Check application JavaScript syntax
         run: |
           node --check assets/js/app.js

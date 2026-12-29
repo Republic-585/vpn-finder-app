@@ -457,11 +457,12 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   line-height:20px;
 }
 #screen-catalog .finder-ad-link-label::after{
-  content:"";display:inline-block;flex:0 0 22px;width:22px;height:12px;
-  background:#fff;clip-path:polygon(0 42%,76% 42%,58% 12%,70% 0,100% 50%,70% 100%,58% 88%,76% 58%,0 58%);
-  transform:translateY(0);transition:transform .2s ease;
+  content:"";display:inline-block;flex:0 0 7px;width:7px;height:7px;
+  border-top:1.7px solid currentColor;border-right:1.7px solid currentColor;
+  background:none;clip-path:none;transform:rotate(45deg);transform-origin:center;
+  transition:transform .2s ease;
 }
-#screen-catalog .finder-ad-link:active .finder-ad-link-label::after{transform:translateX(2px)}
+#screen-catalog .finder-ad-link:active .finder-ad-link-label::after{transform:translateX(2px) rotate(45deg)}
 #screen-catalog .finder-ad-link:active{opacity:.72}
 #screen-catalog .finder-ad-dismiss{
   position:absolute!important;z-index:4!important;top:6px!important;right:8px!important;

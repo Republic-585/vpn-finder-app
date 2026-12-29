@@ -16,6 +16,7 @@
 .finder-music-trigger[hidden]{display:none!important}
 .finder-music-trigger:active{transform:translateY(-50%) scale(.94)}
 .finder-music-trigger svg{width:32px;height:32px;fill:currentColor;stroke:currentColor;stroke-width:.45;stroke-linejoin:round;stroke-linecap:round}
+.finder-music-trigger svg.is-play-icon{transform:translateX(1px)}
 #finder-music-player{
   position:relative;z-index:40;width:100%;max-width:420px;box-sizing:border-box;
   margin:13px auto 0;padding:8px 12px 10px;height:104px;min-height:104px;

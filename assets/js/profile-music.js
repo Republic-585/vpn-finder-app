@@ -14,6 +14,9 @@
   const queueButton = root.querySelector("[data-music-queue-toggle]");
   const queueNode = root.querySelector("[data-music-queue]");
   const progressNode = root.querySelector("[data-music-progress]");
+  const progressTrack = progressNode?.parentElement;
+  let isSeeking = false;
+  let activePointerId = null;
   const audio = new Audio();
   audio.preload = "none";
   audio.playsInline = true;
@@ -34,6 +37,34 @@
     const seconds = Math.max(0, Math.floor(Number(value) || 0));
     return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
   };
+  function seekDuration() {
+    const duration = Number(audio.duration);
+    return Number.isFinite(duration) && duration > 0 ? duration : 0;
+  }
+  function updateProgress() {
+    if (!progressTrack || !progressNode) return;
+    const duration = seekDuration();
+    const current = duration ? Math.min(duration, Math.max(0, Number(audio.currentTime) || 0)) : 0;
+    if (!isSeeking) progressNode.style.transform = "scaleX(" + (duration ? current / duration : 0) + ")";
+    progressTrack.setAttribute("aria-valuemax", String(duration || 0));
+    progressTrack.setAttribute("aria-valuenow", String(current));
+    progressTrack.setAttribute("aria-valuetext", duration ? formatTime(current) + " из " + formatTime(duration) : "Перемотка недоступна");
+    progressTrack.setAttribute("aria-disabled", String(!duration));
+    progressTrack.tabIndex = duration ? 0 : -1;
+  }
+  function seekFromClientX(clientX) {
+    const duration = seekDuration();
+    if (!duration || !progressTrack) return;
+    const rect = progressTrack.getBoundingClientRect();
+    if (!rect.width) return;
+    const fraction = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const nextTime = fraction * duration;
+    try {
+      audio.currentTime = nextTime;
+      progressNode.style.transform = "scaleX(" + fraction + ")";
+      updateProgress();
+    } catch (_) {}
+  }
   async function request(payload) {
     const response = await fetch(endpoint, {
       method: "POST",
@@ -135,7 +166,8 @@
     titleNode.textContent = track.title || "Без названия";
     artistNode.textContent = mode === "radio" ? ((track.performer || "Finder Radio") + " · LIVE") : (track.performer || "Telegram");
     setCover(track);
-    if (progressNode?.parentElement) progressNode.parentElement.hidden = mode === "radio";
+    if (progressTrack) progressTrack.hidden = mode === "radio";
+    updateProgress();
     const playing = !audio.paused && !audio.ended;
     const playPath = '<path d="M8.2 5.9c-.8-.5-1.8.1-1.8 1v10.2c0 .9 1 1.5 1.8 1l8.4-5.1c.7-.4.7-1.4 0-1.8L8.2 5.9Z"/>';
     const pausePath = '<path d="M8.4 6.2h1.8c.7 0 1.2.5 1.2 1.2v9.2c0 .7-.5 1.2-1.2 1.2H8.4c-.7 0-1.2-.5-1.2-1.2V7.4c0-.7.5-1.2 1.2-1.2Zm5.4 0h1.8c.7 0 1.2.5 1.2 1.2v9.2c0 .7-.5 1.2-1.2 1.2h-1.8c-.7 0-1.2-.5-1.2-1.2V7.4c0-.7.5-1.2 1.2-1.2Z"/>';
@@ -255,10 +287,47 @@
   audio.addEventListener("play", render);
   audio.addEventListener("pause", render);
   audio.addEventListener("ended", () => selectTrack(currentIndex + 1, true));
-  audio.addEventListener("timeupdate", () => {
-    const duration = Number(audio.duration) || Number(currentTrack()?.duration) || 0;
-    progressNode.style.transform = "scaleX(" + (duration > 0 ? Math.min(1, audio.currentTime / duration) : 0) + ")";
-  });
+  if (progressTrack) {
+    progressTrack.addEventListener("pointerdown", event => {
+      if (event.button !== 0 || !seekDuration()) return;
+      event.preventDefault();
+      isSeeking = true;
+      activePointerId = event.pointerId;
+      try { progressTrack.setPointerCapture(event.pointerId); } catch (_) {}
+      seekFromClientX(event.clientX);
+    });
+    progressTrack.addEventListener("pointermove", event => {
+      if (!isSeeking || event.pointerId !== activePointerId) return;
+      seekFromClientX(event.clientX);
+    });
+    const finishSeeking = event => {
+      if (!isSeeking || (event && event.pointerId !== activePointerId)) return;
+      isSeeking = false;
+      activePointerId = null;
+      updateProgress();
+    };
+    progressTrack.addEventListener("pointerup", finishSeeking);
+    progressTrack.addEventListener("pointercancel", finishSeeking);
+    progressTrack.addEventListener("lostpointercapture", finishSeeking);
+    progressTrack.addEventListener("keydown", event => {
+      const duration = seekDuration();
+      if (!duration) return;
+      let nextTime = audio.currentTime;
+      if (event.key === "ArrowLeft") nextTime -= event.shiftKey ? 15 : 5;
+      else if (event.key === "ArrowRight") nextTime += event.shiftKey ? 15 : 5;
+      else if (event.key === "Home") nextTime = 0;
+      else if (event.key === "End") nextTime = duration;
+      else return;
+      event.preventDefault();
+      try { audio.currentTime = Math.max(0, Math.min(duration, nextTime)); } catch (_) {}
+      updateProgress();
+    });
+  }
+  audio.addEventListener("timeupdate", updateProgress);
+  audio.addEventListener("loadedmetadata", updateProgress);
+  audio.addEventListener("durationchange", updateProgress);
+  audio.addEventListener("seeking", updateProgress);
+  audio.addEventListener("seeked", updateProgress);
   audio.addEventListener("playing", () => { radioErrorSkips = 0; });
   audio.addEventListener("error", () => {
     root.dataset.musicError = "playback";

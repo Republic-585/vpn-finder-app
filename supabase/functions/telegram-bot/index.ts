@@ -493,8 +493,6 @@ Deno.serve(async (req: Request) => {
       }
       try {
         await setDefaultMiniAppMenuButton();
-      try {
-        await setDefaultMiniAppMenuButton();
       } catch (error) {
         console.error("Telegram menu button setup failed", error instanceof Error ? error.message : "unknown error");
       }

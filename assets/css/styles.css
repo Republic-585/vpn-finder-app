@@ -9134,3 +9134,44 @@ html.compare-screen-active #screen-compare .rating-diamond-stage{height:100%;min
   object-fit:contain!important;
   transform:none!important;
 }
+
+
+/* Benefit presentation: normalize every icon across all seven pages. */
+#owner-benefit-sheet .owner-benefit-point-icon{
+  box-sizing:border-box!important;
+  width:42px!important;
+  height:42px!important;
+  min-width:42px!important;
+  min-height:42px!important;
+  max-width:42px!important;
+  max-height:42px!important;
+  flex:0 0 42px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0!important;
+  line-height:0!important;
+}
+#owner-benefit-sheet .owner-benefit-point-icon svg,
+#owner-benefit-sheet .owner-benefit-point-icon .sf-symbol-svg{
+  box-sizing:border-box!important;
+  display:block!important;
+  width:26px!important;
+  height:26px!important;
+  min-width:26px!important;
+  min-height:26px!important;
+  max-width:26px!important;
+  max-height:26px!important;
+  flex:0 0 26px!important;
+  margin:0!important;
+  align-self:center!important;
+  object-fit:contain!important;
+  transform:none!important;
+}
+#owner-benefit-sheet .owner-benefit-point-icon svg,
+#owner-benefit-sheet .owner-benefit-point-icon svg *{
+  stroke:currentColor!important;
+  stroke-width:1.9!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}

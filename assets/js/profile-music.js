@@ -37,7 +37,7 @@
   let sourceLastPointerTime = performance.now();
   let sourcePointerId = null;
   let suppressSourceClickUntil = 0;
-  const sourceSwitchPadding = 3;
+  const sourceSwitchPadding = 0;
   const sourceSpringStiffness = 0.15;
   const sourceSpringDamping = 0.75;
   const progressNode = root.querySelector("[data-music-progress]");
@@ -178,15 +178,16 @@
     if (!sourceIndicator || !sourceSwitch) return;
     const activeButton = sourceButtons.find(button => button.dataset.musicSource === mode);
     if (!activeButton) return;
-    const switchRect = sourceSwitch.getBoundingClientRect();
-    const buttonRect = activeButton.getBoundingClientRect();
-    if (!switchRect.width || !buttonRect.width) return;
-    sourceIndicator.style.width = buttonRect.width + "px";
-    sourceIndicatorTargetX = buttonRect.left - switchRect.left;
+    const switchWidth = sourceSwitch.clientWidth;
+    const buttonWidth = activeButton.offsetWidth;
+    if (!switchWidth || !buttonWidth) return;
+    sourceIndicator.style.width = buttonWidth + "px";
+    sourceIndicatorTargetX = activeButton.offsetLeft;
     if (snap || !sourceIndicatorInitialized) {
       sourceIndicatorX = sourceIndicatorTargetX;
       sourceIndicatorVelocity = 0;
       sourceIndicator.style.transform = "translate3d(" + sourceIndicatorX + "px,0,0)";
+      sourceIndicator.style.opacity = "1";
       sourceIndicatorInitialized = true;
       if (sourceIndicatorFrame) cancelAnimationFrame(sourceIndicatorFrame);
       sourceIndicatorFrame = 0;
@@ -607,6 +608,7 @@
   }
   function revealPlayerFromTrigger() {
     root.hidden = false;
+    requestAnimationFrame(() => moveSourceIndicator(true));
     const from = trigger.getBoundingClientRect();
     const to = root.getBoundingClientRect();
     const sx = from.width / Math.max(1, to.width);

@@ -13,11 +13,12 @@ import {
 } from "@reown/appkit/networks";
 
 const projectId = "ddb693f1a9b55c652b1b8fb2f2ee817c";
-const networks = [mainnet, arbitrum, optimism, polygon, bsc, base, avalanche, solana];
+const evmNetworks = [mainnet, arbitrum, optimism, polygon, bsc, base, avalanche];
+const networks = [...evmNetworks, solana];
 
 const wagmiAdapter = new WagmiAdapter({
   projectId,
-  networks
+  networks: evmNetworks
 });
 
 const solanaAdapter = new SolanaAdapter();

@@ -65,7 +65,7 @@ function setNativeButton(mode) {
     "owner-promo": getOwnerPromoPlanLabel(),
     "provider-submit": t("Отправить заявку"),
     "support-stars": t("Поддержать Stars"),
-    "support-crypto": t("Скопировать адрес"),
+    "support-crypto": t("Поддержать TON"),
     "support-payhot": t("Перейти к оплате")
   };
   if (!labels[mode]) {
@@ -99,7 +99,7 @@ function handleNativeButtonClick() {
   } else if (nativeButtonMode === "support-stars") {
     startStarsPayment();
   } else if (nativeButtonMode === "support-crypto") {
-    copySupportValue(cryptoAddress, "Адрес скопирован");
+    startTonSupportPayment();
   } else if (nativeButtonMode === "support-payhot") {
     openPayHotSupport();
   } else if (nativeButtonMode === "wallet-disconnect") {
@@ -3825,46 +3825,57 @@ async function startStarsPayment() {
 }
 
 
-// Manual USDT support. This does not create invoices or verify blockchain payments.
+// TON donation through the existing TON Connect session.
+// The wallet signs the transfer; Finder never receives or stores private keys.
 const cryptoStatus = byId("crypto-support-status");
-const cryptoAddress = "UQBt5EVLJ5Q4lljC41RKTGMiXZBevXwRVXIES9Cgy_B9lLgo";
-function copySupportValue(value, successMessage) {
-  // Try the synchronous WebView-compatible clipboard path while the native
-  // button's user gesture is still active (important on iOS Telegram).
-  let copied = false;
-  let field = null;
+const cryptoAmount = byId("crypto-support-amount");
+const cryptoSendButton = byId("crypto-support-send");
+let cryptoDonationBusy = false;
+document.querySelectorAll("[data-crypto-amount]").forEach(option => {
+  option.addEventListener("click", () => {
+    if (cryptoAmount) cryptoAmount.value = option.dataset.cryptoAmount;
+    document.querySelectorAll("[data-crypto-amount]").forEach(item => item.classList.toggle("is-selected", item === option));
+  });
+});
+cryptoAmount?.addEventListener("input", () => {
+  document.querySelectorAll("[data-crypto-amount]").forEach(item => {
+    item.classList.toggle("is-selected", Number(item.dataset.cryptoAmount) === Number(cryptoAmount.value));
+  });
+});
+async function startTonSupportPayment() {
+  const rawAmount = String(cryptoAmount?.value || "").trim().replace(",", ".");
+  const amount = Number(rawAmount);
+  if (!/^(?:\d+)(?:\.\d{1,9})?$/.test(rawAmount) || !Number.isFinite(amount) || amount < 0.01 || amount > 1000) {
+    if (cryptoStatus) cryptoStatus.textContent = t("Укажи сумму от 0.01 до 1000 TON");
+    return;
+  }
+  if (cryptoDonationBusy) return;
+  if (cryptoStatus) cryptoStatus.textContent = t("Открываем кошелёк…");
+  if (cryptoSendButton) cryptoSendButton.disabled = true;
+  cryptoDonationBusy = true;
   try {
-    field = document.createElement("textarea");
-    field.value = value;
-    field.setAttribute("readonly", "");
-    field.style.position = "fixed";
-    field.style.opacity = "0";
-    field.style.pointerEvents = "none";
-    document.body.appendChild(field);
-    field.focus();
-    field.select();
-    field.setSelectionRange(0, field.value.length);
-    copied = document.execCommand("copy");
-  } catch (_) {
-    copied = false;
+    const result = await window.finderSendTonDonation?.(rawAmount);
+    if (!result) throw new Error("TON Connect unavailable");
+    if (result.status === "connected") {
+      if (cryptoStatus) cryptoStatus.textContent = t("Кошелёк подключён. Нажми ещё раз, чтобы отправить донат.");
+      return;
+    }
+    if (cryptoStatus) cryptoStatus.textContent = t("Запрос отправлен в кошелёк. Дождись подтверждения транзакции в сети.");
+    tg?.HapticFeedback?.notificationOccurred?.("success");
+  } catch (error) {
+    console.error("[VPN Finder] TON donation failed:", error);
+    const message = String(error?.message || "");
+    const cancelled = error?.code === 300 || /reject|declin|cancel|user denied/i.test(message);
+    if (cryptoStatus) cryptoStatus.textContent = cancelled
+      ? t("Перевод отменён")
+      : t("Не удалось отправить донат. Проверь кошелёк и попробуй ещё раз.");
+    if (!cancelled) tg?.HapticFeedback?.notificationOccurred?.("error");
   } finally {
-    field?.remove();
+    cryptoDonationBusy = false;
+    if (cryptoSendButton) cryptoSendButton.disabled = false;
   }
-  if (copied) {
-    if (cryptoStatus) cryptoStatus.textContent = t(successMessage);
-    return;
-  }
-  if (navigator.clipboard?.writeText) {
-    navigator.clipboard.writeText(value).then(() => {
-      if (cryptoStatus) cryptoStatus.textContent = t(successMessage);
-    }).catch(() => {
-      if (cryptoStatus) cryptoStatus.textContent = t("Не удалось скопировать Выдели значение и скопируй вручную");
-    });
-    return;
-  }
-  if (cryptoStatus) cryptoStatus.textContent = t("Не удалось скопировать Выдели значение и скопируй вручную");
 }
-byId("crypto-copy-address")?.addEventListener("click", () => copySupportValue(cryptoAddress, "Адрес скопирован"));
+cryptoSendButton?.addEventListener("click", startTonSupportPayment);
 
 // First launch creates or updates the user's account automatically.
 syncTelegramProfile();

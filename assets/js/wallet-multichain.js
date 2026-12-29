@@ -233,7 +233,7 @@
     if(caption)caption.textContent="Загрузка WalletConnect…";
     try {
       if(!window.FinderReownAppKit?.open) {
-        await import("./reown-appkit/reown-appkit.js?v=20261230-reown-appkit-v3");
+        await import("./reown-appkit/reown-appkit.js?v=20261230-reown-appkit-v4");
       }
       if(!window.FinderReownAppKit?.open) throw new Error("Модуль загрузился, но API подключения не инициализирован.");
       closeModal();

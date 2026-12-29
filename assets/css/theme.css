@@ -492,3 +492,30 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   #screen-catalog .finder-ad-banner{padding:0 48px 11px 12px}
   #screen-catalog .catalog-promo-carousel .catalog-promo-wrap .finder-ad-dismiss{top:4px!important;right:8px!important;width:34px!important;height:34px!important}
 }
+
+
+/* In-place expansion of the video ad; the same video element is retained. */
+#screen-catalog .finder-ad-banner{
+  cursor:pointer;
+  transition:height .48s cubic-bezier(.22,.72,.24,1),min-height .48s cubic-bezier(.22,.72,.24,1),max-height .48s cubic-bezier(.22,.72,.24,1),border-radius .35s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+#screen-catalog .finder-ad-banner.is-expanded{
+  height:340px;min-height:340px;max-height:340px;
+  padding:0 52px 24px 18px;border-radius:22px;
+}
+#screen-catalog .finder-ad-banner.is-expanded .finder-ad-copy{
+  gap:8px;
+}
+#screen-catalog .finder-ad-banner.is-expanded .finder-ad-dismiss{
+  top:8px!important;right:10px!important;
+}
+#screen-catalog .finder-ad-banner.is-expanded .finder-ad-eyes-video{
+  object-position:left 42%;
+}
+@media(max-width:380px){
+  #screen-catalog .finder-ad-banner.is-expanded{
+    height:320px;min-height:320px;max-height:320px;
+    padding:0 48px 22px 14px;
+  }
+}

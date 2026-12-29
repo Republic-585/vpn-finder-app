@@ -9109,3 +9109,28 @@ html.compare-screen-active #screen-compare .rating-diamond-stage{height:100%;min
   display:block;width:24px;height:24px;fill:currentColor;stroke:currentColor;
   stroke-width:.45;stroke-linecap:round;stroke-linejoin:round;
 }
+
+/* Owner promo benefit icons: identical optical box and exact center alignment. */
+#screen-owner-promo .owner-promo-benefit-icon{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0!important;
+}
+#screen-owner-promo .owner-promo-benefit-icon svg,
+#screen-owner-promo .owner-promo-benefit-icon .sf-symbol-svg{
+  box-sizing:border-box!important;
+  display:block!important;
+  width:26px!important;
+  height:26px!important;
+  min-width:26px!important;
+  min-height:26px!important;
+  max-width:26px!important;
+  max-height:26px!important;
+  flex:0 0 26px!important;
+  margin:0!important;
+  align-self:center!important;
+  object-fit:contain!important;
+  transform:none!important;
+}

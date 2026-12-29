@@ -5815,6 +5815,10 @@ html.support-screen-active #screen-support .support-method-container .support-ta
 #screen-terms .terms-tariff strong{color:var(--text);font-size:var(--type-card-title);line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
 #screen-terms .terms-steps{display:grid;gap:10px;margin:12px 0 0;padding-left:22px;color:var(--secondary);font-size:var(--type-body);line-height:1.5}
 #screen-terms .terms-steps li{padding-left:2px}
+#screen-terms .terms-card-requirements{text-align:left}
+#screen-terms .terms-card-requirements ul{display:grid;gap:9px;margin:12px 0 0;padding-left:22px;color:var(--secondary);font-size:var(--type-body);line-height:1.5;text-align:left}
+#screen-terms .terms-card-requirements li{padding-left:2px;text-align:left}
+#screen-terms .terms-card-requirements li strong{color:inherit;font-weight:600}
 #screen-terms .terms-action{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:16px;padding:0 16px;border:0;border-radius:999px;background:var(--bright);color:#fff;font:inherit;font-size:var(--type-control);font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #screen-terms .terms-action-secondary{background:var(--raised);color:var(--text)}
 

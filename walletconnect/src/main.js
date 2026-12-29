@@ -29,8 +29,8 @@ const appKit = createAppKit({
   metadata: {
     name: "Finder",
     description: "Finder digital services",
-    url: "https://republic-585.github.io/vpn-finder-app/",
-    icons: ["https://republic-585.github.io/vpn-finder-app/assets/icons/icon-192.png"]
+    url: "https://republic-585.github.io",
+    icons: ["https://republic-585.github.io/vpn-finder-app/assets/icons/finder-pwa-icon.svg"]
   },
   themeMode: "dark",
   themeVariables: {

@@ -29,6 +29,17 @@
   let sourceIndicatorVelocity = 0;
   let sourceIndicatorFrame = 0;
   let sourceIndicatorInitialized = false;
+  let sourceDragging = false;
+  let sourceDragMoved = false;
+  let sourceDragStartX = 0;
+  let sourceDragStartIndicatorX = 0;
+  let sourceLastPointerX = 0;
+  let sourceLastPointerTime = performance.now();
+  let sourcePointerId = null;
+  let suppressSourceClickUntil = 0;
+  const sourceSwitchPadding = 3;
+  const sourceSpringStiffness = 0.15;
+  const sourceSpringDamping = 0.75;
   const progressNode = root.querySelector("[data-music-progress]");
   const progressTrack = progressNode?.parentElement;
   let isSeeking = false;
@@ -147,17 +158,19 @@
   function animateSourceIndicator() {
     sourceIndicatorFrame = 0;
     if (!sourceIndicator || !sourceSwitch) return;
-    const force = (sourceIndicatorTargetX - sourceIndicatorX) * 0.15;
-    sourceIndicatorVelocity = (sourceIndicatorVelocity + force) * 0.75;
-    sourceIndicatorX += sourceIndicatorVelocity;
-    if (Math.abs(sourceIndicatorVelocity) < 0.1 && Math.abs(sourceIndicatorTargetX - sourceIndicatorX) < 0.1) {
-      sourceIndicatorX = sourceIndicatorTargetX;
-      sourceIndicatorVelocity = 0;
+    if (!sourceDragging) {
+      const force = (sourceIndicatorTargetX - sourceIndicatorX) * sourceSpringStiffness;
+      sourceIndicatorVelocity = (sourceIndicatorVelocity + force) * sourceSpringDamping;
+      sourceIndicatorX += sourceIndicatorVelocity;
+      if (Math.abs(sourceIndicatorVelocity) < 0.1 && Math.abs(sourceIndicatorTargetX - sourceIndicatorX) < 0.1) {
+        sourceIndicatorX = sourceIndicatorTargetX;
+        sourceIndicatorVelocity = 0;
+      }
     }
     const stretchX = 1 + Math.min(Math.abs(sourceIndicatorVelocity) * 0.03, 0.3);
     const stretchY = 1 - Math.min(Math.abs(sourceIndicatorVelocity) * 0.01, 0.1);
     sourceIndicator.style.transform = "translate3d(" + sourceIndicatorX + "px,0,0) scale(" + stretchX + "," + stretchY + ")";
-    if (sourceIndicatorVelocity !== 0 || Math.abs(sourceIndicatorTargetX - sourceIndicatorX) >= 0.1) {
+    if (sourceDragging || sourceIndicatorVelocity !== 0 || Math.abs(sourceIndicatorTargetX - sourceIndicatorX) >= 0.1) {
       sourceIndicatorFrame = requestAnimationFrame(animateSourceIndicator);
     }
   }
@@ -180,6 +193,69 @@
       return;
     }
     if (!sourceIndicatorFrame) sourceIndicatorFrame = requestAnimationFrame(animateSourceIndicator);
+  }
+  function closestSourceAt(x) {
+    const center = x + sourceIndicator.offsetWidth / 2;
+    return sourceButtons.reduce((best, button) => {
+      const rect = button.getBoundingClientRect();
+      const switchRect = sourceSwitch.getBoundingClientRect();
+      const buttonCenter = rect.left - switchRect.left + rect.width / 2;
+      const distance = Math.abs(buttonCenter - center);
+      return !best || distance < best.distance ? { button, distance } : best;
+    }, null)?.button || null;
+  }
+  function startSourceDrag(event) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    sourceDragging = false;
+    sourceDragMoved = false;
+    sourcePointerId = event.pointerId;
+    sourceDragStartX = event.clientX;
+    sourceDragStartIndicatorX = sourceIndicatorX;
+    sourceLastPointerX = event.clientX;
+    sourceLastPointerTime = performance.now();
+    sourceIndicatorVelocity = 0;
+  }
+  function moveSourceDrag(event) {
+    if (event.pointerId !== sourcePointerId) return;
+    const deltaX = event.clientX - sourceDragStartX;
+    if (!sourceDragging && Math.abs(deltaX) > 5) {
+      sourceDragging = true;
+      sourceDragMoved = true;
+      try { sourceSwitch.setPointerCapture(event.pointerId); } catch (_) {}
+    }
+    if (!sourceDragging) return;
+    event.preventDefault();
+    const maxX = Math.max(sourceSwitchPadding, sourceSwitch.clientWidth - sourceIndicator.offsetWidth - sourceSwitchPadding);
+    sourceIndicatorX = Math.max(sourceSwitchPadding, Math.min(sourceDragStartIndicatorX + deltaX, maxX));
+    const now = performance.now();
+    const dt = now - sourceLastPointerTime;
+    if (dt > 0) sourceIndicatorVelocity = (event.clientX - sourceLastPointerX) / dt * 16;
+    sourceLastPointerX = event.clientX;
+    sourceLastPointerTime = now;
+    if (!sourceIndicatorFrame) sourceIndicatorFrame = requestAnimationFrame(animateSourceIndicator);
+  }
+  function finishSourceDrag(event) {
+    if (event.pointerId !== sourcePointerId) return;
+    const wasDragging = sourceDragging;
+    sourcePointerId = null;
+    if (!wasDragging) return;
+    sourceDragging = false;
+    try {
+      if (sourceSwitch.hasPointerCapture(event.pointerId)) sourceSwitch.releasePointerCapture(event.pointerId);
+    } catch (_) {}
+    if (event.type === "pointercancel") {
+      moveSourceIndicator();
+      return;
+    }
+    const targetButton = closestSourceAt(sourceIndicatorX);
+    if (targetButton) {
+      suppressSourceClickUntil = Date.now() + 450;
+      const targetMode = targetButton.dataset.musicSource;
+      if (targetMode !== mode) switchSource(targetMode);
+      else moveSourceIndicator();
+    } else {
+      moveSourceIndicator();
+    }
   }
   function updateSourceButtons() {
     sourceButtons.forEach(button => {
@@ -568,8 +644,26 @@
     root.hidden = true;
     trigger.setAttribute("aria-expanded", "false");
   });
+  sourceSwitch?.addEventListener("pointerdown", startSourceDrag);
+  sourceSwitch?.addEventListener("pointermove", moveSourceDrag);
+  sourceSwitch?.addEventListener("pointerup", finishSourceDrag);
+  sourceSwitch?.addEventListener("pointercancel", finishSourceDrag);
+  sourceSwitch?.addEventListener("lostpointercapture", event => {
+    if (event.pointerId !== sourcePointerId || !sourceDragging) return;
+    sourceDragging = false;
+    sourcePointerId = null;
+    moveSourceIndicator();
+  });
+  sourceSwitch?.addEventListener("click", event => {
+    if (Date.now() < suppressSourceClickUntil) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
   sourceButtons.forEach(button => button.addEventListener("click", () => switchSource(button.dataset.musicSource)));
   window.addEventListener("resize", () => moveSourceIndicator(true));
+  window.addEventListener("orientationchange", () => moveSourceIndicator(true));
+  tg?.onEvent?.("viewportChanged", () => moveSourceIndicator(true));
   playButton.addEventListener("click", togglePlayback);
   root.querySelector("[data-music-next]").addEventListener("click", () => selectTrack(currentIndex + 1, true));
   root.querySelector("[data-music-previous]").addEventListener("click", () => {

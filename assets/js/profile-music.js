@@ -16,6 +16,19 @@
   const queueScrollbar = root.querySelector("[data-music-scrollbar]");
   const queueScrollbarThumb = root.querySelector("[data-music-scrollbar-thumb]");
   const sourceButtons = Array.from(root.querySelectorAll("[data-music-source]"));
+  const sourceSwitch = root.querySelector(".finder-music-source-switch");
+  let sourceIndicator = null;
+  if (sourceSwitch) {
+    sourceIndicator = document.createElement("span");
+    sourceIndicator.className = "finder-music-source-indicator";
+    sourceIndicator.setAttribute("aria-hidden", "true");
+    sourceSwitch.prepend(sourceIndicator);
+  }
+  let sourceIndicatorX = 0;
+  let sourceIndicatorTargetX = 0;
+  let sourceIndicatorVelocity = 0;
+  let sourceIndicatorFrame = 0;
+  let sourceIndicatorInitialized = false;
   const progressNode = root.querySelector("[data-music-progress]");
   const progressTrack = progressNode?.parentElement;
   let isSeeking = false;
@@ -131,6 +144,43 @@
   function saveSourcePreference() {
     try { localStorage.setItem(sourceStorageKey(), mode); } catch (_) {}
   }
+  function animateSourceIndicator() {
+    sourceIndicatorFrame = 0;
+    if (!sourceIndicator || !sourceSwitch) return;
+    const force = (sourceIndicatorTargetX - sourceIndicatorX) * 0.15;
+    sourceIndicatorVelocity = (sourceIndicatorVelocity + force) * 0.75;
+    sourceIndicatorX += sourceIndicatorVelocity;
+    if (Math.abs(sourceIndicatorVelocity) < 0.1 && Math.abs(sourceIndicatorTargetX - sourceIndicatorX) < 0.1) {
+      sourceIndicatorX = sourceIndicatorTargetX;
+      sourceIndicatorVelocity = 0;
+    }
+    const stretchX = 1 + Math.min(Math.abs(sourceIndicatorVelocity) * 0.03, 0.3);
+    const stretchY = 1 - Math.min(Math.abs(sourceIndicatorVelocity) * 0.01, 0.1);
+    sourceIndicator.style.transform = "translate3d(" + sourceIndicatorX + "px,0,0) scale(" + stretchX + "," + stretchY + ")";
+    if (sourceIndicatorVelocity !== 0 || Math.abs(sourceIndicatorTargetX - sourceIndicatorX) >= 0.1) {
+      sourceIndicatorFrame = requestAnimationFrame(animateSourceIndicator);
+    }
+  }
+  function moveSourceIndicator(snap = false) {
+    if (!sourceIndicator || !sourceSwitch) return;
+    const activeButton = sourceButtons.find(button => button.dataset.musicSource === mode);
+    if (!activeButton) return;
+    const switchRect = sourceSwitch.getBoundingClientRect();
+    const buttonRect = activeButton.getBoundingClientRect();
+    if (!switchRect.width || !buttonRect.width) return;
+    sourceIndicator.style.width = buttonRect.width + "px";
+    sourceIndicatorTargetX = buttonRect.left - switchRect.left;
+    if (snap || !sourceIndicatorInitialized) {
+      sourceIndicatorX = sourceIndicatorTargetX;
+      sourceIndicatorVelocity = 0;
+      sourceIndicator.style.transform = "translate3d(" + sourceIndicatorX + "px,0,0)";
+      sourceIndicatorInitialized = true;
+      if (sourceIndicatorFrame) cancelAnimationFrame(sourceIndicatorFrame);
+      sourceIndicatorFrame = 0;
+      return;
+    }
+    if (!sourceIndicatorFrame) sourceIndicatorFrame = requestAnimationFrame(animateSourceIndicator);
+  }
   function updateSourceButtons() {
     sourceButtons.forEach(button => {
       const source = button.dataset.musicSource;
@@ -139,6 +189,7 @@
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
+    moveSourceIndicator();
   }
   function loadRadioCatalog() {
     try {
@@ -464,7 +515,7 @@
     }
     renderQueue();
     render();
-    await selectTrack(currentIndex, true);
+    await selectTrack(currentIndex, false);
     switchingSource = false;
   }
   function togglePlayback() {
@@ -518,6 +569,7 @@
     trigger.setAttribute("aria-expanded", "false");
   });
   sourceButtons.forEach(button => button.addEventListener("click", () => switchSource(button.dataset.musicSource)));
+  window.addEventListener("resize", () => moveSourceIndicator(true));
   playButton.addEventListener("click", togglePlayback);
   root.querySelector("[data-music-next]").addEventListener("click", () => selectTrack(currentIndex + 1, true));
   root.querySelector("[data-music-previous]").addEventListener("click", () => {

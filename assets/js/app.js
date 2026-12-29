@@ -5187,13 +5187,24 @@ function stopCatalogPromoProgress(carousel){
   if(frame)cancelAnimationFrame(frame);
   catalogPromoProgressFrames.delete(carousel);
 }
+function updateCatalogPromoAutoplayButton(carousel){
+  const button=carousel?.querySelector("[data-promo-autoplay-toggle]");
+  if(!button)return;
+  const playing=carousel.dataset.autoplay==="true";
+  button.setAttribute("aria-pressed",playing?"true":"false");
+  button.setAttribute("aria-label",playing?"Остановить автопрокрутку":"Включить автопрокрутку");
+  button.innerHTML=playing
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 5 11 7-11 7z"/></svg>';
+}
 function resetCatalogPromoAutoplay(carousel){
   if(!carousel)return;
   const old=catalogPromoTimers.get(carousel);if(old)clearTimeout(old);
+  catalogPromoTimers.delete(carousel);
   stopCatalogPromoProgress(carousel);
-  if(carousel.querySelector(".finder-ad-banner.is-expanded"))return;
   const dots=[...carousel.querySelectorAll("[data-promo-slide]")];
   dots.forEach(dot=>dot.style.setProperty("--promo-progress","0"));
+  if(carousel.dataset.autoplay!=="true"||carousel.querySelector(".finder-ad-banner.is-expanded"))return;
   const count=carousel.querySelectorAll(".catalog-promo-slide").length;if(count<2)return;
   const started=performance.now(),active=Number(carousel.dataset.activeSlide||0),activeDot=dots[active];
   const progress=now=>{
@@ -5211,7 +5222,22 @@ function resetCatalogPromoAutoplay(carousel){
     refreshCatalogPromoCarousel(carousel,(current+1)%n);resetCatalogPromoAutoplay(carousel);
   },15000));
 }
-document.querySelectorAll(".catalog-promo-carousel").forEach(carousel=>{refreshCatalogPromoCarousel(carousel,0);resetCatalogPromoAutoplay(carousel);});
+document.querySelectorAll(".catalog-promo-carousel").forEach(carousel=>{
+  carousel.dataset.autoplay="false";
+  refreshCatalogPromoCarousel(carousel,0);
+  updateCatalogPromoAutoplayButton(carousel);
+  resetCatalogPromoAutoplay(carousel);
+});
+document.addEventListener("click",event=>{
+  const button=event.target.closest("[data-promo-autoplay-toggle]");
+  if(!button)return;
+  const carousel=button.closest(".catalog-promo-carousel");
+  if(!carousel)return;
+  carousel.dataset.autoplay=carousel.dataset.autoplay==="true"?"false":"true";
+  updateCatalogPromoAutoplayButton(carousel);
+  resetCatalogPromoAutoplay(carousel);
+  haptic();
+});
 document.addEventListener("click",event=>{
   if(Date.now()<(window.finderPromoSuppressClickUntil||0)&&event.target.closest(".catalog-promo-carousel")){
     event.preventDefault();event.stopPropagation();return;

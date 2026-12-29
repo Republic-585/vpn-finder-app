@@ -46,11 +46,24 @@
   let queueOpen = false;
   let panelOpen = false;
   const radioFavoritesKey = () => "finder-radio-favorites:" + activeUserId;
+  const radioFavoriteSnapshotsKey = () => "finder-radio-favorite-stations:" + activeUserId;
   let radioFavoriteIds = new Set();
-  try {
-    const savedFavorites = JSON.parse(localStorage.getItem(radioFavoritesKey()) || "[]");
-    if (Array.isArray(savedFavorites)) radioFavoriteIds = new Set(savedFavorites.filter(id => typeof id === "string"));
-  } catch (_) {}
+  let radioFavoriteSnapshots = new Map();
+  function loadRadioFavorites() {
+    radioFavoriteIds = new Set();
+    radioFavoriteSnapshots = new Map();
+    try {
+      const savedFavorites = JSON.parse(localStorage.getItem(radioFavoritesKey()) || "[]");
+      if (Array.isArray(savedFavorites)) radioFavoriteIds = new Set(savedFavorites.filter(id => typeof id === "string"));
+      const savedSnapshots = JSON.parse(localStorage.getItem(radioFavoriteSnapshotsKey()) || "[]");
+      if (Array.isArray(savedSnapshots)) savedSnapshots.forEach(station => {
+        if (station && typeof station.file_unique_id === "string" && typeof station.stream_url === "string" && station.stream_url.startsWith("https://")) {
+          radioFavoriteSnapshots.set(station.file_unique_id, station);
+        }
+      });
+    } catch (_) {}
+  }
+  loadRadioFavorites();
 
   const endpoint = config.url.replace(/\/$/, "") + "/functions/v1/telegram-bot";
   const formatTime = value => {
@@ -119,25 +132,36 @@
   }
   function updateSourceButtons() {
     sourceButtons.forEach(button => {
-      const active = button.dataset.musicSource === mode;
+      const source = button.dataset.musicSource;
+      const active = source === mode;
+      button.disabled = source === "telegram" ? !telegramTracks.length : !radioTracks.length;
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
   }
   function saveRadioFavorites() {
-    try { localStorage.setItem(radioFavoritesKey(), JSON.stringify(Array.from(radioFavoriteIds))); } catch (_) {}
+    try {
+      localStorage.setItem(radioFavoritesKey(), JSON.stringify(Array.from(radioFavoriteIds)));
+      localStorage.setItem(radioFavoriteSnapshotsKey(), JSON.stringify(Array.from(radioFavoriteSnapshots.values())));
+    } catch (_) {}
   }
   function getInitialRadioIndex() {
-    const favoriteIndexes = tracks.reduce((indexes, track, index) => {
+    const favoriteIndexes = radioTracks.reduce((indexes, track, index) => {
       if (radioFavoriteIds.has(track.file_unique_id)) indexes.push(index);
       return indexes;
     }, []);
-    const candidates = favoriteIndexes.length ? favoriteIndexes : tracks.map((_, index) => index);
+    const candidates = favoriteIndexes.length ? favoriteIndexes : radioTracks.map((_, index) => index);
     return candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : 0;
   }
   function toggleRadioFavorite(trackId) {
-    if (radioFavoriteIds.has(trackId)) radioFavoriteIds.delete(trackId);
-    else radioFavoriteIds.add(trackId);
+    const station = radioTracks.find(track => track.file_unique_id === trackId);
+    if (radioFavoriteIds.has(trackId)) {
+      radioFavoriteIds.delete(trackId);
+      radioFavoriteSnapshots.delete(trackId);
+    } else {
+      radioFavoriteIds.add(trackId);
+      if (station) radioFavoriteSnapshots.set(trackId, { ...station });
+    }
     saveRadioFavorites();
     renderQueue();
   }
@@ -362,6 +386,7 @@
   }
   async function switchSource(nextMode) {
     if (nextMode !== "telegram" && nextMode !== "radio") return;
+    if (nextMode === "telegram" && !telegramTracks.length) return;
     if (nextMode === mode || switchingSource) return;
     switchingSource = true;
     rememberSourceState();
@@ -754,13 +779,24 @@
       }
     }));
     const unique = new Map();
-    curatedRadioStations.forEach(station => unique.set(station.file_unique_id, station));
+    curatedRadioStations.forEach(station => {
+      unique.set(station.file_unique_id, station);
+      if (radioFavoriteIds.has(station.file_unique_id) && !radioFavoriteSnapshots.has(station.file_unique_id)) {
+        radioFavoriteSnapshots.set(station.file_unique_id, { ...station });
+      }
+    });
     results.forEach(result => {
       if (result.status !== "fulfilled") return;
       result.value.forEach(station => {
         if (station.file_unique_id && !unique.has(station.file_unique_id)) unique.set(station.file_unique_id, station);
       });
     });
+    radioFavoriteSnapshots.forEach((station, id) => {
+      if (radioFavoriteIds.has(id) && !unique.has(id) && station.stream_url?.startsWith("https://")) {
+        unique.set(id, { ...station, playable: true });
+      }
+    });
+    saveRadioFavorites();
     const genreOrder = new Map(radioGenres.map((genre, index) => [genre.label, index]));
     radioTracks = Array.from(unique.values()).sort((a, b) => {
       const aOrder = genreOrder.has(a.genre) ? genreOrder.get(a.genre) : radioGenres.length;
@@ -796,6 +832,26 @@
           }
         } catch (radioError) {
           console.warn("[Finder music] Saved radio source unavailable; using Telegram music:", radioError?.message || radioError);
+          mode = "telegram";
+          saveSourcePreference();
+          syncActiveSource();
+        }
+      }
+      if (!telegramTracks.length && mode !== "radio") {
+        mode = "radio";
+        saveSourcePreference();
+      }
+      if (mode === "radio" && !radioTracks.length) {
+        try {
+          await loadRadioStations();
+          syncActiveSource();
+          if (radioTracks.length && !radioSelectionInitialized) {
+            radioIndex = getInitialRadioIndex();
+            radioSelectionInitialized = true;
+          }
+        } catch (radioError) {
+          console.warn("[Finder music] Radio fallback unavailable:", radioError?.message || radioError);
+          if (!telegramTracks.length) throw radioError;
           mode = "telegram";
           saveSourcePreference();
           syncActiveSource();
@@ -839,11 +895,7 @@
       radioIndex = 0;
       telegramPosition = 0;
       radioPosition = 0;
-      radioFavoriteIds = new Set();
-      try {
-        const savedFavorites = JSON.parse(localStorage.getItem(radioFavoritesKey()) || "[]");
-        if (Array.isArray(savedFavorites)) radioFavoriteIds = new Set(savedFavorites.filter(id => typeof id === "string"));
-      } catch (_) {}
+      loadRadioFavorites();
       mode = "telegram";
       try { mode = localStorage.getItem(sourceStorageKey()) === "radio" ? "radio" : "telegram"; } catch (_) {}
       radioErrorSkips = 0;

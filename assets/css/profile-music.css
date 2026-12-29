@@ -43,9 +43,9 @@
 .finder-music-control[data-music-previous] svg,.finder-music-control[data-music-next] svg{width:21px;height:21px;fill:currentColor;stroke:currentColor;stroke-width:.45;stroke-linejoin:round;stroke-linecap:round}
 .finder-music-control[data-music-play] svg{width:32px;height:32px;fill:currentColor;stroke:currentColor;stroke-width:.45;stroke-linejoin:round;stroke-linecap:round}
 .finder-music-control[data-music-queue-toggle] .finder-music-queue-icon{width:21px;height:21px;overflow:visible}
-.finder-music-queue-icon .queue-line{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;transform-box:view-box;transform-origin:50% 50%;transition:transform .34s cubic-bezier(.2,.8,.2,1)}
-#finder-music-player.is-queue-open .finder-music-queue-icon .queue-line-top{transform:rotate(45deg)}
-#finder-music-player.is-queue-open .finder-music-queue-icon .queue-line-bottom{transform:rotate(-45deg)}
+.finder-music-queue-icon .queue-line{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;transform-box:fill-box;transform-origin:center;transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+#finder-music-player.is-queue-open .finder-music-queue-icon .queue-line-top{transform:translateY(4px) rotate(45deg)}
+#finder-music-player.is-queue-open .finder-music-queue-icon .queue-line-bottom{transform:translateY(-4px) rotate(-45deg)}
 .finder-music-queue{position:relative;z-index:1;grid-column:1/-1;min-width:0;max-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 1px;opacity:0;visibility:hidden;pointer-events:none;transition:max-height .2s cubic-bezier(.2,.8,.2,1),padding .16s ease}
 #finder-music-player.is-queue-open{height:auto;min-height:64px}
 #finder-music-player.is-queue-open .finder-music-queue{max-height:min(38vh,300px);padding:7px 1px 1px;opacity:1;visibility:visible;pointer-events:auto}

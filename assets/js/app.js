@@ -3418,7 +3418,7 @@ if (tg?.BackButton) {
 // iOS-style edge swipe: start at the left edge and move right to go back.
 let backSwipeStart = null;
 document.addEventListener("touchstart", event => {
-  if (document.body.classList.contains("owner-benefit-sheet-open")) { backSwipeStart = null; return; }
+  if (document.body.classList.contains("finder-music-panel-open") || document.body.classList.contains("owner-benefit-sheet-open")) { backSwipeStart = null; return; }
   if (event.touches.length !== 1 || !document.querySelector(".screen.active")) {
     backSwipeStart = null;
     return;
@@ -3438,7 +3438,7 @@ document.addEventListener("touchstart", event => {
   backSwipeStart = { x: touch.clientX, y: touch.clientY };
 }, { passive: true });
 document.addEventListener("touchend", event => {
-  if (document.body.classList.contains("owner-benefit-sheet-open")) { backSwipeStart = null; return; }
+  if (document.body.classList.contains("finder-music-panel-open") || document.body.classList.contains("owner-benefit-sheet-open")) { backSwipeStart = null; return; }
   if (!backSwipeStart || event.changedTouches.length !== 1) {
     backSwipeStart = null;
     return;
@@ -3475,6 +3475,10 @@ const tabSwipeExcluded = [
 ].join(",");
 let tabSwipeStart = null;
 document.addEventListener("touchstart", event => {
+  if (document.body.classList.contains("finder-music-panel-open")) {
+    tabSwipeStart = null;
+    return;
+  }
   if (event.touches.length !== 1) {
     tabSwipeStart = null;
     return;
@@ -3489,6 +3493,10 @@ document.addEventListener("touchstart", event => {
   tabSwipeStart = { x: touch.clientX, y: touch.clientY, screen: active };
 }, { passive: true });
 document.addEventListener("touchend", event => {
+  if (document.body.classList.contains("finder-music-panel-open")) {
+    tabSwipeStart = null;
+    return;
+  }
   if (!tabSwipeStart || event.changedTouches.length !== 1) {
     tabSwipeStart = null;
     return;

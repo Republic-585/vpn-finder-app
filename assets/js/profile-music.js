@@ -355,26 +355,28 @@
   audio.addEventListener("playing", () => { radioErrorSkips = 0; });
   audio.addEventListener("error", () => {
     root.dataset.musicError = "playback";
-    if (mode === "radio" && radioErrorSkips < 2 && tracks.length > 1) {
+    if (mode === "radio" && radioErrorSkips < tracks.length - 1 && tracks.length > 1) {
       radioErrorSkips += 1;
       selectTrack(currentIndex + 1, true);
     }
   });
 
   const radioGenres = [
-    { tag: "electronic", label: "Electronic" },
-    { tag: "hip-hop", label: "Hip-Hop" },
-    { tag: "rock", label: "Rock" },
-    { tag: "chillout", label: "Chill" },
-    { tag: "jazz", label: "Jazz" },
-    { tag: "pop", label: "Pop" },
-    { tag: "classical", label: "Classical" }
+    { tags: ["electronic"], label: "Electronic" },
+    { tags: ["hip-hop"], label: "Hip-Hop" },
+    { tags: ["rock"], label: "Rock" },
+    { tags: ["chillout"], label: "Chill" },
+    { tags: ["lofi", "lo-fi", "lofi hip hop", "chillhop"], label: "Lo-Fi" },
+    { tags: ["jazz"], label: "Jazz" },
+    { tags: ["pop"], label: "Pop" },
+    { tags: ["classical"], label: "Classical" }
   ];
   async function loadRadioStations() {
     mode = "radio";
-    const results = await Promise.allSettled(radioGenres.map(async genre => {
+    const queries = radioGenres.flatMap(genre => genre.tags.map(tag => ({ genre, tag })));
+    const results = await Promise.allSettled(queries.map(async ({ genre, tag }) => {
       const url = new URL("https://de1.api.radio-browser.info/json/stations/search");
-      url.searchParams.set("tag", genre.tag);
+      url.searchParams.set("tag", tag);
       url.searchParams.set("limit", "8");
       url.searchParams.set("hidebroken", "true");
       url.searchParams.set("lastcheckok", "1");

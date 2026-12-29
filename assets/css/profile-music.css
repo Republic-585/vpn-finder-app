@@ -18,7 +18,7 @@
 .finder-music-trigger svg{width:24px;height:24px;fill:currentColor;stroke:none}
 #finder-music-player{
   position:relative;z-index:40;width:100%;max-width:420px;box-sizing:border-box;
-  margin:13px auto 0;padding:8px 12px 10px;height:64px;min-height:64px;
+  margin:13px auto 0;padding:8px 12px 10px;height:104px;min-height:104px;
   display:grid;grid-template-columns:42px minmax(0,1fr) repeat(4,36px);
   align-items:center;gap:8px;isolation:isolate;overflow:hidden;
   border:0;border-radius:23px;
@@ -29,6 +29,10 @@
   transform-origin:top left;-webkit-tap-highlight-color:transparent;
 }
 #finder-music-player[hidden]{display:none!important}
+.finder-music-source-switch{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:13px;background:rgba(255,255,255,.055)}
+.finder-music-source-switch button{min-width:0;height:30px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:var(--type-caption);font-weight:var(--weight-semibold);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .22s ease,color .22s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
+.finder-music-source-switch button.is-active{background:rgba(255,255,255,.13);color:var(--text)}
+.finder-music-source-switch button:active{transform:scale(.97)}
  .finder-music-cover[hidden]{display:none!important}
 .finder-music-cover,.finder-music-cover-placeholder{width:42px;height:42px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:linear-gradient(145deg,#34343a,#202024);object-fit:cover}
 .finder-music-cover-placeholder{font-size:27px;line-height:1;color:rgba(255,255,255,.82);font-family:ui-serif,Georgia,serif}
@@ -47,7 +51,7 @@
 #finder-music-player.is-queue-open .finder-music-queue-icon .queue-line-top{transform:translateY(4px) rotate(45deg)}
 #finder-music-player.is-queue-open .finder-music-queue-icon .queue-line-bottom{transform:translateY(-4px) rotate(-45deg)}
 .finder-music-queue{position:relative;z-index:1;grid-column:1/-1;min-width:0;max-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 1px;opacity:0;visibility:hidden;pointer-events:none;transition:max-height .2s cubic-bezier(.2,.8,.2,1),padding .16s ease}
-#finder-music-player.is-queue-open{height:auto;min-height:64px}
+#finder-music-player.is-queue-open{height:auto;min-height:104px}
 #finder-music-player.is-queue-open .finder-music-queue{max-height:min(38vh,300px);padding:7px 1px 1px;opacity:1;visibility:visible;pointer-events:auto}
 .finder-music-scrollbar{position:absolute;z-index:4;top:72px;right:5px;bottom:8px;width:3px;border-radius:999px;background:transparent;pointer-events:none}
 .finder-music-scrollbar[hidden]{display:none!important}

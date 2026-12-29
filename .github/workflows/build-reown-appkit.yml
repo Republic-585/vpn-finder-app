@@ -22,8 +22,6 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: walletconnect/package-lock.json
       - name: Install AppKit dependencies
         working-directory: walletconnect
         run: npm install --package-lock-only --ignore-scripts && npm ci

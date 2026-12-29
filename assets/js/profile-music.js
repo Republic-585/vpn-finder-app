@@ -630,6 +630,86 @@
       playable: true,
       stream_url: "https://player.rise-fm.com/risefm/sacuradio_320",
       thumbnail_url: "https://player.rise-fm.com/logos/logosacura.png"
+    },
+    {
+      file_unique_id: "radio:curated:badradio-phonk",
+      title: "Badradio",
+      performer: "Hip-Hop",
+      genre: "Hip-Hop",
+      duration: 0,
+      playable: true,
+      stream_url: "https://s2.radio.co/s2b2b68744/listen",
+      thumbnail_url: "https://logo.tuner-radio.com/273-badradio-24-7-og-phonk-memphis-houston-trap-trill.png"
+    },
+    {
+      file_unique_id: "radio:curated:cliamp-ncs-phonk",
+      title: "CLIAMP",
+      performer: "Electronic",
+      genre: "Electronic",
+      duration: 0,
+      playable: true,
+      stream_url: "https://radio.cliamp.stream/ncs-phonk/stream",
+      thumbnail_url: "https://logo.tuner-radio.com/16-cliamp-ncs-phonk.svg"
+    },
+    {
+      file_unique_id: "radio:curated:huge-fm-phonk",
+      title: "HUGE FM",
+      performer: "Electronic",
+      genre: "Electronic",
+      duration: 0,
+      playable: true,
+      stream_url: "https://radio.linuxmc.tech/huge-fm",
+      thumbnail_url: "https://logo.tuner-radio.com/2733-huge-fm.ico"
+    },
+    {
+      file_unique_id: "radio:curated:laut-fm-phonk",
+      title: "Laut FM",
+      performer: "Electronic",
+      genre: "Electronic",
+      duration: 0,
+      playable: true,
+      stream_url: "https://stream.laut.fm/phonk",
+      thumbnail_url: "https://logo.tuner-radio.com/3081-laut-fm-phonk.jpg"
+    },
+    {
+      file_unique_id: "radio:curated:libertymp-phonk",
+      title: "LibertyMP",
+      performer: "Electronic",
+      genre: "Electronic",
+      duration: 0,
+      playable: true,
+      stream_url: "https://hs1.radiolibertymp.ro/listen/lmpphonk/stream.mp3",
+      thumbnail_url: "https://logo.tuner-radio.com/315-libertymp-phonk-cluj-napoca.jpg"
+    },
+    {
+      file_unique_id: "radio:curated:phonk-nation",
+      title: "Phonk Nation",
+      performer: "Electronic",
+      genre: "Electronic",
+      duration: 0,
+      playable: true,
+      stream_url: "https://radio.mxnticek.eu/listen/phonk/128.mp3",
+      thumbnail_url: ""
+    },
+    {
+      file_unique_id: "radio:curated:phonk-radio",
+      title: "PHONK RADIO",
+      performer: "Electronic",
+      genre: "Electronic",
+      duration: 0,
+      playable: true,
+      stream_url: "https://stream.zeno.fm/71ntub27u18uv",
+      thumbnail_url: "https://logo.tuner-radio.com/170-phonk-radio.png"
+    },
+    {
+      file_unique_id: "radio:curated:phonkio-radio",
+      title: "Phonkio",
+      performer: "Hip-Hop",
+      genre: "Hip-Hop",
+      duration: 0,
+      playable: true,
+      stream_url: "https://stream.phonkioradio.com/listen/phonkio_radio/radio.mp3",
+      thumbnail_url: "https://www.phonkioradio.com/phonkioradio.jpg"
     }
   ];
   async function loadRadioStations() {

@@ -18,3 +18,4 @@ verify_jwt = false
 
 [functions.financial-core]
 verify_jwt = false
+\n[functions.pwa-push]\nverify_jwt = false\n

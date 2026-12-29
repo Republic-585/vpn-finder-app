@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "VPN Finder",
+  "short_name": "Finder",
+  "description": "Каталог цифровых сервисов Finder",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#202124",
+  "theme_color": "#202124",
+  "icons": [
+    {
+      "src": "./assets/icons/finder-pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

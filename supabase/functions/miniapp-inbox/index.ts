@@ -88,22 +88,30 @@ async function getThreadByUser(telegramId: number) {
 async function getMessages(threadId: string, telegramId: number) {
   const response = await rest(`support_messages?select=id,sender,body,created_at,deleted_at,deleted_by&thread_id=eq.${encodeURIComponent(threadId)}&order=created_at.asc&limit=300`);
   if (!response.ok) throw new Error("Messages lookup failed");
-  const messages = await response.json();
+  let messages = await response.json();
   if (!messages.length) return messages;
   const ids = messages.map((message: any) => message.id).join(",");
-  const reactionsResponse = await rest(`support_message_reactions?select=message_id,telegram_id,reaction&message_id=in.(${ids})`);
-  if (!reactionsResponse.ok) throw new Error("Message reactions lookup failed");
+  const [reactionsResponse, hiddenResponse] = await Promise.all([
+    rest(`support_message_reactions?select=message_id,telegram_id,reaction&message_id=in.(${ids})`),
+    rest(`support_message_hidden?select=message_id&telegram_id=eq.${telegramId}&message_id=in.(${ids})`)
+  ]);
+  // Ancillary reactions/personal-hide lookups must never make the entire
+  // conversation disappear if their endpoint is temporarily unavailable.
+  const hiddenIds = hiddenResponse.ok
+    ? new Set((await hiddenResponse.json()).map((row: any) => row.message_id))
+    : new Set<string>();
+  messages = messages.filter((message: any) => !hiddenIds.has(message.id));
   const byMessage = new Map<string, any>();
-  for (const reaction of await reactionsResponse.json()) {
-    const entry = byMessage.get(reaction.message_id) ?? { up: 0, down: 0, mine: null };
-    if (reaction.reaction === "up") entry.up++;
-    if (reaction.reaction === "down") entry.down++;
+  const reactionRows = reactionsResponse.ok ? await reactionsResponse.json() : [];
+  for (const reaction of reactionRows) {
+    const entry = byMessage.get(reaction.message_id) ?? { counts: {}, mine: null };
+    entry.counts[reaction.reaction] = (entry.counts[reaction.reaction] || 0) + 1;
     if (Number(reaction.telegram_id) === telegramId) entry.mine = reaction.reaction;
     byMessage.set(reaction.message_id, entry);
   }
   return messages.map((message: any) => {
-    const entry = byMessage.get(message.id) ?? { up: 0, down: 0, mine: null };
-    return { ...message, reactions: { up: entry.up, down: entry.down }, my_reaction: entry.mine };
+    const entry = byMessage.get(message.id) ?? { counts: {}, mine: null };
+    return { ...message, reactions: entry.counts, my_reaction: entry.mine };
   });
 }
 async function updateThread(threadId: string, values: Record<string, unknown>) {
@@ -226,6 +234,34 @@ async function saveNotificationPreferences(telegramId: number, values: Record<st
   if (!response.ok) throw new Error("Notification preferences save failed");
   return next;
 }
+async function sendPwaPushNotification(telegramId: number, message: string) {
+  const credentials = getCredentials();
+  if (!credentials || !SUPABASE_URL) return false;
+  try {
+    const response = await fetch(`${SUPABASE_URL.replace(/\/$/, "")}/functions/v1/pwa-push`, {
+      method: "POST",
+      headers: {
+        apikey: credentials.key,
+        ...(credentials.authorization ? { Authorization: credentials.authorization } : {}),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        action: "send",
+        telegram_id: telegramId,
+        category: "support_replies_enabled",
+        title: "VPN Finder",
+        body: `Вам ответили в поддержке VPN Finder.\n\n${message.slice(0, 170)}`,
+        navigate: "https://republic-585.github.io/vpn-finder-app/?screen=support",
+      }),
+    });
+    const result = await response.json().catch(() => null);
+    return response.ok && result?.ok === true && result.delivered === true;
+  } catch (error) {
+    console.warn("PWA support notification unavailable", error instanceof Error ? error.message : "unknown");
+    return false;
+  }
+}
+
 async function sendSupportReplyNotification(telegramId: number, message: string) {
   if (!BOT_TOKEN) return;
   let disableNotification = false;
@@ -235,13 +271,14 @@ async function sendSupportReplyNotification(telegramId: number, message: string)
   } catch {
     // If preferences cannot be read, preserve the default enabled delivery.
   }
+  if (!disableNotification && await sendPwaPushNotification(telegramId, message)) return;
   try {
     const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: telegramId,
-        text: `Вам ответили в поддержке VPN Finder.\n\n${message}`,
+        text: `Вам ответили в поддержке VPN Finder.\\n\\n${message}`,
         disable_web_page_preview: true,
         disable_notification: disableNotification,
       }),
@@ -252,6 +289,7 @@ async function sendSupportReplyNotification(telegramId: number, message: string)
     console.warn("Support reply Telegram notification failed", error instanceof Error ? error.message : "unknown");
   }
 }
+
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405);
@@ -382,14 +420,46 @@ Deno.serve(async req => {
       const found = await findAuthorizedMessage(user.id, isAdmin, body.thread_id, body.message_id);
       if (found.error) return json({ ok: false, error: found.error }, found.error === "Message not found" || found.error === "Thread not found" ? 404 : 400);
       if (!isAdmin && found.message.sender !== "user") { await logSecurityEvent(req, "message_access_denied", "User attempted to delete a message not authored by them"); return json({ ok: false, error: "Forbidden" }, 403); }
-      if (!found.message.deleted_at) {
-        const response = await rest(`support_messages?id=eq.${encodeURIComponent(found.message.id)}&thread_id=eq.${encodeURIComponent(found.threadId)}`, {
-          method: "PATCH",
-          headers: { Prefer: "return=minimal" },
-          body: JSON.stringify({ body: "Сообщение удалено", deleted_at: new Date().toISOString(), deleted_by: user.id }),
-        });
-        if (!response.ok) throw new Error("Message delete failed");
+      if (found.message.deleted_at) return json({ ok: false, error: "Message already deleted" }, 400);
+      const response = await rest(`support_messages?id=eq.${encodeURIComponent(found.message.id)}&thread_id=eq.${encodeURIComponent(found.threadId)}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ body: "Сообщение удалено", deleted_at: new Date().toISOString(), deleted_by: user.id }),
+      });
+      if (!response.ok) throw new Error("Message delete failed");
+      return json({ ok: true });
+    }
+
+    if (action === "delete_for_me") {
+      const found = await findAuthorizedMessage(user.id, isAdmin, body.thread_id, body.message_id);
+      if (found.error) return json({ ok: false, error: found.error }, found.error === "Message not found" || found.error === "Thread not found" ? 404 : 400);
+      if (found.message.deleted_at) return json({ ok: false, error: "Message already deleted" }, 400);
+      const response = await rest("support_message_hidden?on_conflict=message_id,telegram_id", {
+        method: "POST",
+        headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+        body: JSON.stringify({ message_id: found.message.id, telegram_id: user.id }),
+      });
+      if (!response.ok) throw new Error("Message hide failed");
+      return json({ ok: true });
+    }
+
+    if (action === "edit") {
+      const found = await findAuthorizedMessage(user.id, isAdmin, body.thread_id, body.message_id);
+      if (found.error) return json({ ok: false, error: found.error }, found.error === "Message not found" || found.error === "Thread not found" ? 404 : 400);
+      const expectedSender = isAdmin ? "admin" : "user";
+      if (found.message.sender !== expectedSender) {
+        await logSecurityEvent(req, "message_access_denied", "User attempted to edit a message not authored by them");
+        return json({ ok: false, error: "Forbidden" }, 403);
       }
+      if (found.message.deleted_at) return json({ ok: false, error: "Deleted messages cannot be edited" }, 400);
+      const message = safeString(body.message, 3000);
+      if (!message) return json({ ok: false, error: "Message is required" }, 400);
+      const response = await rest(`support_messages?id=eq.${encodeURIComponent(found.message.id)}&thread_id=eq.${encodeURIComponent(found.threadId)}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ body: message }),
+      });
+      if (!response.ok) throw new Error("Message edit failed");
       return json({ ok: true });
     }
 
@@ -398,7 +468,8 @@ Deno.serve(async req => {
       if (found.error) return json({ ok: false, error: found.error }, found.error === "Message not found" || found.error === "Thread not found" ? 404 : 400);
       if (found.message.deleted_at) return json({ ok: false, error: "Deleted messages cannot be reacted to" }, 400);
       const reaction = safeString(body.reaction, 8);
-      if (reaction !== "up" && reaction !== "down") return json({ ok: false, error: "Invalid reaction" }, 400);
+      const allowedReactions = ["👍", "❤️", "🔥", "😂", "😍", "😢", "👎", "🎉"];
+      if (!allowedReactions.includes(reaction)) return json({ ok: false, error: "Invalid reaction" }, 400);
       const currentResponse = await rest(`support_message_reactions?select=id,reaction&message_id=eq.${encodeURIComponent(found.message.id)}&telegram_id=eq.${user.id}&limit=1`);
       if (!currentResponse.ok) throw new Error("Reaction lookup failed");
       const current = (await currentResponse.json())[0] ?? null;

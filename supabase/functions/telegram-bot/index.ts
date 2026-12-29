@@ -92,6 +92,34 @@ async function isSupportReplyNotificationEnabled(telegramId: number): Promise<bo
     return true;
   }
 }
+async function sendPwaPushNotification(telegramId: number, message: string) {
+  const credentials = getSupabaseCredentials();
+  if (!credentials || !SUPABASE_URL) return false;
+  try {
+    const response = await fetch(`${SUPABASE_URL.replace(/\/$/, "")}/functions/v1/pwa-push`, {
+      method: "POST",
+      headers: {
+        apikey: credentials.apiKey,
+        ...(credentials.authorization ? { Authorization: credentials.authorization } : {}),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        action: "send",
+        telegram_id: telegramId,
+        category: "support_replies_enabled",
+        title: "VPN Finder",
+        body: `Вам ответили в поддержке VPN Finder.\n\n${message.slice(0, 170)}`,
+        navigate: "https://republic-585.github.io/vpn-finder-app/?screen=support",
+      }),
+    });
+    const result = await response.json().catch(() => null);
+    return response.ok && result?.ok === true && result.delivered === true;
+  } catch (error) {
+    console.warn("PWA support notification unavailable", error instanceof Error ? error.message : "unknown");
+    return false;
+  }
+}
+
 async function logSecurityEvent(req: Request, eventType: string, reason: string, severity = "warning") {
   try {
     const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "";
@@ -417,8 +445,11 @@ Deno.serve(async (req: Request) => {
       const recipientId = message.reply_to_message.forward_origin.sender_user.id;
       if (text) {
         const notificationsEnabled = await isSupportReplyNotificationEnabled(recipientId);
-        await sendMessage(recipientId, text, { disable_notification: !notificationsEnabled });
-        await sendMessage(ADMIN_CHAT_ID, "Ответ отправлен пользователю.");
+        const deliveredByPwa = notificationsEnabled ? await sendPwaPushNotification(recipientId, text) : false;
+        if (!deliveredByPwa) {
+          await sendMessage(recipientId, text, { disable_notification: !notificationsEnabled });
+        }
+        await sendMessage(ADMIN_CHAT_ID, deliveredByPwa ? "Ответ отправлен пользователю через Finder." : "Ответ отправлен пользователю.");
       } else {
         await sendMessage(ADMIN_CHAT_ID, "Пока можно отправлять ответы только текстом.");
       }
@@ -426,6 +457,42 @@ Deno.serve(async (req: Request) => {
     }
 
     if (command === "/start") {
+      const pushLink = text.match(/^\/start(?:@\w+)?\s+push_([0-9a-f]{48})$/i);
+      if (pushLink) {
+        const user = message.from ?? {};
+        if (typeof user.id !== "number" || !Number.isSafeInteger(user.id) || user.id <= 0) {
+          await sendMessage(message.chat.id, "Не удалось определить Telegram-аккаунт. Попробуйте ещё раз.");
+          return json({ ok: true });
+        }
+        const now = new Date().toISOString();
+        const tokenHash = toHex(await crypto.subtle.digest("SHA-256", encoder.encode(pushLink[1])));
+        await supabaseRequest("telegram_profiles?on_conflict=telegram_id", "POST", {
+          telegram_id: user.id,
+          username: typeof user.username === "string" ? user.username.slice(0, 64) : null,
+          first_name: typeof user.first_name === "string" ? user.first_name.slice(0, 80) : "",
+          last_name: typeof user.last_name === "string" ? user.last_name.slice(0, 80) : null,
+          language_code: typeof user.language_code === "string" ? user.language_code.slice(0, 12) : null,
+          updated_at: now,
+          last_seen_at: now,
+        }, "resolution=merge-duplicates,return=minimal");
+        const pending = await supabaseRequest(`web_push_link_tokens?select=token_hash&token_hash=eq.${tokenHash}&expires_at=gt.${encodeURIComponent(now)}&claimed_at=is.null&consumed_at=is.null&limit=1`);
+        if (!Array.isArray(pending) || !pending.length) {
+          await sendMessage(message.chat.id, "Ссылка для подключения Finder устарела. Вернитесь в приложение и создайте новую.");
+          return json({ ok: true, push_link_expired: true });
+        }
+        const claimed = await supabaseRequest(`web_push_link_tokens?token_hash=eq.${tokenHash}&claimed_at=is.null&consumed_at=is.null`, "PATCH", {
+          telegram_id: user.id,
+          claimed_at: now,
+        }, "return=representation");
+        if (!Array.isArray(claimed) || !claimed.length) {
+          await sendMessage(message.chat.id, "Не удалось подтвердить связь. Создайте новую ссылку в Finder.");
+          return json({ ok: true, push_link_claim_failed: true });
+        }
+        await sendMessage(message.chat.id, "Finder связан с этим Telegram-аккаунтом. Вернитесь в установленное приложение Finder и снова включите уведомления.");
+        return json({ ok: true, push_link_claimed: true });
+      }
+      try {
+        await setDefaultMiniAppMenuButton();
       try {
         await setDefaultMiniAppMenuButton();
       } catch (error) {

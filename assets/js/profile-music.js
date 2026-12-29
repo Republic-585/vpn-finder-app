@@ -371,6 +371,44 @@
     { tags: ["pop"], label: "Pop" },
     { tags: ["classical"], label: "Classical" }
   ];
+  const curatedRadioStations = [
+    {
+      file_unique_id: "radio:curated:fluxfm-chillhop",
+      title: "FluxFM ChillHop",
+      performer: "Germany · Lo-Fi",
+      duration: 0,
+      playable: true,
+      stream_url: "https://streams.fluxfm.de/Chillhop/mp3-128/streams.fluxfm.de/",
+      thumbnail_url: ""
+    },
+    {
+      file_unique_id: "radio:curated:i-love-chillhop",
+      title: "I Love Music · Chillhop",
+      performer: "Germany · Lo-Fi",
+      duration: 0,
+      playable: true,
+      stream_url: "https://play.ilovemusic.de/ilm_ilovechillhop/mp3-192/",
+      thumbnail_url: ""
+    },
+    {
+      file_unique_id: "radio:curated:hunter-fm-lofi",
+      title: "Hunter.FM Lo-Fi",
+      performer: "Brazil · Lo-Fi",
+      duration: 0,
+      playable: true,
+      stream_url: "https://live.hunter.fm/lofi_normal",
+      thumbnail_url: ""
+    },
+    {
+      file_unique_id: "radio:curated:kalizo-lofi",
+      title: "Kalizo Radio Lo-Fi",
+      performer: "France · Lo-Fi",
+      duration: 0,
+      playable: true,
+      stream_url: "https://streams.dez.ovh/listen/chillofi/radio.mp3",
+      thumbnail_url: ""
+    }
+  ];
   async function loadRadioStations() {
     mode = "radio";
     const queries = radioGenres.flatMap(genre => genre.tags.map(tag => ({ genre, tag })));
@@ -412,6 +450,7 @@
       }
     }));
     const unique = new Map();
+    curatedRadioStations.forEach(station => unique.set(station.file_unique_id, station));
     results.forEach(result => {
       if (result.status !== "fulfilled") return;
       result.value.forEach(station => {

@@ -5247,7 +5247,7 @@ document.querySelectorAll(".catalog-promo-carousel").forEach(carousel=>{
     if(n<2)return;
     const total=n+2;
     const matrix=track.style.transform;
-    const match=matrix.match(/translate3d\\(\\s*(-?[\\d.]+)%/);
+    const match=matrix.match(/translate3d\(\s*(-?[\d.]+)%/);
     if(!match)return;
     const position=Math.round(Math.abs(Number(match[1]))/(100/total));
     if(position!==0&&position!==n+1)return;

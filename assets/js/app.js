@@ -4078,6 +4078,9 @@ function updateFinderAdEyesOnScroll() {
     (window.scrollY - catalogSearchCollapseStart) / distance
   ));
   banner.style.setProperty("--eye-open-progress", progress.toFixed(3));
+  const lidTravel = (progress * 106).toFixed(1) + "%";
+  banner.style.setProperty("--eye-upper-lid-offset", "-" + lidTravel);
+  banner.style.setProperty("--eye-lower-lid-offset", lidTravel);
   banner.classList.toggle("is-awake", progress > 0.015);
 }
 updateCatalogSearchOnScroll();

@@ -4075,7 +4075,7 @@ function updateFinderAdEyesOnScroll() {
   if (!banner) return;
   const distance = 420;
   const progress = Math.max(0, Math.min(1,
-    (window.scrollY - catalogSearchCollapseStart) / distance
+    (window.scrollY - catalogSearchCollapseStart + 35) / distance
   ));
   banner.style.setProperty("--eye-open-progress", progress.toFixed(3));
   const video = banner.querySelector(".finder-ad-eyes-video");

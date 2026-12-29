@@ -212,8 +212,9 @@
     queueNode.replaceChildren(fragment);
   }
   function updateQueueSelection() {
-    queueNode.querySelectorAll(".finder-music-queue-item").forEach((item, index) => {
-      item.classList.toggle("is-current", index === currentIndex);
+    queueNode.querySelectorAll(".finder-music-queue-item").forEach(item => {
+      const stationIndex = Number(item.querySelector(".finder-music-queue-select")?.dataset.index);
+      item.classList.toggle("is-current", stationIndex === currentIndex);
     });
   }
   function render() {

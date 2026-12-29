@@ -4070,10 +4070,22 @@ function scheduleCatalogSearchUpdate() {
     updateCatalogSearchOnScroll();
   });
 }
+function updateFinderAdEyesOnScroll() {
+  const banner = document.querySelector("#screen-catalog.active .finder-ad-banner");
+  if (!banner) return;
+  const distance = 76;
+  const progress = Math.max(0, Math.min(1,
+    (window.scrollY - catalogSearchCollapseStart) / distance
+  ));
+  banner.style.setProperty("--eye-open-progress", progress.toFixed(3));
+  banner.classList.toggle("is-awake", progress > 0.015);
+}
 updateCatalogSearchOnScroll();
+updateFinderAdEyesOnScroll();
 window.addEventListener("scroll", () => {
   stabilizeCatalogSearchViewport();
   scheduleCatalogSearchUpdate();
+  updateFinderAdEyesOnScroll();
 }, { passive: true });
 tg?.onEvent?.("viewportChanged", stabilizeCatalogSearchViewport);
 function submitCatalogSearch(value = search?.value || "") {

@@ -1,0 +1,80 @@
+name: Import local advertising banner video
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-banner-video.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  import-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Download the exact original UHD MP4
+        run: |
+          mkdir -p assets/video
+          curl --location --fail --retry 3 --retry-delay 2 \
+            "https://videos.pexels.com/video-files/7120150/7120150-uhd_2732_1440_25fps.mp4" \
+            --output assets/video/finder-ad-banner.mp4
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("assets/video/finder-ad-banner.mp4")
+          data = p.read_bytes()
+          if len(data) < 1024 or len(data) > 100 * 1024 * 1024:
+              raise SystemExit(f"Unexpected video size: {len(data)} bytes")
+          if b"ftyp" not in data[:32]:
+              raise SystemExit("Downloaded file is not a valid MP4 container")
+          print(f"Verified original MP4: {len(data):,} bytes")
+          PY
+
+      - name: Switch banner to the local video and record source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          index = Path("index.html")
+          source = "https://videos.pexels.com/video-files/7120150/7120150-uhd_2732_1440_25fps.mp4"
+          local = "./assets/video/finder-ad-banner.mp4"
+          html = index.read_text()
+          count = html.count(source)
+          if count != 1:
+              raise SystemExit(f"Expected exactly one source reference, found {count}")
+          index.write_text(html.replace(source, local))
+          PY
+          cat > assets/video/README.md <<'EOF'
+          # Finder advertising banner video
+
+          - Local asset: `finder-ad-banner.mp4`
+          - Source: Pexels video ID 7120150
+          - Original file: UHD 2732×1440, 25 fps MP4
+          - Source URL: https://videos.pexels.com/video-files/7120150/7120150-uhd_2732_1440_25fps.mp4
+          - Pexels page: https://www.pexels.com/video/7120150/
+          - License: Pexels License (https://www.pexels.com/license)
+
+          The file is stored without trimming or transcoding and is used as the
+          video asset inside the Finder advertising banner.
+          EOF
+
+      - name: Commit local video asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/video/finder-ad-banner.mp4 assets/video/README.md index.html
+          git commit -m "Store advertising banner video locally"
+          git push origin HEAD:main
+
+      - name: Deploy updated site
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy-pages.yml --ref main

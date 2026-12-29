@@ -5174,6 +5174,7 @@ function setupCatalogPromoLoop(carousel) {
   first.setAttribute("aria-hidden","true");last.setAttribute("aria-hidden","true");
   first.querySelectorAll("button,a,[tabindex]").forEach(el=>el.setAttribute("tabindex","-1"));
   last.querySelectorAll("button,a,[tabindex]").forEach(el=>el.setAttribute("tabindex","-1"));
+  [first,last].forEach(clone=>clone.querySelectorAll("video").forEach(video=>{video.pause();video.removeAttribute("autoplay");video.preload="none";}));
   first.style.pointerEvents="none";last.style.pointerEvents="none";
   track.insertBefore(last,slides[0]);track.appendChild(first);
   carousel.dataset.loopReady="true";

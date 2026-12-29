@@ -453,7 +453,7 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   line-height:1.2;letter-spacing:-.01em;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
 #screen-catalog .finder-ad-link-label{
-  display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;
+  display:inline-flex;align-items:center;gap:3px;color:#fff;text-decoration:none;
   line-height:20px;
 }
 #screen-catalog .finder-ad-link-label::after{

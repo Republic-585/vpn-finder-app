@@ -563,6 +563,9 @@
     rememberSourceState();
     mode = nextMode;
     saveSourcePreference();
+    // Move the glass lens and active label immediately; catalog loading must not
+    // hold the visual interaction behind network requests.
+    updateSourceButtons();
     if (mode === "radio" && !radioLoaded) {
       try {
         await loadRadioStations();

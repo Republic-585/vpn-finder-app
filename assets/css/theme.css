@@ -422,7 +422,7 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   box-shadow:none!important;
 }
 #screen-catalog .finder-ad-banner{
-  position:relative;display:flex;align-items:flex-start;justify-content:center;
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
   width:100%;height:134px;min-height:134px;max-height:134px;overflow:hidden;
   box-sizing:border-box;padding:0 52px 0 16px;border:0;border-radius:20px;
   background:#202124;color:#fff;isolation:isolate;

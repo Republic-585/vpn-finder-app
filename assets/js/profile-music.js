@@ -15,6 +15,7 @@
   const queueNode = root.querySelector("[data-music-queue]");
   const queueScrollbar = root.querySelector("[data-music-scrollbar]");
   const queueScrollbarThumb = root.querySelector("[data-music-scrollbar-thumb]");
+  const sourceButtons = Array.from(root.querySelectorAll("[data-music-source]"));
   const progressNode = root.querySelector("[data-music-progress]");
   const progressTrack = progressNode?.parentElement;
   let isSeeking = false;
@@ -25,15 +26,25 @@
   audio.playsInline = true;
   audio.crossOrigin = "anonymous";
 
+  let telegramTracks = [];
+  let radioTracks = [];
   let tracks = [];
-  let mode = "telegram";
+  let activeUserId = Number(tg.initDataUnsafe?.user?.id || 0);
+  const sourceStorageKey = () => "finder-music-source:" + activeUserId;
+  let mode = (() => { try { return localStorage.getItem(sourceStorageKey()) === "radio" ? "radio" : "telegram"; } catch (_) { return "telegram"; } })();
+  let telegramIndex = 0;
+  let radioIndex = 0;
   let currentIndex = 0;
+  let telegramPosition = 0;
+  let radioPosition = 0;
+  let radioLoaded = false;
+  let radioSelectionInitialized = false;
+  let switchingSource = false;
   let radioErrorSkips = 0;
   let loaded = false;
   let musicLinksLoadedAt = 0;
   let queueOpen = false;
   let panelOpen = false;
-  let activeUserId = Number(tg.initDataUnsafe?.user?.id || 0);
   const radioFavoritesKey = () => "finder-radio-favorites:" + activeUserId;
   let radioFavoriteIds = new Set();
   try {
@@ -89,6 +100,29 @@
   }
   function currentTrack() {
     return tracks[currentIndex] || null;
+  }
+  function syncActiveSource() {
+    tracks = mode === "radio" ? radioTracks : telegramTracks;
+    currentIndex = mode === "radio" ? radioIndex : telegramIndex;
+  }
+  function rememberSourceState() {
+    if (mode === "radio") {
+      radioIndex = currentIndex;
+      radioPosition = 0;
+    } else {
+      telegramIndex = currentIndex;
+      telegramPosition = seekDuration() ? audio.currentTime : 0;
+    }
+  }
+  function saveSourcePreference() {
+    try { localStorage.setItem(sourceStorageKey(), mode); } catch (_) {}
+  }
+  function updateSourceButtons() {
+    sourceButtons.forEach(button => {
+      const active = button.dataset.musicSource === mode;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
   }
   function saveRadioFavorites() {
     try { localStorage.setItem(radioFavoritesKey(), JSON.stringify(Array.from(radioFavoriteIds))); } catch (_) {}
@@ -266,6 +300,7 @@
     trigger.setAttribute("aria-label", playing ? "Приостановить музыку" : "Воспроизвести музыку");
     playButton.setAttribute("aria-label", playing ? "Пауза" : "Воспроизвести");
     queueButton.setAttribute("aria-expanded", String(queueOpen));
+    updateSourceButtons();
     root.classList.toggle("is-queue-open", queueOpen);
     updateQueueSelection();
     requestAnimationFrame(updateQueueScrollbar);
@@ -276,17 +311,25 @@
     const freshTracks = Array.isArray(result.audios) ? result.audios : [];
     if (!freshTracks.length) throw new Error("Profile music list is empty");
     const freshById = new Map(freshTracks.map(track => [track.file_unique_id, track]));
-    tracks = tracks.map(track => {
+    telegramTracks = telegramTracks.map(track => {
       const fresh = freshById.get(track.file_unique_id);
       return fresh ? { ...track, ...fresh } : track;
     });
+    syncActiveSource();
     musicLinksLoadedAt = Date.now();
     renderQueue();
     render();
   }
   async function selectTrack(index, autoplay) {
     if (!tracks.length) return;
+    const previousIndex = currentIndex;
     currentIndex = (index + tracks.length) % tracks.length;
+    if (previousIndex !== currentIndex) {
+      if (mode === "radio") radioPosition = 0;
+      else telegramPosition = 0;
+    }
+    if (mode === "radio") radioIndex = currentIndex;
+    else telegramIndex = currentIndex;
     try {
       if (mode === "telegram") await refreshMusicLinksIfNeeded();
     } catch (error) {
@@ -300,6 +343,15 @@
       return;
     }
     audio.src = track.stream_url;
+    const resumeAt = mode === "telegram" ? telegramPosition : 0;
+    if (resumeAt > 0) {
+      const restorePosition = () => {
+        if (mode === "telegram" && audio.src === new URL(track.stream_url, location.href).href) {
+          try { audio.currentTime = Math.min(resumeAt, Math.max(0, audio.duration - 1)); } catch (_) {}
+        }
+      };
+      audio.addEventListener("loadedmetadata", restorePosition, { once: true });
+    }
     render();
     if (autoplay) {
       const playPromise = audio.play();
@@ -307,6 +359,45 @@
         playButton.setAttribute("aria-label", "Повторить воспроизведение");
       });
     }
+  }
+  async function switchSource(nextMode) {
+    if (nextMode !== "telegram" && nextMode !== "radio") return;
+    if (nextMode === mode || switchingSource) return;
+    switchingSource = true;
+    rememberSourceState();
+    audio.pause();
+    mode = nextMode;
+    saveSourcePreference();
+    if (mode === "radio" && !radioLoaded) {
+      try {
+        await loadRadioStations();
+        radioLoaded = true;
+      } catch (error) {
+        console.warn("[Finder music] Radio unavailable:", error?.message || error);
+        mode = "telegram";
+        saveSourcePreference();
+        syncActiveSource();
+        renderQueue();
+        render();
+        switchingSource = false;
+        return;
+      }
+    }
+    syncActiveSource();
+    if (mode === "radio" && !radioTracks.length) {
+      switchingSource = false;
+      render();
+      return;
+    }
+    if (mode === "radio" && !radioSelectionInitialized) {
+      radioIndex = getInitialRadioIndex();
+      currentIndex = radioIndex;
+      radioSelectionInitialized = true;
+    }
+    renderQueue();
+    render();
+    await selectTrack(currentIndex, true);
+    switchingSource = false;
   }
   function togglePlayback() {
     const track = currentTrack();
@@ -358,6 +449,7 @@
     root.hidden = true;
     trigger.setAttribute("aria-expanded", "false");
   });
+  sourceButtons.forEach(button => button.addEventListener("click", () => switchSource(button.dataset.musicSource)));
   playButton.addEventListener("click", togglePlayback);
   root.querySelector("[data-music-next]").addEventListener("click", () => selectTrack(currentIndex + 1, true));
   root.querySelector("[data-music-previous]").addEventListener("click", () => {
@@ -570,30 +662,39 @@
       });
     });
     const genreOrder = new Map(radioGenres.map((genre, index) => [genre.label, index]));
-    tracks = Array.from(unique.values()).sort((a, b) => {
+    radioTracks = Array.from(unique.values()).sort((a, b) => {
       const aOrder = genreOrder.has(a.genre) ? genreOrder.get(a.genre) : radioGenres.length;
       const bOrder = genreOrder.has(b.genre) ? genreOrder.get(b.genre) : radioGenres.length;
       return aOrder - bOrder || String(a.title || "").localeCompare(String(b.title || ""));
     });
-    currentIndex = 0;
+    radioLoaded = true;
+    radioIndex = radioTracks.length ? Math.min(radioIndex, radioTracks.length - 1) : 0;
     radioErrorSkips = 0;
-    if (!tracks.length) throw new Error("No working HTTPS radio stations were found");
-    renderQueue();
-    render();
-    return tracks.length;
+    if (!radioTracks.length) throw new Error("No working HTTPS radio stations were found");
+    if (mode === "radio") {
+      syncActiveSource();
+      renderQueue();
+      render();
+    }
+    return radioTracks.length;
   }
   async function loadProfileMusic() {
     if (loaded) return;
     loaded = true;
     try {
       const result = await request({ action: "getProfileAudios" });
-      tracks = Array.isArray(result.audios) ? result.audios : [];
+      telegramTracks = Array.isArray(result.audios) ? result.audios : [];
       musicLinksLoadedAt = Date.now();
-      mode = "telegram";
-      if (!tracks.length || !tracks.some(track => track.playable && track.stream_url)) {
+      syncActiveSource();
+      if (mode === "radio") {
         await loadRadioStations();
+        syncActiveSource();
+        if (radioTracks.length) {
+          radioIndex = getInitialRadioIndex();
+          radioSelectionInitialized = true;
+        }
       }
-      if (!tracks.length) {
+      if (!telegramTracks.length && !radioTracks.length) {
         root.hidden = true;
         trigger.hidden = true;
         return;
@@ -602,8 +703,12 @@
       root.hidden = true;
       renderQueue();
       trigger.setAttribute("aria-expanded", "false");
-      currentIndex = mode === "radio" ? getInitialRadioIndex() : 0;
-      selectTrack(currentIndex, false);
+      syncActiveSource();
+      if (tracks.length) {
+        currentIndex = mode === "radio" ? radioIndex : Math.min(telegramIndex, tracks.length - 1);
+        if (mode === "telegram") telegramIndex = currentIndex;
+        selectTrack(currentIndex, false);
+      }
       render();
     } catch (error) {
       loaded = false;
@@ -619,12 +724,21 @@
     if (nextUserId && nextUserId !== activeUserId) {
       activeUserId = nextUserId;
       tracks = [];
+      telegramTracks = [];
+      radioTracks = [];
+      radioLoaded = false;
+      radioSelectionInitialized = false;
+      telegramIndex = 0;
+      radioIndex = 0;
+      telegramPosition = 0;
+      radioPosition = 0;
       radioFavoriteIds = new Set();
       try {
         const savedFavorites = JSON.parse(localStorage.getItem(radioFavoritesKey()) || "[]");
         if (Array.isArray(savedFavorites)) radioFavoriteIds = new Set(savedFavorites.filter(id => typeof id === "string"));
       } catch (_) {}
       mode = "telegram";
+      try { mode = localStorage.getItem(sourceStorageKey()) === "radio" ? "radio" : "telegram"; } catch (_) {}
       radioErrorSkips = 0;
       loaded = false;
       audio.pause();

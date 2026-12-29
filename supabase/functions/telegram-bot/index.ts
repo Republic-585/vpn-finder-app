@@ -109,7 +109,7 @@ async function sendPwaPushNotification(telegramId: number, message: string) {
         category: "support_replies_enabled",
         title: "VPN Finder",
         body: `Вам ответили в поддержке VPN Finder.\n\n${message.slice(0, 170)}`,
-        navigate: "https://republic-585.github.io/vpn-finder-app/?screen=support",
+        navigate: "https://republic-585.github.io/vpn-finder-app/",
       }),
     });
     const result = await response.json().catch(() => null);
@@ -466,15 +466,16 @@ Deno.serve(async (req: Request) => {
         }
         const now = new Date().toISOString();
         const tokenHash = toHex(await crypto.subtle.digest("SHA-256", encoder.encode(pushLink[1])));
-        await supabaseRequest("telegram_profiles?on_conflict=telegram_id", "POST", {
+        const profileUpdate: Record<string, unknown> = {
           telegram_id: user.id,
-          username: typeof user.username === "string" ? user.username.slice(0, 64) : null,
-          first_name: typeof user.first_name === "string" ? user.first_name.slice(0, 80) : "",
-          last_name: typeof user.last_name === "string" ? user.last_name.slice(0, 80) : null,
-          language_code: typeof user.language_code === "string" ? user.language_code.slice(0, 12) : null,
+          first_name: typeof user.first_name === "string" ? user.first_name.slice(0, 80) : "Finder user",
           updated_at: now,
           last_seen_at: now,
-        }, "resolution=merge-duplicates,return=minimal");
+        };
+        if (typeof user.username === "string") profileUpdate.username = user.username.slice(0, 64);
+        if (typeof user.last_name === "string") profileUpdate.last_name = user.last_name.slice(0, 80);
+        if (typeof user.language_code === "string") profileUpdate.language_code = user.language_code.slice(0, 12);
+        await supabaseRequest("telegram_profiles?on_conflict=telegram_id", "POST", profileUpdate, "resolution=merge-duplicates,return=minimal");
         const pending = await supabaseRequest(`web_push_link_tokens?select=token_hash&token_hash=eq.${tokenHash}&expires_at=gt.${encodeURIComponent(now)}&claimed_at=is.null&consumed_at=is.null&limit=1`);
         if (!Array.isArray(pending) || !pending.length) {
           await sendMessage(message.chat.id, "Ссылка для подключения Finder устарела. Вернитесь в приложение и создайте новую.");

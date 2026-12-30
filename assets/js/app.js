@@ -4390,7 +4390,7 @@ async function initFinderAdScrollFrames() {
     const manifest = await response.json();
     const availableCount = Number(manifest.count) || 0;
     if (availableCount < 2) throw new Error("Banner frame sequence is empty");
-    const count = Math.min(96, availableCount);
+    const count = Math.min(72, availableCount);
     const frames = new Array(count);
     let nextIndex = 0;
     const loadWorker = async () => {
@@ -4399,7 +4399,12 @@ async function initFinderAdScrollFrames() {
         frames[index] = await new Promise((resolve, reject) => {
           const image = new Image();
           image.decoding = "async";
-          image.onload = () => resolve(image);
+          image.onload = async () => {
+            try {
+              if (typeof image.decode === "function") await image.decode();
+            } catch (_) {}
+            resolve(image);
+          };
           image.onerror = () => reject(new Error("Banner frame failed to load"));
           image.src = `./assets/video/finder-ad-frames/frame-${String(index + 1).padStart(3, "0")}.webp?v=20261230-banner-scroll-frames-v1`;
         });

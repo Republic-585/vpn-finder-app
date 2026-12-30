@@ -4340,9 +4340,11 @@ function scheduleCatalogSearchUpdate() {
 }
 let finderAdFramesFailed = false;
 function keepFinderAdVideoPlaying() {
-  if (!finderAdFramesFailed) return;
   document.querySelectorAll(".finder-ad-eyes-video").forEach(video => {
-    if (video.closest(".finder-ad-banner")?.classList.contains("is-scroll-frames-ready")) return;
+    const banner = video.closest(".finder-ad-banner");
+    const isExpanded = banner?.classList.contains("is-expanded");
+    const useVideoFallback = finderAdFramesFailed && !banner?.classList.contains("is-scroll-frames-ready");
+    if (!isExpanded && !useVideoFallback) return;
     if (video.paused) {
       const playback = video.play();
       if (playback && typeof playback.catch === "function") playback.catch(() => {});
@@ -4359,6 +4361,7 @@ let finderAdScrollStartTop = 0;
 let finderAdScrollTravel = 1;
 function renderFinderAdScrollFrame() {
   if (!finderAdFrameImages?.length || !finderAdFrameContext || !finderAdFrameBanner) return;
+  if (finderAdFrameBanner.classList.contains("is-expanded")) return;
   const rect = finderAdFrameBanner.getBoundingClientRect();
   const progress = Math.max(0, Math.min(1, (finderAdScrollStartTop - rect.top) / finderAdScrollTravel));
   const index = Math.round(progress * (finderAdFrameImages.length - 1));
@@ -4423,7 +4426,12 @@ async function initFinderAdScrollFrames() {
     finderAdFrameLastIndex = -1;
     renderFinderAdScrollFrame();
     banner.classList.add("is-scroll-frames-ready");
-    banner.querySelector(".finder-ad-eyes-video")?.pause();
+    if (banner.classList.contains("is-expanded")) {
+      keepFinderAdVideoPlaying();
+    } else {
+      banner.querySelector(".finder-ad-eyes-video")?.pause();
+      renderFinderAdScrollFrame();
+    }
   } catch (error) {
     finderAdFrameImages = null;
     finderAdFrameContext = null;
@@ -5646,14 +5654,10 @@ function setFinderAdExpanded(banner, expanded) {
   const dismiss = banner.querySelector(".finder-ad-dismiss");
   if (dismiss) dismiss.setAttribute("aria-label", expanded ? "Свернуть карточку" : "Закрыть баннер");
   if (expanded) {
-    if (video && finderAdFramesFailed && !banner.classList.contains("is-scroll-frames-ready")) {
-      const playback = video.play();
-      if (playback && typeof playback.catch === "function") playback.catch(() => {});
-    } else {
-      scheduleFinderAdScrollFrame();
-    }
-  } else {
     keepFinderAdVideoPlaying();
+  } else {
+    if (video && banner.classList.contains("is-scroll-frames-ready")) video.pause();
+    else keepFinderAdVideoPlaying();
     scheduleFinderAdScrollFrame();
   }
   if (carousel) resetCatalogPromoAutoplay(carousel);

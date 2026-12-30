@@ -4343,8 +4343,7 @@ function keepFinderAdVideoPlaying() {
   document.querySelectorAll(".finder-ad-eyes-video").forEach(video => {
     const banner = video.closest(".finder-ad-banner");
     const isExpanded = banner?.classList.contains("is-expanded");
-    const useVideoFallback = finderAdFramesFailed && !banner?.classList.contains("is-scroll-frames-ready");
-    if (!isExpanded && !useVideoFallback) return;
+    if (!isExpanded) return;
     if (video.paused) {
       const playback = video.play();
       if (playback && typeof playback.catch === "function") playback.catch(() => {});

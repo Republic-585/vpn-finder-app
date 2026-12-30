@@ -4338,7 +4338,9 @@ function scheduleCatalogSearchUpdate() {
     updateCatalogSearchOnScroll();
   });
 }
+let finderAdFramesFailed = false;
 function keepFinderAdVideoPlaying() {
+  if (!finderAdFramesFailed) return;
   document.querySelectorAll(".finder-ad-eyes-video").forEach(video => {
     if (video.closest(".finder-ad-banner")?.classList.contains("is-scroll-frames-ready")) return;
     if (video.paused) {
@@ -4386,8 +4388,9 @@ async function initFinderAdScrollFrames() {
     const response = await fetch("./assets/video/finder-ad-frames/manifest.json?v=20261230-banner-scroll-frames-v1", { cache: "force-cache" });
     if (!response.ok) throw new Error("Banner frame manifest unavailable");
     const manifest = await response.json();
-    const count = Math.max(2, Math.min(96, Number(manifest.count) || 0));
-    if (count < 2) throw new Error("Banner frame sequence is empty");
+    const availableCount = Number(manifest.count) || 0;
+    if (availableCount < 2) throw new Error("Banner frame sequence is empty");
+    const count = Math.min(96, availableCount);
     const frames = new Array(count);
     let nextIndex = 0;
     const loadWorker = async () => {
@@ -4419,11 +4422,12 @@ async function initFinderAdScrollFrames() {
   } catch (error) {
     finderAdFrameImages = null;
     finderAdFrameContext = null;
+    finderAdFramesFailed = true;
+    keepFinderAdVideoPlaying();
     console.warn("[VPN Finder] Scroll-driven banner frames unavailable; keeping video fallback.", error);
   }
 }
 updateCatalogSearchOnScroll();
-keepFinderAdVideoPlaying();
 initFinderAdScrollFrames();
 window.addEventListener("scroll", () => {
   stabilizeCatalogSearchViewport();
@@ -5637,7 +5641,7 @@ function setFinderAdExpanded(banner, expanded) {
   const dismiss = banner.querySelector(".finder-ad-dismiss");
   if (dismiss) dismiss.setAttribute("aria-label", expanded ? "Свернуть карточку" : "Закрыть баннер");
   if (expanded) {
-    if (video && !banner.classList.contains("is-scroll-frames-ready")) {
+    if (video && finderAdFramesFailed && !banner.classList.contains("is-scroll-frames-ready")) {
       const playback = video.play();
       if (playback && typeof playback.catch === "function") playback.catch(() => {});
     } else {

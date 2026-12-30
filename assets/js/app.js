@@ -4421,7 +4421,8 @@ function renderFinderAdScrollFrame() {
     finderAdFrameLastIndex = -1;
     setScrollBaseline();
     banner.classList.add("is-scroll-frames-ready");
-    banner.querySelector(".finder-ad-eyes-video")?.pause();
+    if (banner.classList.contains("is-expanded")) keepFinderAdVideoPlaying();
+    else banner.querySelector(".finder-ad-eyes-video")?.pause();
     renderFinderAdScrollFrame();
 
     // Load the remaining frames progressively; each successful frame becomes

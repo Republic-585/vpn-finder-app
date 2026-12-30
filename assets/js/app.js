@@ -5428,7 +5428,7 @@ function refreshCatalogPromoCarousel(carousel, activeIndex = 0) {
       banner.classList.remove("is-expanded");
       banner.setAttribute("aria-expanded","false");
       const video=banner.querySelector(".finder-ad-eyes-video");
-      if(video)video.pause();
+      keepFinderAdVideoPlaying();
     }
   }
 }
@@ -5560,7 +5560,6 @@ function setFinderAdExpanded(banner, expanded) {
       if (playback && typeof playback.catch === "function") playback.catch(() => {});
     }
   } else {
-    if (video) video.pause();
     keepFinderAdVideoPlaying();
   }
   if (carousel) resetCatalogPromoAutoplay(carousel);

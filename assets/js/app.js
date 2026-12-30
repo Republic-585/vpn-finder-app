@@ -4338,47 +4338,58 @@ function scheduleCatalogSearchUpdate() {
     updateCatalogSearchOnScroll();
   });
 }
-function updateFinderAdEyesOnScroll() {
+let finderAdScrollResumeTimer = null;
+function updateFinderAdEyesOnScroll(isScrolling = false) {
   const banner = document.querySelector("#screen-catalog.active .finder-ad-banner");
-  if (!banner || banner.classList.contains("is-expanded")) return;
-  const distance = 420;
-  const progress = Math.max(0, Math.min(1,
-    (window.scrollY - catalogSearchCollapseStart + 35) / distance
-  ));
-  banner.style.setProperty("--eye-open-progress", progress.toFixed(3));
+  if (!banner) return;
   const video = banner.querySelector(".finder-ad-eyes-video");
-  if (video) {
-    if (!video.dataset.scrubReady) {
-      video.dataset.scrubReady = "true";
-      video.addEventListener("loadedmetadata", () => {
-        video.pause();
-        updateFinderAdEyesOnScroll();
-      }, { once: true });
-      if (video.readyState >= 1) {
-        video.pause();
-      } else {
-        const startLoading = video.play();
-        if (startLoading && typeof startLoading.catch === "function") {
-          startLoading.catch(() => { video.dataset.scrubReady = ""; });
-        }
-      }
+  if (!video || banner.classList.contains("is-expanded")) return;
+
+  const rect = banner.getBoundingClientRect();
+  const isVisible = rect.bottom > 0 && rect.top < window.innerHeight;
+  if (!isVisible || document.visibilityState === "hidden") {
+    if (finderAdScrollResumeTimer !== null) {
+      clearTimeout(finderAdScrollResumeTimer);
+      finderAdScrollResumeTimer = null;
     }
-    if (Number.isFinite(video.duration) && video.duration > 0) {
-      const targetTime = Math.min(video.duration - 0.04, Math.max(0, progress * video.duration));
-      if (Math.abs(video.currentTime - targetTime) > 0.035) {
-        try { video.currentTime = targetTime; } catch (_) {}
-      }
-    }
+    video.pause();
+    return;
   }
-  banner.classList.toggle("is-awake", progress > 0.015);
+
+  if (isScrolling) {
+    video.pause();
+    if (finderAdScrollResumeTimer !== null) clearTimeout(finderAdScrollResumeTimer);
+    finderAdScrollResumeTimer = window.setTimeout(() => {
+      finderAdScrollResumeTimer = null;
+      updateFinderAdEyesOnScroll();
+    }, 240);
+    return;
+  }
+
+  if (finderAdScrollResumeTimer !== null) return;
+  if (video.paused) {
+    const playback = video.play();
+    if (playback && typeof playback.catch === "function") playback.catch(() => {});
+  }
 }
 updateCatalogSearchOnScroll();
 updateFinderAdEyesOnScroll();
 window.addEventListener("scroll", () => {
   stabilizeCatalogSearchViewport();
   scheduleCatalogSearchUpdate();
-  updateFinderAdEyesOnScroll();
+  updateFinderAdEyesOnScroll(true);
 }, { passive: true });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    if (finderAdScrollResumeTimer !== null) {
+      clearTimeout(finderAdScrollResumeTimer);
+      finderAdScrollResumeTimer = null;
+    }
+    document.querySelector(".finder-ad-eyes-video")?.pause();
+  } else {
+    updateFinderAdEyesOnScroll();
+  }
+});
 tg?.onEvent?.("viewportChanged", stabilizeCatalogSearchViewport);
 function submitCatalogSearch(value = search?.value || "") {
   if (!search) return;

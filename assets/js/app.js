@@ -4384,11 +4384,16 @@ async function initFinderAdScrollFrames() {
   if (!banner || !canvas) return;
   finderAdFrameBanner = banner;
   finderAdFrameCanvas = canvas;
-  const initialRect = banner.getBoundingClientRect();
-  finderAdScrollStartTop = initialRect.top;
-  finderAdScrollTravel = Math.max(1, initialRect.bottom);
+  // Set the scroll baseline only after the banner has finished loading its frame sequence.
+  // This avoids measuring a transient layout while the catalog is still settling.
+  const setScrollBaseline = () => {
+    const rect = banner.getBoundingClientRect();
+    finderAdScrollStartTop = rect.top;
+    finderAdScrollTravel = Math.max(1, rect.bottom);
+  };
+  setScrollBaseline();
   try {
-    const response = await fetch("./assets/video/finder-ad-frames/manifest.json?v=20261230-banner-scroll-frames-v1", { cache: "force-cache" });
+    const response = await fetch("./assets/video/finder-ad-frames/manifest.json?v=20261230-banner-scroll-frames-v3", { cache: "force-cache" });
     if (!response.ok) throw new Error("Banner frame manifest unavailable");
     const manifest = await response.json();
     const availableCount = Number(manifest.count) || 0;
@@ -4409,7 +4414,7 @@ async function initFinderAdScrollFrames() {
             resolve(image);
           };
           image.onerror = () => reject(new Error("Banner frame failed to load"));
-          image.src = `./assets/video/finder-ad-frames/frame-${String(index + 1).padStart(3, "0")}.webp?v=20261230-banner-scroll-frames-v1`;
+          image.src = `./assets/video/finder-ad-frames/frame-${String(index + 1).padStart(3, "0")}.webp?v=20261230-banner-scroll-frames-v3`;
         });
       }
     };
@@ -4424,6 +4429,7 @@ async function initFinderAdScrollFrames() {
     finderAdFrameImages = frames;
     finderAdFrameContext = context;
     finderAdFrameLastIndex = -1;
+    setScrollBaseline();
     renderFinderAdScrollFrame();
     banner.classList.add("is-scroll-frames-ready");
     if (banner.classList.contains("is-expanded")) {
@@ -4436,8 +4442,12 @@ async function initFinderAdScrollFrames() {
     finderAdFrameImages = null;
     finderAdFrameContext = null;
     finderAdFramesFailed = true;
-    keepFinderAdVideoPlaying();
-    console.warn("[VPN Finder] Scroll-driven banner frames unavailable; keeping video fallback.", error);
+    // Never let a collapsed banner silently fall back to autoplay: that looks like
+    // scroll binding is working when it is not. Keep video playback for expanded mode only.
+    const fallbackVideo = banner.querySelector(".finder-ad-eyes-video");
+    if (banner.classList.contains("is-expanded")) keepFinderAdVideoPlaying();
+    else fallbackVideo?.pause();
+    console.warn("[VPN Finder] Scroll-driven banner frames unavailable.", error);
   }
 }
 updateCatalogSearchOnScroll();
@@ -5656,8 +5666,7 @@ function setFinderAdExpanded(banner, expanded) {
   if (expanded) {
     keepFinderAdVideoPlaying();
   } else {
-    if (video && banner.classList.contains("is-scroll-frames-ready")) video.pause();
-    else keepFinderAdVideoPlaying();
+    video?.pause();
     scheduleFinderAdScrollFrame();
   }
   if (carousel) resetCatalogPromoAutoplay(carousel);

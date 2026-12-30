@@ -512,7 +512,6 @@ html[data-theme="light"].support-inbox-chat-mode #screen-support-inbox #support-
   top:8px!important;right:10px!important;
 }
 #screen-catalog .finder-ad-banner.is-expanded .finder-ad-eyes-video,
-#screen-catalog .finder-ad-banner.is-expanded .finder-ad-eyes-canvas{
   object-position:left 42%;
 }
 @media(max-width:380px){

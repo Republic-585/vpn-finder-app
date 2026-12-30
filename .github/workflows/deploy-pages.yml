@@ -23,6 +23,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+      - name: Generate optimized scroll frames for the catalog banner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          mkdir -p assets/video/finder-ad-frames
+          duration="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 assets/video/finder-ad-banner.mp4)"
+          fps="$(awk -v d="$duration" 'BEGIN { f=12; if (d > 0 && d * f > 96) f=96/d; printf "%.4f", f }')"
+          ffmpeg -hide_banner -loglevel error -i assets/video/finder-ad-banner.mp4 -vf "fps=${fps},scale=360:-2:flags=lanczos" -an -vsync 0 -c:v libwebp -quality 76 -compression_level 6 assets/video/finder-ad-frames/frame-%03d.webp
+          count="$(find assets/video/finder-ad-frames -maxdepth 1 -type f -name 'frame-*.webp' | wc -l | tr -d ' ')"
+          test "$count" -ge 2
+          printf '{"count":%s,"fps":%s}\\n' "$count" "$fps" > assets/video/finder-ad-frames/manifest.json
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:

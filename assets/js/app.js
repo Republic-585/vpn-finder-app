@@ -4340,19 +4340,101 @@ function scheduleCatalogSearchUpdate() {
 }
 function keepFinderAdVideoPlaying() {
   document.querySelectorAll(".finder-ad-eyes-video").forEach(video => {
+    if (video.closest(".finder-ad-banner")?.classList.contains("is-scroll-frames-ready")) return;
     if (video.paused) {
       const playback = video.play();
       if (playback && typeof playback.catch === "function") playback.catch(() => {});
     }
   });
 }
+let finderAdFrameImages = null;
+let finderAdFrameBanner = null;
+let finderAdFrameCanvas = null;
+let finderAdFrameContext = null;
+let finderAdFrameLastIndex = -1;
+let finderAdScrollFrameRequest = null;
+let finderAdScrollStartTop = 0;
+let finderAdScrollTravel = 1;
+function renderFinderAdScrollFrame() {
+  if (!finderAdFrameImages?.length || !finderAdFrameContext || !finderAdFrameBanner) return;
+  const rect = finderAdFrameBanner.getBoundingClientRect();
+  const progress = Math.max(0, Math.min(1, (finderAdScrollStartTop - rect.top) / finderAdScrollTravel));
+  const index = Math.round(progress * (finderAdFrameImages.length - 1));
+  if (index === finderAdFrameLastIndex) return;
+  const frame = finderAdFrameImages[index];
+  if (!frame) return;
+  finderAdFrameContext.drawImage(frame, 0, 0, finderAdFrameCanvas.width, finderAdFrameCanvas.height);
+  finderAdFrameLastIndex = index;
+}
+function scheduleFinderAdScrollFrame() {
+  if (finderAdScrollFrameRequest !== null) return;
+  finderAdScrollFrameRequest = window.requestAnimationFrame(() => {
+    finderAdScrollFrameRequest = null;
+    renderFinderAdScrollFrame();
+  });
+}
+async function initFinderAdScrollFrames() {
+  const banner = document.querySelector("#screen-catalog .finder-ad-banner");
+  const canvas = banner?.querySelector(".finder-ad-eyes-canvas");
+  if (!banner || !canvas) return;
+  finderAdFrameBanner = banner;
+  finderAdFrameCanvas = canvas;
+  const initialRect = banner.getBoundingClientRect();
+  finderAdScrollStartTop = initialRect.top;
+  finderAdScrollTravel = Math.max(1, initialRect.bottom);
+  try {
+    const response = await fetch("./assets/video/finder-ad-frames/manifest.json?v=20261230-banner-scroll-frames-v1", { cache: "force-cache" });
+    if (!response.ok) throw new Error("Banner frame manifest unavailable");
+    const manifest = await response.json();
+    const count = Math.max(2, Math.min(96, Number(manifest.count) || 0));
+    if (count < 2) throw new Error("Banner frame sequence is empty");
+    const frames = new Array(count);
+    let nextIndex = 0;
+    const loadWorker = async () => {
+      while (nextIndex < count) {
+        const index = nextIndex++;
+        frames[index] = await new Promise((resolve, reject) => {
+          const image = new Image();
+          image.decoding = "async";
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error("Banner frame failed to load"));
+          image.src = `./assets/video/finder-ad-frames/frame-${String(index + 1).padStart(3, "0")}.webp?v=20261230-banner-scroll-frames-v1`;
+        });
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(6, count) }, loadWorker));
+    const first = frames[0];
+    canvas.width = first.naturalWidth || 360;
+    canvas.height = first.naturalHeight || 202;
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) throw new Error("Banner frame canvas is unavailable");
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    finderAdFrameImages = frames;
+    finderAdFrameContext = context;
+    finderAdFrameLastIndex = -1;
+    renderFinderAdScrollFrame();
+    banner.classList.add("is-scroll-frames-ready");
+    banner.querySelector(".finder-ad-eyes-video")?.pause();
+  } catch (error) {
+    finderAdFrameImages = null;
+    finderAdFrameContext = null;
+    console.warn("[VPN Finder] Scroll-driven banner frames unavailable; keeping video fallback.", error);
+  }
+}
 updateCatalogSearchOnScroll();
 keepFinderAdVideoPlaying();
+initFinderAdScrollFrames();
 window.addEventListener("scroll", () => {
   stabilizeCatalogSearchViewport();
   scheduleCatalogSearchUpdate();
+  scheduleFinderAdScrollFrame();
 }, { passive: true });
-tg?.onEvent?.("viewportChanged", stabilizeCatalogSearchViewport);
+tg?.onEvent?.("viewportChanged", () => {
+  stabilizeCatalogSearchViewport();
+  scheduleFinderAdScrollFrame();
+});
+window.addEventListener("resize", scheduleFinderAdScrollFrame, { passive: true });
 function submitCatalogSearch(value = search?.value || "") {
   if (!search) return;
   search.value = String(value).trim();
@@ -5555,12 +5637,15 @@ function setFinderAdExpanded(banner, expanded) {
   const dismiss = banner.querySelector(".finder-ad-dismiss");
   if (dismiss) dismiss.setAttribute("aria-label", expanded ? "Свернуть карточку" : "Закрыть баннер");
   if (expanded) {
-    if (video) {
+    if (video && !banner.classList.contains("is-scroll-frames-ready")) {
       const playback = video.play();
       if (playback && typeof playback.catch === "function") playback.catch(() => {});
+    } else {
+      scheduleFinderAdScrollFrame();
     }
   } else {
     keepFinderAdVideoPlaying();
+    scheduleFinderAdScrollFrame();
   }
   if (carousel) resetCatalogPromoAutoplay(carousel);
 }

@@ -4338,58 +4338,20 @@ function scheduleCatalogSearchUpdate() {
     updateCatalogSearchOnScroll();
   });
 }
-let finderAdScrollResumeTimer = null;
-function updateFinderAdEyesOnScroll(isScrolling = false) {
-  const banner = document.querySelector("#screen-catalog.active .finder-ad-banner");
-  if (!banner) return;
-  const video = banner.querySelector(".finder-ad-eyes-video");
-  if (!video || banner.classList.contains("is-expanded")) return;
-
-  const rect = banner.getBoundingClientRect();
-  const isVisible = rect.bottom > 0 && rect.top < window.innerHeight;
-  if (!isVisible || document.visibilityState === "hidden") {
-    if (finderAdScrollResumeTimer !== null) {
-      clearTimeout(finderAdScrollResumeTimer);
-      finderAdScrollResumeTimer = null;
+function keepFinderAdVideoPlaying() {
+  document.querySelectorAll(".finder-ad-eyes-video").forEach(video => {
+    if (video.paused) {
+      const playback = video.play();
+      if (playback && typeof playback.catch === "function") playback.catch(() => {});
     }
-    video.pause();
-    return;
-  }
-
-  if (isScrolling) {
-    video.pause();
-    if (finderAdScrollResumeTimer !== null) clearTimeout(finderAdScrollResumeTimer);
-    finderAdScrollResumeTimer = window.setTimeout(() => {
-      finderAdScrollResumeTimer = null;
-      updateFinderAdEyesOnScroll();
-    }, 240);
-    return;
-  }
-
-  if (finderAdScrollResumeTimer !== null) return;
-  if (video.paused) {
-    const playback = video.play();
-    if (playback && typeof playback.catch === "function") playback.catch(() => {});
-  }
+  });
 }
 updateCatalogSearchOnScroll();
-updateFinderAdEyesOnScroll();
+keepFinderAdVideoPlaying();
 window.addEventListener("scroll", () => {
   stabilizeCatalogSearchViewport();
   scheduleCatalogSearchUpdate();
-  updateFinderAdEyesOnScroll(true);
 }, { passive: true });
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") {
-    if (finderAdScrollResumeTimer !== null) {
-      clearTimeout(finderAdScrollResumeTimer);
-      finderAdScrollResumeTimer = null;
-    }
-    document.querySelector(".finder-ad-eyes-video")?.pause();
-  } else {
-    updateFinderAdEyesOnScroll();
-  }
-});
 tg?.onEvent?.("viewportChanged", stabilizeCatalogSearchViewport);
 function submitCatalogSearch(value = search?.value || "") {
   if (!search) return;
@@ -5599,7 +5561,7 @@ function setFinderAdExpanded(banner, expanded) {
     }
   } else {
     if (video) video.pause();
-    updateFinderAdEyesOnScroll();
+    keepFinderAdVideoPlaying();
   }
   if (carousel) resetCatalogPromoAutoplay(carousel);
 }

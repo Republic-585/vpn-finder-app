@@ -4338,117 +4338,59 @@ function scheduleCatalogSearchUpdate() {
     updateCatalogSearchOnScroll();
   });
 }
-let finderAdFramesFailed = false;
-function keepFinderAdVideoPlaying() {
-  document.querySelectorAll(".finder-ad-eyes-video").forEach(video => {
-    const banner = video.closest(".finder-ad-banner");
-    const isExpanded = banner?.classList.contains("is-expanded");
-    if (!isExpanded) return;
-    if (video.paused) {
-      const playback = video.play();
-      if (playback && typeof playback.catch === "function") playback.catch(() => {});
+let finderAdScrollResumeTimer = null;
+function updateFinderAdEyesOnScroll(isScrolling = false) {
+  const banner = document.querySelector("#screen-catalog.active .finder-ad-banner");
+  if (!banner) return;
+  const video = banner.querySelector(".finder-ad-eyes-video");
+  if (!video || banner.classList.contains("is-expanded")) return;
+
+  const rect = banner.getBoundingClientRect();
+  const isVisible = rect.bottom > 0 && rect.top < window.innerHeight;
+  if (!isVisible || document.visibilityState === "hidden") {
+    if (finderAdScrollResumeTimer !== null) {
+      clearTimeout(finderAdScrollResumeTimer);
+      finderAdScrollResumeTimer = null;
     }
-  });
-}
-let finderAdFrameImages = null;
-let finderAdFrameBanner = null;
-let finderAdFrameCanvas = null;
-let finderAdFrameContext = null;
-let finderAdFrameLastIndex = -1;
-let finderAdScrollFrameRequest = null;
-let finderAdScrollStartTop = 0;
-let finderAdScrollTravel = 1;
-function renderFinderAdScrollFrame() {
-  if (!finderAdFrameImages?.length || !finderAdFrameContext || !finderAdFrameBanner) return;
-  if (finderAdFrameBanner.classList.contains("is-expanded")) return;
-  const rect = finderAdFrameBanner.getBoundingClientRect();
-  const progress = Math.max(0, Math.min(1, (finderAdScrollStartTop - rect.top) / finderAdScrollTravel));
-  const index = Math.round(progress * (finderAdFrameImages.length - 1));
-  if (index === finderAdFrameLastIndex) return;
-  const frame = finderAdFrameImages[index];
-  if (!frame) return;
-  finderAdFrameContext.drawImage(frame, 0, 0, finderAdFrameCanvas.width, finderAdFrameCanvas.height);
-  finderAdFrameLastIndex = index;
-}
-function scheduleFinderAdScrollFrame() {
-  if (finderAdScrollFrameRequest !== null) return;
-  finderAdScrollFrameRequest = window.requestAnimationFrame(() => {
-    finderAdScrollFrameRequest = null;
-    renderFinderAdScrollFrame();
-  });
-}
-async function initFinderAdScrollFrames() {
-  const banner = document.querySelector("#screen-catalog .finder-ad-banner");
-  const canvas = banner?.querySelector(".finder-ad-eyes-canvas");
-  if (!banner || !canvas) return;
-  finderAdFrameBanner = banner;
-  finderAdFrameCanvas = canvas;
-  const setScrollBaseline = () => {
-    const rect = banner.getBoundingClientRect();
-    finderAdScrollStartTop = rect.top;
-    finderAdScrollTravel = Math.max(1, rect.bottom);
-  };
-  try {
-    const response = await fetch("./assets/video/finder-ad-frames/manifest.json?v=20261230-banner-scroll-frames-v3", { cache: "no-cache" });
-    if (!response.ok) throw new Error("Banner frame manifest unavailable");
-    const manifest = await response.json();
-    const count = Math.min(72, Number(manifest.count) || 0);
-    if (count < 2) throw new Error("Banner frame sequence is empty");
-    const frames = new Array(count);
-    let nextIndex = 0;
-    const loadWorker = async () => {
-      while (nextIndex < count) {
-        const index = nextIndex++;
-        frames[index] = await new Promise((resolve, reject) => {
-          const image = new Image();
-          image.decoding = "async";
-          image.onload = async () => {
-            try { if (typeof image.decode === "function") await image.decode(); } catch (_) {}
-            resolve(image);
-          };
-          image.onerror = () => reject(new Error("Banner frame failed to load"));
-          image.src = `./assets/video/finder-ad-frames/frame-${String(index + 1).padStart(3, "0")}.webp?v=20261230-banner-scroll-frames-v3`;
-        });
-      }
-    };
-    await Promise.all(Array.from({ length: Math.min(6, count) }, loadWorker));
-    const first = frames[0];
-    const context = canvas.getContext("2d", { alpha: false });
-    if (!context) throw new Error("Banner frame canvas is unavailable");
-    canvas.width = first.naturalWidth || 360;
-    canvas.height = first.naturalHeight || 202;
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = "high";
-    finderAdFrameImages = frames;
-    finderAdFrameContext = context;
-    finderAdFrameLastIndex = -1;
-    setScrollBaseline();
-    banner.classList.add("is-scroll-frames-ready");
-    if (banner.classList.contains("is-expanded")) keepFinderAdVideoPlaying();
-    else banner.querySelector(".finder-ad-eyes-video")?.pause();
-    renderFinderAdScrollFrame();
-  } catch (error) {
-    finderAdFrameImages = null;
-    finderAdFrameContext = null;
-    finderAdFramesFailed = true;
-    const video = banner.querySelector(".finder-ad-eyes-video");
-    if (banner.classList.contains("is-expanded")) keepFinderAdVideoPlaying();
-    else video?.pause();
-    console.warn("[VPN Finder] Scroll-driven banner frames unavailable.", error);
+    video.pause();
+    return;
+  }
+
+  if (isScrolling) {
+    video.pause();
+    if (finderAdScrollResumeTimer !== null) clearTimeout(finderAdScrollResumeTimer);
+    finderAdScrollResumeTimer = window.setTimeout(() => {
+      finderAdScrollResumeTimer = null;
+      updateFinderAdEyesOnScroll();
+    }, 240);
+    return;
+  }
+
+  if (finderAdScrollResumeTimer !== null) return;
+  if (video.paused) {
+    const playback = video.play();
+    if (playback && typeof playback.catch === "function") playback.catch(() => {});
   }
 }
 updateCatalogSearchOnScroll();
-initFinderAdScrollFrames();
+updateFinderAdEyesOnScroll();
 window.addEventListener("scroll", () => {
   stabilizeCatalogSearchViewport();
   scheduleCatalogSearchUpdate();
-  scheduleFinderAdScrollFrame();
+  updateFinderAdEyesOnScroll(true);
 }, { passive: true });
-tg?.onEvent?.("viewportChanged", () => {
-  stabilizeCatalogSearchViewport();
-  scheduleFinderAdScrollFrame();
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    if (finderAdScrollResumeTimer !== null) {
+      clearTimeout(finderAdScrollResumeTimer);
+      finderAdScrollResumeTimer = null;
+    }
+    document.querySelector(".finder-ad-eyes-video")?.pause();
+  } else {
+    updateFinderAdEyesOnScroll();
+  }
 });
-window.addEventListener("resize", scheduleFinderAdScrollFrame, { passive: true });
+tg?.onEvent?.("viewportChanged", stabilizeCatalogSearchViewport);
 function submitCatalogSearch(value = search?.value || "") {
   if (!search) return;
   search.value = String(value).trim();
@@ -5524,7 +5466,7 @@ function refreshCatalogPromoCarousel(carousel, activeIndex = 0) {
       banner.classList.remove("is-expanded");
       banner.setAttribute("aria-expanded","false");
       const video=banner.querySelector(".finder-ad-eyes-video");
-      keepFinderAdVideoPlaying();
+      if(video)video.pause();
     }
   }
 }
@@ -5651,10 +5593,13 @@ function setFinderAdExpanded(banner, expanded) {
   const dismiss = banner.querySelector(".finder-ad-dismiss");
   if (dismiss) dismiss.setAttribute("aria-label", expanded ? "Свернуть карточку" : "Закрыть баннер");
   if (expanded) {
-    keepFinderAdVideoPlaying();
+    if (video) {
+      const playback = video.play();
+      if (playback && typeof playback.catch === "function") playback.catch(() => {});
+    }
   } else {
-    video?.pause();
-    scheduleFinderAdScrollFrame();
+    if (video) video.pause();
+    updateFinderAdEyesOnScroll();
   }
   if (carousel) resetCatalogPromoAutoplay(carousel);
 }
